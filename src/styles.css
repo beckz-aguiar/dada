@@ -732,6 +732,14 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 .patch .del { background: var(--bad-soft); color: var(--bad-ink); }
 .patch .head { color: var(--muted); }
 
+/* Treino de Python */
+.py-try { display: grid; gap: 14px; }
+.py-try textarea { margin: 0; font: 450 .95rem/1.6 var(--mono); font-variant-ligatures: none; white-space: pre; overflow: auto; tab-size: 4; }
+.py-out { display: grid; gap: 12px; min-width: 0; }
+.py-out pre { margin: 0; padding: 12px 14px; border-radius: 11px; background: var(--inset); font: 450 .88rem/1.5 var(--mono); font-variant-ligatures: none; overflow-x: auto; }
+.py-out .py-error { background: var(--bad-soft); color: var(--bad-ink); white-space: pre-wrap; }
+.py-out img { max-width: 100%; padding: 10px; border-radius: 11px; background: #fff; }
+
 /* Barra compacta: com sete abas, o espaço normal só basta acima de 1240 px */
 @media (max-width: 1240px) {
   nav { padding: 0 14px; }

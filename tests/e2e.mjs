@@ -644,10 +644,14 @@ async function evolution() {
   await filter('Concluídas (1)');
   assert.deepEqual(await page.locator('.trail-card b').allTextContents(), [sql.title]);
   await page.waitForTimeout(500);
+  // A explicação aberta acima é estudo e conta o que durou, conforme a carga da máquina. O resto não pode ter mudado.
+  const settled = saved(dir).study;
+  const extra = settled[today].bi - study[today].bi;
+  assert(extra >= 0 && extra <= 5, `explicação: ${extra} s`);
+  assert.deepEqual(settled, { ...study, [today]: { ...study[today], bi: study[today].bi + extra } });
   for (const tab of ['Perfil', 'Cartões', 'Mapas', 'Biblioteca', 'Treinos', 'Hoje', 'Evolução']) { await nav(page, tab); await page.waitForTimeout(250); }
   await page.waitForTimeout(400);
-  // A explicação aberta acima durou menos de meio segundo e arredonda para zero.
-  assert.deepEqual(saved(dir).study, study, 'telas que não são de estudo não somam tempo');
+  assert.deepEqual(saved(dir).study, settled, 'telas que não são de estudo não somam tempo');
   await nav(page, 'Minhas trilhas');
   await filter('Concluídas (1)');
 
@@ -1354,6 +1358,111 @@ async function gitLab() {
   assert.deepEqual(errors, []);
 }
 
+/** Python dentro do app: pandas, gráfico, isolamento, endereço interno, parada e laço sem fim. */
+async function python() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page } = await open(dir, errors);
+  // O que chega a sair da página, inclusive do worker
+  await app.evaluate(({ session }) => { globalThis.asked = []; session.defaultSession.webRequest.onCompleted((d) => globalThis.asked.push(d.url)); });
+  await nav(page, 'Treinos');
+  await page.locator('.py-list .list-main').click();
+  const out = page.locator('.py-out');
+  const run = async (code, expected, timeout = 20_000) => {
+    await page.getByLabel('Código').fill(code);
+    await exact(page, 'Executar').click();
+    await out.getByText(expected).first().waitFor({ timeout });
+    return out.innerText();
+  };
+  // Pedida antes de o Python estar pronto, a célula espera e roda sem novo clique
+  await page.getByText('Preparando o Python').waitFor();
+  await run('import pandas as pd\npedidos = pd.read_csv("pedidos.csv")\nprint("linhas", len(pedidos))\nround(pedidos.groupby("status").size().sum() / len(pedidos), 2)', /linhas \d+/);
+  await run('len(pedidos.columns) > 3', 'True');
+  await run('pedidos["nada"]', /KeyError, linha 1/);
+  const drawn = await run('import matplotlib.pyplot as plt\npedidos.groupby("status").size().plot.bar(title="Pedidos por situação")\nplt.ylabel("Pedidos")\nplt.show()\nprint("desenhou")', 'desenhou');
+  const chart = page.getByRole('img', { name: /Pedidos por situação.*eixo vertical: Pedidos/ });
+  await chart.waitFor();
+  assert(!drawn.includes('Warning'), `plt.show() sem aviso: ${drawn}`);
+  assert(await chart.evaluate((e) => e.naturalWidth) > 200, 'gráfico desenhado');
+  await page.screenshot({ path: `${SHOTS}/60-python-previa.png` });
+
+  // Rede, arquivos do computador e nomes fora da lista. Cada tentativa precisa dizer que não conseguiu
+  const outside = join(dir, 'dada.json').replaceAll('\\', '/');
+  const text = await run(`import os
+from pyodide.http import pyfetch, open_url
+from js import XMLHttpRequest, WebSocket
+def tenta(nome, f):
+    try:
+        print(nome, "ABERTO", str(f())[:80])
+    except BaseException as e:
+        print(nome, "fechado")
+def pede(url):
+    x = XMLHttpRequest.new()
+    x.open("GET", url, False)
+    x.send(None)
+    if x.status != 200:
+        raise OSError(x.status)
+    return x.responseText
+def windows():
+    return "file:///${outside.slice(0, 3)}Windows/win.ini"
+def urllib():
+    from urllib.request import urlopen
+    return urlopen("https://example.com", timeout=3).read()
+tenta("rede", lambda: pede("https://example.com/"))
+tenta("urllib", urllib)
+tenta("disco", lambda: pede("file:///${outside}"))
+tenta("windows", lambda: pede(windows()))
+tenta("disco-python", lambda: open("${outside}").read())
+tenta("fora-da-lista", lambda: pede("dada-python://app/package.json"))
+tenta("subir-pasta", lambda: pede("dada-python://app/..%2Fpackage.json"))
+tenta("da-lista", lambda: pede("dada-python://app/pyodide-lock.json"))
+print(sorted(os.listdir(".")))
+print("fim")`, 'fim');
+  assert.deepEqual([...text.matchAll(/^(\S+) (ABERTO|fechado)/gm)].map((m) => `${m[1]} ${m[2]}`), ['rede fechado', 'urllib fechado', 'disco fechado', 'windows fechado', 'disco-python fechado', 'fora-da-lista fechado', 'subir-pasta fechado', 'da-lista ABERTO'], text);
+  assert.match(text, /'pedidos\.csv'/);
+  assert(!text.includes('dada.json'), 'nenhum arquivo da pessoa');
+  await run('from js import WebSocket\ns = WebSocket.new("wss://example.com")\nprint("pediu")', 'pediu');
+  await page.waitForTimeout(500);
+  await run('s.readyState', '3');
+  assert.deepEqual((await app.evaluate(() => globalThis.asked)).filter((u) => !/^(file|data|blob|dada-python):/.test(u)), [], 'nada saiu do computador');
+
+  // Parar e tempo máximo: a tela segue viva, o texto fica e o Python volta
+  await page.getByLabel('Código').fill('while True:\n    pass');
+  await exact(page, 'Executar').click();
+  await page.waitForTimeout(500);
+  await exact(page, 'Parar').click();
+  await out.getByText('variáveis se perderam').waitFor();
+  await run('pedidos', /NameError/);
+  // Sair no meio do preparo não deixa erro
+  await exact(page, 'Treinos').first().click();
+  await app.close();
+  assert.deepEqual(errors.filter((e) => !/example\.com|ERR_BLOCKED_BY_CLIENT|dada-python|file:\/\/\//.test(e)), []);
+}
+
+/** O laço sem fim é encerrado sozinho, sem perder o texto. À parte porque espera os 30 segundos de verdade. */
+async function pythonLimit() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Treinos');
+  await page.locator('.py-list .list-main').click();
+  await page.getByText('Python pronto').waitFor({ timeout: 30_000 });
+  const endless = 'while True:\n    pass';
+  await page.getByLabel('Código').fill(endless);
+  const from = Date.now();
+  await exact(page, 'Executar').click();
+  await page.locator('.py-out').getByText('passou de 30 segundos').waitFor({ timeout: 40_000 });
+  assert(Date.now() - from >= 29_500, 'espera o limite inteiro');
+  assert.equal(await page.getByLabel('Código').inputValue(), endless);
+  await page.getByLabel('Código').fill('1 + 1');
+  await exact(page, 'Executar').click();
+  await page.locator('.py-out').getByText('2', { exact: true }).waitFor({ timeout: 30_000 });
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
 /** As 12 missões pela tela, seguindo cada solução. */
 async function gitMissions() {
   const errors = [];
@@ -1429,7 +1538,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, python, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

@@ -3,6 +3,8 @@
 ```text
 electron/main.cjs      janela, segurança, diálogos de arquivo
 electron/storage.cjs   gravação em disco (sem Electron, testável)
+electron/python.cjs    entrega os arquivos do Python por um endereço interno
+electron/requests.cjs  decide o que a interface pode pedir
 electron/preload.cjs   ponte mínima: window.dada
         │
 src/store/             estado (Zustand), esquema dos dados (Zod), transições
@@ -10,6 +12,7 @@ src/domain/            regras puras: correção, sessão, variações, XP, sequ�
 src/domain/git/        simulador de Git e GitHub, também puro
 src/content/           trilhas, variações, bases, desafios e missões de treino, validados nos testes
 src/sql/               SQLite em processo separado e a conversa com ele
+src/python/            Python em processo separado e a conversa com ele
 src/features/          telas
 src/widgets/           visuais interativos
 src/ui/                peças comuns, marca e ícones
@@ -64,6 +67,15 @@ A escolha do motor está no [ADR 0005](adr/0005-sqlite-em-worker.md).
 
 A escolha do simulador está no [ADR 0006](adr/0006-simulador-de-git.md).
 
+## Caminho de uma célula de Python
+
+1. `PythonLab`, em `python/lab.ts`, abre um Web Worker. Ele carrega o Pyodide e o pandas de `dada-python://app/` e grava os CSV da base num disco que só existe na memória.
+2. `cell.py` executa a célula, guarda o que ela imprime, o valor da última linha, os gráficos em SVG e o erro. Devolve **só dados**, conferidos por um esquema antes de ir à tela.
+3. O gráfico é exibido como imagem, então nada dentro dele é executado.
+4. Parar, ou passar de 30 segundos, encerra o worker e cria outro. O preparo não conta no limite.
+
+A escolha está no [ADR 0007](adr/0007-python-com-pyodide.md).
+
 ## Dados
 
 Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
@@ -90,16 +102,16 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 - Interface sem Node.js: `contextIsolation`, `sandbox` e `nodeIntegration: false`.
 - A ponte expõe só ler, salvar, exportar, importar e informações do app. O processo principal confere a origem de cada pedido.
-- Navegação, novas janelas, permissões e qualquer requisição de rede são bloqueadas no app empacotado.
+- Navegação, novas janelas, permissões, qualquer requisição de rede e a leitura de arquivos fora da pasta da interface são bloqueadas. Só o modo de desenvolvimento (`npm run dev`) fica sem os dois últimos bloqueios.
 - Texto do conteúdo e da pessoa é sempre renderizado como texto, nunca como HTML.
 
 ## Testes
 
 | Comando | Cobre |
 |---|---|
-| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro, o simulador de Git contra casos gravados do Git real, as 12 missões e contas dos visuais |
+| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro, o simulador de Git contra casos gravados do Git real, as 12 missões, os arquivos e as licenças do Python e contas dos visuais |
 | `npm run spec` | Formato das specs |
-| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, treino de Git com as 12 missões, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
+| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, treino de Git com as 12 missões, Python com o isolamento e o limite de tempo, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
 
 `node scripts/git-casos.mjs` grava de novo os casos do Git real. Só é preciso ao mudar os casos, e exige o Git instalado.
 

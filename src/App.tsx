@@ -27,6 +27,7 @@ const ChartPage = lazy(() => import('./features/Charts').then((m) => ({ default:
 const ChartChallengePage = lazy(() => import('./features/Charts').then((m) => ({ default: m.ChartChallengePage })));
 const BoardPage = lazy(() => import('./features/Charts').then((m) => ({ default: m.BoardPage })));
 
+const PythonPage = lazy(() => import('./features/Python').then((m) => ({ default: m.PythonPage })));
 const GitPage = lazy(() => import('./features/Git').then((m) => ({ default: m.GitPage })));
 const GitMissionPage = lazy(() => import('./features/Git').then((m) => ({ default: m.GitMissionPage })));
 
@@ -34,7 +35,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -84,6 +85,7 @@ function Screen({ route }: { route: Route }) {
     case 'desafio-grafico': return <ChartChallengePage id={route.id} />;
     case 'paineis': return <BoardsPage id={route.id} />;
     case 'painel': return <BoardPage id={route.id} />;
+    case 'python': return <PythonPage />;
     case 'git': return <GitPage />;
     case 'missoes-git': return <GitMissionsPage />;
     case 'missao-git': return <GitMissionPage id={route.id} />;

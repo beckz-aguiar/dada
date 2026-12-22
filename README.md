@@ -39,6 +39,7 @@ Requer Node.js 24.
 
 ```powershell
 npm install
+npm run python     # baixa e confere o Python que acompanha o app, uma vez só
 npm run dev        # abre o app com recarga automática
 npm run check      # tipos, testes, specs e build, em paralelo
 npm run test:e2e   # usa o app de verdade (rode npm run build antes)
@@ -62,4 +63,4 @@ npm run dist       # gera instalador e portátil em release/
 
 ## Componentes de terceiros
 
-O Dada usa React, CodeMirror, SQLite (por `sql.js`), React Flow e outros componentes livres, além das fontes DM Sans e JetBrains Mono. O build reúne as licenças em `LICENCAS.md`, que fica na pasta do programa instalado.
+O Dada usa React, CodeMirror, SQLite (por `sql.js`), Python com pandas e matplotlib (por Pyodide), React Flow e outros componentes livres, além das fontes DM Sans e JetBrains Mono. O build reúne as licenças em `LICENCAS.md`, que fica na pasta do programa instalado.

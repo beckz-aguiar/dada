@@ -27,12 +27,12 @@
 
 ## 4. Python no aplicativo real
 
-- [ ] 4.1 Criar a preparação dos arquivos com conferência de integridade, verificando que arquivo ausente ou alterado interrompe o build
-- [ ] 4.2 Criar o endereço interno e o worker, verificando em e2e uma conta com pandas, a rede bloqueada, a recusa de nomes fora da lista e o laço sem fim
-- [ ] 4.3 Incluir as licenças e verificar por teste a presença de todas
-- [ ] 4.4 Gerar os executáveis e medir tamanho, abertura do programa e primeira célula no instalado e no portátil, comparando com a 0.4.0
-- [ ] 4.5 Executar os exemplos de pandas das lições nas versões do notebook e listar as diferenças
-- [ ] 4.6 Registrar a escolha em `docs/adr/` e apresentar os números à pessoa responsável antes de seguir
+- [x] 4.1 Criar a preparação dos arquivos com conferência de integridade, verificando que arquivo ausente ou alterado interrompe o build
+- [x] 4.2 Criar o endereço interno e o worker, verificando em e2e uma conta com pandas, a rede bloqueada, a recusa de nomes fora da lista e o laço sem fim
+- [x] 4.3 Incluir as licenças e verificar por teste a presença de todas
+- [x] 4.4 Gerar os executáveis e medir tamanho, abertura do programa e primeira célula no instalado e no portátil, comparando com a 0.4.0
+- [x] 4.5 Executar os exemplos de pandas das lições nas versões do notebook e listar as diferenças
+- [x] 4.6 Registrar a escolha em `docs/adr/` e apresentar os números à pessoa responsável antes de seguir
 
 ## 5. Notebook
 
