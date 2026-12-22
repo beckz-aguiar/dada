@@ -1,0 +1,186 @@
+# Variações da trilha de Power BI. A cada sessão, os valores entre chaves são sorteados.
+powerbi-fluxo:
+  - id: v1
+    type: sort
+    vars:
+      a: [Trocar o tipo da coluna de data, Retirar linhas de rodapé do arquivo, Dividir nome e sobrenome em colunas]
+      b: [Juntar os arquivos de uma pasta, Remover colunas que ninguém usa, Substituir "N/D" por vazio]
+      d: [Ticket médio do que está filtrado, Participação de cada loja no total filtrado, Receita acumulada até a data escolhida]
+      e: [Dar acesso ao relatório para a equipe, Programar a atualização da madrugada, Publicar para a área de trabalho]
+    q: Onde fazer cada tarefa?
+    groups:
+      Power Query: ['{a}', '{b}']
+      Medida DAX: ['{d}']
+      Serviço: ['{e}']
+    why: Limpeza acontece antes do modelo, cálculo que reage ao filtro vira medida, e acesso e agendamento ficam no serviço.
+  - id: v2
+    type: choice
+    vars:
+      f: [{modo: Importação, r: Depois da próxima atualização do modelo, x: Na próxima consulta do visual à origem, m: 'Na importação, o visual lê a cópia guardada no modelo.'}, {modo: DirectQuery, r: Na próxima consulta do visual à origem, x: Depois da próxima atualização do modelo, m: 'No DirectQuery, cada interação consulta a origem, onde a venda já está.'}]
+      h: {from: 9, to: 17}
+      u: {from: 3, to: 7}
+    q: 'O modelo usa {f.modo} e foi atualizado às {u}h. Uma venda entrou na origem às {h}h. Quando ela aparece no visual?'
+    correct: '{f.r}'
+    wrong: ['{f.x}', 'Só depois de publicar o relatório de novo']
+    why: '{f.m}'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {caso: 'Os dados mudam uma vez por semana e cabem na memória.', r: Importação, x: DirectQuery, m: 'Sem necessidade de dado do minuto, a importação dá visuais mais rápidos.'}
+        - {caso: 'A central precisa ver o chamado que entrou há segundos, e o banco responde rápido.', r: DirectQuery, x: Importação, m: 'Dado recente é a prioridade, e a origem aguenta as consultas.'}
+        - {caso: 'O banco de origem é lento, e o relatório é aberto por muita gente.', r: Importação, x: DirectQuery, m: 'No DirectQuery, cada clique dependeria da origem lenta.'}
+        - {caso: 'A tabela é grande demais para o modelo, e a origem é rápida.', r: DirectQuery, x: Importação, m: 'O DirectQuery não copia os dados para a memória.'}
+    q: '{c.caso} Que modo combina melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', 'Tanto faz, o resultado é o mesmo']
+    why: '{c.m}'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {caso: 'O percentual muda quando alguém clica em outra região.', r: Em uma medida DAX, x: No Power Query, y: Na atualização agendada, m: 'Só a medida é recalculada conforme o filtro do momento.'}
+        - {caso: 'A coluna de preço veio como texto.', r: No Power Query, x: Em uma medida DAX, y: No serviço, m: 'Corrigir tipo é limpeza, feita antes de o dado entrar no modelo.'}
+        - {caso: 'Os dados precisam estar novos toda manhã, sem ninguém abrir o programa.', r: No serviço, x: Em uma medida DAX, y: No visual, m: 'A atualização agendada é configurada no serviço.'}
+        - {caso: 'O filtro de produto não chega à tabela de vendas.', r: Nos relacionamentos do modelo, x: No serviço, y: Na cor do visual, m: 'É o relacionamento que leva o filtro de uma tabela à outra.'}
+    q: '{c.caso} Onde se resolve isso?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: order
+    vars:
+      c:
+        - {a: Conectar à planilha de vendas e corrigir os tipos, b: Ligar Vendas a Produto e Calendário, d: Criar a medida Receita, e: Montar o gráfico de receita por mês}
+        - {a: Conectar ao banco de matrículas e tirar repetidos, b: Ligar Matrículas a Curso e Calendário, d: Criar a medida Total de alunos, e: Montar a matriz de alunos por curso}
+        - {a: Conectar aos chamados e separar data e hora, b: Ligar Chamados a Equipe e Calendário, d: Criar a medida Tempo médio, e: Montar o gráfico de tempo por equipe}
+    q: Ordene a construção do relatório.
+    items: ['{c.a}', '{c.b}', '{c.d}', '{c.e}', Publicar no serviço]
+    why: 'O caminho é Power Query, modelo, DAX, relatório e serviço. Medida boa depende de um modelo bem ligado.'
+powerbi-modelo:
+  - id: v1
+    type: sort
+    vars:
+      a: [Faixa etária usada como eixo do gráfico, Porte do cliente usado no segmentador, Classe do produto usada para filtrar]
+      b: [Margem do que estiver filtrado, Percentual da meta no período escolhido, Ticket médio da seleção]
+      d: [Receita acumulada no ano, Variação contra o ano anterior, Quantidade de clientes no filtro atual]
+    q: Coluna calculada ou medida?
+    groups:
+      Coluna calculada: ['{a}']
+      Medida: ['{b}', '{d}']
+    why: Para usar o valor como eixo ou filtro, ele precisa existir em cada linha, como coluna. Resultado que muda com a seleção é medida.
+  - id: v2
+    type: choice
+    vars:
+      c: [{um: Produto, muitos: Vendas}, {um: Curso, muitos: Matrículas}, {um: Médico, muitos: Consultas}, {um: Loja, muitos: Devoluções}]
+    q: 'Cada registro de {c.um} aparece uma vez em {c.um} e várias em {c.muitos}. No relacionamento padrão, para onde vai o filtro?'
+    correct: 'De {c.um} para {c.muitos}'
+    wrong: ['De {c.muitos} para {c.um}', Para os dois lados]
+    why: 'O filtro passa do lado um para o lado muitos. {c.um} é o lado um, porque a chave não se repete ali.'
+  - id: v3
+    type: fill
+    vars:
+      c: [{m: Receita, t: Calendario}, {m: Total de alunos, t: Datas}, {m: Atendimentos, t: Calendario}, {m: Pedidos, t: Datas}]
+    q: 'Calcule {c.m} no mesmo período do ano anterior.'
+    text: |
+      {c.m} AA =
+      {{CALCULATE}}(
+          [{c.m}],
+          {{SAMEPERIODLASTYEAR}}({c.t}[Data])
+      )
+    extra: [SUMX, ALL]
+    why: 'CALCULATE avalia [{c.m}] em outro contexto, e SAMEPERIODLASTYEAR fornece as datas deslocadas em um ano.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {p: 'de 1º de janeiro de 2021 a 31 de dezembro de 2023', d: 1095, conta: '3 × 365'}
+        - {p: 'de 1º de janeiro de 2025 a 31 de dezembro de 2026', d: 730, conta: '2 × 365'}
+        - {p: 'de 1º de janeiro a 31 de dezembro de 2024, ano bissexto', d: 366, conta: '365 + 1'}
+        - {p: 'de 1º de janeiro de 2023 a 31 de dezembro de 2024, com 2024 bissexto', d: 731, conta: '365 + 366'}
+      v: {from: 180, to: 340, step: 5}
+      n: {from: 2000, to: 9000, step: 500}
+    q: 'Há {n} vendas, feitas em {v} dias diferentes. O calendário vai {c.p}. Quantas linhas ele deve ter?'
+    correct: '{c.d}'
+    wrong: ['{v}', '{n}']
+    why: 'É uma linha por dia, inclusive os dias sem venda: {c.conta} = {c.d}. As funções de tempo dependem de datas sem lacunas.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'O total de uma coluna calculada só aparece em um cartão, e o modelo está pesado.', r: Trocar por uma medida, x: Criar mais uma coluna calculada, y: Ligar o filtro nos dois sentidos, m: 'A medida calcula na hora e não guarda um resultado por linha.'}
+        - {caso: 'A comparação com o ano anterior falha porque faltam dias na tabela de vendas.', r: Usar uma tabela calendário contínua, x: Apagar as vendas dos dias vizinhos, y: Trocar a medida por uma coluna, m: 'As funções de tempo precisam de todas as datas, mesmo sem venda.'}
+        - {caso: 'É preciso escolher a faixa de preço em um segmentador.', r: Criar uma coluna calculada, x: Criar uma medida, y: Remover o relacionamento, m: 'O segmentador filtra por valores de uma coluna. Medida não serve para isso.'}
+        - {caso: 'O mesmo código de produto aparece duas vezes na dimensão Produto.', r: Deixar o código único na dimensão, x: Repetir o código também em Vendas, y: Trocar a coluna por uma medida, m: 'No lado um, a chave não pode se repetir.'}
+    q: '{c.caso} O que resolve?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+powerbi-contexto:
+  - id: v1
+    type: choice
+    vars:
+      f: [{den: 'CALCULATE([Receita], ALL(Produto[Categoria]))', todos: 1, m: 'ALL remove o filtro de categoria, e o denominador vira o total.'}, {den: '[Receita]', todos: 0, m: 'Sem ALL, o denominador também fica filtrado em Livros, e a divisão dá sempre 1.'}]
+      a: {from: 100, to: 400, step: 20}
+      b: {from: 100, to: 400, step: 20}
+    calc: {t: a + b, p: a / (a + b) * 100, r: f.todos * (a / (a + b) * 100) + (1 - f.todos) * 100, x: (1 - f.todos) * (a / (a + b) * 100) + f.todos * 100, y: b / (a + b) * 100}
+    when: a != b && p % 1 == 0
+    q: 'Só há duas categorias: Livros, com receita de {a}, e Jogos, com {b}. O que esta medida mostra na linha Livros?'
+    code: |
+      % do total =
+      DIVIDE([Receita], {f.den})
+    correct: '{r}%'
+    wrong: ['{x}%', '{y}%']
+    why: '{f.m} O resultado é {r}%.'
+  - id: v2
+    type: choice
+    vars:
+      a: {from: 2, to: 6}
+      pa: {from: 10, to: 30, step: 5}
+      b: {from: 2, to: 6}
+      pb: {from: 10, to: 30, step: 5}
+    calc: {la: a * pa, lb: b * pb, r: a * pa + b * pb, x: (a + b) * (pa + pb), y: pa + pb}
+    when: a != b && pa != pb
+    q: 'Vendas tem duas linhas: {a} unidades a R$ {pa} e {b} unidades a R$ {pb}. Quanto dá a medida?'
+    code: 'Receita = SUMX(Vendas, Vendas[Qtd] * Vendas[Preco])'
+    correct: 'R$ {r}'
+    wrong: ['R$ {x}', 'R$ {y}']
+    why: 'SUMX calcula em cada linha e só então soma: {la} + {lb} = {r}. Somar as quantidades e os preços antes de multiplicar daria {x}, que não é a receita.'
+  - id: v3
+    type: choice
+    vars:
+      c: [{linha: Livros, alvo: Jogos}, {linha: Café, alvo: Chá}, {linha: Camisas, alvo: Tênis}]
+      a: {from: 100, to: 480, step: 20}
+      b: {from: 110, to: 490, step: 20}
+    calc: {t: a + b}
+    q: 'A receita de {c.linha} é {a} e a de {c.alvo} é {b}. O que esta medida mostra na linha {c.linha} da matriz?'
+    code: |
+      Medida =
+      CALCULATE([Receita], Produto[Categoria] = "{c.alvo}")
+    correct: '{b}'
+    wrong: ['{a}', '{t}', Vazio]
+    why: 'O filtro escrito no CALCULATE substitui o que vinha da linha para a mesma coluna. Por isso aparece {c.alvo}, {b}, em todas as linhas.'
+  - id: v4
+    type: fill
+    vars:
+      c: [{m: Receita, col: 'Loja[Regiao]', q: região}, {m: Total de alunos, col: 'Curso[Area]', q: área}, {m: Chamados, col: 'Equipe[Nome]', q: equipe}]
+    q: 'Calcule o percentual de cada {c.q} sobre o total de todas.'
+    text: |
+      {{DIVIDE}}(
+          [{c.m}],
+          CALCULATE([{c.m}], {{ALL}}({c.col}))
+      )
+    extra: [SUMX, VALUES]
+    why: 'O denominador precisa ignorar o filtro de {c.q}, e é isso que ALL faz. DIVIDE ainda trata a divisão por zero.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'multiplicar horas por valor da hora em cada linha e somar', r: SUMX, x: ALL, y: DIVIDE, z: CALCULATE, m: 'SUMX percorre a tabela linha a linha antes de somar.'}
+        - {caso: 'avaliar a medida Receita só para o canal online', r: CALCULATE, x: SUMX, y: DIVIDE, z: ALL, m: 'CALCULATE avalia a medida em um contexto de filtro alterado.'}
+        - {caso: 'ignorar o filtro de cidade no denominador, dentro do CALCULATE', r: ALL, x: SUMX, y: DIVIDE, z: SUM, m: 'ALL remove os filtros da coluna indicada.'}
+        - {caso: 'dividir lucro por receita sem erro quando a receita for zero', r: DIVIDE, x: SUMX, y: ALL, z: SUM, m: 'DIVIDE devolve vazio, por padrão, quando o denominador é zero.'}
+    q: 'Você precisa {c.caso}. Que função faz isso?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'

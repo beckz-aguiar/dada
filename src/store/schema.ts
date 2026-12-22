@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { boardSchema } from '../domain/chart';
 import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
 
@@ -55,9 +56,8 @@ const lesson = { times: z.number(), best: z.number(), at: z.string() };
 /** Formato da versão 0.1 do programa. */
 const v1Schema = z.object({ ...common, version: z.literal(1), lessons: z.record(z.string(), z.object(lesson)) });
 
-export const dataSchema = z.object({
+const v2 = {
   ...common,
-  version: z.literal(2),
   lessons: z.record(z.string(), z.object({ ...lesson, firstAt: z.string() })),
   /** Segundos de estudo por dia e origem. */
   study: z.record(z.string(), z.record(z.string(), z.number().min(0))),
@@ -65,6 +65,27 @@ export const dataSchema = z.object({
   favorites: z.array(z.string()),
   goal: z.string().nullable(),
   tourDone: z.boolean(),
+};
+
+/** Formato da versão 0.2 do programa. */
+const v2Schema = z.object({ ...v2, version: z.literal(2) });
+
+export const dataSchema = z.object({
+  ...v2,
+  version: z.literal(3),
+  /** Desempenho nas variações por lição; o recente pesa mais. */
+  practice: z.record(z.string(), z.object({ right: z.number(), wrong: z.number() })),
+  /** XP de variações já recebido no dia. */
+  practiceXp: z.object({ day: z.string(), xp: z.number() }),
+  /** Desafios de treino. `at` é a primeira vez que resolveu; `seen`, se viu a solução antes disso. */
+  solved: z.record(z.string(), z.object({ at: z.string().nullable(), seen: z.boolean() })).default({}),
+  /** Consultas do ambiente de SQL, por base: as últimas, da mais nova para a mais antiga, e as salvas. */
+  queries: z.record(z.string(), z.object({
+    recent: z.array(z.object({ sql: z.string(), at: z.string() })),
+    saved: z.array(z.object({ id: z.string(), name: z.string(), sql: z.string(), at: z.string() })),
+  })).default({}),
+  /** Painéis do ambiente de gráficos, do mais recente para o mais antigo. */
+  boards: z.array(boardSchema).default([]),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -74,7 +95,7 @@ export type Deck = z.infer<typeof deckSchema>;
 export function emptyData(now: Date): Data {
   return {
     app: 'dada',
-    version: 2,
+    version: 3,
     name: '',
     xp: 0,
     streak: { count: 0, best: 0, lastDay: null, freezes: 1 },
@@ -95,10 +116,17 @@ export function emptyData(now: Date): Data {
     favorites: [],
     goal: null,
     tourDone: false,
+    practice: {},
+    practiceXp: { day: dayKey(now), xp: 0 },
+    solved: {},
+    queries: {},
+    boards: [],
   };
 }
 
-function fromV1(old: z.infer<typeof v1Schema>, now: Date): Data {
+type V2 = z.infer<typeof v2Schema>;
+
+function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   const used = old.xp > 0 || [old.lessons, old.memory, old.activity, old.decks, old.cards, old.maps].some((x) => Object.keys(x).length > 0);
   return {
     ...old,
@@ -113,12 +141,15 @@ function fromV1(old: z.infer<typeof v1Schema>, now: Date): Data {
   };
 }
 
+const fromV2 = (old: V2, now: Date): Data => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 }, solved: {}, queries: {}, boards: [] });
+
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {
   try {
     const raw: unknown = JSON.parse(text);
-    const old = v1Schema.safeParse(raw);
-    const result = dataSchema.safeParse(old.success ? fromV1(old.data, now) : raw);
+    const v1 = v1Schema.safeParse(raw);
+    const v2 = v2Schema.safeParse(v1.success ? fromV1(v1.data, now) : raw);
+    const result = dataSchema.safeParse(v2.success ? fromV2(v2.data, now) : raw);
     return result.success ? result.data : null;
   } catch {
     return null;

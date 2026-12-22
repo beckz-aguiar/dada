@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { trails } from '../content';
 import { changeEnergy } from '../domain/gamification';
 import type { PeriodKind } from '../domain/evolution';
+import type { Board } from '../domain/chart';
 import type { MindMap } from '../domain/mindmap';
 import { newMemory, review, type Grade } from '../domain/srs';
 import { addStudy } from '../domain/study';
@@ -17,6 +18,16 @@ export type Route =
   | { page: 'evolucao'; kind?: PeriodKind; day?: string }
   | { page: 'explicacao'; id: string; step?: number; back?: Route }
   | { page: 'desafio'; id: string }
+  /** `round` recomeça com outro sorteio. */
+  | { page: 'treino'; id: string; round?: number }
+  | { page: 'base'; id: string }
+  /** Ambiente de SQL: consulta livre e lista de desafios da base, e um desafio. */
+  | { page: 'sql' | 'desafios-sql'; id: string }
+  | { page: 'desafio-sql'; id: string }
+  /** Ambiente de gráficos. `board` e `chart` editam um gráfico que já está em um painel. */
+  | { page: 'graficos'; id: string; board?: string; chart?: string }
+  | { page: 'desafios-graficos' | 'paineis'; id: string }
+  | { page: 'desafio-grafico' | 'painel'; id: string }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }
@@ -54,6 +65,8 @@ interface State {
   keepCard: (deck: Deck, front: string, back: string) => boolean;
   saveMap: (map: MindMap) => void;
   removeMap: (id: string) => void;
+  saveBoard: (board: Omit<Board, 'updatedAt'>) => void;
+  removeBoard: (id: string) => void;
   replaceAll: (data: Data) => void;
 }
 
@@ -113,6 +126,11 @@ export const useStore = create<State>()((set, get) => {
     saveMap: (map) =>
       updateAndAward((d) => ({ ...d, maps: d.maps.some((m) => m.id === map.id) ? d.maps.map((m) => (m.id === map.id ? map : m)) : [map, ...d.maps] })),
     removeMap: (id) => update((d) => ({ ...d, maps: d.maps.filter((m) => m.id !== id) })),
+    saveBoard: (board) => update((d) => {
+      const next = { ...board, updatedAt: new Date().toISOString() };
+      return { ...d, boards: d.boards.some((b) => b.id === board.id) ? d.boards.map((b) => (b.id === board.id ? next : b)) : [next, ...d.boards] };
+    }),
+    removeBoard: (id) => update((d) => ({ ...d, boards: d.boards.filter((b) => b.id !== id) })),
     replaceAll: (data) => set(data.tourDone ? { data } : { data, tour: true, route: { page: 'hoje' } }),
   };
 });

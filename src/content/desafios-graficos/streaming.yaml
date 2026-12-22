@@ -1,0 +1,104 @@
+- id: streaming-analise-genero-assistido
+  title: O gênero que prende mais tempo
+  level: 1
+  subject: audiencia
+  ask: Qual gênero soma mais **tempo assistido** no período todo?
+  hint: Some o tempo assistido e divida por gênero.
+  options:
+    - text: Suspense
+      correct: true
+      why: Suspense soma 76.919 minutos, pouco à frente de Comédia, com 74.275. A diferença é pequena, então vale acompanhar antes de decidir com base nela.
+    - text: Comédia
+      why: Comédia é o gênero com mais títulos no catálogo, mas soma 74.275 minutos e fica em segundo.
+    - text: Ficção científica
+      why: A sessão média é mais longa que a de Suspense, mas há poucas sessões. No total, são 24.596 minutos.
+  chart: {title: Tempo assistido por gênero, type: bar, by: genero, measure: {op: sum, field: minutos}}
+  facts:
+    - {show: '76.919', sql: "SELECT sum(minutos) FROM dados WHERE genero = 'Suspense'"}
+    - {show: '74.275', sql: "SELECT sum(minutos) FROM dados WHERE genero = 'Comédia'"}
+    - {show: '24.596', sql: "SELECT sum(minutos) FROM dados WHERE genero = 'Ficção científica'"}
+- id: streaming-analise-aparelho-que-abandona
+  title: Onde as pessoas param no meio
+  level: 1
+  subject: audiencia
+  ask: Em qual dispositivo a sessão tem **menos chance** de ser assistida até o fim?
+  hint: A chance é a razão entre sessões concluídas e sessões. Divida por dispositivo.
+  options:
+    - text: Celular
+      correct: true
+      why: No celular, só 38,5% das sessões chegam ao fim, contra 66,2% na TV. A taxa permite comparar aparelhos com volumes bem diferentes.
+    - text: Tablet
+      why: O tablet tem o menor número de sessões concluídas porque é o menos usado. Na proporção, 56,7% chegam ao fim. Compare a taxa, e não a contagem.
+    - text: Computador
+      why: No computador, 52,7% das sessões chegam ao fim. Ainda é mais do que em outro aparelho da lista.
+  chart: {title: Sessões assistidas até o fim, type: bar, by: dispositivo, measure: {op: ratio, field: concluidas, per: sessoes}}
+  facts:
+    - {show: '38,5%', sql: "SELECT avg(concluidas) FROM dados WHERE dispositivo = 'celular'"}
+    - {show: '66,2%', sql: "SELECT avg(concluidas) FROM dados WHERE dispositivo = 'TV'"}
+    - {show: '56,7%', sql: "SELECT avg(concluidas) FROM dados WHERE dispositivo = 'tablet'"}
+    - {show: '52,7%', sql: "SELECT avg(concluidas) FROM dados WHERE dispositivo = 'computador'"}
+- id: streaming-analise-origem-que-fica
+  title: Trazer gente ou manter gente
+  level: 2
+  subject: assinaturas
+  ask: De qual origem vêm as assinaturas com a **menor taxa de cancelamento**?
+  hint: Compare a soma das assinaturas com a razão entre cancelamentos e assinaturas, as duas por origem.
+  options:
+    - text: Busca
+      correct: true
+      why: Só 16,8% das assinaturas que vieram de busca foram canceladas. Uma explicação possível é que quem procura por conta própria já sabe o que quer, mas estes dados não provam a causa.
+    - text: Promoção
+      why: Promoção é a que mais traz assinaturas, 263, mas também a que mais perde, 23,2%. Volume de entrada e permanência são perguntas diferentes.
+    - text: Anúncio
+      why: Anúncio tem poucos cancelamentos, 37, porque trouxe poucas assinaturas. A taxa é de 20,0%. Divida pelo total de cada origem.
+  chart: {title: Taxa de cancelamento por origem, type: bar, by: origem, measure: {op: ratio, field: cancelamentos, per: assinaturas}}
+  facts:
+    - {show: '16,8%', sql: "SELECT avg(cancelamentos) FROM dados WHERE origem = 'busca'"}
+    - {show: '263', sql: "SELECT count(*) FROM dados WHERE origem = 'promoção'"}
+    - {show: '23,2%', sql: "SELECT avg(cancelamentos) FROM dados WHERE origem = 'promoção'"}
+    - {show: '37', sql: "SELECT sum(cancelamentos) FROM dados WHERE origem = 'anúncio'"}
+    - {show: '20,0%', sql: "SELECT avg(cancelamentos) FROM dados WHERE origem = 'anúncio'"}
+- id: streaming-analise-filme-ou-serie
+  title: Filme ganha da série?
+  level: 2
+  subject: audiencia
+  ask: Filmes somam 255.402 minutos assistidos, e séries, 78.309. Alguém concluiu que o público prefere filmes, com três vezes mais interesse. O que os dados mostram?
+  hint: Veja também o número de sessões, a média de minutos por sessão e a proporção de sessões concluídas, sempre por tipo.
+  options:
+    - text: A diferença vem quase toda da duração, porque o número de sessões e a conclusão são parecidos
+      correct: true
+      why: São 3.068 sessões de filme e 2.532 de série, uma diferença bem menor. A sessão média dura 83,2 minutos no filme e 30,9 na série. Para falar de interesse, conte sessões ou conclusões, e não minutos.
+    - text: A conclusão está certa, o interesse por filmes é três vezes maior
+      why: O tempo mistura interesse com duração. Em sessões, são 3.068 de filme e 2.532 de série, longe de três vezes mais.
+    - text: O público abandona mais as séries, por isso elas somam menos tempo
+      why: As séries são concluídas em 56,4% das sessões, e os filmes, em 55,2%. O abandono é praticamente igual.
+  chart: {title: Sessões por tipo, type: bar, by: tipo, measure: {op: sum, field: sessoes}}
+  facts:
+    - {show: '255.402', sql: "SELECT sum(minutos) FROM dados WHERE tipo = 'filme'"}
+    - {show: '78.309', sql: "SELECT sum(minutos) FROM dados WHERE tipo = 'série'"}
+    - {show: '3.068', sql: "SELECT sum(sessoes) FROM dados WHERE tipo = 'filme'"}
+    - {show: '2.532', sql: "SELECT sum(sessoes) FROM dados WHERE tipo = 'série'"}
+    - {show: '83,2', sql: "SELECT avg(minutos) FROM dados WHERE tipo = 'filme'"}
+    - {show: '30,9', sql: "SELECT avg(minutos) FROM dados WHERE tipo = 'série'"}
+    - {show: '56,4%', sql: "SELECT avg(concluidas) FROM dados WHERE tipo = 'série'"}
+    - {show: '55,2%', sql: "SELECT avg(concluidas) FROM dados WHERE tipo = 'filme'"}
+- id: streaming-analise-cancelamento-recente
+  title: O cancelamento que parece ter sumido
+  level: 3
+  subject: assinaturas
+  ask: Das assinaturas iniciadas no 4º trimestre de 2024, 33,0% já foram canceladas. Das iniciadas no 4º trimestre de 2025, só 5,1%. Os dados vão até dezembro de 2025. A retenção melhorou?
+  hint: Mostre a taxa de cancelamento por trimestre de início. Pense em quanto tempo cada grupo teve para cancelar.
+  options:
+    - text: Ainda não dá para saber, porque as assinaturas mais novas tiveram menos tempo para cancelar
+      correct: true
+      why: Quem entrou no fim de 2025 foi observado por três meses no máximo. Já quem entrou no fim de 2024 teve pelo menos um ano. Para comparar, é preciso dar o mesmo prazo a todos, como os cancelamentos nos primeiros 90 dias.
+    - text: Sim, a taxa caiu de 33,0% para 5,1%
+      why: A queda aparece no gráfico, mas os grupos não tiveram o mesmo tempo. Repare que a taxa diminui justamente nos trimestres mais próximos do fim dos dados.
+    - text: Não, porque começaram muito menos assinaturas em 2025
+      why: O número de novas assinaturas foi parecido, 103 no fim de 2024 e 98 no fim de 2025. E a quantidade de entradas não responde se as pessoas ficam.
+  chart: {title: Taxa de cancelamento por trimestre de início, type: bar, by: inicio, grain: quarter, measure: {op: ratio, field: cancelamentos, per: assinaturas}}
+  facts:
+    - {show: '33,0%', sql: "SELECT avg(cancelamentos) FROM dados WHERE inicio BETWEEN '2024-10-01' AND '2024-12-31'"}
+    - {show: '5,1%', sql: "SELECT avg(cancelamentos) FROM dados WHERE inicio BETWEEN '2025-10-01' AND '2025-12-31'"}
+    - {show: '103', sql: "SELECT count(*) FROM dados WHERE inicio BETWEEN '2024-10-01' AND '2024-12-31'"}
+    - {show: '98', sql: "SELECT count(*) FROM dados WHERE inicio BETWEEN '2025-10-01' AND '2025-12-31'"}

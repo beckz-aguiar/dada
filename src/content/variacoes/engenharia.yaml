@@ -1,0 +1,237 @@
+# Variações da trilha de Engenharia de dados. A cada sessão, os valores entre chaves são sorteados.
+engenharia-etl:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {caso: 'O número do cartão não pode chegar aberto ao destino.', r: 'ETL, transformando antes de carregar', x: 'ELT, transformando depois de carregar', m: 'Se o dado sensível não pode entrar, ele precisa ser mascarado antes da carga.'}
+        - {caso: 'As regras mudam todo mês, e é preciso recalcular o passado sem extrair de novo.', r: 'ELT, transformando depois de carregar', x: 'ETL, transformando antes de carregar', m: 'Com o bruto guardado no destino, basta transformar outra vez.'}
+        - {caso: 'O time só escreve SQL e quer usar a capacidade do próprio warehouse.', r: 'ELT, transformando depois de carregar', x: 'ETL, transformando antes de carregar', m: 'No ELT, a transformação roda no destino, geralmente em SQL.'}
+        - {caso: 'A lei exige que o nome do paciente nunca seja gravado no warehouse.', r: 'ETL, transformando antes de carregar', x: 'ELT, transformando depois de carregar', m: 'No ELT, o bruto com o nome chegaria ao destino. No ETL, ele sai antes.'}
+    q: '{c.caso} Qual abordagem atende melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', 'As duas, sem diferença neste caso']
+    why: '{c.m}'
+  - id: v2
+    type: sort
+    vars:
+      a: [Guardar o CSV exatamente como veio, Gravar o XML original com a data de carga, Manter a resposta da API sem mudanças]
+      b: [Padronizar os nomes das colunas, Tirar pedidos repetidos, Transformar texto em número]
+      d: [Unificar o formato das datas, Corrigir o tipo da coluna de preço, Eliminar linhas duplicadas de cadastro]
+      e: [Montar a tabela de margem por loja, Calcular clientes ativos por mês, Resumir a receita por canal]
+    q: Em que camada do medalhão isso acontece?
+    groups:
+      Bronze: ['{a}']
+      Prata: ['{b}', '{d}']
+      Ouro: ['{e}']
+    why: Bronze guarda como chegou, prata limpa e padroniza, ouro entrega o que o negócio consulta.
+  - id: v3
+    type: sort
+    vars:
+      a: [Folha de pagamento do mês, Relatório semanal de compras, Balanço trimestral]
+      b: [Consolidar as vendas do dia anterior, Atualizar o catálogo toda madrugada, Gerar os boletos do mês]
+      d: [Travar um cartão com compra suspeita, Avisar que a caldeira passou do limite, Detectar queda de um servidor]
+      e: [Mostrar a posição do entregador no mapa, Alertar sobre batimento cardíaco anormal, Desviar o trânsito de um acidente]
+    q: Lote ou fluxo contínuo?
+    groups:
+      Batch: ['{a}', '{b}']
+      Streaming: ['{d}', '{e}']
+    why: Pergunte quanto tempo a decisão pode esperar. Se perde o valor em segundos ou minutos, vale o fluxo contínuo.
+  - id: v4
+    type: order
+    vars:
+      c:
+        - {nome: ELT, a: Extrair os pedidos do sistema, b: Gravar os pedidos brutos no warehouse, d: Transformar com SQL dentro do warehouse, m: 'No ELT, a carga vem antes da transformação.'}
+        - {nome: ETL, a: Extrair os pedidos do sistema, b: Transformar os pedidos em um motor separado, d: Gravar no warehouse só o resultado tratado, m: 'No ETL, a transformação vem antes da carga.'}
+        - {nome: ELT, a: Buscar as leituras dos sensores, b: Guardar as leituras como vieram no destino, d: Limpar as leituras no próprio destino, m: 'No ELT, o bruto fica guardado e a limpeza vem por último.'}
+        - {nome: ETL, a: Buscar os prontuários, b: Mascarar os nomes dos pacientes, d: Carregar os prontuários mascarados, m: 'No ETL, o dado sensível é tratado antes de chegar ao destino.'}
+    q: 'Monte este fluxo {c.nome}.'
+    items: ['{c.a}', '{c.b}', '{c.d}']
+    why: '{c.m}'
+  - id: v5
+    type: choice
+    vars:
+      h: [30, 60, 120, 180]
+      p: {from: 5, to: 25, step: 5}
+    calc: {r: h + p, x: h - p}
+    q: 'Um lote começa a cada {h} minutos e leva {p} para terminar. Um pedido chega logo depois de um lote começar e fica para o próximo. Em quantos minutos, no máximo, ele aparece?'
+    correct: '{r}'
+    wrong: ['{p}', '{h}', '{x}']
+    why: 'Ele espera até {h} minutos pelo próximo lote e mais {p} de processamento: {r}. Se a decisão não pode esperar isso, o batch não serve.'
+engenharia-modelagem:
+  - id: v1
+    type: sort
+    vars:
+      a: [Pagamentos com valor e data, Ligações com duração, Consumo de energia por dia]
+      b: [Itens devolvidos com quantidade, Viagens com distância percorrida, Acessos ao site com tempo de visita]
+      d: [Cadastro de lojas, Lista de motoristas, Tabela de planos]
+      e: [Calendário, Cadastro de clientes, Categorias de produto]
+    q: Fato ou dimensão?
+    groups:
+      Fato: ['{a}', '{b}']
+      Dimensão: ['{d}', '{e}']
+    why: Fato guarda eventos com medidas. Dimensão diz quem, o quê, quando e onde.
+  - id: v2
+    type: choice
+    vars:
+      f: {from: 12, to: 40, step: 2}
+      i: {from: 2, to: 6}
+    calc: {r: f * i, x: f * (i - 1), y: f + i}
+    q: 'A fato tem uma linha por item. Um pedido com {i} itens e frete de R$ {f} repete o frete do pedido em cada linha. Quanto dá a soma do frete?'
+    correct: 'R$ {r}'
+    wrong: ['R$ {f}', 'R$ {x}', 'R$ {y}']
+    why: 'A soma conta o mesmo frete em cada item: {i} × {f} = {r}. O frete é do grão pedido e não pertence a uma fato de item.'
+  - id: v3
+    type: choice
+    vars:
+      t: [{nome: tipo 1, dois: 0, m: O tipo 1 sobrescreve a linha e perde o passado.}, {nome: tipo 2, dois: 1, m: O tipo 2 mantém a linha inicial e cria uma nova a cada mudança.}]
+      c: [{quem: Um cliente, o: de cidade}, {quem: Um produto, o: de categoria}, {quem: Um vendedor, o: de região}]
+      k: {from: 2, to: 5}
+    calc: {r: t.dois * k + 1, x: (1 - t.dois) * k + 1, y: k + 2}
+    q: '{c.quem} mudou {c.o} {k} vezes. Com SCD {t.nome}, quantas linhas ele tem na dimensão?'
+    correct: '{r}'
+    wrong: ['{x}', '{k}', '{y}']
+    why: '{t.m} Depois de {k} mudanças, o total de linhas é {r}.'
+  - id: v4
+    type: spot
+    vars:
+      c:
+        - {grao: item de pedido, a: quantidade_do_item, b: desconto_total_do_pedido, d: valor_do_item, e: custo_do_item, m: 'O desconto é do pedido inteiro e se repetiria em cada item.'}
+        - {grao: consulta médica, a: duracao_da_consulta, b: mensalidade_do_plano, d: valor_da_consulta, e: exames_pedidos_na_consulta, m: 'A mensalidade é do plano e se repetiria em cada consulta do paciente.'}
+        - {grao: aula assistida, a: minutos_assistidos, b: preco_total_do_curso, d: exercicios_feitos_na_aula, e: pausas_na_aula, m: 'O preço é do curso e se repetiria em cada aula.'}
+    q: 'A fato tem uma linha por {c.grao}. Qual coluna causará soma errada?'
+    lines: ['{c.a}', '{c.b}', '{c.d}', '{c.e}']
+    errorLine: 2
+    why: '{c.m} Ao somar, o mesmo valor entraria várias vezes.'
+  - id: v5
+    type: choice
+    vars:
+      g: [{nome: um dia de uma loja, fino: 0, m: 'O produto não entra no grão: lojas × dias.'}, {nome: 'um produto, em uma loja, em um dia', fino: 1, m: 'O grão combina os três: lojas × produtos × dias.'}]
+      l: {from: 3, to: 9}
+      p: [20, 30, 40, 50]
+      d: [7, 10, 30]
+    calc: {menor: l * d, maior: l * p * d, r: l * d * (g.fino * p + 1 - g.fino), x: l * d * ((1 - g.fino) * p + g.fino), y: p * d}
+    q: 'Toda loja vende todos os produtos todos os dias. São {l} lojas, {p} produtos e {d} dias. Se cada linha da fato representa {g.nome}, quantas linhas há?'
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: '{g.m} O resultado é {r}. Quanto mais fino o grão, mais linhas e mais detalhe.'
+engenharia-armazenamento:
+  - id: v1
+    type: choice
+    vars:
+      f: [{sql: "WHERE mes = '2026-03'", tudo: 0, m: 'O filtro usa a coluna de partição, então só o mês pedido é aberto.'}, {sql: 'WHERE id_cliente = 42', tudo: 1, m: 'O filtro não usa a coluna de partição, então nenhum mês pode ser descartado por ela.'}]
+      m: [12, 24, 36]
+      g: {from: 3, to: 9}
+    calc: {r: g * (f.tudo * m + 1 - f.tudo), x: g * ((1 - f.tudo) * m + f.tudo), y: g * 2}
+    q: 'Uma tabela tem {m} partições mensais de {g} GB. Considerando só o particionamento, quanto esta consulta lê?'
+    code: |
+      SELECT * FROM vendas
+      {f.sql};
+    correct: '{r} GB'
+    wrong: ['{x} GB', '{y} GB']
+    why: '{f.m} São {r} GB.'
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {filtro: pelo dia do acesso, r: Data do acesso, x: ID do usuário, y: Endereço da página visitada}
+        - {filtro: por estado, r: Estado, x: CPF, y: Número do pedido}
+        - {filtro: pelo mês da consulta, r: Mês da consulta, x: ID do paciente, y: Texto do diagnóstico}
+        - {filtro: pelo ano da matrícula, r: Ano da matrícula, x: E-mail do aluno, y: ID da matrícula}
+    q: 'Quase toda consulta filtra {c.filtro}. Qual é a melhor coluna de partição?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: Ela coincide com o filtro mais usado e tem poucos valores. As outras têm valores demais e criariam uma multidão de arquivos pequenos.
+  - id: v3
+    type: choice
+    vars:
+      g: [20, 40, 50, 80]
+      k: [1, 2, 5]
+      x: [100, 200, 250]
+    calc: {antes: g * 1000 / k, r: g * 1000 / x, y: g * 1000 / x / 10, z: g * k}
+    q: 'Uma tabela de {g} GB está em arquivos de {k} MB. Compactando em arquivos de {x} MB, quantos sobram? Considere 1 GB = 1.000 MB.'
+    correct: '{r}'
+    wrong: ['{antes}', '{y}', '{z}']
+    why: 'São {g} × 1.000 ÷ {x} = {r} arquivos, em vez de {antes}. O volume é o mesmo, mas há muito menos arquivos para abrir.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {caso: 'Somar 2 colunas de uma tabela com 80 colunas.', r: Parquet, x: Avro, y: CSV, m: 'Por ser colunar, o Parquet lê só as colunas usadas.'}
+        - {caso: 'Gravar eventos um a um, em binário e com o esquema junto.', r: Avro, x: Parquet, y: CSV, m: 'Avro é organizado por linha e leva o esquema, o que combina com eventos.'}
+        - {caso: 'Enviar uma lista pequena para alguém abrir em um editor de texto.', r: CSV, x: Avro, y: Parquet, m: 'CSV é texto simples. Avro e Parquet são binários.'}
+        - {caso: 'Guardar anos de vendas comprimidos, para consultas analíticas.', r: Parquet, x: CSV, y: Avro, m: 'Dados parecidos lado a lado comprimem bem, e as estatísticas ajudam a pular blocos.'}
+    q: '{c.caso} Que formato combina melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: multi
+    vars:
+      c: [{cols: loja e valor, part: mês, x: cidade}, {cols: aluno e nota, part: ano, x: turma}, {cols: sensor e leitura, part: dia, x: modelo}]
+      z: [Converter os arquivos para CSV, Dividir os arquivos em pedaços minúsculos]
+    q: 'A tabela está em Parquet e é particionada por {c.part}. O que reduz o volume lido?'
+    correct: ['Selecionar só {c.cols}', 'Filtrar por {c.part}']
+    wrong: [Usar SELECT *, 'Ordenar o resultado por {c.x}', '{z}']
+    why: 'Escolher colunas aproveita o formato colunar. Filtrar por {c.part} descarta partições inteiras. Ordenar acontece depois da leitura.'
+engenharia-orquestracao:
+  - id: v1
+    type: choice
+    vars:
+      f: [{como: um INSERT simples, soma: 1, m: 'O INSERT acrescenta tudo de novo a cada execução.'}, {como: um MERGE pela chave, soma: 0, m: 'O MERGE atualiza o que já existe, sem duplicar.'}, {como: a substituição da partição do dia, soma: 0, m: 'Substituir a partição apaga a carga anterior daquele dia.'}]
+      n: {from: 100, to: 900, step: 50}
+      t: {from: 2, to: 4}
+    calc: {r: n * (f.soma * (t - 1) + 1), x: n * ((1 - f.soma) * (t - 1) + 1), y: n * (t + 1)}
+    q: 'A tabela está vazia. A carga de um dia, com {n} linhas de chaves diferentes, usa {f.como} e roda {t} vezes. Quantas linhas ficam?'
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: '{f.m} Depois de {t} execuções, há {r} linhas.'
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {dag: 'extrair → testar → publicar', fim: Extrair terminou, r: Só testar, x: Testar e publicar, y: Só publicar, m: 'Publicar depende de testar, que ainda não rodou.'}
+        - {dag: 'extrair → limpar e extrair → contar', fim: Extrair terminou, r: Limpar e contar, x: Só limpar, y: Só contar, m: 'As duas dependem apenas de extrair e não esperam uma pela outra.'}
+        - {dag: 'vendas → juntar e clientes → juntar', fim: Vendas terminou e clientes ainda está rodando, r: Nenhuma nova, x: Juntar, y: Juntar e vendas de novo, m: 'Juntar depende das duas e precisa esperar clientes terminar.'}
+    q: 'O DAG é: {c.dag}. {c.fim}. Que tarefa o orquestrador pode iniciar agora?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      a: {from: 5, to: 15}
+      b: {from: 10, to: 30}
+      d: {from: 10, to: 30}
+      e: {from: 2, to: 9}
+    calc: {r: 'a + max(b, d) + e', soma: a + b + d + e, menor: 'a + min(b, d) + e', maior: 'max(b, d)'}
+    when: b != d
+    q: 'Extrair leva {a} min. Depois, limpar ({b} min) e contar ({d} min) rodam ao mesmo tempo. Publicar ({e} min) espera as duas. Em quantos minutos tudo termina?'
+    correct: '{r}'
+    wrong: ['{soma}', '{menor}']
+    why: 'Tarefas sem dependência entre si rodam juntas, e publicar espera a mais lenta: {a} + {maior} + {e} = {r}.'
+  - id: v4
+    type: spot
+    vars:
+      c: [{f: carregar_vendas, x: vendas}, {f: importar_leituras, x: leituras}, {f: atualizar_estoque, x: estoque}]
+      h: [date.today(), datetime.now().date()]
+    q: Qual linha faz o backfill gravar no dia errado?
+    lines:
+      - 'def {c.f}(data_ref):'
+      - '    dia = {h}'
+      - '    {c.x} = extrair(data_ref)'
+      - '    substituir_particao(dia, {c.x})'
+    errorLine: 2
+    why: 'O dia vem do relógio, e não de data_ref. Ao reprocessar março, os dados de março cairiam na partição de hoje.'
+  - id: v5
+    type: sort
+    vars:
+      a: [Sobrescrever o arquivo do dia, Recriar a tabela a partir do bruto, Substituir a partição do mês]
+      b: [MERGE pelo número do pedido, Definir o status como pago, Apagar e regravar o dia]
+      d: [Acrescentar linhas ao fim do arquivo, INSERT sem conferir a chave, Anexar o lote à tabela]
+      e: [Somar 10 ao saldo, Aumentar o preço em 5%, Incrementar o contador de visitas]
+    q: 'Rodar duas vezes, com a mesma entrada, dá o mesmo resultado?'
+    groups:
+      Idempotente: ['{a}', '{b}']
+      Não idempotente: ['{d}', '{e}']
+    why: Definir ou substituir um valor pode ser repetido. Acrescentar ou somar muda o resultado a cada execução.

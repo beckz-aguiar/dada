@@ -1,0 +1,106 @@
+- id: loja-analise-maior-loja
+  title: A loja que mais fatura
+  level: 1
+  subject: vendas
+  ask: Considerando só pedidos **concluídos**, qual loja teve a maior receita em 2024 e 2025?
+  hint: Divida a soma da receita por loja e filtre o status.
+  options:
+    - text: Loja Virtual
+      correct: true
+      why: A Loja Virtual somou R$ 108.264, à frente da Loja Pinheiros, com R$ 99.566. Barras em ordem de tamanho respondem a esse tipo de pergunta em um olhar.
+    - text: Loja Pinheiros
+      why: Ela é a maior entre as lojas físicas, com R$ 99.566, mas não na rede inteira. Confira se algum canal ficou de fora do seu gráfico.
+    - text: Loja Boa Vista
+      why: A Loja Boa Vista ficou em terceiro, com R$ 66.292. Ordene pela receita e veja quem está antes dela.
+  chart: {title: Receita de pedidos concluídos, type: bar, by: loja, measure: {op: sum, field: receita}, filters: [{field: status, values: [concluído]}]}
+  facts:
+    - {show: R$ 108.264, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Virtual'"}
+    - {show: R$ 99.566, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Pinheiros'"}
+    - {show: R$ 66.292, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Boa Vista'"}
+- id: loja-analise-epoca-forte
+  title: Quando reforçar o estoque
+  level: 1
+  subject: vendas
+  ask: A rede quer reforçar o estoque antes do período mais forte do ano. Olhando a receita mensal dos pedidos **concluídos**, que período é esse nos dois anos?
+  hint: Use linha, com a data agrupada por mês, e procure um movimento que se repete em 2024 e em 2025.
+  options:
+    - text: Novembro e dezembro
+      correct: true
+      why: Dezembro foi o maior mês dos dois anos, com R$ 32.705 em 2024 e R$ 40.578 em 2025, e novembro veio logo antes. Só dá para falar em sazonalidade porque o pico se repete.
+    - text: Maio
+      why: Maio sobe em relação aos vizinhos e chegou a R$ 30.619 em 2025, mas fica abaixo de dezembro, com R$ 40.578.
+    - text: Não há época forte, a receita só cresce mês a mês
+      why: Depois de dezembro de 2024, com R$ 32.705, janeiro de 2025 caiu para R$ 19.742. Existe crescimento entre os anos, mas também sobe e desce dentro de cada um.
+  chart: {title: Receita mensal de pedidos concluídos, type: line, by: data, grain: month, measure: {op: sum, field: receita}, filters: [{field: status, values: [concluído]}]}
+  facts:
+    - {show: R$ 32.705, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND data LIKE '2024-12%'"}
+    - {show: R$ 40.578, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND data LIKE '2025-12%'"}
+    - {show: R$ 30.619, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND data LIKE '2025-05%'"}
+    - {show: R$ 19.742, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND data LIKE '2025-01%'"}
+- id: loja-analise-conversao-da-rede
+  title: A conversão da rede inteira
+  level: 2
+  subject: conversao
+  ask: Qual é a taxa de conversão da rede, somando lojas físicas e virtual nos dois anos? A taxa é compras dividido por visitas.
+  hint: Use a razão entre a soma das compras e a soma das visitas em um indicador. Depois divida por canal e compare com a média simples das duas taxas.
+  options:
+    - text: 9,2%
+      correct: true
+      why: Somando tudo antes de dividir, cada visita pesa igual, e a rede converte 9,2%. A loja virtual recebe a maioria das visitas e puxa o resultado para perto dos seus 3,4%.
+    - text: 10,7%
+      why: Esta é a média simples entre 18,1% das lojas físicas e 3,4% da virtual. Ela trata os dois canais como se tivessem o mesmo número de visitas. Some compras e visitas antes de dividir.
+    - text: 17,4%
+      why: Esta é a média das taxas de cada loja em cada mês. Uma loja pequena em um mês vazio pesa tanto quanto a loja virtual em dezembro. Some compras e visitas antes de dividir.
+  chart: {title: Taxa de conversão por canal, type: bar, by: canal, measure: {op: ratio, field: compras, per: visitas}}
+  facts:
+    - {show: '9,2%', sql: SELECT 1.0 * sum(compras) / sum(visitas) FROM dados}
+    - {show: '3,4%', sql: "SELECT 1.0 * sum(compras) / sum(visitas) FROM dados WHERE canal = 'online'"}
+    - {show: '18,1%', sql: "SELECT 1.0 * sum(compras) / sum(visitas) FROM dados WHERE canal = 'física'"}
+    - {show: '10,7%', sql: SELECT avg(t) FROM (SELECT 1.0 * sum(compras) / sum(visitas) AS t FROM dados GROUP BY canal)}
+    - {show: '17,4%', sql: SELECT avg(1.0 * compras / visitas) FROM dados}
+- id: loja-analise-categoria-lucrativa
+  title: Faturar mais não é lucrar mais
+  level: 2
+  subject: vendas
+  ask: Com pedidos de qualquer status, qual categoria gerou o maior **lucro em reais**?
+  hint: Compare três gráficos por categoria, um com a soma da receita, outro com a soma do lucro e outro com a razão entre lucro e receita.
+  options:
+    - text: Casa
+      correct: true
+      why: Casa lucrou R$ 68.021, mesmo sem ser a primeira em receita nem em margem. O lucro em reais depende das duas coisas ao mesmo tempo.
+    - text: Café
+      why: Café é a categoria que mais fatura, com R$ 200.511, mas sobra só 31,4% disso. O lucro fica em R$ 63.039, abaixo de Casa.
+    - text: Cozinha
+      why: Cozinha tem a maior margem, 49,6%, mas sobre uma receita menor. O lucro é de R$ 66.960, pouco abaixo de Casa.
+  chart: {title: Lucro por categoria, type: bar, by: categoria, measure: {op: sum, field: lucro}}
+  facts:
+    - {show: R$ 68.021, sql: "SELECT sum(lucro) FROM dados WHERE categoria = 'Casa'"}
+    - {show: R$ 200.511, sql: "SELECT sum(receita) FROM dados WHERE categoria = 'Café'"}
+    - {show: '31,4%', sql: "SELECT sum(lucro) / sum(receita) FROM dados WHERE categoria = 'Café'"}
+    - {show: R$ 63.039, sql: "SELECT sum(lucro) FROM dados WHERE categoria = 'Café'"}
+    - {show: '49,6%', sql: "SELECT sum(lucro) / sum(receita) FROM dados WHERE categoria = 'Cozinha'"}
+    - {show: R$ 66.960, sql: "SELECT sum(lucro) FROM dados WHERE categoria = 'Cozinha'"}
+- id: loja-analise-queda-da-conversao
+  title: A queda que ninguém causou
+  level: 3
+  subject: conversao
+  ask: A taxa de conversão da rede caiu de 9,6% em 2024 para 8,9% em 2025. O que melhor explica a queda?
+  hint: Olhe a taxa de cada canal em cada ano, usando o filtro de data. Depois compare como as visitas se dividem entre os canais.
+  options:
+    - text: A loja virtual, que converte menos, passou a receber uma parte maior das visitas
+      correct: true
+      why: A taxa de cada canal quase não mudou. A loja virtual converte perto de 3% e passou de 57,5% para 62,2% das visitas. A mistura mudou, e a taxa geral caiu sem que nenhum canal piorasse de verdade.
+    - text: As lojas físicas passaram a converter pior
+      why: Nas lojas físicas, a taxa foi de 18,0% para 18,2%. Separe por canal antes de procurar um culpado.
+    - text: A rede vendeu menos em 2025
+      why: As compras subiram de 1.393 para 1.607. A taxa caiu porque as visitas cresceram mais do que as compras.
+  chart: {title: Visitas por canal em 2025, type: bar, by: canal, measure: {op: sum, field: visitas}, filters: [{field: mes, from: '2025-01-01', to: '2025-12-31'}]}
+  facts:
+    - {show: '9,6%', sql: "SELECT 1.0 * sum(compras) / sum(visitas) FROM dados WHERE mes LIKE '2024%'"}
+    - {show: '8,9%', sql: "SELECT 1.0 * sum(compras) / sum(visitas) FROM dados WHERE mes LIKE '2025%'"}
+    - {show: '57,5%', sql: "SELECT 1.0 * sum(iif(canal = 'online', visitas, 0)) / sum(visitas) FROM dados WHERE mes LIKE '2024%'"}
+    - {show: '62,2%', sql: "SELECT 1.0 * sum(iif(canal = 'online', visitas, 0)) / sum(visitas) FROM dados WHERE mes LIKE '2025%'"}
+    - {show: '18,0%', sql: "SELECT 1.0 * sum(compras) / sum(visitas) FROM dados WHERE mes LIKE '2024%' AND canal = 'física'"}
+    - {show: '18,2%', sql: "SELECT 1.0 * sum(compras) / sum(visitas) FROM dados WHERE mes LIKE '2025%' AND canal = 'física'"}
+    - {show: '1.393', sql: "SELECT sum(compras) FROM dados WHERE mes LIKE '2024%'"}
+    - {show: '1.607', sql: "SELECT sum(compras) FROM dados WHERE mes LIKE '2025%'"}

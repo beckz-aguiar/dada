@@ -1,0 +1,184 @@
+# Variações da trilha de Git e GitHub. A cada sessão, os valores entre chaves são sorteados.
+github-commits:
+  - id: v1
+    type: order
+    vars:
+      c: [{f: src/limpeza.py, m: Remove espaços dos nomes}, {f: sql/receita.sql, m: Desconta devoluções da receita}, {f: README.md, m: Explica como instalar}, {f: painel/metas.csv, m: Atualiza as metas de 2027}]
+    q: Ordene os comandos para enviar esta mudança.
+    items: ['git add {c.f}', 'git commit -m "{c.m}"', git push]
+    why: O add escolhe o que entra, o commit grava no histórico local e o push envia ao GitHub.
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {q: 'ver quais arquivos mudaram desde o último commit', r: git status, x: git push, y: git commit, z: git clone, m: 'O status lista o que mudou e o que já está no preparo.'}
+        - {q: 'ver quem gravou cada commit e quando', r: git log, x: git add, y: git push, z: git clone, m: 'O log mostra o histórico, com autoria, data e mensagem.'}
+        - {q: 'conferir, linha a linha, o que você alterou', r: git diff, x: git log, y: git push, z: git clone, m: 'O diff mostra as linhas que saíram e as que entraram.'}
+        - {q: 'trazer para a sua máquina um projeto que só existe no GitHub', r: git clone, x: git status, y: git add, z: git commit, m: 'O clone copia o repositório remoto com o histórico.'}
+        - {q: 'escolher o que entra no próximo commit', r: git add, x: git log, y: git push, z: git clone, m: 'O add coloca a mudança na área de preparo.'}
+    q: 'Você quer {c.q}. Que comando usar?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      n: {from: 5, to: 12}
+      k: {from: 1, to: 4}
+    calc: {resto: n - k, tudo: n + k}
+    when: n - k != k
+    q: 'Você editou {n} arquivos que o Git já acompanhava. Fez git add em {k} e depois git commit -m "Ajusta regra". Quantas dessas edições entraram no commit?'
+    correct: '{k}'
+    wrong: ['{n}', '{resto}', 'Nenhuma, faltou o git push']
+    why: 'Só entra o que está na área de preparo: {k}. As outras {resto} continuam na pasta de trabalho. O push só envia, não grava o commit.'
+  - id: v4
+    type: sort
+    vars:
+      a: [Consulta SQL do relatório, Função que limpa os dados, Teste automático]
+      b: [Instruções de instalação, Lista de dependências, Arquivo .gitignore]
+      d: [Chave de acesso à API, Senha do banco, Arquivo .env com credenciais]
+      e: [Planilha com CPFs, Exportação do cadastro de pacientes, Cópia da base de clientes]
+    q: Vai para o repositório?
+    groups:
+      Sim: ['{a}', '{b}']
+      Não: ['{d}', '{e}']
+    why: Código, testes e documentação sim. Segredos e dados pessoais não, porque ficam no histórico mesmo depois de apagados.
+  - id: v5
+    type: choice
+    vars:
+      c: [{o: A senha do banco, r: Trocar a senha do banco}, {o: Uma chave de API, r: Revogar a chave e criar outra}, {o: Um token de acesso, r: Revogar o token e criar outro}]
+      x: [Apagar o arquivo em um novo commit, Tirar a linha do arquivo e fazer push]
+      y: [Acrescentar o arquivo ao .gitignore, Mudar o nome do arquivo]
+    q: '{c.o} foi parar em um commit já enviado ao GitHub. O que fazer primeiro?'
+    correct: '{c.r}'
+    wrong: ['{x}', '{y}']
+    why: O valor continua no histórico, e alguém pode já ter copiado. Só deixar de valer resolve. Limpar o arquivo vem depois.
+  - id: v6
+    type: choice
+    vars:
+      r: [Ignora pedidos cancelados no total, Converte o preço para número antes da soma, Evita divisão por zero na margem]
+      x: [Faz várias mudanças no relatório, Atualiza algumas coisas do código, Trabalho em andamento de hoje]
+      y: [Agora vai funcionar de verdade, Versão final do projeto 2, Arruma o que estava errado]
+    q: Qual mensagem de commit ajuda mais daqui a seis meses?
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: Ela diz o que mudou. Dá para achar o commit pelo histórico sem abrir cada um.
+github-branches:
+  - id: v1
+    type: fill
+    vars:
+      b: [ajusta-frete, novo-painel, corrige-datas, meta-2027]
+    q: 'Crie a branch {b} e mude para ela.'
+    text: 'git {{switch}} {{-c}} {b}'
+    extra: [push, -m]
+    why: 'O switch troca de branch e o -c cria antes de trocar. Sem o -c, o Git procuraria uma branch {b} já existente.'
+  - id: v2
+    type: order
+    vars:
+      f: [metas.py, receita.sql, README.md, limpeza.py]
+    q: 'O merge parou com conflito em {f}. Ordene a solução.'
+    items: ['Abrir {f} no trecho marcado', Decidir o conteúdo final, Apagar as marcas de conflito, 'git add {f}', git commit]
+    why: O Git espera a sua decisão. O add avisa que o conflito foi resolvido, e o commit conclui o merge.
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {caso: 'Na main, a linha 10 de metas.py virou meta = 100. Na sua branch, a mesma linha virou meta = 120.', r: O Git marca um conflito e pede uma decisão, x: O Git junta sem perguntar, y: O Git fica sempre com o valor maior, m: 'As duas mudaram o mesmo trecho, e só uma pessoa sabe qual vale.'}
+        - {caso: 'A main mudou só o README.md. A sua branch mudou só limpeza.py.', r: O Git junta sem perguntar, x: O Git marca um conflito e pede uma decisão, y: O Git descarta uma das mudanças, m: 'São arquivos diferentes, então não há o que decidir.'}
+        - {caso: 'Só a sua branch mudou desde que foi criada. A main continua igual.', r: O Git junta sem perguntar, x: O Git marca um conflito e pede uma decisão, y: O Git descarta uma das mudanças, m: 'Sem mudança do outro lado, não há disputa.'}
+        - {caso: 'As duas branches reescreveram o mesmo parágrafo do README.md, cada uma de um jeito.', r: O Git marca um conflito e pede uma decisão, x: O Git junta sem perguntar, y: O Git fica sempre com o texto mais recente, m: 'O mesmo trecho mudou dos dois lados.'}
+    q: '{c.caso} O que acontece no merge?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {caso: 'Três colegas já trabalham em cima da sua branch.', r: 'Evite, porque os commits seriam recriados', x: 'Pode fazer, sem afetar ninguém', m: 'As cópias dos colegas apontam para os commits antigos e ficariam divergentes.'}
+        - {caso: 'A branch só existe na sua máquina e você quer uma história reta.', r: 'Pode fazer, sem afetar ninguém', x: 'Evite, porque os commits seriam recriados', m: 'Os commits também são recriados, mas ninguém mais usava os antigos.'}
+        - {caso: 'A branch é a principal, de onde todos partem.', r: 'Evite, porque os commits seriam recriados', x: 'Pode fazer, sem afetar ninguém', m: 'Todo mundo depende dela. O merge preserva os commits existentes.'}
+    q: '{c.caso} E o rebase dessa branch?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', 'Não muda nada, é igual ao merge']
+    why: '{c.m}'
+  - id: v5
+    type: spot
+    vars:
+      c: [{x: meta = 90, y: 'prazo = "2027-03"', z: 'calcular(meta)'}, {x: taxa = 0.05, y: desconto = 10, z: 'aplicar(taxa)'}, {x: 'loja = "Centro"', y: ano = 2027, z: 'filtrar(loja)'}]
+      m: ['<<<<<<< HEAD', '=======', '>>>>>>> nova-regra']
+    q: Qual linha o Git deixou e precisa sair antes do commit?
+    lines: ['{c.x}', '{c.y}', '{m}', '{c.z}']
+    errorLine: 3
+    why: 'É uma marca de conflito. Os sinais <<<<<<<, ======= e >>>>>>> só mostram onde cada versão começa e termina.'
+  - id: v6
+    type: choice
+    vars:
+      n: {from: 6, to: 20}
+      k: {from: 2, to: 5}
+    calc: {t: n + k}
+    q: 'A main tem {n} commits. Você cria uma branch a partir dela e faz mais {k} commits na branch. Antes do merge, quantos commits a main mostra?'
+    correct: '{n}'
+    wrong: ['{t}', '{k}']
+    why: 'Branch é um ponteiro. Os {k} commits novos movem só o ponteiro da sua branch, que mostra {t}. A main continua com {n} até o merge.'
+github-colaborar:
+  - id: v1
+    type: order
+    vars:
+      c:
+        - {a: Abrir a issue "Total ignora devoluções", b: Criar a branch corrige-total, d: Fazer o commit com a correção}
+        - {a: Abrir a issue "Falta filtro por cidade", b: Criar a branch filtro-cidade, d: Fazer o commit com o filtro}
+        - {a: Abrir a issue "Data sai no fuso errado", b: Criar a branch corrige-fuso, d: Fazer o commit com o ajuste}
+    q: Ordene o caminho desta mudança até a principal.
+    items: ['{c.a}', '{c.b}', '{c.d}', Abrir o pull request, Receber a aprovação, Fazer o merge]
+    why: A issue dá o contexto, o trabalho acontece separado e a revisão vem antes de chegar à principal.
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {q: 'baixar as novidades do remoto sem mexer nos seus arquivos', r: git fetch, x: git pull, y: git push, z: git commit, m: 'O fetch só baixa. O pull também integraria na branch atual.'}
+        - {q: 'baixar as novidades e já juntar na branch atual', r: git pull, x: git fetch, y: git push, z: git clone, m: 'O pull é o fetch seguido da integração.'}
+        - {q: 'enviar para o GitHub os commits que estão só na sua máquina', r: git push, x: git pull, y: git fetch, z: git commit, m: 'O commit grava localmente. Quem envia é o push.'}
+    q: 'Você quer {c.q}. Que comando usar?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {q: 'propor uma melhoria em um projeto no qual não pode escrever', r: Fork, x: Issue, y: Actions, z: .gitignore, m: 'O fork cria uma cópia na sua conta. De lá você abre o pull request.'}
+        - {q: 'registrar um defeito para alguém corrigir depois', r: Issue, x: Fork, y: Actions, z: README, m: 'A issue descreve o problema e guarda a conversa sobre ele.'}
+        - {q: 'rodar os testes sozinho a cada envio', r: Actions, x: Issue, y: Fork, z: README, m: 'O GitHub Actions executa o que estiver descrito em .github/workflows.'}
+        - {q: 'explicar o projeto para quem acabou de chegar', r: README, x: Issue, y: Fork, z: Actions, m: 'O README aparece na página inicial do repositório.'}
+    q: 'Você quer {c.q}. Que recurso usar?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v4
+    type: fill
+    vars:
+      e: [pull_request, push]
+      c: [{nome: testes, cmd: pytest}, {nome: verificacao, cmd: npm test}, {nome: estilo, cmd: ruff check .}]
+    q: 'Rode "{c.cmd}" no GitHub Actions a cada {e}.'
+    text: |
+      {{on}}: {e}
+      jobs:
+        {c.nome}:
+          runs-on: ubuntu-latest
+          steps:
+            - {{uses}}: actions/checkout@v4
+            - {{run}}: {c.cmd}
+    extra: [when, exec]
+    why: O on define o gatilho, uses aproveita uma ação pronta e run executa um comando no terminal.
+  - id: v5
+    type: multi
+    vars:
+      a: [Descrever por que a mudança existe, Citar a issue que motivou a mudança]
+      b: [Tratar um só assunto, Manter o pull request pequeno]
+      x: [Misturar correção e reforma geral do código, Juntar um mês de trabalho em um envio]
+      y: [Pedir a aprovação com os testes falhando, Escrever só "ajustes" na descrição]
+    q: O que facilita a revisão de um pull request?
+    correct: ['{a}', '{b}']
+    wrong: ['{x}', '{y}']
+    why: Quem revisa precisa entender o motivo e conseguir ler tudo. Mudança grande e sem explicação acaba aprovada sem leitura.

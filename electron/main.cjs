@@ -26,7 +26,7 @@ function createWindow() {
     minHeight: 620,
     show: false,
     title: 'Dada',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#180E2C' : '#FCFBF8',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141416' : '#FCFBF8',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

@@ -1,0 +1,245 @@
+# Variações da trilha de SQL. A cada sessão, os valores entre chaves são sorteados.
+sql-select:
+  - id: v1
+    type: choice
+    vars:
+      c: [{tabela: clientes, coluna: telefone}, {tabela: funcionarios, coluna: data_saida}, {tabela: pedidos, coluna: cupom}, {tabela: produtos, coluna: peso}]
+      n: {from: 40, to: 200, step: 10}
+      k: {from: 3, to: 35}
+    calc: {resto: n - k}
+    q: 'A tabela {c.tabela} tem {n} linhas, e {k} estão com {c.coluna} NULL. Quantas linhas esta consulta traz?'
+    code: 'SELECT * FROM {c.tabela} WHERE {c.coluna} IS NULL;'
+    correct: '{k}'
+    wrong: ['0', '{n}', '{resto}']
+    why: 'IS NULL testa a ausência, então traz as {k} linhas sem {c.coluna}. Quem não traz nada é = NULL.'
+  - id: v2
+    type: choice
+    vars:
+      c: [{tabela: pedidos, coluna: status, valor: cancelado}, {tabela: clientes, coluna: estado, valor: SP}, {tabela: chamados, coluna: prioridade, valor: baixa}, {tabela: produtos, coluna: categoria, valor: livros}]
+      n: {from: 50, to: 200, step: 10}
+      a: {from: 11, to: 29}
+      k: {from: 4, to: 19}
+    calc: {certa: n - a - k, semnulo: n - a, soma: a + k}
+    q: "Das {n} linhas de {c.tabela}, {a} têm {c.coluna} '{c.valor}' e {k} têm {c.coluna} NULL. Quantas linhas esta consulta traz?"
+    code: "SELECT * FROM {c.tabela} WHERE {c.coluna} <> '{c.valor}';"
+    correct: '{certa}'
+    wrong: ['{semnulo}', '{soma}', '{k}']
+    why: 'Além das {a} iguais a {c.valor}, ficam de fora as {k} com NULL, porque comparar com desconhecido não dá verdadeiro. Sobram {n} − {a} − {k} = {certa}.'
+  - id: v3
+    type: choice
+    vars:
+      c: [{grupo: cidade, plural: clientes, x: Recife, y: Belém, z: Curitiba}, {grupo: categoria, plural: produtos, x: Livros, y: Jogos, z: Casa}, {grupo: setor, plural: funcionarios, x: Vendas, y: Dados, z: Suporte}]
+      a: {from: 5, to: 40}
+      b: {from: 5, to: 40}
+      d: {from: 5, to: 40}
+      m: [10, 15, 20, 25, 30]
+    calc: {r: (a > m) + (b > m) + (d > m), e1: (r + 1) % 4, e2: (r + 2) % 4, e3: (r + 3) % 4}
+    when: a != b && b != d && a != d && a != m && b != m && d != m
+    q: 'Em {c.plural}, {c.x} tem {a} linhas, {c.y} tem {b} e {c.z} tem {d}. Quantas linhas esta consulta devolve?'
+    code: |
+      SELECT {c.grupo}, COUNT(*)
+      FROM {c.plural}
+      GROUP BY {c.grupo}
+      HAVING COUNT(*) > {m};
+    correct: '{r}'
+    wrong: ['{e1}', '{e2}', '{e3}']
+    why: 'O GROUP BY cria um grupo para cada {c.grupo}, e o HAVING mantém só os que passam de {m}. Compare {a}, {b} e {d} com {m}: o resultado tem {r}.'
+  - id: v4
+    type: fill
+    vars:
+      c: [{pedido: as cidades, tabela: clientes, coluna: cidade}, {pedido: os vendedores, tabela: vendas, coluna: vendedor}, {pedido: as categorias, tabela: produtos, coluna: categoria}, {pedido: os médicos, tabela: consultas, coluna: medico}]
+      n: {from: 5, to: 50, step: 5}
+    q: 'Mostre só {c.pedido} com mais de {n} linhas em {c.tabela}.'
+    text: |
+      SELECT {c.coluna}, COUNT(*)
+      FROM {c.tabela}
+      {{GROUP BY}} {c.coluna}
+      {{HAVING}} COUNT(*) > {n};
+    extra: [WHERE, ORDER BY]
+    why: 'A condição é sobre a contagem de cada {c.coluna}, que só existe depois de agrupar. Por isso HAVING, e não WHERE.'
+  - id: v5
+    type: spot
+    vars:
+      c: [{tabela: itens, a: preco, b: quantidade, apelido: total}, {tabela: vendas, a: valor, b: comissao, apelido: ganho}, {tabela: viagens, a: distancia, b: tarifa, apelido: custo}]
+      n: {from: 100, to: 900, step: 50}
+    q: Qual linha causa erro no SQL padrão?
+    lines:
+      - 'SELECT id, {c.a} * {c.b} AS {c.apelido}'
+      - 'FROM {c.tabela}'
+      - 'WHERE {c.apelido} > {n}'
+      - 'ORDER BY {c.apelido} DESC;'
+    errorLine: 3
+    why: 'O WHERE roda antes do SELECT, então o apelido {c.apelido} ainda não existe. Repita a conta: WHERE {c.a} * {c.b} > {n}. O ORDER BY roda depois e pode usar o apelido.'
+  - id: v6
+    type: order
+    vars:
+      c: [{tabela: vendas, coluna: loja, filtro: "status = 'paga'"}, {tabela: consultas, coluna: medico, filtro: "situacao = 'realizada'"}, {tabela: sessoes, coluna: filme, filtro: "pais = 'BR'"}]
+      n: {from: 10, to: 90, step: 10}
+    q: Monte a consulta na ordem em que ela é escrita.
+    items:
+      - 'SELECT {c.coluna}, COUNT(*)'
+      - 'FROM {c.tabela}'
+      - 'WHERE {c.filtro}'
+      - 'GROUP BY {c.coluna}'
+      - 'HAVING COUNT(*) > {n}'
+      - ORDER BY COUNT(*) DESC
+    why: A escrita começa pelo SELECT, mas a execução lógica começa pelo FROM. Na escrita, o SELECT é o primeiro; na execução, quase o último.
+sql-joins:
+  - id: v1
+    type: choice
+    vars:
+      c: [{quem: O cliente, x: endereços, y: pedidos, chave: cliente_id}, {quem: O aluno, x: matrículas, y: pagamentos, chave: aluno_id}, {quem: O paciente, x: consultas, y: exames, chave: paciente_id}]
+      id: {from: 11, to: 99}
+      a: {from: 2, to: 6}
+      b: {from: 2, to: 7}
+    calc: {r: a * b, soma: a + b}
+    q: '{c.quem} {id} tem {a} {c.x} e {b} {c.y}. Juntando as duas tabelas por {c.chave}, quantas linhas ele gera?'
+    correct: '{r}'
+    wrong: ['{soma}', '{a}', '{b}']
+    why: 'Cada linha de um lado combina com todas do outro: {a} × {b} = {r}.'
+  - id: v2
+    type: choice
+    vars:
+      v: {from: 100, to: 600, step: 50}
+      i: {from: 2, to: 6}
+    calc: {r: v * i, mais: v * (i + 1)}
+    q: 'Um pedido de R$ {v} tem {i} itens. Você junta pedidos com itens e soma pedidos.valor. Quanto esse pedido soma?'
+    code: |
+      SELECT SUM(p.valor)
+      FROM pedidos p
+      JOIN itens i ON i.pedido_id = p.id;
+    correct: 'R$ {r}'
+    wrong: ['R$ {v}', 'R$ {mais}']
+    why: 'O valor do pedido se repete em cada item: {i} × {v} = {r}. O certo seria somar antes de juntar ou somar o valor dos itens.'
+  - id: v3
+    type: choice
+    vars:
+      c: [{x: clientes, y: pedidos, um: cliente}, {x: professores, y: turmas, um: professor}, {x: produtos, y: avaliacoes, um: produto}]
+      n: {from: 10, to: 40, step: 5}
+      s: {from: 2, to: 8}
+      k: {from: 2, to: 4}
+    calc: {com: n - s, inner: (n - s) * k, r: (n - s) * k + s, tudo: n * k}
+    q: 'Há {n} {c.x}: {s} sem nenhum registro em {c.y} e os outros {com} com {k} registros cada. Quantas linhas esta consulta devolve?'
+    code: |
+      SELECT *
+      FROM {c.x} x
+      LEFT JOIN {c.y} y ON y.{c.um}_id = x.id;
+    correct: '{r}'
+    wrong: ['{inner}', '{n}', '{tudo}']
+    why: 'Os {com} com par geram {com} × {k} = {inner} linhas. O LEFT JOIN ainda mantém os {s} sem par, uma linha cada: {inner} + {s} = {r}.'
+  - id: v4
+    type: choice
+    vars:
+      a: {from: 20, to: 60, step: 5}
+      b: {from: 15, to: 55, step: 5}
+      p: {from: 6, to: 14}
+    calc: {r: a + b - p, soma: a + b}
+    when: a != b
+    q: 'O sistema antigo tem {a} clientes e o novo tem {b}. Só {p} CPFs aparecem nos dois, uma vez em cada. Quantas linhas o FULL JOIN por CPF devolve?'
+    correct: '{r}'
+    wrong: ['{soma}', '{p}', '{a}']
+    why: 'Os {p} em comum viram uma linha só. Somam-se os que existem em apenas um lado: {a} + {b} − {p} = {r}.'
+  - id: v5
+    type: fill
+    vars:
+      c: [{q: os clientes que nunca abriram chamado, x: clientes, y: chamados, chave: cliente_id}, {q: os produtos que nunca foram vendidos, x: produtos, y: vendas, chave: produto_id}, {q: os cursos sem nenhuma matrícula, x: cursos, y: matriculas, chave: curso_id}, {q: os filmes que ninguém assistiu, x: filmes, y: sessoes, chave: filme_id}]
+    q: 'Liste {c.q}.'
+    text: |
+      SELECT x.nome
+      FROM {c.x} x
+      {{LEFT}} JOIN {c.y} y ON y.{c.chave} = x.id
+      {{WHERE}} y.id {{IS NULL}};
+    extra: [INNER, '= NULL', HAVING]
+    why: 'O LEFT mantém todas as linhas de {c.x}. As que não têm par em {c.y} ficam com NULL, e o WHERE com IS NULL isola só elas.'
+  - id: v6
+    type: choice
+    vars:
+      c: [{x: clientes, y: pedidos, chave: cliente_id, coluna: status, valor: pago}, {x: lojas, y: vendas, chave: loja_id, coluna: canal, valor: online}, {x: medicos, y: consultas, chave: medico_id, coluna: situacao, valor: realizada}]
+    q: "A ideia é listar todas as linhas de {c.x}, mesmo as que não têm {c.coluna} '{c.valor}' em {c.y}. O que corrige a consulta?"
+    code: |
+      SELECT x.nome, y.id
+      FROM {c.x} x
+      LEFT JOIN {c.y} y ON y.{c.chave} = x.id
+      WHERE y.{c.coluna} = '{c.valor}';
+    correct: Mover a condição do WHERE para o ON
+    wrong: [Trocar LEFT JOIN por INNER JOIN, Trocar WHERE por HAVING, Acrescentar DISTINCT no SELECT]
+    why: 'No WHERE, as linhas sem par têm {c.coluna} NULL e são descartadas. No ON, a condição só decide quem forma par, e {c.x} continua inteira.'
+sql-agrupar:
+  - id: v1
+    type: match
+    vars:
+      c: [{tabela: clientes, coluna: cidade}, {tabela: pedidos, coluna: cupom}, {tabela: consultas, coluna: convenio}]
+      n: {from: 40, to: 150, step: 5}
+      k: {from: 4, to: 18}
+      d: {from: 5, to: 20}
+    calc: {cheios: n - k}
+    q: 'A tabela {c.tabela} tem {n} linhas. Em {k} delas, {c.coluna} é NULL, e nas outras há {d} valores diferentes. Ligue a função ao resultado.'
+    pairs:
+      - [COUNT(*), '{n}']
+      - ['COUNT({c.coluna})', '{cheios}']
+      - ['COUNT(DISTINCT {c.coluna})', '{d}']
+    why: 'COUNT(*) conta todas as linhas. COUNT com a coluna ignora os {k} nulos: {n} − {k} = {cheios}. Com DISTINCT, conta só os {d} valores diferentes.'
+  - id: v2
+    type: choice
+    vars:
+      c: [comissao, desconto, nota, gorjeta]
+      a: {from: 10, to: 90, step: 2}
+      b: {from: 10, to: 90, step: 2}
+    calc: {soma: a + b, r: (a + b) / 2, zero: (a + b) / 3}
+    when: (a + b) % 6 == 0 && a != b
+    q: 'Três linhas têm {c} igual a {a}, {b} e NULL. Quanto dá AVG({c})?'
+    correct: '{r}'
+    wrong: ['{zero}', '{soma}', 'NULL']
+    why: 'AVG ignora o NULL e divide só pelos valores que existem: ({a} + {b}) ÷ 2 = {r}. Se o vazio deve valer zero, use COALESCE antes da média.'
+  - id: v3
+    type: choice
+    vars:
+      f: [{nome: RANK, r: 4, e: 3, motivo: 'RANK pula a posição ocupada pelo empate: 1, 2, 2, 4.'}, {nome: DENSE_RANK, r: 3, e: 4, motivo: 'DENSE_RANK não pula posições depois do empate: 1, 2, 2, 3.'}]
+      a: {from: 700, to: 950, step: 10}
+      b: {from: 400, to: 650, step: 10}
+      d: {from: 100, to: 350, step: 10}
+    q: 'Quatro vendas valem {a}, {b}, {b} e {d}. Que posição a de {d} recebe?'
+    code: 'SELECT valor, {f.nome}() OVER (ORDER BY valor DESC) FROM vendas;'
+    correct: '{f.r}'
+    wrong: ['{f.e}', '2', '1']
+    why: '{f.motivo}'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {janela: 1, sql: 'SELECT vendedor, SUM(valor) OVER (PARTITION BY vendedor) FROM vendas;', motivo: A função de janela calcula o total sem juntar as linhas.}
+        - {janela: 0, sql: 'SELECT vendedor, SUM(valor) FROM vendas GROUP BY vendedor;', motivo: O GROUP BY devolve uma linha por vendedor.}
+      n: {from: 30, to: 90, step: 5}
+      g: {from: 4, to: 12}
+    calc: {r: c.janela * n + (1 - c.janela) * g, outra: c.janela * g + (1 - c.janela) * n, vezes: n * g}
+    q: 'A tabela vendas tem {n} linhas de {g} vendedores. Quantas linhas esta consulta devolve?'
+    code: '{c.sql}'
+    correct: '{r}'
+    wrong: ['{outra}', '{vezes}', '1']
+    why: '{c.motivo} Por isso são {r}.'
+  - id: v5
+    type: fill
+    vars:
+      c: [{q: os produtos de cada categoria pelo preço, nome: produto, grupo: categoria, valor: preco, tabela: produtos}, {q: os vendedores de cada região pela receita, nome: vendedor, grupo: regiao, valor: receita, tabela: resultados}, {q: os filmes de cada gênero pela audiência, nome: filme, grupo: genero, valor: audiencia, tabela: filmes}]
+    q: 'Numere {c.q}, do maior para o menor.'
+    text: |
+      SELECT {c.nome}, {c.grupo},
+             RANK() {{OVER}} (
+               {{PARTITION BY}} {c.grupo}
+               {{ORDER BY}} {c.valor} DESC
+             ) AS posicao
+      FROM {c.tabela};
+    extra: [GROUP BY, HAVING]
+    why: 'OVER abre a janela, PARTITION BY recomeça a contagem em cada {c.grupo} e ORDER BY define quem vem primeiro.'
+  - id: v6
+    type: choice
+    vars:
+      a: {from: 100, to: 500, step: 20}
+      b: {from: 100, to: 500, step: 20}
+      d: {from: 100, to: 500, step: 20}
+    calc: {r: a + b, tudo: a + b + d}
+    q: 'As vendas dos dias 1, 2 e 3 foram {a}, {b} e {d}. Que acumulado aparece na linha do dia 2?'
+    code: 'SELECT dia, SUM(valor) OVER (ORDER BY dia) AS acumulado FROM vendas;'
+    correct: '{r}'
+    wrong: ['{b}', '{tudo}', '{a}']
+    why: 'Com ORDER BY na janela, a soma vai do começo até a linha atual: {a} + {b} = {r}. Sem ele, todas as linhas mostrariam o total de {tudo}.'

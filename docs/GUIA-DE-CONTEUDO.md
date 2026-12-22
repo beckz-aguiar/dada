@@ -76,6 +76,131 @@ Todos têm `id`, `type`, `q` (pergunta) e `why` (explicação). `code` é opcion
 - {id: e7, type: sort, q: Classifique., groups: {Grupo 1: [a, b], Grupo 2: [c]}, why: Motivo.}
 ```
 
+## Variações
+
+São os exercícios de "Continuar treinando", que mudam a cada sessão. Cada trilha tem um arquivo em `src/content/variacoes/`, com o mesmo nome do arquivo da trilha, e no mínimo três variações por lição. A chave é o id da lição.
+
+Uma variação é um exercício comum, em qualquer formato, com três campos a mais:
+
+| Campo | Para quê |
+|---|---|
+| `vars` | O que é sorteado: uma faixa (`from`, `to` e `step`, se não for de 1 em 1) ou uma lista |
+| `calc` | Contas com o que foi sorteado, feitas na ordem em que aparecem |
+| `when` | Condição para aceitar o sorteio. Se não for cumprida, sorteia de novo |
+
+**Tema com conta: sorteie os números.**
+
+```yaml
+bi-indicadores:
+  - id: v1
+    type: choice
+    vars:
+      visitas: {from: 200, to: 800, step: 100}
+      taxa: [4, 5, 8]
+    calc:
+      compras: visitas * taxa / 100
+      resto: 100 - taxa
+    q: 'De {visitas} visitas saíram {compras} compras. Qual é a conversão?'
+    correct: '{taxa}%'
+    wrong: ['{resto}%', '{compras}%']
+    why: '{compras} ÷ {visitas} = {taxa}%.'
+```
+
+**Tema conceitual: sorteie a situação.** Cada item da lista leva junto a resposta, os enganos e o motivo.
+
+```yaml
+bi-graficos:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: Como a receita mudou no ano?, certa: Linhas, x: Barras, y: Pizza, m: Tempo pede linha.}
+        - {q: Qual loja vende mais?, certa: Barras, x: Linhas, y: Dispersão, m: Comparação pede barra.}
+        - {q: Preço e procura andam juntos?, certa: Dispersão, x: Barras, y: Pizza, m: Relação pede dispersão.}
+    q: '"{c.q}" Que gráfico responde melhor?'
+    correct: '{c.certa}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+```
+
+Nos textos:
+
+- `{nome}` mostra o valor, e `{c.campo}`, o campo do item sorteado. Um texto dentro de `vars` não é preenchido de novo.
+- `{nome:1}` fixa uma casa decimal. `{nome:cru}` tira o ponto de milhar, para usar em código.
+- Em lacuna, `{{palavra}}` é fixa e `{{{nome}}}` é sorteada.
+- Um dicionário de Python escrito direto no texto seria lido como sorteio. Coloque a linha inteira num campo de `vars`.
+
+As contas aceitam `+ - * / %`, comparações (valem 1 ou 0), `&&`, `||` e as funções `min`, `max`, `abs`, `round`, `sqrt`, `sum`, `mean` e `median`.
+
+O teste sorteia 200 vezes cada variação e falha se a certa coincidir com uma errada. Ele **não** sabe se a conta ou o conceito estão corretos, nem se outra resposta também serviria. Para isso, leia os exemplos já preenchidos: `npm run variacoes -- bi` grava `test-results/variacoes-bi.md`.
+
+## Bases de treino
+
+Cada base tem um dicionário em `src/content/bases/<id>.yaml` e um CSV por tabela na pasta de mesmo nome. **Não edite os CSV**: mude `scripts/bases.mjs` e rode `npm run bases`. A semente é fixa, então todo mundo recebe os mesmos dados.
+
+O dicionário tem `tables` (colunas, tipos, chaves e ligações), `issues` (problemas propositais) e `subjects` (visões já limpas, para gráficos).
+
+Cada campo de um assunto tem `kind`: `dimension` e `date` dividem o gráfico, `number` entra nas contas e `id` só serve para contagem distinta. São opcionais `unit` (`R$` ou `min`), `ordered: true`, para categorias com ordem natural, como hora, e `additive: false`, para números que não faz sentido somar, como nota.
+
+- Todo problema traz a consulta que o encontra e a quantidade de linhas. O teste executa a consulta e compara.
+- Defeito que não está na lista é erro. Ao criar uma regra nova no gerador, acrescente a verificação em `SOUND`, em `tests/bases.test.ts`.
+- Tudo é inventado: sem sobrenome, e-mail, telefone, documento ou nome de empresa.
+- O limite é de 10 mil linhas e 1 MB por base.
+
+## Desafios de SQL
+
+Ficam em `src/content/desafios-sql/<base>.yaml`, do nível mais simples ao mais avançado:
+
+```yaml
+- id: loja-pedidos-por-status      # único e definitivo, começa pelo id da base
+  title: Como os pedidos terminam
+  level: 1                         # 1, 2 ou 3
+  ask: Quantos pedidos há em cada status?
+  columns: [status, pedidos]       # as colunas da solução, nesta ordem
+  hints:                           # de uma a três, da mais leve à mais direta
+    - Uma linha por status pede `GROUP BY status`.
+  solution: |
+    SELECT status, COUNT(*) AS pedidos
+    FROM pedidos
+    GROUP BY status;
+  why: O `GROUP BY` junta as linhas de mesmo status, e o `COUNT(*)` conta quantas há em cada grupo.
+```
+
+Dois campos são opcionais:
+
+- `order: [2]` cobra a ordem das linhas pela segunda coluna. Empates são aceitos em qualquer ordem. Sem ele, a ordem não importa.
+- `decimals: 2` aceita o valor arredondado para duas casas ou sem arredondar.
+
+A correção compara resultados, então o enunciado precisa ter **uma resposta só**. Diga o que fazer com repetidos, vazios e datas trocadas, quais status contam e, se pedir "o maior de cada", confira se não há empate. O teste executa toda solução na própria correção, mas não percebe um enunciado ambíguo. Ajuda acrescentar outro caminho certo em `OTHER` e um engano comum em `WRONG`, em `tests/sql.test.ts`.
+
+## Desafios de gráficos
+
+Ficam em `src/content/desafios-graficos/<base>.yaml`, do nível mais simples ao mais avançado:
+
+```yaml
+- id: loja-analise-maior-loja   # único e definitivo, começa por <base>-analise-
+  title: A loja que mais fatura
+  level: 1   # 1, 2 ou 3
+  subject: vendas   # assunto em que a exploração começa
+  ask: Considerando só pedidos **concluídos**, qual loja teve a maior receita em 2024 e 2025?
+  hint: Divida a soma da receita por loja e filtre o status.
+  options:   # três ou quatro, só uma com `correct`
+    - text: Loja Virtual
+      correct: true
+      why: A Loja Virtual somou R$ 108.264, à frente da Loja Pinheiros, com R$ 99.566. Barras em ordem de tamanho respondem a esse tipo de pergunta em um olhar.
+    - text: Loja Pinheiros
+      why: Ela é a maior entre as lojas físicas, com R$ 99.566, mas não na rede inteira. Confira se algum canal ficou de fora do seu gráfico.
+    - text: Loja Boa Vista
+      why: A Loja Boa Vista ficou em terceiro, com R$ 66.292. Ordene pela receita e veja quem está antes dela.
+  chart: {title: Receita de pedidos concluídos, type: bar, by: loja, measure: {op: sum, field: receita}, filters: [{field: status, values: [concluído]}]}
+  facts:   # todo número citado, com a consulta que o prova
+    - {show: R$ 108.264, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Virtual'"}
+    - {show: R$ 99.566, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Pinheiros'"}
+    - {show: R$ 66.292, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Boa Vista'"}
+```
+
+Em `facts`, `dados` é o assunto do desafio. O teste executa cada consulta, compara com o texto e recusa número citado sem prova. Ele não percebe se **outra** opção também seria defensável, então diga no enunciado o período, o status e a conta que valem.
+
 ## Escrever bem
 
 - Uma ideia por passo. Comece pela situação, depois dê o nome.

@@ -21,7 +21,7 @@ export function GoalPicker() {
 const STEPS: { title: string; tabs: string[]; body: ReactNode }[] = [
   { title: 'Boas-vindas ao Dada!', tabs: [], body: <><p>Em um minuto você conhece as ferramentas. Para começar, qual é o seu objetivo? Ele só orienta as sugestões, e você pode mudar depois no Perfil.</p><GoalPicker /></> },
   { title: 'Trilhas para aprender', tabs: ['trilhas'], body: <p>Cada lição explica com um visual em que você mexe e só depois pergunta. Marque suas trilhas favoritas com a estrela e filtre as que estão em andamento.</p> },
-  { title: 'Exercícios para não esquecer', tabs: ['revisar'], body: <p>O que você praticou volta perto da hora em que seria esquecido. O número na aba diz quantos exercícios estão no ponto.</p> },
+  { title: 'Treinos para não esquecer', tabs: ['revisar'], body: <p>O que você praticou volta perto da hora em que seria esquecido. O número na aba diz quantos exercícios estão no ponto. Ali você também treina cada trilha com exercícios que mudam e pratica SQL e gráficos com dados fictícios.</p> },
   { title: 'Cartões do seu jeito', tabs: ['cartoes'], body: <p>Crie baralhos com cor, símbolo e dica, ou guarde um conceito direto da explicação de uma lição.</p> },
   { title: 'Mapas e biblioteca', tabs: ['mapas', 'biblioteca'], body: <p>Em Mapas, ligue as ideias livremente ou gere um mapa a partir de uma trilha. Na Biblioteca, encontre qualquer conceito quando a dúvida aparecer.</p> },
   { title: 'Sua evolução', tabs: ['evolucao'], body: <p>Veja o tempo de estudo, os dias ativos e os conceitos aprendidos por dia, semana ou mês, além do andamento de cada trilha.</p> },
@@ -72,7 +72,7 @@ export function Tour() {
           <div className="row">
             <button className="btn ghost" disabled={at === 0} onClick={() => setAt(at - 1)}>Voltar</button>
             {step ? <button ref={next} className="btn" autoFocus onClick={() => setAt(at + 1)}>Avançar</button>
-              : <button className="btn" autoFocus onClick={() => { endTour(); go(trail ? { page: 'trilha', id: trail.id } : { page: 'revisar' }); }}>{trail ? `Abrir ${trail.title}` : 'Ir para Exercícios'}</button>}
+              : <button className="btn" autoFocus onClick={() => { endTour(); go(trail ? { page: 'trilha', id: trail.id } : { page: 'revisar' }); }}>{trail ? `Abrir ${trail.title}` : 'Ir para Treinos'}</button>}
           </div>
         </div>
       </div>

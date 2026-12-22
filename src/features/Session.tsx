@@ -1,8 +1,9 @@
 import { Check, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { findExercise } from '../content';
+import type { Exercise, Lesson } from '../domain/content';
 import { solutionText, isCorrect, type Answer } from '../domain/exercise';
-import { ACHIEVEMENTS, currentEnergy } from '../domain/gamification';
+import { ACHIEVEMENTS, currentEnergy, PRACTICE_XP_DAY } from '../domain/gamification';
 import { accuracy, answerCurrent, isFinished, startSession } from '../domain/session';
 import { useStore } from '../store';
 import type { Finish, Outcome } from '../store/progress';
@@ -40,14 +41,15 @@ export function Result({ outcome, title, lines, onDone, children }: { outcome: O
         <div><dt>Sequência</dt><dd>{outcome.streak} {outcome.streak === 1 ? 'dia' : 'dias'}</dd></div>
       </dl>
       {earned.map((a) => <p key={a.id} className="earned"><Icon name={a.icon} /> <span><strong>Conquista: {a.title}.</strong> {a.detail}</span></p>)}
+      {outcome.capped && <p className="muted">Você chegou aos {PRACTICE_XP_DAY} XP de treino de hoje. O treino continua livre e conta como dia ativo.</p>}
       <div className="row center">{children}<button className="btn" autoFocus onClick={onDone}>Continuar</button></div>
     </main>
   );
 }
 
 /** Roda uma lista de exercícios até todos serem acertados. */
-export function Session({ keys, study, title, spendsEnergy, toFinish, onExit, renderNext }: {
-  keys: string[]; /** Origem do tempo de estudo. */ study: string; title: string; spendsEnergy: boolean; toFinish: (first: Record<string, boolean>) => Finish; onExit: () => void; renderNext?: ReactNode;
+export function Session({ keys, find = findExercise, study, title, spendsEnergy, toFinish, onExit, renderNext }: {
+  keys: string[]; find?: (key: string) => { exercise: Exercise; lesson: Lesson } | undefined; /** Origem do tempo de estudo. */ study: string; title: string; spendsEnergy: boolean; toFinish: (first: Record<string, boolean>) => Finish; onExit: () => void; renderNext?: ReactNode;
 }) {
   const store = useStore();
   const [s, setS] = useState(() => startSession(keys));
@@ -59,7 +61,7 @@ export function Session({ keys, study, title, spendsEnergy, toFinish, onExit, re
   useStudyTime(study, outcome === null);
   const button = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLElement>(null);
-  const current = s.queue[0] === undefined ? undefined : findExercise(s.queue[0]);
+  const current = s.queue[0] === undefined ? undefined : find(s.queue[0]);
 
   const act = () => {
     if (!current) return;

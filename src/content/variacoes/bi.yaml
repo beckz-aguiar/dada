@@ -1,0 +1,176 @@
+# Variações da trilha de Business Intelligence. A cada sessão, os valores entre chaves são sorteados.
+bi-indicadores:
+  - id: v1
+    type: choice
+    vars:
+      c: [{x: A loja A, y: a loja B, de: visitantes, feito: vendeu para}, {x: O site, y: o aplicativo, de: acessos, feito: converteu}, {x: A turma da manhã, y: a da noite, de: alunos, feito: aprovou}]
+      a: {from: 5, to: 9}
+      na: [10, 20]
+      b: {from: 40, to: 120, step: 10}
+      nb: [500, 1000]
+    calc: {v: a + b, n: na + nb, r: (a + b) / (na + nb) * 100, media: (a / na + b / nb) * 50, soma: (a / na + b / nb) * 100}
+    q: '{c.x} {c.feito} {a} de {na} {c.de}, e {c.y}, {b} de {nb}. Qual é a taxa total?'
+    correct: 'Cerca de {r:1}%'
+    wrong: ['Cerca de {media:1}%', 'Cerca de {soma:1}%']
+    why: 'Some as partes e divida no fim: {v} ÷ {n} = {r:1}%. A média das duas taxas ignora que um grupo é muito maior.'
+  - id: v2
+    type: choice
+    vars:
+      r: [Subir a renovação de 80% para 85% até junho, Reduzir o atraso nas entregas de 12% para 8% até março, Levar a nota de atendimento de 7 para 8 até dezembro, Baixar as devoluções de 6% para 4% no semestre]
+      x: [Total de downloads desde o lançamento, Número de curtidas na página, Total de cadastros já feitos]
+      y: [Ser a melhor empresa do setor, Vender bastante, Melhorar o atendimento]
+    q: Qual destes é um KPI bem definido?
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: 'Tem objetivo, meta e prazo. "{x}" só acumula, e "{y}" não diz quanto nem até quando.'
+  - id: v3
+    type: sort
+    vars:
+      c: [{fim: Receita do mês, a: Propostas enviadas, b: Reuniões agendadas}, {fim: Contratos cancelados no trimestre, a: Queda no uso do produto, b: Reclamações abertas}, {fim: Alunos aprovados no semestre, a: Presença nas primeiras semanas, b: Exercícios entregues no início}]
+    q: 'O resultado que importa é "{c.fim}". O que é antecedente e o que é resultado?'
+    groups:
+      Antecedente: ['{c.a}', '{c.b}']
+      Resultado: ['{c.fim}']
+    why: Os antecedentes mudam antes do resultado, enquanto ainda dá tempo de agir.
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {q: Quantos pedidos atrasaram em maio?, r: Descritiva, x: Diagnóstica, y: Preditiva, z: Prescritiva, m: 'Conta o que já aconteceu.'}
+        - {q: Por que os atrasos cresceram em maio?, r: Diagnóstica, x: Descritiva, y: Preditiva, z: Prescritiva, m: 'Procura a causa do que aconteceu.'}
+        - {q: Quantos pedidos devem atrasar em junho?, r: Preditiva, x: Descritiva, y: Diagnóstica, z: Prescritiva, m: 'Estima o que ainda vai acontecer.'}
+        - {q: Que rota usar para atrasar menos?, r: Prescritiva, x: Descritiva, y: Diagnóstica, z: Preditiva, m: 'Recomenda uma ação.'}
+        - {q: Quem tende a cancelar no próximo mês?, r: Preditiva, x: Descritiva, y: Diagnóstica, z: Prescritiva, m: 'Estima um comportamento futuro.'}
+        - {q: Qual desconto oferecer a cada cliente?, r: Prescritiva, x: Descritiva, y: Diagnóstica, z: Preditiva, m: 'Recomenda o que fazer em cada caso.'}
+    q: '"{c.q}" Que tipo de análise responde a isso?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v5
+    type: multi
+    vars:
+      a: [Número de pedidos, Custo total, Horas trabalhadas]
+      b: [Itens vendidos, Valor dos descontos em reais, Quantidade de devoluções]
+      x: [Percentual de desconto, Taxa de cancelamento, Taxa de ocupação]
+      y: [Ticket médio, Margem percentual, Nota média de satisfação]
+    q: Quais métricas podem ser somadas entre filiais?
+    correct: ['{a}', '{b}']
+    wrong: ['{x}', '{y}']
+    why: Contagens e valores absolutos somam. Taxas e médias precisam ser recalculadas a partir do numerador e do denominador.
+bi-graficos:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: Como o número de alunos mudou nos últimos 24 meses?, r: Linhas, x: Barras, y: Dispersão, z: Histograma, m: 'Evolução ao longo do tempo pede linha.'}
+        - {q: Que bairro tem mais entregas?, r: Barras, x: Linhas, y: Dispersão, z: Histograma, m: 'Comparar categorias pede barras, porque lemos bem comprimentos.'}
+        - {q: Quem estuda mais horas tira notas maiores?, r: Dispersão, x: Linhas, y: Barras, z: Histograma, m: 'Relação entre duas medidas pede dispersão.'}
+        - {q: 'Como se distribui o tempo de espera, em minutos?', r: Histograma, x: Linhas, y: Dispersão, z: Pizza, m: 'Distribuição de uma medida pede histograma.'}
+        - {q: Apartamentos maiores custam mais?, r: Dispersão, x: Linhas, y: Pizza, z: Histograma, m: 'São duas medidas por imóvel, área e preço, e a pergunta é se andam juntas.'}
+        - {q: O consumo de água caiu ao longo do ano?, r: Linhas, x: Dispersão, y: Pizza, z: Histograma, m: 'A inclinação da linha mostra a queda mês a mês.'}
+    q: '"{c.q}" Que gráfico responde melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v2
+    type: choice
+    vars:
+      e: [40, 60, 80, 90]
+      p: [2, 5, 10]
+      f: {from: 2, to: 5}
+    calc: {a: e + p, b: e + p * f, real: ((e + p * f) / (e + p) - 1) * 100, outra: f + 1}
+    q: 'Duas barras valem {a} e {b}, e o eixo começa em {e}. Quantas vezes a segunda parece maior que a primeira?'
+    correct: '{f} vezes'
+    wrong: ['{outra} vezes', 'Nenhuma, parecem quase iguais']
+    why: 'O que se vê é o comprimento acima de {e}: {b} − {e} contra {a} − {e}, ou seja, {f} vezes. A diferença real é de só {real:0}%.'
+  - id: v3
+    type: spot
+    vars:
+      a: [Título com a pergunta respondida, Unidade escrita no eixo]
+      b: [Rótulo direto ao lado de cada linha, Barras ordenadas pelo valor]
+      x: ['Aprovado em verde e reprovado em vermelho, sem texto', 'Lucro e prejuízo diferenciados só por verde e vermelho', 'Bolinha verde ou vermelha como único sinal de prazo']
+      d: [Texto escuro em fundo claro, Fonte dos dados no rodapé]
+    q: Qual escolha prejudica quem não distingue verde de vermelho?
+    lines: ['{a}', '{b}', '{x}', '{d}']
+    errorLine: 3
+    why: A cor é o único sinal. Um ícone, um texto ou uma forma diferente resolve.
+  - id: v4
+    type: match
+    vars:
+      a: ['Como as vendas mudaram mês a mês?', 'O tempo de resposta melhorou desde janeiro?']
+      b: ['Qual setor tem mais chamados?', 'Que curso tem mais matrículas?']
+      d: ['Temperatura e consumo de energia têm relação?', 'Quem gasta mais em anúncio vende mais?']
+      e: ['Como se distribuem os salários?', 'Que faixa de idade é mais comum?']
+    q: Ligue a pergunta ao gráfico.
+    pairs:
+      - ['{a}', Linhas]
+      - ['{b}', Barras]
+      - ['{d}', Dispersão]
+      - ['{e}', Histograma]
+    why: Tempo pede linha, comparação pede barra, relação pede dispersão e distribuição pede histograma.
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: Uma pizza com 11 fatias parecidas, r: Trocar por barras ordenadas, x: Deixar a pizza em 3D, y: Usar uma cor mais forte em cada fatia, m: 'Comparamos comprimentos melhor que ângulos.'}
+        - {caso: Um gráfico de barras em 3D com sombra, r: Usar barras planas, x: Aumentar a sombra, y: Girar a perspectiva, m: 'O 3D distorce o tamanho e não informa nada.'}
+        - {caso: 'Receita e número de clientes no mesmo gráfico, cada um com seu eixo', r: Separar em dois gráficos, x: Igualar as cores das duas séries, y: Cortar os dois eixos, m: 'Com duas escalas, o cruzamento das linhas depende da escala escolhida, e não dos dados.'}
+        - {caso: 'Dez linhas coloridas, das quais só uma importa', r: Destacar uma e deixar as outras neutras, x: Dar uma cor viva a cada uma, y: Aumentar a grade de fundo, m: 'Cor é destaque. Se tudo chama atenção, nada chama.'}
+    q: '{c.caso}. O que mais melhora a leitura?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+bi-painel:
+  - id: v1
+    type: choice
+    vars:
+      p: ['"Quero um painel com todos os dados de vendas."', '"Coloca tudo sobre os clientes numa tela."', '"Faz um painel bem completo do RH."']
+      r: [Que decisão você vai tomar com ele?, O que você fará diferente depois de ver o número?]
+      x: [Que cores você prefere?, Quantos gráficos cabem na tela?]
+      y: [Quais são todas as colunas disponíveis?, Pode ser igual ao do concorrente?]
+    q: 'Chegou o pedido: {p} Qual é a melhor primeira pergunta?'
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: O painel existe para apoiar uma decisão. É ela que define o que entra e o que fica de fora.
+  - id: v2
+    type: sort
+    vars:
+      c:
+        - {a: Receita do mês contra a meta, b: Receita mês a mês, d: Lista de pedidos com filtro}
+        - {a: Ocupação atual contra a meta, b: Ocupação nos últimos 12 meses, d: Tabela de leitos por setor}
+        - {a: Taxa de evasão contra a do ano anterior, b: Evasão ao longo dos semestres, d: Tabela por aluno e disciplina}
+    q: Onde colocar cada elemento do painel?
+    groups:
+      Topo: ['{c.a}']
+      Meio: ['{c.b}']
+      Final: ['{c.d}']
+    why: 'A leitura começa no canto superior esquerdo: primeiro o número principal com comparação, depois a evolução e por fim o detalhe.'
+  - id: v3
+    type: order
+    vars:
+      c:
+        - {a: Entender que a gerência decide onde repor estoque, b: Perguntar quais produtos vão faltar, d: Combinar o que conta como "em falta", e: Mostrar um desenho no papel, f: Construir o painel e ver se é usado}
+        - {a: Entender que a escola decide quem precisa de apoio, b: Perguntar quais alunos estão faltando mais, d: Combinar como a presença é calculada, e: Validar um rascunho com a coordenação, f: Construir o painel e ver se é usado}
+        - {a: Entender que o hospital decide a escala da equipe, b: Perguntar em que horários há mais espera, d: Combinar quando a espera começa a contar, e: Validar um rascunho com a equipe, f: Construir o painel e ver se é usado}
+    q: Ordene a construção deste painel.
+    items: ['{c.a}', '{c.b}', '{c.d}', '{c.e}', '{c.f}']
+    why: 'O caminho é decisão, perguntas, indicadores, rascunho e uso. Mudar no papel é mais barato do que mudar depois de pronto.'
+  - id: v4
+    type: choice
+    vars:
+      c: [{i: receita, x: Vendas, y: o Financeiro}, {i: aluno ativo, x: A secretaria, y: a coordenação}, {i: entrega no prazo, x: A logística, y: o atendimento}, {i: funcionário efetivo, x: O RH, y: a diretoria}]
+    q: '{c.x} e {c.y} mostram valores diferentes para "{c.i}", a partir da mesma base. O que resolve na raiz?'
+    correct: Uma definição única na camada semântica
+    wrong: [Mostrar a média dos dois valores, Usar o maior dos dois valores, Atualizar os painéis com mais frequência]
+    why: 'A base é a mesma, então o conflito está na definição de "{c.i}". Com uma só, todos os painéis passam a concordar.'
+  - id: v5
+    type: choice
+    vars:
+      c: [{i: As vendas, u: 'mil reais'}, {i: As matrículas, u: matrículas}, {i: Os atendimentos, u: atendimentos}]
+      m: [200, 400, 500, 800]
+      p: [70, 75, 85, 90, 110, 115, 120]
+    calc: {v: m * p / 100, dif: abs(100 - p), inv: m / (m * p / 100) * 100}
+    q: '{c.i} do mês somaram {v} {c.u}, e a meta era {m}. Que comparação o cartão deve mostrar?'
+    correct: '{p}% da meta'
+    wrong: ['{dif}% da meta', '{inv:0}% da meta']
+    why: 'Divida o realizado pela meta: {v} ÷ {m} = {p}%. Sem essa referência, ninguém sabe se {v} é bom ou ruim.'

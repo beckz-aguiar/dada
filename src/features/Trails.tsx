@@ -8,6 +8,7 @@ import { uid, useStore } from '../store';
 import { doneIn, isUnlocked, ongoing, trailDone } from '../store/progress';
 import { Meter, PageHead, Segmented } from '../ui/bits';
 import { Icon } from '../ui/Icon';
+import { PracticeButton } from './Practice';
 
 function FavoriteButton({ trail }: { trail: Trail }) {
   const on = useStore((s) => s.data.favorites.includes(trail.id));
@@ -81,7 +82,7 @@ export function TrailPage({ id }: { id: string }) {
       <div className="trail-hero">
         <span className="tile big"><Icon name={trail.icon} size={40} /></span>
         <div><h1>{trail.title}</h1><p>{trail.description}</p></div>
-        <div className="row"><FavoriteButton trail={trail} /><button className="btn ghost" onClick={makeMap}><Network size={18} aria-hidden /> Gerar mapa mental</button></div>
+        <div className="row wrap end"><FavoriteButton trail={trail} /><PracticeButton trail={trail} /><button className="btn ghost" onClick={makeMap}><Network size={18} aria-hidden /> Gerar mapa mental</button></div>
       </div>
       <ol className="pipeline">
         {trail.lessons.map((l, i) => {

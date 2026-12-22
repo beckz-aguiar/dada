@@ -1,19 +1,27 @@
 {
   "name": "dada",
   "productName": "Dada",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Dada: trilhas gamificadas para estudar dados, de engenharia a machine learning",
   "author": "Projeto Dada",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
   "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
     "@fission-ai/openspec": "^2.4.2",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^6.4.0",
     "@xyflow/react": "^13.1.0",
     "electron": "^45.8.2",
@@ -23,6 +31,7 @@
     "png-to-ico": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0",
     "ts-fsrs": "^6.0.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
@@ -40,6 +49,8 @@
     "test:e2e": "node tests/e2e.mjs",
     "spec": "openspec validate --all --strict",
     "check": "node scripts/check.mjs",
+    "variacoes": "node scripts/variacoes.mjs",
+    "bases": "node scripts/bases.mjs",
     "icon": "node scripts/icon.mjs",
     "dist": "npm run build && electron-builder --win --x64 --publish never"
   },
@@ -54,6 +65,12 @@
       "dist/**",
       "electron/**",
       "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "dist/licencas.md",
+        "to": "LICENCAS.md"
+      }
     ],
     "asar": true,
     "electronLanguages": [

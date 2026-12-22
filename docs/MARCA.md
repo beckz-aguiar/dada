@@ -23,7 +23,9 @@ Na barra, a altura do logotipo é 1,8 vez o tamanho da letra das abas, como na r
 | `#BEA5FF` | Destaques sobre fundo escuro |
 | `#E6DEFA` | Fundos suaves |
 | `#FCFBF8` | Fundo do tema claro |
-| `#180E2C` | Fundo do tema escuro |
+| `#141416` e `#1F1F23` | Fundo e painéis do tema escuro, em grafite |
+
+No tema escuro, fundo, painéis, bordas e código são grafite. O roxo fica para o que é ação, seleção ou destaque, e assim chama atenção.
 
 Verde e vermelho aparecem só para certo e errado, sempre com ícone. Nos gráficos, a segunda série é rosa (`#D6457F`), par validado para daltonismo.
 

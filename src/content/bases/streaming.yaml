@@ -1,0 +1,169 @@
+id: streaming
+title: Streaming
+order: 2
+icon: Clapperboard
+color: '#8E3E96'
+summary: Assinaturas, sessões e notas de um serviço de filmes e séries.
+context: |
+  Um serviço de vídeo começou em janeiro de 2024. Os dados vão até **dezembro de 2025** e servem para perguntas de retenção, audiência e satisfação.
+
+  Uma **sessão** é uma vez em que alguém abriu um título. Quem ainda assina tem a coluna `fim` vazia.
+tables:
+  - name: planos
+    row: Um plano de assinatura.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do plano.}
+      - {name: nome, type: text, text: 'Básico, Padrão ou Família.'}
+      - {name: preco, type: decimal, text: 'Preço por mês, em reais.'}
+      - {name: telas, type: integer, text: Aparelhos que podem assistir ao mesmo tempo.}
+  - name: assinantes
+    row: Uma assinatura.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador da assinatura.}
+      - {name: plano_id, type: integer, ref: planos.id, text: Plano contratado.}
+      - {name: inicio, type: date, text: Dia em que começou.}
+      - {name: fim, type: date, empty: true, text: Dia do cancelamento. Vazio para quem ainda assina.}
+      - {name: uf, type: text, text: Estado onde mora.}
+      - {name: nascimento, type: date, text: Data de nascimento.}
+      - {name: origem, type: text, text: '"promoção", "indicação", "busca" ou "anúncio".'}
+  - name: titulos
+    row: Um filme ou uma série.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do título.}
+      - {name: nome, type: text, text: Nome do título.}
+      - {name: tipo, type: text, text: '"filme" ou "série".'}
+      - {name: genero, type: text, empty: true, text: Gênero principal.}
+      - {name: ano, type: integer, text: Ano de lançamento.}
+      - {name: duracao_min, type: integer, text: 'Duração em minutos. Em série, a de um episódio.'}
+      - {name: original, type: integer, text: '1 se foi produzido pelo próprio serviço, 0 se foi licenciado.'}
+  - name: sessoes
+    row: Uma vez em que alguém assistiu a um título.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador da sessão.}
+      - {name: assinante_id, type: integer, ref: assinantes.id, text: Quem assistiu.}
+      - {name: titulo_id, type: integer, ref: titulos.id, text: O que foi assistido.}
+      - {name: inicio, type: datetime, text: Quando começou.}
+      - {name: minutos, type: integer, text: Minutos assistidos.}
+      - {name: dispositivo, type: text, text: 'TV, celular, computador ou tablet.'}
+      - {name: concluiu, type: integer, text: '1 se assistiu até o fim, 0 se parou antes.'}
+  - name: avaliacoes
+    row: A nota que uma pessoa deu a um título.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador da avaliação.}
+      - {name: assinante_id, type: integer, ref: assinantes.id, text: Quem avaliou.}
+      - {name: titulo_id, type: integer, ref: titulos.id, text: Título avaliado.}
+      - {name: nota, type: integer, text: 'Nota, de 1 a 5.'}
+      - {name: data, type: date, text: Dia da avaliação.}
+issues:
+  - title: Sessão registrada duas vezes
+    table: sessoes
+    rows: 38
+    text: Mesmo assinante, mesmo título e mesmo minuto de início. Infla a audiência.
+    sql: |
+      SELECT b.*
+      FROM sessoes b
+      JOIN sessoes a
+        ON a.assinante_id = b.assinante_id
+       AND a.titulo_id = b.titulo_id
+       AND a.inicio = b.inicio
+       AND a.id < b.id;
+  - title: Dispositivo escrito de jeitos diferentes
+    table: sessoes
+    column: dispositivo
+    rows: 120
+    text: '"TV", "tv" e "Smart TV" são a mesma coisa. Agrupar sem padronizar divide a TV em três.'
+    sql: |
+      SELECT id, dispositivo
+      FROM sessoes
+      WHERE dispositivo IN ('tv', 'Smart TV');
+  - title: Tempo gravado em segundos
+    table: sessoes
+    column: minutos
+    rows: 16
+    text: O valor passa da duração do título e é 60 vezes o esperado. Poucas linhas assim já puxam a média para cima.
+    sql: |
+      SELECT s.id, s.minutos, t.duracao_min
+      FROM sessoes s
+      JOIN titulos t ON t.id = s.titulo_id
+      WHERE s.minutos > t.duracao_min;
+  - title: Nota fora da escala
+    table: avaliacoes
+    column: nota
+    rows: 9
+    text: A escala vai de 1 a 5, mas há notas 0 e 10.
+    sql: |
+      SELECT id, nota
+      FROM avaliacoes
+      WHERE nota NOT BETWEEN 1 AND 5;
+  - title: Assinatura que termina antes de começar
+    table: assinantes
+    column: fim
+    rows: 8
+    text: Início e fim foram trocados. O tempo de assinatura fica negativo.
+    sql: |
+      SELECT id, inicio, fim
+      FROM assinantes
+      WHERE fim < inicio;
+  - title: Título sem gênero
+    table: titulos
+    column: genero
+    rows: 6
+    text: O gênero não foi preenchido. As sessões desses títulos somem de um filtro por gênero.
+    sql: |
+      SELECT id, nome
+      FROM titulos
+      WHERE genero IS NULL;
+subjects:
+  - id: audiencia
+    title: Audiência
+    text: Uma linha por sessão, sem as repetidas, com dispositivo padronizado e tempo em minutos.
+    sql: |
+      SELECT
+        substr(s.inicio, 1, 10) AS data,
+        t.nome AS titulo,
+        t.tipo AS tipo,
+        coalesce(t.genero, 'sem gênero') AS genero,
+        CASE WHEN s.dispositivo IN ('tv', 'Smart TV') THEN 'TV' ELSE s.dispositivo END AS dispositivo,
+        p.nome AS plano,
+        s.assinante_id AS assinante,
+        CASE WHEN s.minutos > t.duracao_min THEN s.minutos / 60 ELSE s.minutos END AS minutos,
+        s.concluiu AS concluidas,
+        1 AS sessoes
+      FROM sessoes s
+      JOIN titulos t ON t.id = s.titulo_id
+      JOIN assinantes a ON a.id = s.assinante_id
+      JOIN planos p ON p.id = a.plano_id
+      WHERE s.id IN (SELECT min(id) FROM sessoes GROUP BY assinante_id, titulo_id, inicio)
+    fields:
+      - {name: data, title: Data, kind: date}
+      - {name: titulo, title: Título, kind: dimension}
+      - {name: tipo, title: Tipo, kind: dimension}
+      - {name: genero, title: Gênero, kind: dimension}
+      - {name: dispositivo, title: Dispositivo, kind: dimension}
+      - {name: plano, title: Plano, kind: dimension}
+      - {name: assinante, title: Assinante, kind: id}
+      - {name: minutos, title: Tempo assistido, kind: number, unit: min}
+      - {name: concluidas, title: Sessões concluídas, kind: number}
+      - {name: sessoes, title: Sessões, kind: number}
+  - id: assinaturas
+    title: Assinaturas
+    text: Uma linha por assinatura, com início e fim na ordem certa. A taxa de cancelamento é a soma dos cancelamentos dividida pela soma das assinaturas.
+    sql: |
+      SELECT
+        CASE WHEN a.fim < a.inicio THEN a.fim ELSE a.inicio END AS inicio,
+        p.nome AS plano,
+        a.origem AS origem,
+        a.uf AS uf,
+        p.preco AS mensalidade,
+        CASE WHEN a.fim IS NULL THEN 0 ELSE 1 END AS cancelamentos,
+        1 AS assinaturas
+      FROM assinantes a
+      JOIN planos p ON p.id = a.plano_id
+    fields:
+      - {name: inicio, title: Início, kind: date}
+      - {name: plano, title: Plano, kind: dimension}
+      - {name: origem, title: Origem, kind: dimension}
+      - {name: uf, title: Estado, kind: dimension}
+      - {name: mensalidade, title: Mensalidade, kind: number, unit: R$}
+      - {name: cancelamentos, title: Cancelamentos, kind: number}
+      - {name: assinaturas, title: Assinaturas, kind: number}

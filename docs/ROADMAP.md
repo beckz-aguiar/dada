@@ -2,7 +2,12 @@
 
 Ordem sugerida. Cada item vira uma proposta do OpenSpec quando for começar.
 
-## 0.3: plano da semana
+## 0.4: treinos de Git e Python
+
+- **Git e GitHub** simulados: commit, branch, push, conflito e pull request em um repositório fictício, sem tocar em contas reais.
+- **Notebook Python** com pandas e gráficos, sobre as mesmas bases, sem internet. Começa por um protótipo, porque soma cerca de 30 MB ao programa.
+
+## 0.5: plano da semana
 
 Um calendário de estudo que a pessoa monta com as trilhas que quer fazer. A Evolução mostra o que passou; o plano mostra o que vem.
 
@@ -12,15 +17,17 @@ Um calendário de estudo que a pessoa monta com as trilhas que quer fazer. A Evo
 - **Hoje** mostra o que está planejado, com um botão para começar.
 - **Sem punição**: dia perdido gera uma oferta de redistribuir, nunca uma marca de atraso.
 - Regras fixas, sem IA e sem internet. A duração parte de uma estimativa e se ajusta ao tempo registrado desde a 0.2.
+- Inclui treinos entre os itens da semana, além de lições e revisões.
+- Proposta em `openspec/changes/plano-da-semana/`, a revisar antes de começar.
 - Pré-requisito: escrever no conteúdo as relações entre trilhas (o que é base de quê, o que combina com quê).
 
-## 0.4: novas trilhas
+## 0.6: novas trilhas
 
 - Primeiro **dbt**, **Airflow** e **Excel para dados**. Depois Spark, nuvem e Docker, governança e LGPD, séries temporais, MLOps, IA generativa e RAG.
 - Mais lições em SQL e Python.
 - Ligações entre conceitos de trilhas diferentes, que hoje não existem.
 
-## 0.5: mapa do conhecimento
+## 0.7: mapa do conhecimento
 
 - Visual interativo das conexões entre trilhas, com foco em conceitos, ferramentas ou cargos. Em 2D por padrão; 3D como modo de exploração, se fizer sentido.
 
@@ -32,8 +39,7 @@ Um calendário de estudo que a pessoa monta com as trilhas que quer fazer. A Evo
 
 ## Depois: aprender fazendo
 
-- **SQL de verdade** dentro da lição, com DuckDB ou SQLite no próprio app, sem internet.
-- **Python de verdade**, com Pyodide empacotado.
+- **SQL e Python dentro das lições**, aproveitando os ambientes de treino.
 - **Editor de trilhas** na interface.
 
 ## Em estudo: a parte mais NotebookLM

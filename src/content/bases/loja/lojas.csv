@@ -1,0 +1,9 @@
+id,nome,cidade,uf,regiao,canal,abertura
+1,Loja Boa Vista,Recife,PE,Nordeste,física,2016-03-10
+2,Loja Ponta Negra,Natal,RN,Nordeste,física,2018-08-01
+3,Loja Pelourinho,Salvador,BA,Nordeste,física,2017-05-20
+4,Loja Pinheiros,São Paulo,SP,Sudeste,física,2015-02-02
+5,Loja Cambuí,Campinas,SP,Sudeste,física,2019-11-11
+6,Loja Batel,Curitiba,PR,Sul,física,2020-09-15
+7,Loja Marco,Belém,PA,Norte,física,2023-06-05
+8,Loja Virtual,,,,online,2021-01-04

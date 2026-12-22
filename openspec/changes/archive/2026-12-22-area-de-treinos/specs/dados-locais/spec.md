@@ -1,0 +1,24 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Atualização do formato dos dados
+O sistema SHALL converter dados válidos de uma versão anterior do Dada sem perder progresso, cartões, mapas ou ajustes, e SHALL guardar antes uma cópia do arquivo original.
+
+#### Scenario: Atualizar da 0.1
+- **WHEN** a pessoa abre a nova versão com dados da 0.1
+- **THEN** encontra XP, sequência, lições, revisões, cartões, mapas e ajustes como estavam
+- **AND** a pasta de dados contém uma cópia do arquivo da 0.1
+
+#### Scenario: Atualizar da 0.2
+- **WHEN** a pessoa abre a nova versão com dados da 0.2
+- **THEN** encontra também tempo de estudo, favoritas e objetivo como estavam
+- **AND** a pasta de dados contém uma cópia do arquivo da 0.2
+
+#### Scenario: Cópia não pode ser criada
+- **WHEN** não é possível gravar a cópia do arquivo original
+- **THEN** o sistema avisa e não substitui o arquivo original
+
+#### Scenario: Restaurar uma cópia antiga
+- **WHEN** a pessoa restaura uma cópia exportada na versão 0.1 ou 0.2
+- **THEN** ela é aceita e convertida

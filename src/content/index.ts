@@ -1,4 +1,7 @@
-import type { Exercise, Goal, Lesson, Step, Trail } from '../domain/content';
+import type { Base } from '../domain/bases';
+import type { ChartChallenge } from '../domain/chart';
+import type { SqlChallenge } from '../domain/sql';
+import type { Exercise, Goal, Lesson, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
 // O formato é garantido por tests/content.test.ts antes de empacotar.
 const modules = import.meta.glob<Trail>('./trilhas/*.yaml', { eager: true, import: 'default' });
@@ -14,6 +17,34 @@ export const lessons: { trail: Trail; lesson: Lesson; index: number }[] = trails
 const lessonById = new Map(lessons.map((l) => [l.lesson.id, l]));
 export const findLesson = (id: string) => lessonById.get(id);
 export const findTrail = (id: string) => trails.find((t) => t.id === id);
+
+const variationFiles = import.meta.glob<TrailVariations>('./variacoes/*.yaml', { eager: true, import: 'default' });
+const variationsByLesson = new Map<string, Variation[]>(Object.values(variationFiles).flatMap((f) => Object.entries(f)));
+export const variationsOf = (lessonId: string) => variationsByLesson.get(lessonId) ?? [];
+
+const baseFiles = import.meta.glob<Base>('./bases/*.yaml', { eager: true, import: 'default' });
+export const bases: Base[] = Object.values(baseFiles).sort((a, b) => a.order - b.order);
+export const findBase = (id: string) => bases.find((b) => b.id === id);
+
+// Os dados só são lidos quando alguém abre a base.
+const tableFiles = import.meta.glob<string>('./bases/*/*.csv', { query: '?raw', import: 'default' });
+export const loadCsv = (baseId: string, table: string): Promise<string> => tableFiles[`./bases/${baseId}/${table}.csv`]!();
+
+const sqlFiles = import.meta.glob<SqlChallenge[]>('./desafios-sql/*.yaml', { eager: true, import: 'default' });
+/** Desafios de SQL da base, do nível mais simples ao mais avançado. */
+export const sqlChallenges = (baseId: string): SqlChallenge[] => sqlFiles[`./desafios-sql/${baseId}.yaml`] ?? [];
+const chartFiles = import.meta.glob<ChartChallenge[]>('./desafios-graficos/*.yaml', { eager: true, import: 'default' });
+export const chartChallenges = (baseId: string): ChartChallenge[] => chartFiles[`./desafios-graficos/${baseId}.yaml`] ?? [];
+
+export const findSqlChallenge = (id: string) => findIn(sqlChallenges, id);
+export const findChartChallenge = (id: string) => findIn(chartChallenges, id);
+function findIn<T extends { id: string }>(list: (baseId: string) => T[], id: string): { base: Base; challenge: T; next?: T } | undefined {
+  for (const base of bases) {
+    const all = list(base.id);
+    const i = all.findIndex((c) => c.id === id);
+    if (i >= 0) return { base, challenge: all[i]!, next: all[i + 1] };
+  }
+}
 
 export interface KeyedExercise {
   key: string;

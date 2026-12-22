@@ -1,0 +1,185 @@
+- id: loja-cafe-a-venda
+  title: O que há de café à venda
+  level: 1
+  ask: Quais produtos da categoria **Café** ainda estão à venda? Mostre do mais caro para o mais barato.
+  columns: [nome, preco]
+  order: [2]
+  hints:
+    - A tabela `produtos` tem tudo de que você precisa. A coluna `ativo` vale 1 para o que está à venda.
+    - Combine duas condições no `WHERE` com `AND` e termine com `ORDER BY preco DESC`.
+  solution: |
+    SELECT nome, preco
+    FROM produtos
+    WHERE categoria = 'Café'
+      AND ativo = 1
+    ORDER BY preco DESC;
+  why: O `WHERE` só deixa passar a linha que atende às duas condições. O `ORDER BY` age por último, sobre o que sobrou.
+- id: loja-pedidos-sem-cliente
+  title: Compras sem identificação
+  level: 1
+  ask: Quantos pedidos foram feitos sem identificar o cliente?
+  columns: [pedidos]
+  hints:
+    - Ausência de valor é `NULL`, e `NULL` não se compara com `=`.
+    - Conte as linhas com `COUNT(*)` e filtre com `cliente_id IS NULL`.
+  solution: |
+    SELECT COUNT(*) AS pedidos
+    FROM pedidos
+    WHERE cliente_id IS NULL;
+  why: "`cliente_id = NULL` nunca é verdadeiro, então devolveria zero. Só `IS NULL` encontra a ausência."
+- id: loja-pedidos-por-status
+  title: Como os pedidos terminam
+  level: 1
+  ask: Quantos pedidos há em cada status?
+  columns: [status, pedidos]
+  hints:
+    - Uma linha por status pede `GROUP BY status`.
+  solution: |
+    SELECT status, COUNT(*) AS pedidos
+    FROM pedidos
+    GROUP BY status;
+  why: O `GROUP BY` junta as linhas de mesmo status, e o `COUNT(*)` conta quantas há em cada grupo.
+- id: loja-preco-por-categoria
+  title: Categoria cara, categoria barata
+  level: 1
+  ask: Para cada categoria do catálogo, quantos produtos existem e qual é o preço médio, com duas casas decimais? Inclua os que saíram de venda.
+  columns: [categoria, produtos, preco_medio]
+  decimals: 2
+  hints:
+    - Agrupe `produtos` por `categoria`. A mesma consulta pode ter `COUNT` e `AVG`.
+    - "`ROUND(AVG(preco), 2)` arredonda para duas casas."
+  solution: |
+    SELECT categoria,
+           COUNT(*) AS produtos,
+           ROUND(AVG(preco), 2) AS preco_medio
+    FROM produtos
+    GROUP BY categoria;
+  why: As agregações do `SELECT` são calculadas para o mesmo grupo. Mostrar a contagem ao lado da média ajuda a ver se ela se apoia em poucos produtos.
+- id: loja-receita-por-loja
+  title: Receita de cada loja
+  level: 2
+  ask: |
+    Qual foi a receita de cada loja com pedidos **concluídos**? Mostre da maior para a menor, com duas casas decimais.
+
+    A receita de um item é quantidade × preço unitário × (1 − desconto). Deixe de fora os itens com desconto maior que 1, que foram digitados errado.
+  columns: [loja, receita]
+  order: [2]
+  decimals: 2
+  hints:
+    - A receita está em `itens`, o status em `pedidos` e o nome em `lojas`. São duas junções.
+    - Ligue `itens.pedido_id` a `pedidos.id` e `pedidos.loja_id` a `lojas.id`. Depois filtre e agrupe pelo nome da loja.
+  solution: |
+    SELECT l.nome AS loja,
+           ROUND(SUM(i.quantidade * i.preco_unitario * (1 - i.desconto)), 2) AS receita
+    FROM itens i
+    JOIN pedidos p ON p.id = i.pedido_id
+    JOIN lojas l ON l.id = p.loja_id
+    WHERE p.status = 'concluído'
+      AND i.desconto <= 1
+    GROUP BY l.nome
+    ORDER BY receita DESC;
+  why: A conta é feita item a item e só depois somada. Um desconto de 10 no lugar de 0.1 daria receita negativa, por isso o filtro.
+- id: loja-clientes-sem-pedido
+  title: Cadastro sem compra
+  level: 2
+  ask: Quantos clientes cadastrados em **2025** nunca fizeram um pedido, por origem do cadastro? Só mostre origens com ao menos um cliente nessa situação.
+  columns: [origem, clientes]
+  hints:
+    - Você procura clientes que não têm par em `pedidos`. Um `INNER JOIN` esconderia justamente eles.
+    - Use `LEFT JOIN pedidos` e fique com as linhas em que `pedidos.id IS NULL`, ou use `NOT EXISTS`.
+  solution: |
+    SELECT c.origem, COUNT(*) AS clientes
+    FROM clientes c
+    LEFT JOIN pedidos p ON p.cliente_id = c.id
+    WHERE c.cadastro BETWEEN '2025-01-01' AND '2025-12-31'
+      AND p.id IS NULL
+    GROUP BY c.origem;
+  why: |
+    O `LEFT JOIN` mantém o cliente mesmo sem pedido e preenche o lado direito com `NULL`.
+
+    Cuidado com `NOT IN (SELECT cliente_id FROM pedidos)`: como há pedidos sem cliente, a lista contém `NULL`, e a consulta não devolve nada.
+- id: loja-conversao-por-canal
+  title: Quem converte melhor
+  level: 2
+  ask: Qual é a taxa de conversão de cada canal, em porcentagem e com duas casas decimais? A taxa é o total de compras dividido pelo total de visitas.
+  columns: [canal, conversao]
+  decimals: 2
+  hints:
+    - Some as compras e as visitas do canal inteiro antes de dividir. A média das taxas mensais dá outro número.
+    - No SQLite, dividir inteiro por inteiro descarta as casas decimais. Multiplique por `100.0` antes de dividir.
+  solution: |
+    SELECT l.canal,
+           ROUND(100.0 * SUM(v.compras) / SUM(v.visitas), 2) AS conversao
+    FROM visitas v
+    JOIN lojas l ON l.id = v.loja_id
+    GROUP BY l.canal;
+  why: Dividir os totais dá a cada mês o peso das visitas que teve. A média das taxas trataria um mês vazio e um mês cheio como iguais.
+- id: loja-pedidos-por-mes
+  title: O calendário com datas misturadas
+  level: 3
+  ask: |
+    Quantos pedidos foram feitos em cada mês de **2025**, com qualquer status? Mostre o mês como `2025-01`, em ordem.
+
+    Atenção: algumas datas estão no formato dia/mês/ano e também precisam entrar na conta.
+  columns: [mes, pedidos]
+  order: [1]
+  hints:
+    - As datas com barra são encontradas com `data LIKE '%/%'`. Trate cada formato em um ramo de `CASE`.
+    - Em `15/03/2025`, o ano é `substr(data, 7, 4)` e o mês é `substr(data, 4, 2)`. Junte textos com `||`.
+    - Faça a padronização em uma CTE e, depois, filtre e agrupe sobre ela.
+  solution: |
+    WITH padronizados AS (
+      SELECT CASE WHEN data LIKE '%/%'
+                  THEN substr(data, 7, 4) || '-' || substr(data, 4, 2)
+                  ELSE substr(data, 1, 7) END AS mes
+      FROM pedidos
+    )
+    SELECT mes, COUNT(*) AS pedidos
+    FROM padronizados
+    WHERE mes LIKE '2025-%'
+    GROUP BY mes
+    ORDER BY mes;
+  why: Padronizar antes de filtrar evita perder linhas em silêncio. Com a CTE, a regra fica em um lugar só, e o resto da consulta não precisa saber dos dois formatos.
+- id: loja-campeao-da-categoria
+  title: O campeão de cada categoria
+  level: 3
+  ask: Qual produto vendeu mais **unidades** em cada categoria, somando pedidos de qualquer status? Ignore itens de produtos que não estão no cadastro.
+  columns: [categoria, produto, unidades]
+  hints:
+    - Primeiro some as unidades por produto. Depois escolha o maior de cada categoria.
+    - "`ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY unidades DESC)` numera os produtos dentro da categoria."
+    - Função de janela não pode ir no `WHERE`. Numere em uma CTE e filtre a posição 1 fora dela.
+  solution: |
+    WITH vendas AS (
+      SELECT pr.categoria, pr.nome AS produto, SUM(i.quantidade) AS unidades
+      FROM itens i
+      JOIN produtos pr ON pr.id = i.produto_id
+      GROUP BY pr.id
+    ), posicoes AS (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY unidades DESC) AS posicao
+      FROM vendas
+    )
+    SELECT categoria, produto, unidades
+    FROM posicoes
+    WHERE posicao = 1;
+  why: O `PARTITION BY` recomeça a numeração em cada categoria. É o caminho geral para "os N maiores de cada grupo"; bastaria trocar o filtro para `posicao <= 3`.
+- id: loja-variacao-mensal
+  title: Subiu ou caiu
+  level: 3
+  ask: Usando a tabela `visitas`, mostre o total de **compras** da rede em cada mês e a diferença em relação ao mês anterior. No primeiro mês, a diferença fica vazia. Mostre em ordem de mês, com o valor da coluna `mes` como está na tabela.
+  columns: [mes, compras, diferenca]
+  order: [1]
+  hints:
+    - Some as compras de todas as lojas por mês antes de comparar.
+    - "`LAG(compras) OVER (ORDER BY mes)` traz o valor da linha anterior. Na primeira linha, devolve `NULL`."
+  solution: |
+    WITH meses AS (
+      SELECT mes, SUM(compras) AS compras
+      FROM visitas
+      GROUP BY mes
+    )
+    SELECT mes, compras,
+           compras - LAG(compras) OVER (ORDER BY mes) AS diferenca
+    FROM meses
+    ORDER BY mes;
+  why: O `LAG` olha para a linha anterior sem precisar juntar a tabela com ela mesma. Qualquer conta com `NULL` dá `NULL`, por isso o primeiro mês fica vazio.

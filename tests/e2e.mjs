@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 const SHOTS = 'test-results';
 mkdirSync(SHOTS, { recursive: true });
 const trails = readdirSync('src/content/trilhas').map((f) => parse(readFileSync(`src/content/trilhas/${f}`, 'utf8')));
+const bases = ['loja', 'streaming', 'hospital'].map((id) => parse(readFileSync(`src/content/bases/${id}.yaml`, 'utf8')));
 const allLessons = trails.flatMap((t) => t.lessons.map((l) => ({ ...l, trail: t })));
 const byQuestion = new Map(allLessons.flatMap((l) => l.exercises.map((e) => [e.q, e])));
 
@@ -108,7 +109,7 @@ async function narrow() {
   assert.equal(await page.locator('.tour').count(), 0);
   await app.close();
   const data = saved(dir);
-  assert.equal(data.version, 2);
+  assert.equal(data.version, 3);
   assert.equal(data.streak.count, 365);
   assert.deepEqual(data.memory, memory);
   assert.equal(JSON.parse(readFileSync(join(dir, 'dada.v1.json'), 'utf8')).version, 1);
@@ -184,7 +185,7 @@ async function journey() {
   await exact(page, 'Pular').click();
   await shot('07-hoje-depois');
 
-  await nav(page, 'Exercícios');
+  await nav(page, 'Treinos');
   await exact(page, 'Treino livre').click();
   for (let i = 0; i < sql.lessons[0].exercises.length; i++) { await answer(page, true); await exact(page, 'Continuar').click(); }
   await page.getByText('Sem nenhum erro!').waitFor();
@@ -266,7 +267,7 @@ async function tools() {
   await nav(page, 'Perfil');
   await exact(page, 'Claro').click();
   await nav(page, 'Usar tema escuro');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(24, 14, 44)');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(20, 20, 22)');
   await exact(page, 'Escuro').and(page.locator('[aria-pressed=true]')).waitFor();
   await shot('12-perfil-escuro');
   await nav(page, 'Hoje');
@@ -277,6 +278,97 @@ async function tools() {
   assert(data.maps[0].ideas.some((i) => i.label === 'Early stopping' && i.note), 'ideia restaurada e salva');
   assert.equal(data.maps[0].links.length, data.maps[0].ideas.length - 1);
   assert(data.cards.some((c) => c.front === 'Early stopping'));
+  assert.deepEqual(errors, []);
+}
+
+/** Responde a uma variação sem conhecê-la: erra se preciso, lê a resposta mostrada e acerta quando ela volta. */
+async function answerVariation(page, known) {
+  const box = page.locator('.exercise');
+  const id = await box.evaluate((e) => [e.querySelector('h1').textContent, ...[...e.querySelectorAll('pre, .spot code')].map((x) => x.textContent), ...[...e.querySelectorAll('.bank .chip, .option span, .sort-row > span')].map((x) => x.textContent).sort()].join('|'));
+  const right = known.get(id);
+  const has = (q) => box.locator(q).count();
+  const pickText = (scope, text) => scope.locator('.option').filter({ has: page.locator(`span:text-is(${JSON.stringify(text)})`) }).first().click();
+  if (await has('.spot')) await box.locator('.spot button').nth(right ? Number(right.match(/^Linha (\d+)/)[1]) - 1 : 0).click();
+  else if (await has('.match')) {
+    const pairs = right?.split('; ').map((p) => p.split(' = '));
+    const [l, r] = [box.locator('.match > div').first(), box.locator('.match > div').last()];
+    for (let i = 0; i < await l.locator('.option').count(); i++) {
+      if (pairs) { await pickText(l, pairs[i][0]); await pickText(r, pairs[i][1]); } else { await l.locator('.option').nth(i).click(); await r.locator('.option').nth(i).click(); }
+    }
+  } else if (await has('.sequence')) {
+    const items = right?.split(' → ') ?? await box.locator('.bank .chip').allTextContents();
+    for (const t of items) await exact(box.locator('.bank'), t).click();
+  } else if (await has('.fill-text')) {
+    const words = right?.split(', ') ?? (await box.locator('.bank .chip').allTextContents()).slice(0, await has('.slot'));
+    for (const w of words) await exact(box.locator('.bank'), w).and(page.locator(':not(:disabled)')).first().click();
+  } else if (await has('.sort')) {
+    const groups = right?.split('; ').map((g) => [g.slice(0, g.indexOf(': ')), g.slice(g.indexOf(': ') + 2)]);
+    for (const row of await box.locator('.sort-row').all()) {
+      const item = await row.locator(':scope > span').textContent();
+      const group = groups?.find(([, items]) => items.includes(item))[0];
+      await (group ? exact(row, group) : row.locator('.chip').first()).click();
+    }
+  } else if (right && await has('[role=checkbox]')) {
+    for (const t of right.split('; ')) await pickText(box, t);
+  } else if (right) await pickText(box, right);
+  else await box.locator('.option').first().click();
+  await exact(page, 'Verificar').click();
+  await page.locator('footer.ok, footer.bad').waitFor();
+  const ok = await has('.right') > 0 && await page.locator('footer.ok').count() > 0;
+  if (right) assert(ok, `a resposta mostrada deve ser aceita: ${id}`);
+  if (!ok) known.set(id, (await page.locator('.feedback p').first().textContent()).replace(/^Resposta: /, ''));
+  await overflow(page, 'variação');
+  await exact(page, 'Continuar').click();
+  return id;
+}
+
+/** Continuar treinando: quando aparece, o que sorteia, e o que não altera. */
+async function practice() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const [sql, git] = ['sql', 'github'].map((id) => trails.find((t) => t.id === id));
+  const at = daysAgo(3).toISOString();
+  const memory = { 'sql-select/e1': { stability: 9, dueAt: '2099-01-01T00:00:00.000Z' } };
+  const lessons = Object.fromEntries(sql.lessons.slice(0, 2).map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed('light'), xp: 40, memory, lessons, energy: { value: 0, updatedAt: Date.now() } }));
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Treinos');
+  await page.screenshot({ path: `${SHOTS}/24-treinos.png` });
+  assert((await page.locator('main h2').first().textContent()).includes('Tudo em dia'), 'revisão no topo');
+  await nav(page, 'Minhas trilhas');
+  await page.locator('.trail-card').filter({ hasText: git.title }).click();
+  assert.equal(await exact(page, 'Continuar treinando').count(), 0, 'sem lição concluída, sem treino');
+  await nav(page, 'Treinos');
+  await page.locator('.list-main').filter({ hasText: 'SQL' }).click();
+
+  const known = new Map();
+  const round = async () => {
+    const seen = new Set();
+    while (await page.locator('.exercise').count()) {
+      const lesson = await page.locator('.exercise .eyebrow').textContent();
+      assert(lesson !== sql.lessons[2].title, 'só lições concluídas');
+      if (seen.size === 0) await page.screenshot({ path: `${SHOTS}/25-variacao-${known.size ? 2 : 1}.png` });
+      seen.add(await answerVariation(page, known));
+    }
+    assert.equal(seen.size, 10);
+    return seen;
+  };
+  const one = await round();
+  await page.getByText('+10').waitFor();
+  await page.screenshot({ path: `${SHOTS}/26-treino-fim.png` });
+  await page.getByRole('button', { name: 'Treinar de novo' }).click();
+  await page.locator('.exercise').waitFor();
+  const two = await round();
+  assert([...two].filter((x) => one.has(x)).length < 5, 'a segunda sessão muda');
+  await exact(page, 'Continuar').click();
+  await exact(page, 'Continuar treinando').waitFor();
+  await page.screenshot({ path: `${SHOTS}/27-trilha-treino.png` });
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, 60);
+  assert.deepEqual([data.memory, data.lessons, data.energy.value], [memory, lessons, 0], 'agenda, lições e energia intactas');
+  assert(data.study[key(new Date())].sql > 0, 'tempo vai para a trilha');
   assert.deepEqual(errors, []);
 }
 
@@ -388,7 +480,7 @@ async function evolution() {
   await filter('Concluídas (1)');
   assert.deepEqual(await page.locator('.trail-card b').allTextContents(), [sql.title]);
   await page.waitForTimeout(500);
-  for (const tab of ['Perfil', 'Cartões', 'Mapas', 'Biblioteca', 'Exercícios', 'Hoje', 'Evolução']) { await nav(page, tab); await page.waitForTimeout(250); }
+  for (const tab of ['Perfil', 'Cartões', 'Mapas', 'Biblioteca', 'Treinos', 'Hoje', 'Evolução']) { await nav(page, tab); await page.waitForTimeout(250); }
   await page.waitForTimeout(400);
   // A explicação aberta acima durou menos de meio segundo e arredonda para zero.
   assert.deepEqual(saved(dir).study, study, 'telas que não são de estudo não somam tempo');
@@ -409,6 +501,7 @@ async function evolution() {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.waitForTimeout(4000);
   await app.close();
+  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [3, 2], 'dados da 0.2 convertidos, com cópia');
   const total = saved(dir).study[today].sql - first;
   assert(total >= 2 && total <= 4, `fechar a janela sem foco: ${total} s`);
   ({ app, page } = await open(dir, errors));
@@ -419,12 +512,517 @@ async function evolution() {
   assert.deepEqual(errors, []);
 }
 
+/** Com a trilha inteira concluída, o treino continua disponível, sorteia de todas as lições e aceita a resposta que mostra. */
+async function finishedTrails(part, theme) {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const at = daysAgo(3).toISOString();
+  const lessons = Object.fromEntries(part.flatMap((t) => t.lessons).map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed(theme), lessons }));
+  const { app, page } = await open(dir, errors);
+  for (const trail of part) {
+    await nav(page, 'Minhas trilhas');
+    await page.locator('.trail-card').filter({ has: page.getByText(trail.title, { exact: true }) }).click();
+    await exact(page, 'Continuar treinando').click();
+    const [drawn, known] = [new Set(), new Map()];
+    let answered = 0;
+    while (await page.locator('.exercise').count()) {
+      const label = await page.locator('.exercise .eyebrow').textContent();
+      if (trail.lessons.some((l) => l.title === label)) drawn.add(label);
+      assert(++answered <= 20, `${trail.id}: cada variação volta no máximo uma vez`);
+      await answerVariation(page, known);
+    }
+    assert.equal(drawn.size, trail.lessons.length, `${trail.id}: todas as lições concluídas entram`);
+    await exact(page, 'Continuar').click();
+  }
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
+/** Bases de treino: dicionário, exemplos e lista de problemas só depois da confirmação. */
+async function practiceBases() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Treinos');
+  assert.equal(await page.locator('.bases:not(.lab-list) .list-main').count(), bases.length);
+  await page.screenshot({ path: `${SHOTS}/28-treinos-bases.png`, fullPage: true });
+  for (const [i, b] of bases.entries()) {
+    if (i === 1) await nav(page, 'Usar tema escuro');
+    if (i === 2) { await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); }); await page.waitForTimeout(300); }
+    await nav(page, 'Treinos');
+    await page.locator('.bases:not(.lab-list) .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.getByText('Dados fictícios.', { exact: false }).waitFor();
+    for (const t of b.tables) {
+      await exact(page.getByRole('group', { name: 'Tabela' }), t.name).click();
+      const view = page.getByRole('region', { name: `Tabela ${t.name}` });
+      await view.locator('.sample').waitFor();
+      assert.deepEqual(await view.locator('table').first().locator('tbody th').allTextContents(), t.columns.map((c) => c.name));
+      assert.equal(await view.locator('.sample tbody tr').count(), Math.min(6, readFileSync(new URL(`../src/content/bases/${b.id}/${t.name}.csv`, import.meta.url), 'utf8').trim().split('\n').length - 1));
+      await overflow(page, `base ${b.id}, tabela ${t.name}`);
+    }
+    await page.screenshot({ path: `${SHOTS}/29-base-${b.id}.png` });
+    assert.equal(await page.locator('.issues').count(), 0, 'problemas escondidos');
+    await exact(page, 'Ver a lista de problemas').click();
+    assert.equal(await page.locator('.issues').count(), 0, 'pede confirmação antes');
+    await exact(page.getByRole('dialog'), 'Cancelar').click();
+    assert.equal(await page.locator('.issues').count(), 0, 'cancelar não mostra');
+    await exact(page, 'Ver a lista de problemas').click();
+    await exact(page.getByRole('dialog'), 'Mostrar').click();
+    assert.equal(await page.locator('.issues > li').count(), b.issues.length);
+    await overflow(page, `problemas de ${b.id}`);
+    await page.locator('.issues').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/30-problemas-${b.id}.png` });
+    await page.getByRole('button', { name: 'Treinos', exact: true }).last().click();
+  }
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
+/** Ambiente de SQL: consultas livres, interrupção, restauração, consultas guardadas e desafios. */
+async function sqlLab() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  let { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const editor = () => page.getByRole('textbox', { name: 'Consulta SQL' });
+  const write = async (text) => { await editor().click(); await page.keyboard.press('Control+A'); await page.keyboard.insertText(text); await page.keyboard.press('Escape'); };
+  const status = () => page.locator('.output [role=status]');
+  const run = async (text, expected) => { await write(text); await page.keyboard.press('Control+Enter'); await status().getByText(expected).waitFor(); };
+  const tab = (name) => exact(page.getByRole('group', { name: 'Apoio' }), name).click();
+  const enter = async (base) => { await nav(page, 'Treinos'); await page.locator('.sql-list .list-main').filter({ has: page.getByText(base, { exact: true }) }).click(); };
+
+  await enter('Loja');
+  assert.equal(await page.locator('.list .list-main').count(), 10);
+  await shot('31-sql-desafios');
+  await exact(page, 'Consulta livre').click();
+  // Teclado: digitação comum, sugestão, Ctrl+Enter e saída pelo Tab
+  await editor().click();
+  await page.keyboard.type('SELECT nome, canal FROM loj', { delay: 15 });
+  await page.locator('.cm-tooltip-autocomplete').getByText('lojas').first().waitFor();
+  await shot('32-sql-sugestao');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+Enter');
+  await status().getByText(/^8 linhas/).waitFor();
+  assert.match(await editor().textContent(), /FROM lojas$/, 'a sugestão completa, e Ctrl+Enter não quebra linha');
+  assert(await editor().evaluate((e) => e === document.activeElement), 'o foco continua no editor');
+  await page.keyboard.press('Tab');
+  assert(await exact(page, 'Executar').evaluate((e) => e === document.activeElement), 'Tab sai do editor');
+  await run('SELECT * FROM itens', /^Primeiras 500 de 4\.964 linhas/);
+  assert.equal(await page.locator('.result-table tbody tr').count(), 500);
+  await overflow(page, 'resultado de SQL');
+  await shot('33-sql-resultado');
+
+  // Erros em português, com a mensagem original
+  await run('SELECT nme FROM clientes', /Você quis dizer/);
+  await page.getByText('no such column: nme').waitFor();
+  await shot('34-sql-erro');
+  await run("SELECT DATE_TRUNC('month', data) FROM pedidos", /strftime/);
+
+  // Alterar, restaurar e interromper
+  await run('UPDATE lojas SET uf = NULL; SELECT count(uf) AS n FROM lojas', /8 linhas alteradas na cópia de treino/);
+  await run('DROP TABLE visitas', /Comando executado/);
+  await run('SELECT count(*) FROM visitas', /Não há tabela/);
+  await exact(page, 'Restaurar base').click();
+  await page.getByText('Base restaurada.').waitFor();
+  await run('SELECT count(*) AS n FROM visitas', /^1 linha/);
+  const endless = 'WITH RECURSIVE n AS (SELECT 1 AS x UNION ALL SELECT x + 1 FROM n) SELECT count(*) FROM n';
+  await run('DELETE FROM lojas', /8 linhas alteradas/);
+  await write(endless);
+  await page.keyboard.press('Control+Enter');
+  await exact(page, 'Cancelar').waitFor();
+  await page.waitForTimeout(500);
+  await exact(page, 'Cancelar').click();
+  await status().getByText(/Consulta cancelada.*voltou ao estado original/).waitFor();
+  assert.equal(await editor().textContent(), endless, 'o texto continua no editor');
+  await run('SELECT * FROM lojas', /^8 linhas/);
+  await write(endless);
+  const start = Date.now();
+  await page.keyboard.press('Control+Enter');
+  await exact(page, 'Cancelar').waitFor();
+  await tab('Últimas');
+  await page.locator('.queries li').first().waitFor();
+  assert(Date.now() - start < 3000, 'o programa continua respondendo durante a consulta');
+  await status().getByText(/passou de 10 segundos/).waitFor({ timeout: 15_000 });
+  assert(Date.now() - start >= 9900);
+  await run('SELECT * FROM lojas', /^8 linhas/);
+
+  // Últimas e salvas; Ctrl+Z traz de volta o texto trocado
+  await page.locator('.queries li').filter({ hasText: 'DROP TABLE visitas' }).getByRole('button').click();
+  assert.equal(await editor().textContent(), 'DROP TABLE visitas');
+  await page.keyboard.press('Control+Z');
+  assert.equal(await editor().textContent(), 'SELECT * FROM lojas');
+  await exact(page, 'Salvar consulta').click();
+  await page.getByLabel('Nome').fill('Minhas lojas');
+  await exact(page.getByRole('dialog'), 'Salvar').click();
+  await page.locator('.queries').getByText('Minhas lojas').waitFor();
+  await tab('Tabelas');
+  await page.locator('.side-tables summary').first().click();
+  await write('SELECT ');
+  await exact(page, 'Escrever cidade').click();
+  assert.equal(await editor().textContent(), 'SELECT cidade');
+  await shot('35-sql-tabelas');
+  await page.waitForTimeout(500);
+  await app.close();
+  let data = saved(dir);
+  assert.deepEqual([data.xp, data.activity, data.streak.lastDay], [0, {}, null], 'consulta livre não dá XP nem dia ativo');
+  assert(data.study[key(new Date())]['treino-sql'] >= 10, 'tempo separado da trilha');
+  assert.equal(data.study[key(new Date())].sql, undefined);
+
+  // Depois de reabrir, a consulta salva está na mesma base
+  ({ app, page } = await open(dir, errors));
+  await nav(page, 'Evolução');
+  await page.locator('.sources').getByText('Treino de SQL').waitFor();
+  await enter('Hospital');
+  await exact(page, 'Consulta livre').click();
+  await tab('Salvas');
+  assert.equal(await page.locator('.queries').count(), 0, 'cada base tem as suas');
+  await exact(page.getByRole('group', { name: 'Base' }), 'Loja').click();
+  await tab('Salvas');
+  await page.locator('.queries').getByText('Minhas lojas').click();
+  await page.keyboard.press('Control+Enter');
+  await status().getByText(/^8 linhas/).waitFor();
+
+  // Desafio: diferença apontada, dica, outro caminho e repetição
+  const challenge = async (title) => { await exact(page, 'Desafios').click(); await page.locator('.list-main').filter({ hasText: title }).click(); };
+  const check = async (text) => { await write(text); await exact(page, 'Conferir').click(); await page.locator('.verdict').waitFor(); return page.locator('.verdict').textContent(); };
+  await challenge('Cadastro sem compra');
+  assert.match(await check('SELECT origem FROM clientes'), /1 coluna, e o pedido são 2/);
+  assert.match(await check("SELECT origem, count(*) FROM clientes WHERE cadastro LIKE '2025%' GROUP BY 1"), /valores divergentes em/);
+  assert.equal(await page.locator('.solution').count(), 0, 'a correção não mostra a solução');
+  await page.getByRole('button', { name: 'Ver dica 1 de 2' }).click();
+  await page.locator('.hints li').first().waitFor();
+  await shot('36-sql-diferenca');
+  assert.match(await check("SELECT origem, count(*) FROM clientes c WHERE cadastro LIKE '2025%' AND NOT EXISTS (SELECT 1 FROM pedidos WHERE cliente_id = c.id) GROUP BY 1 ORDER BY 2"), /Certo! \+15 XP/);
+  await page.waitForTimeout(150);
+  assert(await page.locator('.verdict').evaluate((e) => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }), 'a correção aparece sem rolar');
+  await shot('37-sql-certo');
+  await page.locator('.verdict').waitFor({ state: 'visible' });
+  await exact(page, 'Conferir').click();
+  await page.getByText('Você já tinha resolvido este desafio.').waitFor();
+  // Solução vista antes: avisa, não dá XP e fica como praticado
+  await page.getByRole('button', { name: 'Desafios de Loja' }).click();
+  await page.locator('.list-main').filter({ hasText: 'O campeão de cada categoria' }).click();
+  await exact(page, 'Ver solução').click();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  assert.equal(await page.locator('.solution').count(), 0);
+  await exact(page, 'Ver solução').click();
+  await exact(page.getByRole('dialog'), 'Mostrar').click();
+  const solution = await page.locator('.solution pre').textContent();
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await nav(page, 'Usar tema escuro');
+  assert.match(await check(solution), /não dá XP/);
+  await page.waitForTimeout(300);
+  await overflow(page, 'desafio na janela mínima');
+  await shot('38-sql-solucao-escuro');
+  await exact(page, 'Próximo desafio').click();
+  await page.getByRole('heading', { name: 'Subiu ou caiu' }).waitFor();
+  await page.getByRole('button', { name: 'Desafios de Loja' }).click();
+  await page.locator('.list-main').filter({ hasText: 'O campeão de cada categoria' }).getByText('Praticado').waitFor();
+  await page.locator('.list-main').filter({ hasText: 'Cadastro sem compra' }).getByText('Resolvido').waitFor();
+  await overflow(page, 'lista de desafios na janela mínima');
+  await exact(page, 'Consulta livre').click();
+  await run('SELECT * FROM clientes', /^Primeiras 500/);
+  await overflow(page, 'consulta livre na janela mínima');
+  const tabs = await page.getByRole('group', { name: 'Apoio' }).getByRole('button').evaluateAll((l) => new Set(l.map((e) => e.getBoundingClientRect().top)).size);
+  assert.equal(tabs, 1, 'abas de apoio em uma linha');
+  await shot('39-sql-livre-minima');
+  await nav(page, 'Treinos');
+  await page.locator('.sql-list').getByText('2 de 10 desafios').waitFor();
+  await page.screenshot({ path: `${SHOTS}/40-treinos-sql.png` });
+  await page.waitForTimeout(500);
+  await app.close();
+  data = saved(dir);
+  assert.equal(data.xp, 15);
+  assert.equal(data.streak.count, 1);
+  assert.deepEqual(errors, []);
+}
+
+/** Toda solução é aceita dentro do app, pela tela. */
+async function sqlSolutions() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('dark')));
+  const { app, page } = await open(dir, errors);
+  let total = 0;
+  for (const b of bases) {
+    const list = parse(readFileSync(`src/content/desafios-sql/${b.id}.yaml`, 'utf8'));
+    await nav(page, 'Treinos');
+    await page.locator('.sql-list .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.locator('.list-main').first().click();
+    for (const c of list) {
+      await page.getByRole('heading', { name: c.title, exact: true }).waitFor();
+      await page.getByRole('textbox', { name: 'Consulta SQL' }).click();
+      await page.keyboard.insertText(c.solution);
+      await exact(page, 'Conferir').click();
+      await page.locator('.verdict.ok').waitFor();
+      await overflow(page, c.id);
+      total += [10, 15, 20][c.level - 1];
+      await page.locator('.verdict .btn').click();
+    }
+  }
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, total);
+  assert.equal(Object.keys(data.solved).length, 30);
+  assert.deepEqual(errors, []);
+}
+
+/** Ambiente de gráficos: tipos, teclado, orientação, painéis e um desafio. */
+async function chartLab() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  let { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const card = () => page.locator('.chart-card').first();
+  const ready = async () => { await page.waitForTimeout(80); await page.waitForFunction(() => { const l = [...document.querySelectorAll('[data-ready]')]; return l.length > 0 && l.every((e) => e.dataset.ready === 'true'); }); };
+  const pick = async (label, value) => { await page.getByLabel(label, { exact: true }).selectOption({ label: value }); };
+  const enter = async (base) => { await nav(page, 'Treinos'); await page.locator('.chart-list .list-main').filter({ has: page.getByText(base, { exact: true }) }).click(); };
+  const table = () => page.locator('.chart-card tbody tr').evaluateAll((l) => l.map((r) => [...r.children].map((c) => c.textContent)));
+  const saveIn = async (board) => {
+    await exact(page, 'Adicionar ao painel').click();
+    if (board) await page.getByRole('dialog').getByLabel('Nome').fill(board);
+    await exact(page.getByRole('dialog'), 'Adicionar').click();
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+
+  await enter('Loja');
+  assert.equal(await page.locator('.challenges .list-main').count(), 5);
+  await exact(page, 'Explorar').click();
+  await ready();
+  assert(await page.locator('.hbars li').count() > 3, 'começa com um gráfico pronto');
+  await shot('41-graficos-barras');
+
+  // Só teclado: receita por mês em linha, com um valor de filtro
+  const focused = () => page.evaluate(() => { const e = document.activeElement; return e.labels?.[0]?.textContent ?? e.getAttribute('aria-label') ?? e.textContent; });
+  const tabTo = async (name) => { for (let i = 0; i < 40; i++) { if (await focused() === name) return; await page.keyboard.press('Tab'); } throw new Error(`o Tab não chega em ${name}`); };
+  await exact(page, 'Explorar').focus();
+  await tabTo('Tipo de gráfico');
+  await page.keyboard.type('Linha');
+  await tabTo('Dividir por');
+  await page.keyboard.type('Data');
+  await tabTo('Período');
+  assert.equal(await page.getByLabel('Período', { exact: true }).inputValue(), 'month');
+  await tabTo('Campo');
+  await page.keyboard.type('Receita');
+  await tabTo('Adicionar filtro');
+  await page.keyboard.type('Status');
+  const done = page.getByRole('checkbox', { name: 'concluído' });
+  await done.waitFor();
+  await done.evaluate((e) => { e.dataset.goal = 'sim'; });
+  for (let i = 0; i < 60 && !(await page.evaluate(() => document.activeElement.dataset.goal)); i++) await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
+  await ready();
+  assert(await done.isChecked());
+  assert.equal(await card().getByRole('heading').first().textContent(), 'Receita, por mês');
+  const plot = page.locator('.plot-box');
+  for (let i = 0; i < 40 && !(await plot.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
+  assert.match(await plot.locator('.sr').textContent(), /^jan\/24: R\$/);
+  // Outra janela por cima: o foco sai da janela, e o mouse sai do gráfico
+  for (const event of ['focusout', 'pointerout']) {
+    await plot.locator(event === 'focusout' ? 'xpath=.' : '.plot').evaluate((e, type) => e.dispatchEvent(type === 'focusout' ? new FocusEvent(type, { bubbles: true }) : new PointerEvent(type, { bubbles: true, relatedTarget: document.body })), event);
+    await page.waitForTimeout(50);
+    assert.match(await plot.locator('.sr').textContent(), /^jan\/24: R\$/, `${event} não perde o ponto lido pelo teclado`);
+  }
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.tooltip').waitFor();
+  await shot('42-graficos-linha');
+  await tabTo('Ver valores em tabela');
+  await page.keyboard.press('Enter');
+  const months = await table();
+  assert.equal(months.length, 24);
+  assert.deepEqual([months[0][0], months[11], months[23]], ['jan/24', ['dez/24', 'R$ 32.705'], ['dez/25', 'R$ 40.578']]);
+  await exact(page, 'Ver gráfico').click();
+
+  // Trocar o tipo mantém as escolhas
+  await pick('Tipo de gráfico', 'Tabela');
+  await ready();
+  assert.deepEqual(await table(), months);
+  assert(await done.isChecked());
+  await pick('Tipo de gráfico', 'Barras');
+  await ready();
+  await page.locator('.plot .fill').nth(23).waitFor();
+  assert.equal(await page.locator('.plot .fill').count(), 24);
+  await page.locator('.plot').hover({ position: { x: 300, y: 150 } });
+  await page.locator('.tooltip').waitFor();
+  await shot('43-graficos-colunas');
+  await saveIn('Resultado da rede');
+
+  // Orientação, mais categorias do que cabem e razão
+  await pick('Dividir por', 'Produto');
+  await ready();
+  assert.equal(await page.locator('.hbars li').count(), 13);
+  await page.locator('.advice').getByText(/somadas em "Outros"/).waitFor();
+  await exact(page, 'Ver valores em tabela').click();
+  assert((await table()).length > 13, 'a tabela mostra todas');
+  await pick('Tipo de gráfico', 'Linha');
+  await page.locator('.advice').getByText(/Barras comparam melhor/).waitFor();
+  await page.locator('.plot .line').waitFor(); // o gráfico escolhido continua
+  await shot('44-graficos-orientacao');
+  await exact(page, 'Visitas e compras').click();
+  await pick('Tipo de gráfico', 'Barras');
+  await pick('Cálculo', 'Razão entre somas');
+  await page.getByText('Escolha por qual campo dividir da medida.').or(page.getByText('Escolha o campo da medida.')).waitFor();
+  await pick('Soma de', 'Compras');
+  await pick('Dividida pela soma de', 'Visitas');
+  await ready();
+  await page.getByText(/^Total geral: \d+,\d%$/).waitFor();
+  await saveIn();
+  await pick('Tipo de gráfico', 'Dispersão');
+  await page.getByText('A dispersão compara duas medidas.').waitFor();
+  assert.equal(await page.locator('.plot').count(), 0, 'sem gráfico vazio');
+  assert(await exact(page, 'Adicionar ao painel').isDisabled());
+  const vertical = page.getByRole('group', { name: 'Medida vertical' });
+  await vertical.getByLabel('Cálculo').selectOption({ label: 'Soma' });
+  await vertical.getByLabel('Campo').selectOption({ label: 'Visitas' });
+  await ready();
+  await page.locator('.plot circle').nth(4).waitFor();
+  await shot('45-graficos-dispersao');
+  await saveIn();
+  await pick('Tipo de gráfico', 'Indicador');
+  await ready();
+  assert.match(await page.locator('.figure b').textContent(), /^\d+,\d%$/);
+  await shot('46-graficos-indicador');
+
+  // Filtro sem linhas
+  await pick('Tipo de gráfico', 'Barras');
+  await pick('Adicionar filtro', 'Mês');
+  await page.getByLabel('De', { exact: true }).fill('2030-01-01');
+  await page.getByText('Nenhuma linha atende aos filtros.').waitFor();
+  await exact(page, 'Remover filtro Mês').click();
+  await ready();
+
+  // Painel: filtro comum, ordem, edição, limite e permanência
+  await saveIn(); await saveIn(); await saveIn();
+  assert.equal(saved(dir).boards?.length ?? 1, 1);
+  await exact(page, 'Painéis').click();
+  await page.locator('.list-main').filter({ hasText: 'Resultado da rede' }).click();
+  await ready();
+  assert.equal(await page.locator('.board > li').count(), 6);
+  assert(await exact(page, 'Montar gráfico').isDisabled(), 'no máximo seis');
+  await pick('Adicionar filtro', 'Região');
+  const region = page.locator('.checks label').first();
+  const name = (await region.textContent()).trim();
+  const before = await page.locator('.chart-foot small').allTextContents();
+  await region.click();
+  await ready();
+  const after = await page.locator('.chart-foot small').allTextContents();
+  assert(before.length === after.length && before.every((t, i) => t !== after[i]), `todos os gráficos mudam com ${name}`);
+  await overflow(page, 'painel');
+  await shot('47-painel');
+  await page.getByRole('button', { name: /^Editar / }).nth(1).click();
+  await page.getByLabel('Título', { exact: true }).fill('Conversão por loja');
+  await exact(page, 'Salvar no painel').click();
+  await exact(page, 'Mover Conversão por loja para antes').click();
+  assert.equal(await page.locator('.board h2').first().textContent(), 'Conversão por loja');
+  await page.getByRole('button', { name: /^Remover / }).last().click();
+  assert.equal(await page.locator('.board > li').count(), 5);
+  await exact(page, 'Desfazer').click();
+  assert.equal(await page.locator('.board > li').count(), 6);
+  await page.getByLabel('Título do painel').fill('Rede em 2025');
+  await page.waitForTimeout(500);
+  await app.close();
+  let data = saved(dir);
+  assert.deepEqual([data.xp, data.activity, data.streak.lastDay], [0, {}, null], 'explorar não dá XP nem dia ativo');
+  assert(data.study[key(new Date())]['treino-graficos'] >= 1);
+  assert.equal(data.study[key(new Date())].bi, undefined);
+
+  ({ app, page } = await open(dir, errors));
+  await nav(page, 'Evolução');
+  await page.locator('.sources').getByText('Treino de gráficos').waitFor();
+  await enter('Loja');
+  await exact(page, 'Painéis').click();
+  await page.locator('.list-main').filter({ hasText: 'Rede em 2025' }).click();
+  await ready();
+  assert.equal(await page.locator('.board h2').first().textContent(), 'Conversão por loja');
+  assert(await page.getByRole('checkbox', { name, exact: true }).isChecked(), 'o filtro continua');
+  await page.locator('.board > li').nth(1).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await shot('52-painel-graficos');
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await nav(page, 'Usar tema escuro');
+  await page.waitForTimeout(400);
+  await ready();
+  await overflow(page, 'painel na janela mínima');
+  await shot('48-painel-escuro-minima');
+  await exact(page, 'Excluir painel').click();
+  await exact(page.getByRole('dialog'), 'Excluir').click();
+  await exact(page, 'Novo painel').waitFor();
+  assert.equal(await page.locator('.challenges li').count(), 0);
+
+  // Desafio: erro explicado, nova tentativa e gráfico que sustenta a conclusão
+  await exact(page, 'Desafios').click();
+  const [, , c] = parse(readFileSync('src/content/desafios-graficos/loja.yaml', 'utf8'));
+  await page.locator('.list-main').filter({ hasText: c.title }).click();
+  await ready();
+  await overflow(page, 'desafio de gráficos na janela mínima');
+  await exact(page, 'Ver dica').click();
+  await shot('49-desafio-grafico-escuro');
+  const choose = async (o) => { await page.locator('.pick').filter({ hasText: o.text }).click(); await exact(page, 'Conferir').click(); };
+  await choose(c.options.find((o) => !o.correct));
+  await page.locator('.verdict.bad').waitFor();
+  assert.equal(await page.locator('.evidence').count(), 0, 'o erro não entrega a resposta');
+  await choose(c.options.find((o) => o.correct));
+  await page.locator('.verdict.ok').getByText(`+${[10, 15, 20][c.level - 1]} XP`).waitFor();
+  await ready();
+  await overflow(page, 'conclusão na janela mínima');
+  await page.locator('.verdict').scrollIntoViewIfNeeded();
+  await shot('50-desafio-grafico-certo');
+  await page.waitForTimeout(500);
+  await app.close();
+  data = saved(dir);
+  assert.equal(data.xp, [10, 15, 20][c.level - 1]);
+  assert.equal(data.streak.count, 1);
+  assert.deepEqual(data.boards, []);
+  assert.deepEqual(errors, []);
+}
+
+/** Todo desafio de análise se resolve pela tela e mostra o gráfico que o sustenta. */
+async function chartSolutions() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('dark')));
+  const { app, page } = await open(dir, errors);
+  let total = 0;
+  for (const b of bases) {
+    const list = parse(readFileSync(`src/content/desafios-graficos/${b.id}.yaml`, 'utf8'));
+    await nav(page, 'Treinos');
+    await page.locator('.chart-list .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.locator('.list-main').first().click();
+    for (const c of list) {
+      await page.getByRole('heading', { name: c.title, exact: true }).waitFor();
+      await page.locator('.pick').filter({ has: page.getByText(c.options.find((o) => o.correct).text, { exact: true }) }).or(page.locator('.pick').filter({ hasText: c.options.find((o) => o.correct).text })).first().click();
+      await exact(page, 'Conferir').click();
+      await page.locator('.verdict.ok').waitFor();
+      await page.locator('.evidence').locator('.chart, .figure').waitFor();
+      await overflow(page, c.id);
+      await page.locator('.evidence').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${SHOTS}/51-${c.id}.png` });
+      total += [10, 15, 20][c.level - 1];
+      await page.locator('.verdict .btn').click();
+    }
+  }
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, total);
+  assert.equal(Object.keys(data.solved).length, 15);
+  assert.deepEqual(errors, []);
+}
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions,
+  ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
 const only = process.argv.slice(2);
