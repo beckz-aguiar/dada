@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Ainda não publicado
+
+- O visual de branches, na trilha Git e GitHub, ganhou passo a passo, cenários prontos e etiquetas que mostram para qual commit cada branch aponta. O que não está disponível agora explica por quê.
+
 ## 0.5.0 (2026-12-22)
 
 - **Praticar Git e GitHub**: um projeto simulado para gravar commits, criar branches, enviar, resolver conflitos e abrir pull requests, pelo terminal ou por botões. São 12 missões e um treino livre. Nada sai do Dada nem usa contas reais.
