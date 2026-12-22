@@ -1,0 +1,171 @@
+id: loja
+title: Loja
+order: 1
+icon: Store
+color: '#8453DE'
+summary: Vendas de uma rede de casa e café, com sete lojas físicas e uma virtual.
+context: |
+  Uma rede vende utilidades para casa, café e papelaria. Os dados cobrem **2024 e 2025** e servem para perguntas de receita, margem, clientes e conversão.
+
+  Cada pedido tem um ou mais itens. A receita sai dos **itens**: quantidade × preço × (1 − desconto). O frete fica no pedido.
+tables:
+  - name: lojas
+    row: Uma loja da rede.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador da loja.}
+      - {name: nome, type: text, text: Nome da loja.}
+      - {name: cidade, type: text, empty: true, text: Cidade. A loja virtual não tem.}
+      - {name: uf, type: text, empty: true, text: Sigla do estado. A loja virtual não tem.}
+      - {name: regiao, type: text, empty: true, text: Região do país. A loja virtual não tem.}
+      - {name: canal, type: text, text: '"física" ou "online".'}
+      - {name: abertura, type: date, text: Dia em que a loja abriu.}
+  - name: produtos
+    row: Um produto do catálogo.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do produto.}
+      - {name: nome, type: text, text: Nome do produto com a linha.}
+      - {name: categoria, type: text, text: 'Cozinha, Casa, Café, Papelaria ou Bem-estar.'}
+      - {name: preco, type: decimal, text: 'Preço atual de venda, em reais.'}
+      - {name: custo, type: decimal, text: 'Custo de compra de uma unidade, em reais.'}
+      - {name: ativo, type: integer, text: '1 se ainda está à venda, 0 se saiu do catálogo.'}
+  - name: clientes
+    row: Um cadastro de cliente.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do cadastro.}
+      - {name: nome, type: text, text: Primeiro nome e inicial do sobrenome.}
+      - {name: cidade, type: text, text: Cidade onde mora.}
+      - {name: uf, type: text, text: Estado onde mora.}
+      - {name: nascimento, type: date, text: Data de nascimento.}
+      - {name: cadastro, type: date, text: Dia do cadastro.}
+      - {name: origem, type: text, text: Como conheceu a rede.}
+  - name: pedidos
+    row: Um pedido, com um ou mais itens.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do pedido.}
+      - {name: cliente_id, type: integer, ref: clientes.id, empty: true, text: Quem comprou. Pode faltar em loja física.}
+      - {name: loja_id, type: integer, ref: lojas.id, text: Onde foi comprado.}
+      - {name: data, type: date, text: Dia do pedido.}
+      - {name: status, type: text, text: '"concluído", "cancelado" ou "devolvido".'}
+      - {name: frete, type: decimal, text: 'Frete do pedido inteiro, em reais. Zero em loja física.'}
+      - {name: cupom, type: text, empty: true, text: Código do cupom usado.}
+  - name: itens
+    row: Um produto dentro de um pedido.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do item.}
+      - {name: pedido_id, type: integer, ref: pedidos.id, text: Pedido a que pertence.}
+      - {name: produto_id, type: integer, ref: produtos.id, text: Produto vendido.}
+      - {name: quantidade, type: integer, text: Unidades vendidas.}
+      - {name: preco_unitario, type: decimal, text: 'Preço de uma unidade no dia da venda, em reais.'}
+      - {name: desconto, type: decimal, text: 'Parte descontada, de 0 a 1. 0.1 quer dizer 10%.'}
+  - name: visitas
+    row: Um mês de uma loja.
+    columns:
+      - {name: loja_id, type: integer, ref: lojas.id, text: Loja.}
+      - {name: mes, type: date, text: Primeiro dia do mês.}
+      - {name: visitas, type: integer, text: Pessoas que entraram na loja ou acessaram o site.}
+      - {name: compras, type: integer, text: 'Pedidos feitos no mês, com qualquer status.'}
+issues:
+  - title: A mesma pessoa cadastrada duas vezes
+    table: clientes
+    rows: 14
+    text: O segundo cadastro tem outro id e outra data, mas nome, cidade e nascimento são iguais. Contar ids conta a pessoa duas vezes.
+    sql: |
+      SELECT b.*
+      FROM clientes b
+      JOIN clientes a
+        ON a.nome = b.nome
+       AND a.cidade = b.cidade
+       AND a.nascimento = b.nascimento
+       AND a.id < b.id;
+  - title: Estado escrito de jeitos diferentes
+    table: clientes
+    column: uf
+    rows: 26
+    text: Há siglas em minúsculas e "São Paulo" por extenso. Um GROUP BY em uf separa o que deveria estar junto.
+    sql: |
+      SELECT id, uf
+      FROM clientes
+      WHERE length(uf) <> 2 OR uf <> upper(uf);
+  - title: Data no formato dia/mês/ano
+    table: pedidos
+    column: data
+    rows: 24
+    text: O padrão da tabela é ano-mês-dia. As datas com barra ficam fora dos filtros por período e bagunçam a ordenação.
+    sql: |
+      SELECT id, data
+      FROM pedidos
+      WHERE data LIKE '%/%';
+  - title: Desconto digitado como porcentagem inteira
+    table: itens
+    column: desconto
+    rows: 11
+    text: O certo seria 0.1, mas foi digitado 10. A receita desses itens fica negativa.
+    sql: |
+      SELECT id, desconto
+      FROM itens
+      WHERE desconto > 1;
+  - title: Item de produto que não existe
+    table: itens
+    column: produto_id
+    rows: 7
+    text: O código não está no cadastro de produtos. Um INNER JOIN some com essas vendas sem avisar.
+    sql: |
+      SELECT i.*
+      FROM itens i
+      LEFT JOIN produtos p ON p.id = i.produto_id
+      WHERE p.id IS NULL;
+subjects:
+  - id: vendas
+    title: Vendas
+    text: Uma linha por item vendido, já com datas e descontos corrigidos. Itens de produto inexistente aparecem como "sem cadastro".
+    sql: |
+      SELECT
+        CASE WHEN p.data LIKE '%/%'
+          THEN substr(p.data, 7, 4) || '-' || substr(p.data, 4, 2) || '-' || substr(p.data, 1, 2)
+          ELSE p.data END AS data,
+        l.nome AS loja,
+        l.canal AS canal,
+        coalesce(l.regiao, 'online') AS regiao,
+        coalesce(pr.categoria, 'sem cadastro') AS categoria,
+        coalesce(pr.nome, 'sem cadastro') AS produto,
+        p.status AS status,
+        coalesce(p.cupom, 'sem cupom') AS cupom,
+        p.id AS pedido,
+        i.quantidade AS quantidade,
+        i.quantidade * i.preco_unitario
+          * (1 - CASE WHEN i.desconto > 1 THEN i.desconto / 100 ELSE i.desconto END) AS receita,
+        i.quantidade * i.preco_unitario
+          * (1 - CASE WHEN i.desconto > 1 THEN i.desconto / 100 ELSE i.desconto END)
+          - i.quantidade * pr.custo AS lucro
+      FROM itens i
+      JOIN pedidos p ON p.id = i.pedido_id
+      JOIN lojas l ON l.id = p.loja_id
+      LEFT JOIN produtos pr ON pr.id = i.produto_id
+    fields:
+      - {name: data, title: Data, kind: date}
+      - {name: loja, title: Loja, kind: dimension}
+      - {name: canal, title: Canal, kind: dimension}
+      - {name: regiao, title: Região, kind: dimension}
+      - {name: categoria, title: Categoria, kind: dimension}
+      - {name: produto, title: Produto, kind: dimension}
+      - {name: status, title: Status, kind: dimension}
+      - {name: cupom, title: Cupom, kind: dimension}
+      - {name: pedido, title: Número do pedido, kind: dimension}
+      - {name: quantidade, title: Quantidade, kind: number}
+      - {name: receita, title: Receita, kind: number}
+      - {name: lucro, title: Lucro, kind: number}
+  - id: conversao
+    title: Visitas e compras
+    text: Uma linha por loja e mês. A taxa de conversão é a soma das compras dividida pela soma das visitas.
+    sql: |
+      SELECT v.mes AS mes, l.nome AS loja, l.canal AS canal,
+             coalesce(l.regiao, 'online') AS regiao, v.visitas AS visitas, v.compras AS compras
+      FROM visitas v
+      JOIN lojas l ON l.id = v.loja_id
+    fields:
+      - {name: mes, title: Mês, kind: date}
+      - {name: loja, title: Loja, kind: dimension}
+      - {name: canal, title: Canal, kind: dimension}
+      - {name: regiao, title: Região, kind: dimension}
+      - {name: visitas, title: Visitas, kind: number}
+      - {name: compras, title: Compras, kind: number}

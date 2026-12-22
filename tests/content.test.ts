@@ -83,6 +83,19 @@ describe.each(readdirSync(variations))('variações de %s', (f) => {
   });
 });
 
+it('os exemplos de variação do guia de conteúdo funcionam', () => {
+  const guide = readFileSync(new URL('../docs/GUIA-DE-CONTEUDO.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const section = guide.slice(guide.indexOf('\n## Variações\n'), guide.indexOf('\n## Bases de treino\n'));
+  const examples = [...section.matchAll(/```yaml\n([\s\S]+?)```/g)].flatMap((m) => Object.values(parse(m[1]!) as TrailVariations).flat());
+  expect(examples).toHaveLength(2);
+  for (const v of examples) {
+    const { vars, calc, when } = v;
+    expect(drawSchema.safeParse({ vars, calc, when }).error?.issues ?? []).toEqual([]);
+    const random = seeded(3);
+    for (let i = 0; i < 200; i++) expect(exerciseSchema.safeParse(build(v, random)).error?.issues ?? []).toEqual([]);
+  }
+});
+
 it('não repete id de trilha nem de lição', () => {
   const ids = trails.flatMap(({ raw }) => [raw.id, ...raw.lessons.map((l: { id: string }) => l.id)]);
   expect(new Set(ids).size).toBe(ids.length);

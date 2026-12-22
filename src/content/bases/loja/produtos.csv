@@ -1,0 +1,51 @@
+id,nome,categoria,preco,custo,ativo
+1,Caneca Clássica,Cozinha,32.9,18.49,1
+2,Caneca Artesanal,Cozinha,47.3,23.85,1
+3,Garrafa térmica Clássica,Cozinha,89.9,47.59,1
+4,Garrafa térmica Artesanal,Cozinha,129.95,59.4,1
+5,Jogo de copos Clássica,Cozinha,64.9,30.01,1
+6,Jogo de copos Artesanal,Cozinha,93.7,52.8,1
+7,Frigideira Clássica,Cozinha,118.9,51.17,1
+8,Frigideira Artesanal,Cozinha,172,81.22,1
+9,Tábua de corte Clássica,Cozinha,45.9,23.93,1
+10,Tábua de corte Artesanal,Cozinha,66.15,32.08,1
+11,Pote de vidro Clássica,Cozinha,29.9,14.48,1
+12,Pote de vidro Artesanal,Cozinha,42.95,22.05,1
+13,Manta Clássica,Casa,129.9,69.28,1
+14,Manta Artesanal,Casa,187.95,96.22,0
+15,Almofada Clássica,Casa,54.9,29.83,1
+16,Almofada Artesanal,Casa,79.2,38.51,1
+17,Luminária Clássica,Casa,149.9,71.13,1
+18,Luminária Artesanal,Casa,216.95,113.92,1
+19,Vaso Clássica,Casa,72.9,32.82,1
+20,Vaso Artesanal,Casa,105.3,54.98,1
+21,Tapete Clássica,Casa,210.9,116.03,1
+22,Tapete Artesanal,Casa,305.4,160.33,1
+23,Cesto Clássica,Casa,58.9,31.75,1
+24,Cesto Artesanal,Casa,85,36.65,1
+25,Café em grãos Clássica,Café,42.9,27.04,0
+26,Café em grãos Artesanal,Café,61.8,45.91,1
+27,Café moído Clássica,Café,34.9,22,1
+28,Café moído Artesanal,Café,50.2,35.83,1
+29,Coador Clássica,Café,27.9,19.25,1
+30,Coador Artesanal,Café,40.05,26.16,1
+31,Moedor manual Clássica,Café,159.9,115.75,1
+32,Moedor manual Artesanal,Café,231.45,138.51,1
+33,Prensa francesa Clássica,Café,98.9,62.44,1
+34,Prensa francesa Artesanal,Café,143,88.38,1
+35,Caderno Clássica,Papelaria,28.9,13.75,1
+36,Caderno Artesanal,Papelaria,41.5,20.72,1
+37,Planner Clássica,Papelaria,59.9,29.91,1
+38,Planner Artesanal,Papelaria,86.45,38.83,0
+39,Kit de canetas Clássica,Papelaria,36.9,16.89,1
+40,Kit de canetas Artesanal,Papelaria,53.1,28.42,1
+41,Bloco de notas Clássica,Papelaria,14.9,8.15,1
+42,Bloco de notas Artesanal,Papelaria,21.2,10.76,1
+43,Vela Clássica,Bem-estar,39.9,20.79,1
+44,Vela Artesanal,Bem-estar,57.45,30.83,1
+45,Difusor Clássica,Bem-estar,87.9,50.62,1
+46,Difusor Artesanal,Bem-estar,127.05,48.02,1
+47,Sabonete Clássica,Bem-estar,16.9,9.91,0
+48,Sabonete Artesanal,Bem-estar,24.1,11,1
+49,Chá Clássica,Bem-estar,24.9,12.28,1
+50,Chá Artesanal,Bem-estar,35.7,19.58,1

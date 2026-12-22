@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 const SHOTS = 'test-results';
 mkdirSync(SHOTS, { recursive: true });
 const trails = readdirSync('src/content/trilhas').map((f) => parse(readFileSync(`src/content/trilhas/${f}`, 'utf8')));
+const bases = ['loja', 'streaming', 'hospital'].map((id) => parse(readFileSync(`src/content/bases/${id}.yaml`, 'utf8')));
 const allLessons = trails.flatMap((t) => t.lessons.map((l) => ({ ...l, trail: t })));
 const byQuestion = new Map(allLessons.flatMap((l) => l.exercises.map((e) => [e.q, e])));
 
@@ -538,12 +539,53 @@ async function finishedTrails(part, theme) {
   assert.deepEqual(errors, []);
 }
 
+/** Bases de treino: dicionário, exemplos e lista de problemas só depois da confirmação. */
+async function practiceBases() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Treinos');
+  assert.equal(await page.locator('.bases .list-main').count(), bases.length);
+  await page.screenshot({ path: `${SHOTS}/28-treinos-bases.png`, fullPage: true });
+  for (const [i, b] of bases.entries()) {
+    if (i === 1) await nav(page, 'Usar tema escuro');
+    if (i === 2) { await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); }); await page.waitForTimeout(300); }
+    await nav(page, 'Treinos');
+    await page.locator('.bases .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.getByText('Dados fictícios.', { exact: false }).waitFor();
+    for (const t of b.tables) {
+      await exact(page.getByRole('group', { name: 'Tabela' }), t.name).click();
+      const view = page.getByRole('region', { name: `Tabela ${t.name}` });
+      await view.locator('.sample').waitFor();
+      assert.deepEqual(await view.locator('table').first().locator('tbody th').allTextContents(), t.columns.map((c) => c.name));
+      assert.equal(await view.locator('.sample tbody tr').count(), Math.min(6, readFileSync(new URL(`../src/content/bases/${b.id}/${t.name}.csv`, import.meta.url), 'utf8').trim().split('\n').length - 1));
+      await overflow(page, `base ${b.id}, tabela ${t.name}`);
+    }
+    await page.screenshot({ path: `${SHOTS}/29-base-${b.id}.png` });
+    assert.equal(await page.locator('.issues').count(), 0, 'problemas escondidos');
+    await exact(page, 'Ver a lista de problemas').click();
+    assert.equal(await page.locator('.issues').count(), 0, 'pede confirmação antes');
+    await exact(page.getByRole('dialog'), 'Cancelar').click();
+    assert.equal(await page.locator('.issues').count(), 0, 'cancelar não mostra');
+    await exact(page, 'Ver a lista de problemas').click();
+    await exact(page.getByRole('dialog'), 'Mostrar').click();
+    assert.equal(await page.locator('.issues > li').count(), b.issues.length);
+    await overflow(page, `problemas de ${b.id}`);
+    await page.locator('.issues').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/30-problemas-${b.id}.png` });
+    await page.getByRole('button', { name: 'Treinos', exact: true }).last().click();
+  }
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

@@ -1,3 +1,4 @@
+import type { Base } from '../domain/bases';
 import type { Exercise, Goal, Lesson, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
 // O formato é garantido por tests/content.test.ts antes de empacotar.
@@ -18,6 +19,14 @@ export const findTrail = (id: string) => trails.find((t) => t.id === id);
 const variationFiles = import.meta.glob<TrailVariations>('./variacoes/*.yaml', { eager: true, import: 'default' });
 const variationsByLesson = new Map<string, Variation[]>(Object.values(variationFiles).flatMap((f) => Object.entries(f)));
 export const variationsOf = (lessonId: string) => variationsByLesson.get(lessonId) ?? [];
+
+const baseFiles = import.meta.glob<Base>('./bases/*.yaml', { eager: true, import: 'default' });
+export const bases: Base[] = Object.values(baseFiles).sort((a, b) => a.order - b.order);
+export const findBase = (id: string) => bases.find((b) => b.id === id);
+
+// Os dados só são lidos quando alguém abre a base.
+const tableFiles = import.meta.glob<string>('./bases/*/*.csv', { query: '?raw', import: 'default' });
+export const loadCsv = (baseId: string, table: string): Promise<string> => tableFiles[`./bases/${baseId}/${table}.csv`]!();
 
 export interface KeyedExercise {
   key: string;

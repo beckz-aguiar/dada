@@ -24,9 +24,33 @@ Para se organizar, marque com a **estrela** as trilhas que interessam e use os f
 
 Quer escolher a ordem? No perfil, o círculo à direita na barra, ative "Liberar todas as lições".
 
-## Revisar
+## Treinar
 
-O que você praticou volta perto da hora em que seria esquecido. Errou, volta logo. Acertou várias vezes, demora mais. Isso fica em **Exercícios**, e o número ao lado do nome diz quantos exercícios estão no ponto. Alguns minutos por dia rendem mais que uma hora no domingo.
+A aba **Treinos** reúne a revisão do dia, as variações das trilhas e as bases de dados fictícias.
+
+### Revisar
+
+O que você praticou volta perto da hora em que seria esquecido. Errou, volta logo. Acertou várias vezes, demora mais. O número ao lado de **Treinos** diz quantos exercícios estão no ponto. Alguns minutos por dia rendem mais que uma hora no domingo.
+
+### Continuar treinando
+
+Concluiu ao menos uma lição? Use **Continuar treinando**, na trilha ou na aba Treinos. São 10 exercícios por sessão, com números ou situações que mudam, só das lições que você já terminou. Os assuntos em que você mais erra aparecem mais.
+
+Pode repetir quantas vezes quiser: não gasta energia, e errar aqui não muda a agenda de revisão.
+
+### Bases de treino
+
+São três conjuntos de dados inventados, iguais para todo mundo:
+
+| Base | Assunto |
+|---|---|
+| **Loja** | Vendas de uma rede de casa e café em 2024 e 2025 |
+| **Streaming** | Assinaturas, sessões e notas de um serviço de vídeo |
+| **Hospital** | Um ano de pronto atendimento, com espera e exames |
+
+Abra uma base para ver o contexto e o dicionário: o que é cada linha, o que significa cada coluna, como as tabelas se ligam e alguns exemplos.
+
+Os dados têm **problemas propositais**, como os do trabalho: repetição, valor ausente, formato inconsistente. Tente achá-los primeiro. A lista completa aparece em "Ver a lista de problemas", depois de uma confirmação, porque revela as respostas.
 
 ## Acompanhar sua evolução
 
@@ -36,8 +60,8 @@ Em **Evolução**, escolha dia, semana ou mês e use as setas para voltar no tem
 
 | | |
 |---|---|
-| **Tempo de estudo** | Conta em lições, explicações, desafios, revisões, cartões e mapas. Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
-| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão ou sessão de cartões. É o mesmo critério da sequência |
+| **Tempo de estudo** | Conta em lições, explicações, desafios, variações, revisões, cartões e mapas. Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
+| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão, sessão de variações ou de cartões. É o mesmo critério da sequência |
 | **Conceito aprendido** | Entra no dia em que você concluiu a lição dele pela primeira vez. Refazer não conta de novo |
 | **Sem registro** | Período anterior à versão 0.2, quando o tempo ainda não era contado |
 
@@ -69,7 +93,7 @@ O botão de lua ou sol na barra superior troca o tema na hora, e o Dada lembra a
 
 | | |
 |---|---|
-| **XP** | Lição dá de 10 a 20, conforme a precisão. Desafio, de 20 a 40. Revisão, até 15. Cartões vencidos, até 20 |
+| **XP** | Lição dá de 10 a 20, conforme a precisão. Desafio, de 20 a 40. Revisão, até 15. Variações, até 10 por sessão e 30 por dia. Cartões vencidos, até 20 |
 | **Sequência** | Dias seguidos com alguma atividade |
 | **Protetor** | Salva a sequência se você faltar um dia. Você começa com um e ganha outro a cada 7 dias, até ter 2 |
 | **Energia** | Errar em lição nova gasta um ponto. Volta um a cada 30 minutos ou por revisão. Sem energia, você termina a lição atual e pode revisar à vontade. Dá para desligar em Perfil |
@@ -82,7 +106,14 @@ Nada sai do seu computador. Em **Perfil**:
 - **Restaurar cópia** troca o que está aberto pelo conteúdo do arquivo.
 - **Abrir pasta** mostra onde os dados ficam.
 
-**Veio da versão 0.1?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados como `dada.v1.json`. A 0.1 não abre dados já convertidos. Para voltar a ela, feche o Dada, guarde o `dada.json` em outro lugar e renomeie `dada.v1.json` para `dada.json`. O que você estudou depois não aparece na 0.1.
+**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v2.json` se você usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
+
+**Quer voltar à versão anterior?** Ela não abre dados já convertidos. Antes de abri-la:
+
+1. Feche o Dada.
+2. Na pasta de dados, mova o `dada.json` para outro lugar e guarde-o.
+3. Renomeie `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
+4. Abra a versão antiga. O que você estudou depois da conversão não aparece nela.
 
 Desinstalar não apaga seus dados. Para apagar de vez, use "Começar do zero" ou remova a pasta de dados.
 

@@ -5,6 +5,7 @@ import { intervalText, isDue } from '../domain/srs';
 import { useStore } from '../store';
 import { PageHead } from '../ui/bits';
 import { Mark } from '../ui/Brand';
+import { BaseList } from './Bases';
 import { dueKeys } from './Home';
 import { PracticeList } from './Practice';
 import { Session } from './Session';
@@ -34,6 +35,7 @@ export function ReviewPage() {
         </div>
       </section>
       <PracticeList />
+      <BaseList />
       <section className="panel row between"><div><h2>Cartões</h2><p>{cards === 0 ? 'Nenhum cartão vencido agora.' : `${cards} ${cards === 1 ? 'cartão espera' : 'cartões esperam'} por você.`}</p></div>
         <button className="btn ghost" onClick={() => go(cards ? { page: 'estudar', id: null } : { page: 'cartoes' })}>{cards ? 'Estudar cartões' : 'Abrir baralhos'}</button></section>
     </main>

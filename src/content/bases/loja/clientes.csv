@@ -1,0 +1,815 @@
+id,nome,cidade,uf,nascimento,cadastro,origem
+1,Otávio M.,São Paulo,SP,1956-09-03,2024-09-01,busca
+2,João B.,Salvador,BA,1988-11-12,2023-01-11,indicação
+3,Miguel V.,São Paulo,SP,1986-01-26,2024-04-05,busca
+4,Breno R.,São Paulo,SP,1987-08-06,2024-04-17,indicação
+5,Jonas P.,Goiânia,GO,1973-11-20,2023-02-13,redes sociais
+6,Jonas E.,Salvador,BA,1980-08-17,2023-05-13,loja física
+7,Wesley E.,Salvador,BA,1962-08-08,2024-09-11,redes sociais
+8,Lara N.,Belém,PA,1964-01-28,2023-08-25,redes sociais
+9,Breno T.,Curitiba,PR,1969-03-31,2025-01-11,redes sociais
+10,Débora O.,Goiânia,GO,1961-07-15,2024-09-03,redes sociais
+11,Nina M.,Goiânia,GO,1975-04-26,2025-01-30,redes sociais
+12,Yara N.,Olinda,PE,1991-11-11,2023-09-14,redes sociais
+13,Úrsula D.,Recife,PE,1963-09-20,2024-07-26,loja física
+14,Gabi R.,São Paulo,SP,1990-03-12,2025-04-30,loja física
+15,Yara B.,Salvador,BA,1990-11-26,2022-12-08,loja física
+16,Enzo G.,São Paulo,SP,1987-10-23,2023-11-13,loja física
+17,Kátia C.,São Paulo,SP,1968-12-25,2024-08-11,redes sociais
+18,Gilda B.,Belém,PA,1983-06-30,2022-12-18,indicação
+19,Pedro E.,Recife,PE,1994-02-10,2025-06-02,loja física
+20,Sônia F.,Curitiba,PR,1997-12-15,2023-05-05,busca
+21,Olga A.,Salvador,BA,1971-10-07,2023-11-28,redes sociais
+22,Marcos H.,São Paulo,SP,1959-08-06,2023-07-25,busca
+23,Nara P.,São Paulo,SP,1995-11-24,2025-08-08,busca
+24,Débora F.,Campinas,SP,1966-11-06,2022-12-27,busca
+25,Flora C.,Recife,PE,1986-02-12,2024-06-17,redes sociais
+26,Heitor F.,São Paulo,SP,1994-06-29,2024-12-31,redes sociais
+27,Marcos E.,São Paulo,SP,2002-01-12,2024-07-04,busca
+28,Gilda V.,Belém,PA,1969-05-14,2025-07-19,indicação
+29,Rita R.,Belém,PA,1989-09-30,2025-08-22,redes sociais
+30,Nara C.,Belém,PA,1959-03-02,2025-02-23,loja física
+31,Dandara P.,Recife,PE,1991-04-22,2024-01-30,busca
+32,Pedro R.,Natal,RN,2001-06-02,2024-02-29,loja física
+33,Sônia M.,Porto Alegre,RS,2005-09-27,2023-05-08,indicação
+34,Gilda E.,Olinda,PE,1963-06-10,2025-01-16,redes sociais
+35,Inês H.,São Paulo,SP,2002-11-09,2023-07-11,busca
+36,Fábio D.,Porto Alegre,RS,1955-12-15,2023-06-06,indicação
+37,Pedro D.,Belém,PA,1988-10-27,2025-06-20,loja física
+38,Vera V.,Salvador,BA,1960-04-16,2023-01-27,redes sociais
+39,Enzo H.,Campinas,SP,1990-02-14,2024-07-29,busca
+40,Bruno D.,São Paulo,SP,1999-09-08,2023-11-03,loja física
+41,Gilda L.,Curitiba,PR,1992-08-18,2025-06-21,redes sociais
+42,Heitor L.,São Paulo,SP,1979-05-16,2023-09-18,redes sociais
+43,Breno C.,Curitiba,PR,1988-01-15,2025-04-19,busca
+44,Breno M.,Belém,PA,1967-09-20,2024-09-25,loja física
+45,Hugo M.,Olinda,PE,2002-08-09,2024-05-15,indicação
+46,Nina N.,Salvador,BA,1989-04-20,2025-04-03,loja física
+47,Caio B.,Curitiba,PR,1981-02-03,2023-05-19,redes sociais
+48,Úrsula D.,Salvador,BA,1959-02-10,2022-12-02,redes sociais
+49,Hugo C.,São Paulo,SP,1990-01-29,2023-08-17,busca
+50,Pedro N.,Olinda,PE,1971-02-26,2024-10-30,loja física
+51,Débora N.,Salvador,BA,1988-06-15,2024-03-26,busca
+52,Heitor D.,Curitiba,PR,1984-04-25,2024-02-29,redes sociais
+53,Lara D.,Curitiba,pr,1959-11-25,2023-02-09,indicação
+54,João T.,São Paulo,SP,1975-03-07,2023-04-18,indicação
+55,Fábio M.,Natal,RN,1966-08-15,2024-06-02,indicação
+56,Lara N.,Salvador,BA,1994-06-24,2023-03-31,loja física
+57,Paula C.,Olinda,PE,1980-08-07,2023-11-30,busca
+58,Zeca D.,Campinas,SP,1991-05-05,2023-12-20,indicação
+59,Paula F.,Curitiba,PR,1990-09-01,2025-02-21,indicação
+60,João R.,São Paulo,SP,1981-09-20,2023-02-26,busca
+61,Heitor H.,Campinas,SP,1956-11-16,2025-03-16,redes sociais
+62,Vera S.,Salvador,BA,1980-10-23,2025-01-01,loja física
+63,Elisa R.,Salvador,BA,2001-01-27,2023-06-08,indicação
+64,Vera R.,Belém,PA,1967-11-06,2023-02-18,redes sociais
+65,Paula H.,São Paulo,SP,1958-08-04,2025-06-11,loja física
+66,Pedro F.,Recife,PE,1980-10-22,2024-03-31,busca
+67,Miguel V.,Campinas,SP,1982-02-17,2024-07-08,busca
+68,Zeca T.,São Paulo,sp,1974-01-19,2023-04-17,redes sociais
+69,Marcos O.,São Paulo,SP,1980-09-05,2024-01-13,busca
+70,Elisa D.,Curitiba,PR,1984-05-15,2024-05-09,redes sociais
+71,Débora V.,São Paulo,SP,1969-01-13,2024-05-01,redes sociais
+72,Nina T.,Salvador,BA,1974-10-22,2023-05-12,loja física
+73,Inês F.,São Paulo,SP,2000-03-20,2023-04-07,busca
+74,Dandara S.,São Paulo,SP,1997-07-03,2024-08-10,redes sociais
+75,Enzo G.,Belém,PA,1996-04-22,2022-12-23,redes sociais
+76,Fábio T.,São Paulo,SP,1966-06-19,2025-06-23,loja física
+77,Jonas E.,São Paulo,SP,1968-01-24,2023-01-01,indicação
+78,Miguel O.,Goiânia,GO,1990-05-02,2025-06-26,redes sociais
+79,Iara F.,Recife,PE,1987-03-31,2024-04-14,loja física
+80,Dandara O.,Porto Alegre,RS,1990-05-01,2024-05-06,redes sociais
+81,Ana H.,Porto Alegre,RS,2005-08-20,2023-10-03,busca
+82,Caio V.,Salvador,BA,1998-01-22,2024-08-02,indicação
+83,Hugo T.,Porto Alegre,RS,1968-12-12,2023-07-05,indicação
+84,Zeca G.,Porto Alegre,RS,1972-05-10,2025-04-19,busca
+85,Sônia G.,São Paulo,SP,1970-12-09,2024-10-02,indicação
+86,Heitor N.,Natal,RN,1999-05-31,2024-06-06,indicação
+87,Iara O.,Recife,PE,1958-08-04,2023-08-24,busca
+88,Lia T.,Olinda,PE,1976-07-06,2024-06-14,indicação
+89,Inês R.,Porto Alegre,RS,1996-12-11,2022-12-22,loja física
+90,Fábio V.,Goiânia,GO,1975-01-26,2025-04-10,busca
+91,Bruno M.,Salvador,BA,1993-02-26,2025-02-01,busca
+92,Flora A.,Campinas,SP,1987-06-21,2024-02-19,loja física
+93,Sônia M.,Recife,PE,1992-04-27,2023-04-12,redes sociais
+94,Miguel R.,Campinas,SP,1962-10-28,2023-06-24,redes sociais
+95,Débora R.,São Paulo,SP,1973-06-09,2025-05-28,busca
+96,Marcos A.,Goiânia,GO,1973-09-05,2025-02-11,loja física
+97,Gilda L.,Recife,PE,1962-10-05,2024-11-29,indicação
+98,Rafael T.,Campinas,SP,1980-01-01,2023-02-01,loja física
+99,Ana A.,Natal,RN,1966-02-10,2024-02-18,loja física
+100,Tiago L.,Goiânia,go,1957-07-14,2024-02-03,redes sociais
+101,Gabi D.,São Paulo,SP,1960-11-23,2024-11-09,loja física
+102,João E.,Natal,RN,1975-04-01,2023-07-22,indicação
+103,Zeca V.,São Paulo,SP,1982-03-20,2024-05-19,indicação
+104,Jonas H.,Campinas,SP,1966-11-30,2023-04-29,redes sociais
+105,Elisa S.,Goiânia,GO,2001-09-30,2023-07-11,redes sociais
+106,Flora D.,São Paulo,SP,1972-08-09,2024-10-06,redes sociais
+107,Marcos O.,São Paulo,SP,2004-08-03,2024-07-31,loja física
+108,Nara L.,Belém,PA,1999-11-02,2025-05-22,busca
+109,Rita S.,Curitiba,PR,1971-12-03,2023-11-26,indicação
+110,Miguel B.,Salvador,BA,1956-06-19,2023-05-22,busca
+111,Fábio R.,Curitiba,PR,1985-04-10,2023-09-14,busca
+112,Caio T.,Recife,PE,1989-05-21,2023-11-16,loja física
+113,Fábio N.,São Paulo,SP,1993-02-10,2024-05-12,busca
+114,Kátia H.,Curitiba,PR,1970-08-23,2023-09-17,indicação
+115,Bruno R.,Goiânia,GO,1999-08-11,2023-06-30,busca
+116,Jonas D.,Recife,PE,1971-05-28,2024-08-15,redes sociais
+117,Enzo C.,Campinas,SP,1991-04-03,2024-08-06,indicação
+118,Hugo H.,Natal,RN,1972-05-30,2023-10-09,indicação
+119,Débora T.,Salvador,BA,1996-04-23,2024-01-19,busca
+120,Zeca N.,Salvador,BA,1971-11-25,2025-04-30,busca
+121,Gabi M.,Porto Alegre,RS,1980-09-25,2024-11-10,loja física
+122,Iara E.,Belém,PA,1991-03-22,2025-03-17,busca
+123,Hugo S.,São Paulo,SP,2001-04-23,2025-02-04,redes sociais
+124,Miguel C.,São Paulo,SP,1963-03-04,2025-07-07,indicação
+125,Heitor D.,Campinas,SP,1999-07-26,2023-07-17,busca
+126,Inês E.,Goiânia,GO,1996-05-03,2024-05-17,redes sociais
+127,Hugo D.,Belém,PA,1990-01-24,2023-08-13,loja física
+128,Fábio E.,Curitiba,PR,2004-11-20,2023-12-15,redes sociais
+129,Sônia V.,São Paulo,SP,1977-11-07,2025-01-23,redes sociais
+130,Zeca C.,Curitiba,PR,1961-02-01,2023-05-29,indicação
+131,Yara V.,Recife,PE,2005-09-07,2023-05-21,loja física
+132,Pedro D.,Porto Alegre,RS,1964-04-26,2023-08-26,indicação
+133,Paula D.,Belém,PA,1968-09-28,2023-02-21,busca
+134,Paula V.,Curitiba,PR,2005-01-21,2025-04-06,indicação
+135,Kátia A.,São Paulo,SP,1976-11-08,2024-11-20,indicação
+136,Sônia E.,Goiânia,GO,1989-09-23,2025-01-07,indicação
+137,Nina C.,Goiânia,GO,1985-04-19,2024-04-03,indicação
+138,Inês C.,Porto Alegre,RS,1970-10-23,2023-09-23,loja física
+139,Inês T.,Porto Alegre,RS,1997-02-08,2023-08-05,busca
+140,Pedro H.,Campinas,SP,1970-08-08,2024-03-27,indicação
+141,Gabi E.,São Paulo,SP,1982-08-11,2024-09-02,indicação
+142,Bruno F.,Salvador,BA,1955-04-04,2024-02-10,busca
+143,Marcos L.,Natal,RN,1978-03-22,2024-04-07,indicação
+144,Enzo N.,Goiânia,GO,1963-05-23,2024-04-19,indicação
+145,Úrsula O.,São Paulo,SP,1998-02-28,2023-09-10,loja física
+146,Alice H.,Recife,PE,1979-10-09,2023-04-13,indicação
+147,Débora C.,Campinas,SP,1983-06-08,2025-02-08,loja física
+148,Paula R.,São Paulo,SP,1963-01-14,2024-11-04,indicação
+149,Pedro A.,São Paulo,SP,1957-08-12,2025-06-15,busca
+150,Fábio T.,São Paulo,SP,1983-11-15,2025-01-15,redes sociais
+151,Pedro D.,Belém,PA,1956-10-06,2023-04-04,redes sociais
+152,Gabi V.,Recife,PE,1995-06-30,2023-07-28,redes sociais
+153,Pedro E.,São Paulo,SP,1988-01-17,2023-04-02,indicação
+154,Wesley R.,Salvador,BA,1998-12-09,2024-10-06,indicação
+155,Rafael V.,São Paulo,SP,1985-02-17,2024-08-26,loja física
+156,Paula A.,Salvador,BA,1986-07-15,2024-12-31,loja física
+157,Ana B.,Goiânia,GO,1955-10-19,2023-05-08,loja física
+158,Rafael T.,São Paulo,SP,1999-10-08,2023-07-08,redes sociais
+159,Ana A.,Natal,RN,1974-03-18,2025-05-03,indicação
+160,Bruno M.,Belém,PA,1979-03-05,2024-09-20,redes sociais
+161,Dandara D.,Belém,PA,1957-01-29,2023-12-29,busca
+162,Lara M.,Recife,PE,1991-06-23,2025-03-12,indicação
+163,Zeca B.,Recife,PE,1978-06-09,2025-04-19,redes sociais
+164,Cícero G.,Curitiba,PR,2000-08-15,2023-05-11,busca
+165,Yara L.,Natal,RN,1964-10-04,2023-08-13,redes sociais
+166,Alice E.,São Paulo,SP,1967-12-24,2024-09-17,busca
+167,Sônia S.,São Paulo,SP,1966-10-16,2023-07-26,redes sociais
+168,Breno L.,Campinas,SP,1983-11-07,2024-03-16,busca
+169,Jonas P.,Recife,PE,1965-06-24,2024-04-30,loja física
+170,Alice E.,Belém,PA,1955-05-11,2024-02-19,busca
+171,Vera F.,São Paulo,SP,1988-05-17,2023-11-21,busca
+172,Caio G.,Belém,PA,1985-06-04,2023-09-01,redes sociais
+173,Lara A.,Salvador,BA,1955-09-30,2023-05-24,redes sociais
+174,Vera M.,Salvador,BA,1976-12-12,2025-08-11,redes sociais
+175,Yara B.,Recife,PE,1974-10-21,2025-04-28,busca
+176,Kátia A.,Natal,RN,1960-02-15,2024-09-28,busca
+177,Iara G.,Campinas,SP,1986-10-31,2023-07-11,indicação
+178,Marcos E.,Olinda,PE,1970-06-16,2023-03-29,indicação
+179,Cícero B.,Curitiba,PR,1974-08-21,2024-10-30,redes sociais
+180,Hugo L.,Campinas,SP,1994-04-23,2022-12-30,busca
+181,Kátia M.,Campinas,SP,1962-03-07,2023-07-08,busca
+182,Elisa T.,São Paulo,SP,1980-03-14,2024-04-06,indicação
+183,Marcos L.,Goiânia,GO,1959-11-02,2023-04-16,indicação
+184,Yara R.,São Paulo,SP,1981-06-08,2024-02-02,loja física
+185,Wesley C.,Belém,PA,1982-02-01,2023-03-01,indicação
+186,Enzo E.,Natal,RN,1974-12-17,2023-02-24,redes sociais
+187,Bruno N.,Campinas,SP,2002-09-17,2024-12-29,loja física
+188,Lia V.,São Paulo,SP,1981-12-10,2024-04-10,indicação
+189,Úrsula C.,São Paulo,sp,2000-12-21,2023-08-20,busca
+190,Tiago C.,Natal,RN,1982-06-04,2022-12-14,indicação
+191,Marcos E.,São Paulo,SP,1998-05-19,2023-11-02,redes sociais
+192,Ana C.,Goiânia,GO,2001-07-28,2025-02-17,indicação
+193,Miguel F.,Recife,PE,1957-06-15,2023-07-19,loja física
+194,Kátia C.,São Paulo,SP,1995-11-10,2025-03-23,busca
+195,Marcos N.,Curitiba,PR,1997-11-16,2023-07-08,indicação
+196,Tiago F.,Campinas,SP,1993-02-15,2024-01-09,loja física
+197,Miguel H.,Salvador,BA,1957-11-10,2024-05-02,busca
+198,Jonas D.,Salvador,BA,1955-03-01,2025-07-10,busca
+199,Kátia H.,Recife,PE,1967-10-04,2023-07-23,loja física
+200,Yara S.,Curitiba,PR,1955-11-10,2023-10-20,indicação
+201,Ana M.,Salvador,BA,1967-09-23,2024-08-26,redes sociais
+202,Yara E.,Natal,RN,1990-02-14,2023-12-12,redes sociais
+203,Enzo D.,Porto Alegre,RS,1987-08-05,2024-08-25,busca
+204,Marcos T.,Campinas,SP,1981-09-17,2024-11-18,redes sociais
+205,Rita E.,Natal,RN,1967-12-17,2024-03-17,redes sociais
+206,Alice F.,Belém,PA,1991-07-22,2024-01-23,busca
+207,Nina E.,Salvador,BA,1989-02-24,2022-12-06,redes sociais
+208,Flora E.,Natal,RN,1960-09-24,2025-04-11,redes sociais
+209,Zeca B.,Porto Alegre,RS,1957-10-25,2023-03-03,busca
+210,Heitor B.,São Paulo,sp,1990-01-12,2023-07-16,loja física
+211,Kátia C.,Salvador,BA,1978-09-18,2023-01-22,redes sociais
+212,Tiago C.,Porto Alegre,RS,1987-03-20,2024-02-27,redes sociais
+213,Miguel A.,São Paulo,SP,2001-11-27,2025-05-01,busca
+214,João C.,São Paulo,SP,1981-07-15,2025-03-01,redes sociais
+215,Kátia N.,São Paulo,SP,2001-02-10,2025-08-06,redes sociais
+216,Bruno V.,Recife,PE,1977-03-18,2025-04-19,loja física
+217,Heitor R.,Belém,PA,1998-03-16,2023-10-23,loja física
+218,Paula O.,Goiânia,GO,1963-02-04,2023-07-23,busca
+219,Nara B.,São Paulo,SP,2005-07-16,2025-06-17,redes sociais
+220,Yara A.,Salvador,BA,1981-01-08,2025-06-29,busca
+221,Caio M.,Campinas,SP,1985-02-12,2025-04-20,loja física
+222,Marcos P.,Recife,PE,1985-09-18,2024-02-17,busca
+223,Bruno O.,Curitiba,PR,1968-09-22,2023-03-15,indicação
+224,Pedro O.,São Paulo,SP,1981-06-26,2025-01-23,indicação
+225,Flora F.,Salvador,BA,1966-08-18,2023-01-25,redes sociais
+226,Olga N.,São Paulo,SP,1979-01-13,2025-08-21,indicação
+227,Lia O.,Recife,PE,1962-02-13,2023-12-15,loja física
+228,Ana V.,Recife,PE,1977-02-24,2024-06-19,busca
+229,Gabi S.,Recife,PE,1966-10-30,2024-03-24,busca
+230,Caio F.,São Paulo,SP,1989-07-13,2024-10-08,indicação
+231,Lia D.,Goiânia,GO,1974-12-14,2025-05-09,busca
+232,Inês M.,Recife,PE,1990-08-20,2024-02-26,busca
+233,Sônia A.,São Paulo,SP,1965-04-25,2022-12-30,loja física
+234,Olga B.,Campinas,SP,1963-10-16,2025-01-29,loja física
+235,João T.,Goiânia,GO,1958-03-17,2023-12-13,loja física
+236,Nara H.,Recife,PE,1969-03-21,2023-01-27,busca
+237,Hugo B.,Curitiba,PR,1996-12-13,2024-05-17,redes sociais
+238,Rafael B.,Goiânia,GO,1962-06-21,2023-09-16,loja física
+239,Dandara M.,Campinas,SP,2002-10-02,2024-04-05,redes sociais
+240,Kátia V.,São Paulo,SP,1990-01-27,2025-04-18,redes sociais
+241,Lara H.,Natal,rn,1996-06-14,2023-06-25,redes sociais
+242,Enzo F.,São Paulo,SP,1984-09-07,2023-03-17,loja física
+243,Ana L.,Goiânia,GO,1958-07-15,2023-10-21,busca
+244,Débora T.,São Paulo,SP,2005-11-13,2024-08-06,busca
+245,Marcos S.,Natal,RN,1978-02-01,2023-08-06,redes sociais
+246,Bruno P.,Belém,PA,1958-03-29,2024-03-31,redes sociais
+247,Vera O.,São Paulo,SP,1968-08-04,2024-07-11,redes sociais
+248,Bruno O.,Natal,RN,1993-01-04,2023-01-08,busca
+249,Úrsula P.,Campinas,SP,1968-07-29,2023-09-14,redes sociais
+250,Caio M.,Natal,RN,1994-12-14,2025-02-11,indicação
+251,Rita F.,Goiânia,GO,1999-09-11,2023-09-13,busca
+252,Tiago V.,São Paulo,SP,1958-08-15,2023-02-14,loja física
+253,Kátia V.,São Paulo,SP,1959-08-16,2025-06-11,indicação
+254,Heitor V.,Porto Alegre,RS,2001-01-19,2023-08-13,busca
+255,Yara L.,Campinas,SP,2001-09-10,2023-04-16,busca
+256,Bruno A.,Curitiba,PR,1961-09-28,2023-02-18,loja física
+257,Enzo D.,Salvador,BA,1964-06-16,2024-03-20,redes sociais
+258,João N.,Salvador,ba,1982-01-05,2024-05-23,loja física
+259,Sônia C.,Belém,PA,1964-01-28,2023-06-25,indicação
+260,Vera B.,São Paulo,SP,1994-01-26,2025-06-26,indicação
+261,Inês H.,Recife,PE,1971-01-20,2023-10-02,indicação
+262,Yara E.,Recife,PE,1987-03-18,2024-12-29,redes sociais
+263,Inês N.,Natal,RN,1966-12-07,2023-02-19,redes sociais
+264,Kátia N.,Campinas,SP,1993-08-26,2023-05-13,indicação
+265,Inês S.,Olinda,PE,1986-11-05,2023-12-04,redes sociais
+266,Zeca L.,São Paulo,SP,2002-02-08,2023-07-07,loja física
+267,Ana T.,São Paulo,SP,1958-11-11,2025-06-05,redes sociais
+268,Fábio T.,Salvador,BA,1973-03-18,2023-12-12,busca
+269,Dandara D.,Salvador,BA,1998-07-15,2023-07-25,redes sociais
+270,Olga R.,Curitiba,PR,1963-06-14,2025-01-12,busca
+271,Pedro N.,Campinas,SP,1999-10-26,2023-03-22,indicação
+272,Tiago E.,Recife,PE,1996-03-21,2025-01-27,redes sociais
+273,Miguel M.,São Paulo,SP,1964-12-27,2024-06-30,busca
+274,Nina O.,Recife,PE,1985-03-31,2023-07-30,loja física
+275,Marcos A.,Olinda,PE,1991-12-16,2023-04-15,loja física
+276,Bruno M.,Recife,PE,1958-12-21,2024-01-24,loja física
+277,Otávio T.,Natal,RN,1977-12-13,2023-09-01,redes sociais
+278,Fábio F.,Belém,PA,1965-04-21,2025-06-04,indicação
+279,Vera A.,São Paulo,SP,1976-08-26,2023-03-26,redes sociais
+280,Bruno L.,São Paulo,SP,1992-10-14,2023-10-26,indicação
+281,Nina N.,Recife,PE,1986-03-16,2024-10-14,redes sociais
+282,Iara B.,Recife,PE,1995-07-16,2023-08-24,loja física
+283,Otávio L.,Campinas,SP,1964-10-09,2023-12-01,busca
+284,Otávio O.,Goiânia,GO,1979-06-10,2025-06-07,busca
+285,Yara P.,Curitiba,pr,1959-04-21,2023-03-18,indicação
+286,Heitor P.,Porto Alegre,RS,1962-04-26,2024-09-07,redes sociais
+287,Gabi E.,Olinda,PE,1987-12-01,2023-08-27,redes sociais
+288,Ana N.,Belém,PA,1975-07-30,2023-02-12,indicação
+289,Rita B.,Salvador,BA,1964-03-23,2024-01-25,redes sociais
+290,Hugo P.,São Paulo,SP,1975-03-20,2024-05-16,redes sociais
+291,Tiago D.,Curitiba,PR,2002-07-12,2023-08-14,busca
+292,Bruno N.,Curitiba,PR,1963-02-04,2025-06-11,busca
+293,Alice B.,São Paulo,SP,1991-11-24,2023-10-30,redes sociais
+294,Marcos H.,Natal,RN,1987-09-20,2023-07-18,loja física
+295,Sônia F.,São Paulo,SP,1997-08-25,2024-06-29,busca
+296,Rita M.,Recife,PE,1958-10-03,2025-08-22,indicação
+297,Rita V.,Recife,PE,2000-07-12,2025-07-27,loja física
+298,Nina V.,Porto Alegre,RS,1993-08-10,2022-11-28,loja física
+299,Gilda S.,São Paulo,SP,1960-10-02,2023-03-19,busca
+300,Ana N.,Salvador,BA,1998-06-24,2024-03-20,loja física
+301,Miguel V.,São Paulo,SP,1991-10-26,2024-09-11,busca
+302,Iara R.,Campinas,SP,1970-10-29,2023-01-17,loja física
+303,Nina N.,Recife,PE,1986-07-21,2024-04-21,busca
+304,Elisa L.,São Paulo,SP,1993-05-29,2025-06-08,busca
+305,Kátia G.,Belém,PA,1984-04-18,2023-11-29,busca
+306,Caio B.,São Paulo,SP,1984-03-15,2024-06-22,redes sociais
+307,Nara P.,Goiânia,GO,1964-12-23,2025-05-21,busca
+308,Rafael E.,São Paulo,SP,1965-04-04,2023-05-08,redes sociais
+309,Rafael G.,Recife,PE,2004-05-27,2023-12-12,redes sociais
+310,Lia D.,Salvador,BA,2001-09-01,2025-06-18,busca
+311,Heitor M.,Porto Alegre,RS,1958-07-20,2025-06-30,indicação
+312,Ana C.,Salvador,BA,1955-08-28,2024-08-14,busca
+313,Yara H.,Campinas,SP,2001-05-21,2023-05-10,loja física
+314,Breno G.,São Paulo,SP,1955-02-10,2023-04-07,loja física
+315,Flora F.,São Paulo,SP,1984-06-30,2023-03-15,loja física
+316,Enzo V.,Salvador,BA,1959-03-17,2023-08-11,loja física
+317,Gilda N.,Campinas,SP,1962-06-21,2023-05-22,indicação
+318,Marcos T.,Salvador,BA,1994-03-10,2022-12-31,loja física
+319,Heitor D.,São Paulo,SP,1994-07-16,2024-09-06,loja física
+320,Paula L.,Campinas,SP,1968-08-01,2024-12-18,indicação
+321,Pedro H.,Recife,PE,1957-05-09,2025-06-08,loja física
+322,Tiago O.,Recife,PE,1984-09-01,2025-06-24,busca
+323,João G.,Porto Alegre,RS,1999-02-03,2025-05-30,loja física
+324,Iara P.,Goiânia,GO,1978-09-03,2024-11-04,redes sociais
+325,Alice T.,São Paulo,SP,1965-09-28,2023-07-17,redes sociais
+326,Flora M.,São Paulo,SP,1980-11-19,2025-06-13,redes sociais
+327,Enzo M.,Salvador,BA,1985-10-03,2024-07-16,redes sociais
+328,Breno M.,São Paulo,SP,2002-02-19,2025-08-04,redes sociais
+329,Vera V.,Goiânia,GO,1982-09-26,2025-07-16,indicação
+330,Hugo C.,Recife,PE,1987-02-24,2024-04-12,redes sociais
+331,Zeca G.,Recife,PE,1972-05-16,2024-04-19,busca
+332,Jonas G.,Curitiba,PR,1968-03-03,2023-05-16,busca
+333,Cícero O.,Goiânia,GO,1982-09-25,2023-01-26,indicação
+334,Olga F.,Salvador,BA,1976-07-22,2024-02-19,indicação
+335,Yara D.,Belém,PA,1963-08-02,2025-08-12,loja física
+336,Dandara R.,São Paulo,SP,1960-05-04,2023-09-09,indicação
+337,Breno N.,São Paulo,SP,1962-01-31,2025-05-08,loja física
+338,Ana N.,Recife,PE,1974-11-11,2025-06-19,redes sociais
+339,Yara P.,Goiânia,GO,1970-04-29,2023-05-25,busca
+340,Débora E.,São Paulo,SP,1973-09-09,2024-04-08,redes sociais
+341,Sônia S.,Curitiba,PR,1992-08-17,2024-02-17,busca
+342,Cícero P.,Natal,RN,1997-07-24,2023-03-28,loja física
+343,Zeca M.,Campinas,SP,1998-04-18,2024-05-06,busca
+344,Enzo G.,Salvador,BA,1967-06-17,2023-07-02,busca
+345,Úrsula T.,Campinas,SP,1978-01-28,2023-09-11,loja física
+346,Sônia G.,Belém,PA,2003-06-09,2024-03-17,redes sociais
+347,Úrsula O.,Campinas,SP,1997-05-01,2025-04-20,loja física
+348,Ana S.,Curitiba,PR,1964-06-18,2023-02-07,busca
+349,Paula L.,Belém,PA,1987-07-26,2024-12-27,loja física
+350,Vera V.,Goiânia,GO,1966-12-19,2024-03-03,redes sociais
+351,Zeca L.,Campinas,SP,1955-12-13,2025-06-13,indicação
+352,Ana V.,Belém,PA,1976-06-19,2024-08-06,loja física
+353,Kátia B.,Salvador,BA,1968-11-09,2023-08-17,indicação
+354,Jonas H.,Olinda,PE,1975-01-17,2023-08-29,loja física
+355,Jonas P.,Salvador,BA,1968-11-02,2023-09-21,busca
+356,Vera T.,São Paulo,SP,2005-01-11,2024-12-05,redes sociais
+357,Rita H.,Salvador,BA,1982-10-06,2024-11-12,busca
+358,Wesley T.,Natal,RN,1999-04-18,2024-12-05,indicação
+359,Iara C.,São Paulo,SP,1974-04-03,2025-01-25,busca
+360,Gilda R.,Curitiba,PR,1981-11-04,2023-12-22,redes sociais
+361,Otávio H.,Goiânia,GO,1974-03-04,2023-09-26,redes sociais
+362,Gilda V.,Goiânia,GO,1995-09-08,2023-12-15,busca
+363,Bruno O.,Porto Alegre,RS,1972-04-08,2023-01-15,redes sociais
+364,Breno D.,Salvador,BA,1978-12-18,2023-04-27,loja física
+365,Jonas P.,Natal,RN,1971-07-08,2025-04-16,busca
+366,Rita C.,Belém,PA,1992-06-24,2024-04-24,busca
+367,Miguel G.,Recife,PE,1976-01-04,2023-05-09,redes sociais
+368,Caio C.,Campinas,SP,1985-04-25,2024-09-01,loja física
+369,Flora B.,Olinda,PE,1980-09-14,2024-05-17,redes sociais
+370,Elisa C.,Goiânia,GO,1977-12-10,2024-03-02,redes sociais
+371,Rita O.,São Paulo,SP,1964-11-05,2024-11-14,redes sociais
+372,Débora P.,Salvador,ba,1970-08-07,2024-11-30,redes sociais
+373,Olga M.,Porto Alegre,RS,1969-04-19,2023-01-11,busca
+374,Olga C.,Olinda,PE,1991-01-02,2023-09-20,loja física
+375,Gilda E.,Olinda,PE,1989-04-22,2023-12-03,loja física
+376,Débora F.,Salvador,BA,1995-05-11,2023-12-20,redes sociais
+377,Dandara C.,Natal,RN,1959-01-30,2025-05-24,redes sociais
+378,Jonas T.,Goiânia,GO,1979-09-23,2023-09-26,loja física
+379,Jonas B.,Curitiba,PR,1988-04-12,2025-06-24,redes sociais
+380,Dandara F.,Goiânia,GO,1992-09-13,2025-04-12,loja física
+381,Débora N.,Natal,RN,1971-01-10,2024-09-05,loja física
+382,Cícero C.,Salvador,BA,1995-02-24,2025-02-06,redes sociais
+383,Wesley O.,Belém,PA,1995-12-23,2023-01-04,redes sociais
+384,Nara G.,São Paulo,SP,1962-07-21,2023-10-15,loja física
+385,Alice R.,Curitiba,PR,1997-05-12,2024-01-25,busca
+386,Breno O.,São Paulo,SP,1989-08-24,2024-02-06,busca
+387,Breno D.,Salvador,BA,1971-01-10,2023-08-03,redes sociais
+388,Bruno R.,Recife,PE,1991-07-06,2023-06-18,indicação
+389,Gabi N.,São Paulo,SP,1961-04-15,2024-09-22,redes sociais
+390,Gabi G.,São Paulo,SP,1970-07-25,2024-03-08,indicação
+391,Miguel A.,São Paulo,SP,2003-06-25,2024-12-18,busca
+392,Nina H.,Porto Alegre,RS,1975-02-08,2024-12-09,loja física
+393,João T.,Belém,PA,1970-01-06,2025-02-01,indicação
+394,Úrsula P.,São Paulo,SP,1967-11-22,2023-07-05,busca
+395,Jonas C.,Goiânia,GO,1996-03-14,2023-11-30,redes sociais
+396,Iara O.,Salvador,BA,2000-01-12,2023-10-25,loja física
+397,Bruno H.,Salvador,BA,1989-05-12,2025-04-12,indicação
+398,Breno A.,Olinda,PE,1997-01-20,2025-05-28,busca
+399,Paula E.,Belém,PA,1978-12-02,2022-12-11,redes sociais
+400,João M.,Goiânia,GO,1993-06-08,2023-05-27,busca
+401,Rafael M.,Porto Alegre,RS,1964-12-04,2025-01-16,busca
+402,Sônia R.,Recife,PE,1984-01-17,2023-09-14,redes sociais
+403,Gilda C.,Salvador,BA,2003-02-03,2024-02-18,redes sociais
+404,Kátia H.,Belém,PA,1987-03-17,2025-07-28,redes sociais
+405,Olga B.,Belém,PA,1958-12-12,2024-09-05,busca
+406,Lara A.,Campinas,SP,1962-05-06,2024-01-31,indicação
+407,Miguel V.,Salvador,BA,1997-03-22,2024-01-25,redes sociais
+408,Vera M.,Curitiba,PR,1980-06-24,2025-07-16,loja física
+409,Jonas L.,São Paulo,sp,1987-06-13,2024-08-28,indicação
+410,Sônia N.,Porto Alegre,RS,1965-11-15,2023-11-28,busca
+411,Marcos M.,Salvador,BA,1983-01-06,2022-12-01,indicação
+412,Tiago H.,Salvador,BA,1984-02-12,2023-10-19,loja física
+413,Marcos V.,Curitiba,PR,1994-08-14,2025-04-18,loja física
+414,Lara V.,Recife,PE,1962-04-19,2024-07-04,indicação
+415,João H.,Recife,PE,1982-07-09,2025-02-03,redes sociais
+416,Sônia S.,Curitiba,PR,1995-08-24,2025-02-27,loja física
+417,Lia V.,São Paulo,SP,1995-12-16,2023-12-11,indicação
+418,Inês M.,Recife,PE,1988-12-19,2023-07-08,loja física
+419,Miguel V.,Salvador,BA,1957-12-04,2023-10-13,busca
+420,Rita T.,São Paulo,SP,1959-08-22,2023-08-28,redes sociais
+421,Hugo L.,Goiânia,GO,1967-05-18,2024-05-08,busca
+422,Lara S.,São Paulo,São Paulo,1985-08-29,2025-01-14,loja física
+423,Dandara O.,Curitiba,PR,1969-08-19,2023-04-21,redes sociais
+424,Nina L.,Salvador,BA,1995-12-07,2024-03-16,busca
+425,Vera F.,Curitiba,PR,1982-11-05,2023-03-01,indicação
+426,Zeca E.,São Paulo,SP,1999-11-02,2024-05-16,busca
+427,Heitor E.,Belém,PA,1986-08-21,2024-04-15,redes sociais
+428,Gilda L.,Curitiba,PR,1989-01-26,2022-12-22,busca
+429,Miguel E.,São Paulo,SP,2003-12-30,2024-08-23,loja física
+430,Kátia B.,Recife,PE,1974-04-28,2023-01-10,indicação
+431,Sônia R.,Campinas,SP,2002-02-23,2024-11-09,loja física
+432,Hugo H.,Belém,PA,1986-10-21,2023-08-30,redes sociais
+433,Gilda O.,Porto Alegre,RS,1970-04-06,2023-03-31,redes sociais
+434,Miguel C.,Salvador,BA,1998-04-27,2023-12-30,loja física
+435,Vera R.,Natal,RN,1974-03-05,2023-05-08,redes sociais
+436,Paula C.,Recife,PE,1960-11-07,2025-05-26,indicação
+437,Débora C.,Curitiba,PR,1957-10-05,2024-06-29,indicação
+438,Olga H.,Campinas,sp,1983-05-30,2024-07-10,busca
+439,Wesley P.,Salvador,BA,1977-08-28,2023-05-10,loja física
+440,Heitor V.,São Paulo,SP,1994-01-06,2023-11-03,redes sociais
+441,Ana G.,Natal,rn,1982-07-28,2024-06-21,indicação
+442,Tiago T.,Curitiba,PR,2001-09-20,2025-06-23,loja física
+443,Yara M.,Curitiba,PR,1973-06-21,2024-12-19,loja física
+444,Lara A.,Natal,RN,1977-07-20,2025-01-03,redes sociais
+445,Sônia P.,Porto Alegre,RS,1972-03-20,2024-05-09,redes sociais
+446,Marcos L.,Curitiba,PR,1987-01-28,2024-10-29,loja física
+447,Enzo O.,Campinas,SP,1986-11-02,2023-08-05,loja física
+448,Wesley E.,Recife,PE,1959-07-26,2024-10-27,busca
+449,Kátia G.,Recife,PE,1999-05-11,2024-01-11,indicação
+450,Wesley M.,Porto Alegre,RS,1980-06-08,2024-08-13,busca
+451,Rafael M.,Recife,PE,1979-09-06,2023-11-22,loja física
+452,Gabi F.,São Paulo,SP,1981-08-02,2025-06-05,busca
+453,João C.,Porto Alegre,RS,1968-11-26,2023-05-01,indicação
+454,Rafael D.,Goiânia,GO,1978-03-07,2023-12-26,indicação
+455,Úrsula H.,Curitiba,PR,1976-04-25,2023-03-11,busca
+456,Débora F.,Olinda,pe,1960-01-03,2023-10-01,indicação
+457,Paula D.,Campinas,SP,1982-10-23,2024-07-26,busca
+458,João S.,Recife,PE,1955-08-13,2024-01-14,busca
+459,Vera R.,Porto Alegre,RS,1976-12-02,2023-05-06,loja física
+460,Fábio E.,Natal,rn,1989-08-24,2024-01-26,busca
+461,Rita F.,Natal,RN,1993-10-10,2022-11-29,busca
+462,Rafael S.,Salvador,BA,1997-08-28,2025-03-04,redes sociais
+463,Zeca D.,Porto Alegre,RS,1983-12-20,2023-02-13,redes sociais
+464,Breno G.,São Paulo,SP,1995-09-24,2023-03-28,loja física
+465,Otávio D.,São Paulo,SP,1972-10-06,2024-06-16,busca
+466,Jonas D.,Goiânia,GO,1987-05-27,2024-04-04,redes sociais
+467,Gilda E.,Curitiba,PR,1956-06-23,2025-06-07,indicação
+468,Kátia O.,Salvador,BA,1990-03-08,2023-08-18,busca
+469,Inês F.,Curitiba,PR,1970-02-20,2025-01-14,indicação
+470,Tiago B.,Olinda,PE,1957-09-16,2025-05-13,redes sociais
+471,Hugo S.,Goiânia,GO,1971-10-08,2023-12-16,busca
+472,Jonas C.,Natal,RN,1956-01-24,2024-07-18,redes sociais
+473,Jonas C.,Recife,PE,1965-03-13,2025-01-11,busca
+474,Zeca O.,Campinas,SP,1984-10-11,2025-02-17,redes sociais
+475,Kátia E.,Curitiba,PR,1971-01-25,2024-01-21,busca
+476,Wesley C.,São Paulo,SP,1980-09-28,2025-05-09,loja física
+477,Breno R.,Salvador,BA,1996-06-21,2025-08-03,loja física
+478,Olga D.,Belém,PA,2001-06-12,2025-07-27,busca
+479,Inês D.,Campinas,SP,1969-07-21,2024-12-22,busca
+480,Heitor G.,Curitiba,PR,1985-10-21,2024-04-29,busca
+481,Marcos G.,Recife,PE,1985-04-16,2023-06-15,loja física
+482,Sônia V.,Natal,RN,1986-12-14,2025-06-04,loja física
+483,Hugo S.,Porto Alegre,RS,1959-02-09,2023-12-28,loja física
+484,Kátia D.,Curitiba,PR,2004-01-23,2023-11-30,redes sociais
+485,Hugo S.,Salvador,BA,1972-06-25,2024-04-01,indicação
+486,Inês D.,São Paulo,SP,1979-06-12,2024-11-21,loja física
+487,Tiago A.,Curitiba,PR,1956-11-17,2024-04-17,loja física
+488,Tiago L.,São Paulo,SP,1963-10-02,2024-05-10,indicação
+489,Yara M.,Recife,PE,1998-01-16,2023-01-22,loja física
+490,Otávio H.,Olinda,PE,1981-06-24,2023-07-15,indicação
+491,João A.,Porto Alegre,RS,1965-01-10,2024-11-28,indicação
+492,Jonas A.,Natal,RN,1973-01-20,2024-08-08,busca
+493,Vera E.,Recife,PE,1988-04-01,2024-01-10,indicação
+494,Rafael F.,Belém,PA,1999-05-31,2023-09-13,loja física
+495,Miguel S.,Curitiba,PR,2000-08-08,2025-02-26,redes sociais
+496,Cícero V.,Curitiba,PR,1968-05-21,2023-03-23,indicação
+497,Otávio R.,Olinda,PE,1986-11-11,2025-04-22,indicação
+498,Zeca B.,Belém,PA,1999-04-30,2023-12-16,redes sociais
+499,Gabi B.,Curitiba,PR,1988-09-01,2024-03-14,redes sociais
+500,Pedro F.,Olinda,pe,1994-04-20,2023-02-08,busca
+501,Cícero V.,Salvador,BA,1970-08-05,2024-02-06,redes sociais
+502,Dandara A.,Curitiba,PR,1958-06-12,2023-04-26,loja física
+503,Ana B.,Goiânia,GO,1958-05-17,2025-02-11,busca
+504,Paula S.,Recife,PE,2004-12-07,2023-10-17,loja física
+505,Kátia R.,Recife,PE,1970-04-22,2024-09-26,busca
+506,Gabi S.,Recife,PE,1960-02-04,2023-06-20,redes sociais
+507,Lia G.,Campinas,SP,1960-02-11,2024-01-17,redes sociais
+508,Nina M.,São Paulo,SP,1988-08-26,2025-05-26,loja física
+509,Sônia N.,Campinas,SP,1993-07-13,2024-01-17,busca
+510,Jonas B.,Campinas,SP,1994-01-30,2025-01-17,redes sociais
+511,João L.,Goiânia,GO,1965-12-08,2025-07-27,loja física
+512,Heitor P.,São Paulo,SP,1993-08-10,2025-01-06,loja física
+513,Nina T.,Recife,PE,1995-05-13,2023-10-13,loja física
+514,Hugo A.,Olinda,PE,1988-06-16,2023-10-01,redes sociais
+515,Alice F.,Olinda,PE,1957-09-17,2025-02-14,loja física
+516,Wesley B.,Goiânia,GO,1955-03-21,2023-08-16,redes sociais
+517,Ana D.,Natal,RN,1968-05-23,2025-04-04,busca
+518,Yara O.,São Paulo,SP,1969-12-26,2023-10-19,loja física
+519,Kátia G.,Recife,PE,1956-02-09,2023-12-06,indicação
+520,Gabi D.,Belém,PA,1970-10-24,2023-07-19,redes sociais
+521,Tiago D.,Campinas,SP,1994-12-25,2023-12-25,indicação
+522,Wesley V.,Porto Alegre,RS,2000-06-10,2024-06-23,busca
+523,Enzo V.,Campinas,SP,1996-01-07,2024-10-06,loja física
+524,Lara M.,Olinda,PE,1997-03-29,2022-12-02,busca
+525,Miguel R.,Porto Alegre,RS,1961-01-02,2024-12-23,redes sociais
+526,Gilda O.,Belém,PA,1965-12-31,2024-05-24,redes sociais
+527,Yara M.,Salvador,BA,1992-12-02,2024-08-21,indicação
+528,Ana N.,Porto Alegre,RS,1960-04-04,2023-07-28,busca
+529,Hugo N.,Goiânia,GO,1996-07-24,2025-08-17,redes sociais
+530,Hugo P.,Curitiba,PR,1958-01-29,2024-10-02,redes sociais
+531,Jonas V.,Porto Alegre,RS,1968-10-06,2024-05-08,redes sociais
+532,Nina B.,Recife,PE,1997-05-11,2024-08-28,busca
+533,Iara C.,São Paulo,SP,1995-08-19,2024-11-30,indicação
+534,Rafael B.,Natal,RN,1965-02-07,2023-04-12,indicação
+535,Jonas C.,Olinda,PE,1987-05-23,2024-09-30,indicação
+536,Sônia R.,São Paulo,SP,1980-06-17,2023-01-03,redes sociais
+537,Alice S.,Campinas,SP,1987-06-05,2023-10-25,indicação
+538,Gilda R.,São Paulo,SP,1984-08-09,2024-08-19,redes sociais
+539,Bruno P.,São Paulo,SP,1964-07-16,2024-10-01,indicação
+540,Dandara P.,São Paulo,SP,1969-01-05,2023-01-09,redes sociais
+541,Rita F.,Curitiba,PR,1973-12-06,2024-01-17,indicação
+542,Flora P.,Salvador,BA,2005-01-03,2024-11-16,busca
+543,Nara L.,Olinda,PE,1974-10-20,2023-06-13,redes sociais
+544,Lia S.,Goiânia,GO,1959-09-17,2023-10-26,indicação
+545,Gilda B.,Curitiba,PR,1997-03-07,2024-12-03,busca
+546,Débora E.,Olinda,PE,2004-11-12,2025-08-17,loja física
+547,Otávio M.,Goiânia,GO,1960-08-28,2024-02-06,redes sociais
+548,Lara V.,Recife,PE,1967-06-03,2025-05-18,redes sociais
+549,Paula M.,Olinda,pe,1975-06-25,2024-02-28,busca
+550,Lara E.,Curitiba,PR,2004-08-21,2024-04-23,busca
+551,Alice H.,Recife,PE,1993-02-20,2025-03-31,redes sociais
+552,Vera C.,Recife,PE,1982-12-30,2024-03-14,busca
+553,Yara L.,Campinas,SP,1965-07-13,2022-12-15,busca
+554,Jonas M.,Porto Alegre,RS,1964-11-22,2024-02-03,loja física
+555,Hugo P.,Olinda,PE,2004-09-10,2025-04-19,busca
+556,Rita H.,São Paulo,SP,1990-01-31,2024-09-15,redes sociais
+557,Ana H.,São Paulo,SP,1962-06-05,2023-05-05,indicação
+558,Gilda B.,Belém,PA,1971-01-14,2023-02-24,busca
+559,Lara M.,Campinas,SP,1973-03-09,2023-08-19,indicação
+560,Cícero P.,Natal,RN,1959-03-25,2023-03-17,indicação
+561,Breno A.,Salvador,BA,1997-09-23,2024-07-16,indicação
+562,Caio D.,Salvador,BA,2004-10-17,2024-10-17,loja física
+563,Zeca R.,Recife,PE,1972-12-04,2023-03-22,busca
+564,João M.,Campinas,SP,1968-02-03,2023-10-04,indicação
+565,Dandara T.,Recife,PE,1981-03-06,2023-06-06,redes sociais
+566,Sônia C.,São Paulo,SP,2001-07-08,2024-09-19,loja física
+567,Flora L.,Curitiba,PR,1968-02-27,2025-07-12,loja física
+568,Marcos C.,Natal,RN,1980-08-17,2024-07-16,redes sociais
+569,Úrsula S.,Salvador,BA,1956-10-25,2023-12-22,indicação
+570,Nara V.,São Paulo,SP,1984-01-02,2023-08-24,busca
+571,Jonas F.,Natal,RN,2000-03-19,2024-03-10,redes sociais
+572,Ana B.,São Paulo,SP,1965-11-26,2023-05-18,busca
+573,Otávio H.,Recife,PE,1991-12-24,2023-09-20,loja física
+574,Gilda N.,Goiânia,GO,1987-07-24,2024-09-02,busca
+575,Paula P.,Curitiba,PR,1984-10-08,2023-12-06,indicação
+576,Iara M.,Campinas,SP,1998-07-29,2023-04-11,redes sociais
+577,Débora M.,Goiânia,GO,1984-05-31,2022-12-03,loja física
+578,Flora E.,Recife,PE,1979-02-28,2023-06-17,loja física
+579,Nina B.,Natal,RN,1982-08-24,2023-01-01,indicação
+580,Gilda A.,Natal,RN,1994-07-21,2024-07-01,indicação
+581,Paula L.,São Paulo,SP,1984-03-24,2025-07-01,redes sociais
+582,Hugo N.,Curitiba,PR,2001-12-15,2025-05-04,loja física
+583,Rafael C.,Belém,PA,1986-10-19,2023-04-01,loja física
+584,Gilda L.,Goiânia,GO,2003-04-15,2023-04-18,busca
+585,Otávio H.,Campinas,sp,1964-04-05,2023-04-27,loja física
+586,Úrsula R.,Campinas,SP,2003-08-11,2023-03-03,loja física
+587,Pedro V.,Natal,RN,1961-05-31,2025-04-13,redes sociais
+588,Olga G.,São Paulo,SP,1977-02-26,2025-07-05,loja física
+589,Lara T.,Campinas,SP,1986-10-11,2024-03-05,loja física
+590,Débora E.,Recife,PE,1964-05-01,2024-05-14,indicação
+591,Wesley A.,São Paulo,SP,1995-05-03,2024-06-14,redes sociais
+592,Paula S.,Porto Alegre,RS,1989-02-03,2024-04-25,busca
+593,Jonas R.,Natal,RN,2002-04-12,2025-04-29,busca
+594,Dandara N.,Recife,PE,1958-03-15,2025-05-07,redes sociais
+595,Enzo C.,Recife,PE,2002-02-06,2023-10-02,redes sociais
+596,Fábio R.,Salvador,BA,1971-06-20,2023-05-09,busca
+597,Marcos P.,Salvador,BA,1957-04-17,2023-10-16,indicação
+598,Alice S.,Campinas,São Paulo,1983-06-09,2023-02-16,loja física
+599,Elisa S.,Recife,PE,2005-09-23,2023-02-22,redes sociais
+600,Alice E.,Natal,RN,1968-09-10,2024-05-16,loja física
+601,Tiago E.,Belém,PA,1970-07-16,2024-03-25,busca
+602,Olga L.,Porto Alegre,RS,1972-10-02,2025-03-11,loja física
+603,Enzo B.,Salvador,BA,1959-08-02,2024-08-28,indicação
+604,Marcos S.,Recife,PE,1958-02-07,2025-02-19,indicação
+605,Tiago P.,Natal,RN,1963-10-06,2025-07-09,indicação
+606,Yara M.,Goiânia,GO,2000-12-18,2023-03-14,loja física
+607,Nina O.,Campinas,SP,1982-05-26,2023-12-19,redes sociais
+608,Hugo F.,Campinas,SP,1955-11-02,2025-07-04,busca
+609,Ana V.,Porto Alegre,RS,2004-05-10,2024-09-10,loja física
+610,Inês C.,Curitiba,PR,1986-09-10,2024-02-07,busca
+611,Nina D.,Campinas,SP,1964-09-22,2023-04-27,busca
+612,Bruno N.,São Paulo,SP,1987-02-07,2024-10-25,busca
+613,Fábio C.,Campinas,SP,1958-07-28,2024-05-09,redes sociais
+614,Nina O.,Natal,RN,1988-07-02,2023-01-28,redes sociais
+615,Jonas S.,Campinas,SP,1966-10-18,2023-05-11,redes sociais
+616,Vera N.,Recife,PE,1960-02-21,2024-01-30,indicação
+617,Olga P.,São Paulo,SP,1957-04-23,2023-12-25,busca
+618,João O.,Natal,RN,1963-05-20,2023-06-19,indicação
+619,João O.,Belém,PA,1963-04-06,2025-04-19,indicação
+620,Paula C.,Campinas,SP,1955-10-03,2023-03-24,redes sociais
+621,Zeca E.,Natal,RN,1956-09-24,2023-06-05,loja física
+622,Bruno C.,Salvador,ba,1972-01-19,2023-09-30,redes sociais
+623,Úrsula G.,Recife,PE,1992-11-22,2025-05-20,redes sociais
+624,Otávio R.,Recife,PE,1997-11-26,2023-05-12,busca
+625,Kátia O.,Porto Alegre,RS,2001-11-16,2023-05-18,indicação
+626,Hugo T.,Recife,PE,1968-03-16,2023-01-18,loja física
+627,Breno T.,São Paulo,SP,1978-08-03,2024-08-24,indicação
+628,Inês E.,Belém,PA,1959-04-15,2023-11-19,redes sociais
+629,Úrsula B.,Curitiba,PR,1987-10-29,2024-09-10,redes sociais
+630,Gilda P.,Goiânia,GO,1982-05-11,2025-05-31,busca
+631,Tiago L.,Recife,PE,1956-10-08,2025-06-25,busca
+632,Hugo D.,Campinas,SP,2002-03-12,2023-07-11,loja física
+633,Miguel E.,Recife,PE,1976-05-27,2024-04-11,loja física
+634,Inês M.,Belém,pa,1985-01-31,2023-06-11,redes sociais
+635,Sônia R.,Goiânia,GO,1995-06-22,2023-07-27,loja física
+636,Elisa N.,Campinas,SP,1963-04-19,2023-04-12,loja física
+637,Ana C.,Olinda,PE,1987-04-16,2023-06-14,busca
+638,Cícero O.,Natal,RN,1998-05-04,2023-07-23,redes sociais
+639,Cícero S.,Salvador,BA,1990-03-24,2025-01-05,indicação
+640,Enzo G.,São Paulo,SP,2002-04-06,2023-04-01,busca
+641,Zeca T.,Curitiba,PR,1996-08-06,2023-03-09,busca
+642,Alice L.,Campinas,SP,1974-12-31,2022-12-28,loja física
+643,Vera B.,Belém,PA,1998-08-05,2023-11-03,redes sociais
+644,Ana N.,Recife,PE,1995-03-10,2024-04-22,redes sociais
+645,Yara L.,Recife,PE,2001-11-26,2024-04-11,redes sociais
+646,Otávio B.,Recife,PE,2005-06-05,2024-08-28,redes sociais
+647,Gilda H.,Olinda,PE,1999-11-03,2024-04-07,loja física
+648,Yara E.,Porto Alegre,RS,1987-09-11,2024-10-27,indicação
+649,Tiago A.,Curitiba,PR,1990-12-15,2024-09-25,loja física
+650,Elisa M.,Goiânia,GO,1988-11-30,2025-01-31,loja física
+651,Wesley S.,Olinda,PE,1977-12-23,2023-01-02,loja física
+652,Flora F.,Natal,RN,1956-02-17,2023-07-13,busca
+653,Sônia M.,Recife,PE,2003-09-13,2025-04-02,redes sociais
+654,Lara M.,Recife,PE,1974-02-15,2024-12-15,redes sociais
+655,Elisa A.,Salvador,BA,1970-07-26,2025-01-16,redes sociais
+656,Caio S.,Curitiba,PR,1958-08-29,2025-02-08,loja física
+657,Sônia D.,Porto Alegre,RS,1956-12-23,2023-03-09,busca
+658,João S.,Olinda,PE,1966-05-20,2023-01-29,busca
+659,Rafael A.,São Paulo,SP,1977-07-20,2025-08-20,busca
+660,Wesley N.,São Paulo,SP,1978-02-11,2025-03-28,redes sociais
+661,Gilda N.,Porto Alegre,RS,1994-01-04,2024-10-07,indicação
+662,Lara B.,Natal,RN,1999-10-26,2025-05-07,redes sociais
+663,Ana D.,Natal,RN,1962-12-14,2023-12-07,busca
+664,Fábio C.,Olinda,PE,1978-11-28,2024-10-31,busca
+665,Gabi S.,Curitiba,PR,1955-06-27,2025-03-03,redes sociais
+666,Iara G.,Belém,PA,1968-07-02,2025-03-15,busca
+667,Miguel S.,Natal,RN,1971-09-01,2024-04-26,redes sociais
+668,Vera R.,Salvador,BA,1984-11-21,2024-07-27,loja física
+669,Paula C.,Salvador,BA,1976-03-13,2025-05-24,loja física
+670,Fábio H.,Campinas,SP,1997-12-01,2024-12-31,redes sociais
+671,Débora F.,Campinas,SP,1975-05-31,2023-07-09,redes sociais
+672,Úrsula O.,São Paulo,SP,1964-02-18,2025-02-17,loja física
+673,Tiago F.,Porto Alegre,rs,1987-07-11,2023-01-14,indicação
+674,Kátia F.,Curitiba,PR,1989-12-08,2023-09-22,busca
+675,Pedro V.,Belém,PA,1967-12-30,2024-05-02,loja física
+676,Sônia O.,Salvador,BA,1992-01-31,2023-09-29,indicação
+677,Dandara G.,Recife,PE,1984-07-24,2023-05-30,indicação
+678,Lia E.,Salvador,BA,1970-08-11,2023-08-18,redes sociais
+679,Marcos P.,Olinda,PE,1998-10-05,2025-01-22,loja física
+680,Olga N.,Campinas,SP,1955-10-16,2023-02-13,loja física
+681,Fábio R.,Olinda,PE,1987-02-01,2024-07-28,loja física
+682,Lia S.,São Paulo,SP,1957-01-25,2023-06-26,redes sociais
+683,Lara N.,São Paulo,SP,1976-06-14,2023-07-22,loja física
+684,Zeca S.,Campinas,SP,1958-08-24,2024-03-05,busca
+685,Rita P.,Salvador,BA,1980-11-16,2025-06-22,redes sociais
+686,Ana T.,Campinas,SP,1980-12-01,2024-09-15,loja física
+687,Nina D.,Salvador,BA,1959-12-20,2023-03-02,redes sociais
+688,Enzo F.,São Paulo,SP,1959-07-07,2024-06-13,loja física
+689,Olga P.,Belém,PA,1994-06-08,2025-01-26,busca
+690,Miguel E.,Curitiba,PR,1960-06-14,2024-04-23,indicação
+691,Heitor S.,São Paulo,SP,1959-03-16,2024-05-05,loja física
+692,Cícero N.,Salvador,BA,1968-03-23,2025-01-18,redes sociais
+693,Flora G.,Natal,RN,1994-06-16,2024-03-06,redes sociais
+694,Caio R.,São Paulo,SP,2004-06-17,2024-11-26,redes sociais
+695,Flora T.,São Paulo,SP,1970-03-22,2023-06-21,redes sociais
+696,Caio N.,Salvador,BA,1991-03-14,2025-08-22,busca
+697,Alice V.,Recife,PE,1985-10-03,2024-12-20,loja física
+698,Nina N.,Olinda,PE,1988-12-16,2025-02-15,redes sociais
+699,Jonas L.,Goiânia,GO,2002-01-09,2025-06-28,busca
+700,Rafael S.,Campinas,SP,1957-05-02,2024-09-23,loja física
+701,Jonas L.,Campinas,SP,1987-08-31,2023-11-16,busca
+702,Heitor F.,Campinas,SP,1957-03-06,2023-12-24,redes sociais
+703,Iara H.,Recife,PE,1960-04-11,2025-04-10,redes sociais
+704,Rafael G.,São Paulo,SP,1991-09-25,2023-03-10,loja física
+705,Yara B.,Campinas,SP,2004-04-14,2024-04-02,loja física
+706,João S.,Campinas,SP,2003-10-02,2023-05-14,redes sociais
+707,Nina G.,Belém,PA,1956-11-02,2024-08-16,busca
+708,Elisa F.,Natal,RN,1967-10-08,2023-05-03,indicação
+709,Tiago B.,Porto Alegre,RS,1967-12-06,2023-10-23,loja física
+710,Gilda E.,Recife,PE,1961-06-30,2022-12-17,loja física
+711,Wesley L.,São Paulo,SP,1995-09-25,2024-09-11,indicação
+712,Marcos C.,Recife,PE,1983-06-24,2023-07-21,loja física
+713,Flora L.,Goiânia,GO,2005-05-10,2024-08-04,loja física
+714,Heitor S.,Goiânia,GO,1977-09-27,2025-05-11,loja física
+715,Débora D.,São Paulo,SP,2003-06-03,2024-11-24,indicação
+716,Pedro A.,Curitiba,PR,1996-04-26,2024-11-02,indicação
+717,Caio T.,São Paulo,SP,1977-08-28,2023-04-15,indicação
+718,Elisa G.,Campinas,SP,1976-12-22,2024-01-06,busca
+719,Miguel E.,Campinas,SP,1972-09-03,2025-05-04,redes sociais
+720,Cícero E.,Campinas,SP,1963-08-29,2023-02-15,busca
+721,Paula R.,Salvador,BA,1958-10-24,2022-11-30,indicação
+722,Úrsula O.,Natal,RN,1965-04-14,2025-05-26,redes sociais
+723,Débora V.,Olinda,PE,1963-12-01,2023-02-17,indicação
+724,Bruno V.,Goiânia,GO,1967-03-23,2025-03-07,loja física
+725,Marcos C.,São Paulo,SP,1958-01-03,2023-03-17,redes sociais
+726,Gabi G.,Goiânia,GO,1994-02-23,2024-06-05,redes sociais
+727,Cícero O.,Recife,PE,1956-10-17,2023-05-27,busca
+728,Olga G.,Salvador,BA,1997-12-22,2023-03-14,indicação
+729,Alice N.,Salvador,BA,1994-08-06,2025-05-31,redes sociais
+730,Hugo P.,São Paulo,SP,1957-10-29,2024-08-27,busca
+731,Ana G.,Goiânia,go,1975-07-06,2024-05-27,indicação
+732,Olga P.,Salvador,BA,1967-07-23,2024-07-18,indicação
+733,Otávio C.,Olinda,PE,1989-03-30,2023-10-22,busca
+734,Elisa H.,Curitiba,PR,2004-11-05,2023-02-07,redes sociais
+735,Nina C.,Recife,PE,1990-07-26,2023-03-20,loja física
+736,Marcos P.,Recife,PE,1963-04-08,2023-11-13,redes sociais
+737,Ana D.,São Paulo,SP,2004-01-16,2023-03-14,redes sociais
+738,Cícero G.,Salvador,BA,2003-11-13,2023-04-20,redes sociais
+739,Gilda C.,Campinas,SP,1994-09-22,2024-09-29,indicação
+740,Caio E.,Salvador,BA,1969-12-19,2025-05-14,indicação
+741,Yara C.,São Paulo,SP,2000-09-11,2025-03-09,redes sociais
+742,Bruno L.,São Paulo,sp,1958-01-10,2023-08-04,redes sociais
+743,Miguel S.,Natal,RN,1994-01-11,2025-05-15,busca
+744,Jonas E.,Curitiba,PR,1996-12-15,2024-08-07,redes sociais
+745,Sônia V.,Salvador,BA,1994-06-23,2024-06-16,redes sociais
+746,Jonas R.,Belém,PA,1992-08-07,2023-07-01,loja física
+747,Flora A.,São Paulo,SP,1956-12-30,2024-04-26,busca
+748,Vera E.,Curitiba,PR,1966-10-13,2023-01-15,indicação
+749,Dandara B.,Natal,RN,1971-10-25,2025-06-29,busca
+750,Marcos F.,Salvador,BA,1959-03-23,2024-01-20,busca
+751,Kátia E.,Campinas,SP,1995-05-03,2023-02-11,busca
+752,Marcos P.,Campinas,São Paulo,1981-08-31,2023-12-10,loja física
+753,Breno N.,Salvador,BA,1981-01-24,2023-08-29,redes sociais
+754,Kátia G.,Recife,PE,1959-02-28,2023-01-09,busca
+755,Nina H.,Campinas,SP,2001-07-02,2025-02-18,loja física
+756,Caio O.,Goiânia,GO,1997-01-17,2025-05-01,redes sociais
+757,Yara L.,Salvador,BA,1975-09-16,2025-05-18,busca
+758,Miguel P.,Goiânia,GO,1986-08-11,2024-03-21,indicação
+759,Zeca D.,Natal,RN,2005-08-19,2023-04-06,loja física
+760,Olga H.,São Paulo,SP,1989-01-30,2024-07-30,redes sociais
+761,Nara E.,Recife,PE,1991-06-16,2023-11-04,redes sociais
+762,Alice T.,Porto Alegre,RS,1957-06-10,2024-03-22,redes sociais
+763,Yara G.,Recife,pe,1957-05-02,2024-09-05,loja física
+764,Heitor N.,Curitiba,PR,1966-04-17,2025-06-11,loja física
+765,Breno D.,Goiânia,GO,1962-11-24,2023-11-24,busca
+766,Wesley S.,São Paulo,SP,2003-04-07,2023-08-30,busca
+767,Kátia N.,Curitiba,PR,1959-04-29,2023-01-14,busca
+768,Elisa C.,Belém,PA,1966-10-13,2024-07-31,redes sociais
+769,Wesley N.,Belém,PA,1957-01-25,2025-07-13,busca
+770,João B.,Salvador,BA,1963-01-19,2023-09-24,indicação
+771,Bruno D.,Natal,RN,1997-06-27,2025-01-09,indicação
+772,Bruno A.,Curitiba,PR,1999-04-03,2025-07-24,redes sociais
+773,Jonas N.,Belém,PA,1977-11-30,2023-09-15,loja física
+774,Iara V.,Recife,PE,1995-07-30,2023-06-13,loja física
+775,Yara F.,Recife,PE,1964-10-22,2023-08-30,indicação
+776,Olga D.,Recife,PE,1995-08-04,2023-06-18,redes sociais
+777,Enzo F.,Salvador,BA,1995-03-15,2023-03-05,redes sociais
+778,Alice F.,Curitiba,PR,1981-11-09,2023-12-17,loja física
+779,Lia M.,Natal,RN,1996-08-04,2025-06-12,indicação
+780,Marcos R.,São Paulo,SP,1970-01-03,2023-07-15,redes sociais
+781,Otávio T.,Olinda,PE,1986-05-07,2024-02-27,redes sociais
+782,Rita V.,Campinas,SP,1966-02-14,2025-01-22,busca
+783,Alice S.,São Paulo,SP,1962-10-25,2023-03-13,loja física
+784,Vera P.,São Paulo,SP,1981-03-05,2023-01-03,busca
+785,Jonas F.,Campinas,SP,1959-06-19,2024-02-12,indicação
+786,Otávio T.,Goiânia,GO,1972-02-14,2025-02-06,loja física
+787,Alice V.,Curitiba,PR,1973-06-07,2023-03-22,redes sociais
+788,Rita L.,Goiânia,GO,1977-08-17,2024-05-02,indicação
+789,Breno C.,Olinda,PE,1970-10-17,2024-08-06,redes sociais
+790,Nina T.,Natal,RN,1986-06-29,2025-01-04,busca
+791,Caio T.,Goiânia,GO,1962-11-15,2023-05-27,busca
+792,Breno P.,Curitiba,PR,1975-10-04,2024-08-26,indicação
+793,Miguel T.,Recife,PE,1996-02-22,2024-06-04,redes sociais
+794,Zeca S.,Belém,PA,1984-08-22,2024-01-30,redes sociais
+795,Inês L.,Campinas,SP,1958-09-27,2023-06-26,busca
+796,Pedro G.,São Paulo,SP,1994-12-26,2025-06-20,redes sociais
+797,Hugo P.,São Paulo,SP,1970-06-07,2024-02-06,loja física
+798,Miguel V.,Recife,PE,1988-08-27,2024-05-11,indicação
+799,Otávio V.,Goiânia,GO,1972-12-20,2023-09-28,busca
+800,Dandara A.,São Paulo,SP,1964-07-18,2023-10-18,redes sociais
+801,Paula H.,São Paulo,SP,1958-08-04,2025-08-15,loja física
+802,Iara O.,Recife,PE,1958-08-04,2023-09-19,busca
+803,Pedro E.,São Paulo,SP,1988-01-17,2023-07-15,indicação
+804,Alice E.,Belém,PA,1955-05-11,2024-03-21,busca
+805,Kátia N.,Campinas,SP,1993-08-26,2023-06-11,indicação
+806,Marcos T.,Salvador,BA,1994-03-10,2023-04-04,loja física
+807,Enzo M.,Salvador,BA,1985-10-03,2024-10-11,redes sociais
+808,Nina L.,Salvador,BA,1995-12-07,2024-08-14,busca
+809,Jonas D.,Goiânia,GO,1987-05-27,2024-09-03,redes sociais
+810,Otávio H.,Olinda,PE,1981-06-24,2023-10-06,indicação
+811,Alice H.,Recife,PE,1993-02-20,2025-09-18,redes sociais
+812,Elisa S.,Recife,PE,2005-09-23,2023-08-06,redes sociais
+813,Nina O.,Campinas,SP,1982-05-26,2024-03-04,redes sociais
+814,Breno T.,São Paulo,SP,1978-08-03,2025-03-01,indicação

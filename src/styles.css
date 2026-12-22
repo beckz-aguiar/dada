@@ -379,6 +379,23 @@ input:focus-visible, textarea:focus-visible { outline: 0; border-color: var(--li
 /* Mapas */
 .list { display: grid; gap: 10px; }
 .list li { border: 1px solid var(--line); display: flex; align-items: center; background: var(--surface); border-radius: var(--r); padding-right: 12px; }
+.list.bases { grid-template-columns: repeat(3, 1fr); }
+.list.bases li { padding-right: 0; }
+.list.bases .list-main { align-items: flex-start; height: 100%; }
+.list.bases svg { flex: none; }
+.base-tables { display: grid; gap: 14px; }
+.base-tables .panel { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.scroll-x { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.scroll-x table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+.scroll-x th, .scroll-x td { padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.scroll-x thead th { background: var(--sunken); font-weight: 650; }
+.scroll-x tbody th { font-weight: 600; }
+.scroll-x tr:last-child > * { border-bottom: 0; }
+.scroll-x .sample td, .scroll-x .sample th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll-x .num { text-align: right; }
+.scroll-x .none { color: var(--muted); font-style: italic; }
+.issues { display: grid; gap: 18px; }
+.issues li { display: grid; gap: 8px; min-width: 0; }
 .list-main { flex: 1; display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-align: left; }
 .list-main svg { color: var(--link); }
 .list-main span { display: grid; }
@@ -500,6 +517,7 @@ dialog.tour::backdrop { background: none; }
   .map-body { grid-template-columns: 1fr 230px; }
 }
 @media (max-width: 1000px) {
+  .list.bases { grid-template-columns: 1fr; }
   .tabs { gap: 5px; margin-left: 8px; padding-left: 9px; font-size: .87rem; }
   .tabs button { gap: 4px; }
   .progress .list-main { gap: 14px; }

@@ -41,6 +41,7 @@
     "spec": "openspec validate --all --strict",
     "check": "node scripts/check.mjs",
     "variacoes": "node scripts/variacoes.mjs",
+    "bases": "node scripts/bases.mjs",
     "icon": "node scripts/icon.mjs",
     "dist": "npm run build && electron-builder --win --x64 --publish never"
   },

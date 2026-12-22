@@ -19,6 +19,7 @@ export type Route =
   | { page: 'desafio'; id: string }
   /** `round` recomeça com outro sorteio. */
   | { page: 'treino'; id: string; round?: number }
+  | { page: 'base'; id: string }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }

@@ -1,0 +1,158 @@
+id: hospital
+title: Hospital
+order: 3
+icon: Hospital
+color: '#5A3BB5'
+summary: Um ano de pronto atendimento, com espera, exames e satisfação.
+context: |
+  O pronto atendimento de um hospital, durante **2025**. Serve para perguntas de tempo de espera, demanda, desistência e exames.
+
+  Na chegada, cada pessoa recebe uma cor de risco. Do mais ao menos urgente: vermelho, laranja, amarelo, verde e azul. Pacientes aparecem só por código, e a base não traz diagnóstico.
+tables:
+  - name: setores
+    row: Um setor do pronto atendimento.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do setor.}
+      - {name: nome, type: text, text: Nome do setor.}
+      - {name: andar, type: integer, text: Andar onde fica.}
+      - {name: leitos, type: integer, text: Leitos disponíveis.}
+  - name: profissionais
+    row: Uma pessoa da equipe.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador na equipe.}
+      - {name: codigo, type: text, text: Código de identificação.}
+      - {name: funcao, type: text, text: '"medicina" ou "enfermagem".'}
+      - {name: setor_id, type: integer, ref: setores.id, text: Setor onde trabalha.}
+      - {name: admissao, type: date, text: Dia da contratação.}
+  - name: pacientes
+    row: Um cadastro de paciente.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do cadastro.}
+      - {name: codigo, type: text, text: Código usado no lugar do nome.}
+      - {name: nascimento, type: date, text: Data de nascimento.}
+      - {name: cidade, type: text, text: Cidade onde mora.}
+      - {name: convenio, type: text, text: 'SUS, particular, Convênio A ou Convênio B.'}
+  - name: atendimentos
+    row: Uma ida ao pronto atendimento.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do atendimento.}
+      - {name: paciente_id, type: integer, ref: pacientes.id, text: Quem foi atendido.}
+      - {name: setor_id, type: integer, ref: setores.id, text: Setor procurado.}
+      - {name: profissional_id, type: integer, ref: profissionais.id, empty: true, text: Quem atendeu. Vazio em caso de desistência.}
+      - {name: chegada, type: datetime, text: Quando chegou.}
+      - {name: inicio, type: datetime, empty: true, text: Quando começou a ser atendido. Vazio em caso de desistência.}
+      - {name: saida, type: datetime, empty: true, text: Quando saiu do pronto atendimento. Vazio em caso de desistência.}
+      - {name: risco, type: text, text: 'Cor de risco: vermelho, laranja, amarelo, verde ou azul.'}
+      - {name: desfecho, type: text, text: '"alta", "internação", "transferência" ou "desistência".'}
+      - {name: satisfacao, type: integer, empty: true, text: 'Nota de 1 a 5 na pesquisa de saída. Vazio se não respondeu.'}
+  - name: exames
+    row: Um exame pedido em um atendimento.
+    columns:
+      - {name: id, type: integer, key: true, text: Identificador do exame.}
+      - {name: atendimento_id, type: integer, ref: atendimentos.id, text: Atendimento em que foi pedido.}
+      - {name: tipo, type: text, text: Tipo de exame.}
+      - {name: pedido_em, type: datetime, text: Quando foi pedido.}
+      - {name: resultado_em, type: datetime, empty: true, text: Quando o resultado saiu. Vazio se não foi registrado.}
+      - {name: valor, type: decimal, text: 'Custo do exame, em reais.'}
+issues:
+  - title: Atendimento registrado duas vezes
+    table: atendimentos
+    rows: 18
+    text: Mesmo paciente e mesma hora de chegada, com outro id. Conta a mesma ida duas vezes.
+    sql: |
+      SELECT b.*
+      FROM atendimentos b
+      JOIN atendimentos a
+        ON a.paciente_id = b.paciente_id
+       AND a.chegada = b.chegada
+       AND a.id < b.id;
+  - title: Atendimento que começa antes da chegada
+    table: atendimentos
+    column: inicio
+    rows: 13
+    text: A espera fica negativa e puxa a média para baixo.
+    sql: |
+      SELECT id, chegada, inicio
+      FROM atendimentos
+      WHERE inicio < chegada;
+  - title: Nascimento impossível
+    table: pacientes
+    column: nascimento
+    rows: 7
+    text: O século foi digitado errado, e a pessoa teria mais de 120 anos. O formato é válido, mas o valor não corresponde à realidade.
+    sql: |
+      SELECT id, nascimento
+      FROM pacientes
+      WHERE nascimento < '1900-01-01';
+  - title: Convênio escrito de jeitos diferentes
+    table: pacientes
+    column: convenio
+    rows: 34
+    text: '"sus" e "S.U.S." são SUS, e o Convênio A também aparece em maiúsculas ou sem acento.'
+    sql: |
+      SELECT id, convenio
+      FROM pacientes
+      WHERE convenio NOT IN ('SUS', 'particular', 'Convênio A', 'Convênio B');
+  - title: Satisfação que falta mais entre quem esperou muito
+    table: atendimentos
+    column: satisfacao
+    rows: 926
+    text: Não é erro de digitação. Entre quem esperou mais de 100 minutos, pouca gente respondeu. Por isso a nota média parece melhor do que a experiência real.
+    sql: |
+      SELECT id
+      FROM atendimentos
+      WHERE satisfacao IS NULL
+        AND (julianday(inicio) - julianday(chegada)) * 1440 > 100;
+subjects:
+  - id: atendimentos
+    title: Atendimentos
+    text: Uma linha por ida, sem as repetidas. A espera fica vazia em caso de desistência ou de horário inconsistente.
+    sql: |
+      SELECT
+        substr(a.chegada, 1, 10) AS data,
+        substr(a.chegada, 12, 2) AS hora,
+        s.nome AS setor,
+        a.risco AS risco,
+        a.desfecho AS desfecho,
+        CASE
+          WHEN lower(p.convenio) IN ('sus', 's.u.s.') THEN 'SUS'
+          WHEN p.convenio IN ('convenio a', 'CONVÊNIO A') THEN 'Convênio A'
+          ELSE p.convenio END AS convenio,
+        CASE WHEN a.inicio >= a.chegada
+          THEN round((julianday(a.inicio) - julianday(a.chegada)) * 1440) END AS espera,
+        a.satisfacao AS satisfacao,
+        CASE WHEN a.desfecho = 'desistência' THEN 1 ELSE 0 END AS desistencias,
+        1 AS atendimentos
+      FROM atendimentos a
+      JOIN setores s ON s.id = a.setor_id
+      JOIN pacientes p ON p.id = a.paciente_id
+      WHERE a.id IN (SELECT min(id) FROM atendimentos GROUP BY paciente_id, chegada)
+    fields:
+      - {name: data, title: Data, kind: date}
+      - {name: hora, title: Hora da chegada, kind: dimension}
+      - {name: setor, title: Setor, kind: dimension}
+      - {name: risco, title: Cor de risco, kind: dimension}
+      - {name: desfecho, title: Desfecho, kind: dimension}
+      - {name: convenio, title: Convênio, kind: dimension}
+      - {name: espera, title: Espera em minutos, kind: number}
+      - {name: satisfacao, title: Satisfação, kind: number}
+      - {name: desistencias, title: Desistências, kind: number}
+      - {name: atendimentos, title: Atendimentos, kind: number}
+  - id: exames
+    title: Exames
+    text: Uma linha por exame. O tempo vai do pedido ao resultado e fica vazio quando o resultado não foi registrado.
+    sql: |
+      SELECT substr(e.pedido_em, 1, 10) AS data, e.tipo AS tipo, s.nome AS setor, a.risco AS risco,
+             round((julianday(e.resultado_em) - julianday(e.pedido_em)) * 1440) AS tempo,
+             e.valor AS custo, 1 AS exames
+      FROM exames e
+      JOIN atendimentos a ON a.id = e.atendimento_id
+      JOIN setores s ON s.id = a.setor_id
+    fields:
+      - {name: data, title: Data, kind: date}
+      - {name: tipo, title: Tipo de exame, kind: dimension}
+      - {name: setor, title: Setor, kind: dimension}
+      - {name: risco, title: Cor de risco, kind: dimension}
+      - {name: tempo, title: Minutos até o resultado, kind: number}
+      - {name: custo, title: Custo, kind: number}
+      - {name: exames, title: Exames, kind: number}

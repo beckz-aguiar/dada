@@ -76,6 +76,75 @@ Todos têm `id`, `type`, `q` (pergunta) e `why` (explicação). `code` é opcion
 - {id: e7, type: sort, q: Classifique., groups: {Grupo 1: [a, b], Grupo 2: [c]}, why: Motivo.}
 ```
 
+## Variações
+
+São os exercícios de "Continuar treinando", que mudam a cada sessão. Cada trilha tem um arquivo em `src/content/variacoes/`, com o mesmo nome do arquivo da trilha, e no mínimo três variações por lição. A chave é o id da lição.
+
+Uma variação é um exercício comum, em qualquer formato, com três campos a mais:
+
+| Campo | Para quê |
+|---|---|
+| `vars` | O que é sorteado: uma faixa (`from`, `to` e `step`, se não for de 1 em 1) ou uma lista |
+| `calc` | Contas com o que foi sorteado, feitas na ordem em que aparecem |
+| `when` | Condição para aceitar o sorteio. Se não for cumprida, sorteia de novo |
+
+**Tema com conta: sorteie os números.**
+
+```yaml
+bi-indicadores:
+  - id: v1
+    type: choice
+    vars:
+      visitas: {from: 200, to: 800, step: 100}
+      taxa: [4, 5, 8]
+    calc:
+      compras: visitas * taxa / 100
+      resto: 100 - taxa
+    q: 'De {visitas} visitas saíram {compras} compras. Qual é a conversão?'
+    correct: '{taxa}%'
+    wrong: ['{resto}%', '{compras}%']
+    why: '{compras} ÷ {visitas} = {taxa}%.'
+```
+
+**Tema conceitual: sorteie a situação.** Cada item da lista leva junto a resposta, os enganos e o motivo.
+
+```yaml
+bi-graficos:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: Como a receita mudou no ano?, certa: Linhas, x: Barras, y: Pizza, m: Tempo pede linha.}
+        - {q: Qual loja vende mais?, certa: Barras, x: Linhas, y: Dispersão, m: Comparação pede barra.}
+        - {q: Preço e procura andam juntos?, certa: Dispersão, x: Barras, y: Pizza, m: Relação pede dispersão.}
+    q: '"{c.q}" Que gráfico responde melhor?'
+    correct: '{c.certa}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+```
+
+Nos textos:
+
+- `{nome}` mostra o valor, e `{c.campo}`, o campo do item sorteado. Um texto dentro de `vars` não é preenchido de novo.
+- `{nome:1}` fixa uma casa decimal. `{nome:cru}` tira o ponto de milhar, para usar em código.
+- Em lacuna, `{{palavra}}` é fixa e `{{{nome}}}` é sorteada.
+- Um dicionário de Python escrito direto no texto seria lido como sorteio. Coloque a linha inteira num campo de `vars`.
+
+As contas aceitam `+ - * / %`, comparações (valem 1 ou 0), `&&`, `||` e as funções `min`, `max`, `abs`, `round`, `sqrt`, `sum`, `mean` e `median`.
+
+O teste sorteia 200 vezes cada variação e falha se a certa coincidir com uma errada. Ele **não** sabe se a conta ou o conceito estão corretos, nem se outra resposta também serviria. Para isso, leia os exemplos já preenchidos: `npm run variacoes -- bi` grava `test-results/variacoes-bi.md`.
+
+## Bases de treino
+
+Cada base tem um dicionário em `src/content/bases/<id>.yaml` e um CSV por tabela na pasta de mesmo nome. **Não edite os CSV**: mude `scripts/bases.mjs` e rode `npm run bases`. A semente é fixa, então todo mundo recebe os mesmos dados.
+
+O dicionário tem `tables` (colunas, tipos, chaves e ligações), `issues` (problemas propositais) e `subjects` (visões já limpas, para gráficos).
+
+- Todo problema traz a consulta que o encontra e a quantidade de linhas. O teste executa a consulta e compara.
+- Defeito que não está na lista é erro. Ao criar uma regra nova no gerador, acrescente a verificação em `SOUND`, em `tests/bases.test.ts`.
+- Tudo é inventado: sem sobrenome, e-mail, telefone, documento ou nome de empresa.
+- O limite é de 10 mil linhas e 1 MB por base.
+
 ## Escrever bem
 
 - Uma ideia por passo. Comece pela situação, depois dê o nome.

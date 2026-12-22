@@ -1,6 +1,7 @@
 import { Flame, Moon, Search, Sun, User, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { currentEnergy, currentStreak } from './domain/gamification';
+import { BasePage } from './features/Bases';
 import { DeckPage, DecksPage, StudyPage } from './features/Cards';
 import { dueKeys, HomePage } from './features/Home';
 import { EvolutionPage } from './features/Evolution';
@@ -19,7 +20,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: [] },
+  { page: 'revisar', label: 'Treinos', also: ['base'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -59,6 +60,7 @@ function Screen({ route }: { route: Route }) {
     case 'licao': return <LessonPage id={route.id} />;
     case 'explicacao': return <ExplainPage id={route.id} step={route.step} back={route.back} />;
     case 'treino': return <PracticePage id={route.id} round={route.round} />;
+    case 'base': return <BasePage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;

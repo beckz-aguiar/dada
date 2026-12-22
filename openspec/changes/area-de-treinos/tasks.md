@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Criar o esquema 3 e a conversão das versões 1 e 2, verificando com testes que tudo é preservado, que `dada.v2.json` é criado e que cópias antigas são restauradas
 - [x] 1.2 Trocar "Exercícios" por "Treinos" na barra, na tela e no tour, verificando em e2e a revisão no topo, os sete passos e a barra de 940 a 1280 px
-- [ ] 1.3 Atualizar arquitetura e procedimento de retorno no guia, conferindo-o com o portátil 0.2.0
+- [x] 1.3 Atualizar arquitetura e procedimento de retorno no guia, conferindo-o com o portátil 0.2.0
 
 ## 2. Variações
 
@@ -14,13 +14,13 @@
 - [x] 2.4 Escrever as variações das outras nove trilhas, com no mínimo três por lição, verificadas pelo teste de conteúdo
 - [x] 2.5 Criar a escolha por dificuldade e verificar com testes a presença de todas as lições concluídas, o peso dos erros e a agenda de revisão intacta
 - [x] 2.6 Criar "Continuar treinando" na trilha e em Treinos e verificar em e2e trilha concluída, em andamento e não iniciada
-- [ ] 2.7 Explicar variações no guia de conteúdo e no do usuário, validando os exemplos com o esquema
+- [x] 2.7 Explicar variações no guia de conteúdo e no do usuário, validando os exemplos com o esquema
 
 ## 3. Bases de treino
 
-- [ ] 3.1 Criar o gerador e as três bases, verificando com testes repetição idêntica, chaves, limites de tamanho e problemas declarados
-- [ ] 3.2 Escrever dicionários e assuntos para gráficos, verificando com teste que toda coluna está descrita
-- [ ] 3.3 Criar a tela do dicionário e a lista de problemas com confirmação, verificando em e2e
+- [x] 3.1 Criar o gerador e as três bases, verificando com testes repetição idêntica, chaves, limites de tamanho e problemas declarados
+- [x] 3.2 Escrever dicionários e assuntos para gráficos, verificando com teste que toda coluna está descrita
+- [x] 3.3 Criar a tela do dicionário e a lista de problemas com confirmação, verificando em e2e
 
 ## 4. Ambiente de SQL
 
