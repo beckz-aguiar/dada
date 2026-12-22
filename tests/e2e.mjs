@@ -151,8 +151,12 @@ async function journey() {
   await shot('03-trilha');
   const sql = trails.find((t) => t.id === 'sql');
   await exact(page, sql.lessons[0].title).click();
-  await exact(page, 'GROUP BY').click();
-  await exact(page, 'Avançar').click();
+  for (const s of sql.lessons[0].steps.slice(0, -1)) {
+    await page.getByRole('heading', { name: s.title, exact: true }).waitFor();
+    if (s.widget) await exact(page, 'GROUP BY').click();
+    await exact(page, 'Avançar').click();
+  }
+  await page.getByRole('heading', { name: sql.lessons[0].steps.at(-1).title, exact: true }).waitFor();
   await page.getByRole('button', { name: 'Guardar cartão' }).click();
   await page.getByRole('button', { name: 'Guardado' }).waitFor();
   await exact(page, 'Ir para os exercícios').click();

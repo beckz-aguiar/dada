@@ -201,6 +201,12 @@ Ficam em `src/content/desafios-graficos/<base>.yaml`, do nível mais simples ao 
 
 Em `facts`, `dados` é o assunto do desafio. O teste executa cada consulta, compara com o texto e recusa número citado sem prova. Ele não percebe se **outra** opção também seria defensável, então diga no enunciado o período, o status e a conta que valem.
 
+## Explicar antes de cobrar
+
+Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas e para as variações. Não conte com outra trilha: cada uma pode ser a primeira.
+
+A lista `TERMS`, em `tests/content.test.ts`, guarda os termos de cada trilha, e o teste falha se um deles aparecer numa pergunta sem ter aparecido na explicação. Ao criar uma lição, acrescente os dela. O teste vê se o termo **apareceu**, não se ficou claro: peça para alguém de fora ler.
+
 ## Escrever bem
 
 - Uma ideia por passo. Comece pela situação, depois dê o nome.

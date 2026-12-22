@@ -162,7 +162,7 @@ sql-joins:
       LEFT JOIN {c.y} y ON y.{c.chave} = x.id
       WHERE y.{c.coluna} = '{c.valor}';
     correct: Mover a condição do WHERE para o ON
-    wrong: [Trocar LEFT JOIN por INNER JOIN, Trocar WHERE por HAVING, Acrescentar DISTINCT no SELECT]
+    wrong: [Trocar LEFT JOIN por INNER JOIN, Trocar WHERE por HAVING, Acrescentar ORDER BY no fim]
     why: 'No WHERE, as linhas sem par têm {c.coluna} NULL e são descartadas. No ON, a condição só decide quem forma par, e {c.x} continua inteira.'
 sql-agrupar:
   - id: v1

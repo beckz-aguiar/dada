@@ -88,7 +88,7 @@ powerbi-modelo:
           [{c.m}],
           {{SAMEPERIODLASTYEAR}}({c.t}[Data])
       )
-    extra: [SUMX, ALL]
+    extra: [SUM, IF]
     why: 'CALCULATE avalia [{c.m}] em outro contexto, e SAMEPERIODLASTYEAR fornece as datas deslocadas em um ano.'
   - id: v4
     type: choice

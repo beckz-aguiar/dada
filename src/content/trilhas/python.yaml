@@ -11,6 +11,22 @@ lessons:
     title: Guardando valores
     summary: Lista, dicionário, conjunto e DataFrame.
     steps:
+      - title: Nome, valor e função
+        text: |
+          **Python** é uma linguagem de programação. Uma **variável** é um nome dado a um valor, com `=`.
+
+          Uma **função** faz um trabalho com o que está entre parênteses: `print` mostra na tela e `len` conta os itens. Um **método** é uma função que pertence ao valor e vem depois de um ponto, como `append`, que acrescenta um item à lista.
+
+          A contagem de posições começa em **zero**. O que vem depois de `#` é comentário.
+        code: |
+          cidade = "Recife"
+          notas = [7, 9]
+          notas.append(10)
+          print(len(notas))   # 3
+          print(notas[0])     # 7
+        concept:
+          term: Variável
+          definition: Nome dado a um valor, para usá-lo depois. Em Python, cria-se com o sinal de igual.
       - title: Escolha pela pergunta
         text: Cada estrutura responde bem a um tipo de pergunta. Compare.
         widget:
@@ -42,6 +58,20 @@ lessons:
         concept:
           term: Dicionário
           definition: Estrutura de pares chave e valor, com chaves únicas e acesso rápido pela chave.
+      - title: Quando a chave não existe
+        text: |
+          Pedir ao dicionário uma chave que não está lá, com colchetes, interrompe o programa com o erro `KeyError`.
+
+          O método `get` pergunta com cuidado: devolve `None`, que quer dizer "nenhum valor", ou o que você indicar.
+        code: |
+          precos = {"café": 12}
+          precos["chá"] = 8         # acrescenta
+          precos["suco"]            # KeyError
+          precos.get("suco")        # None
+          precos.get("suco", 0)     # 0
+        concept:
+          term: KeyError e get
+          definition: Colchetes com uma chave inexistente geram KeyError. O método get devolve None ou um valor padrão.
       - title: Mutável compartilha
         text: |
           Atribuir uma lista a outro nome **não copia**. Os dois nomes apontam para o mesmo objeto.
@@ -54,6 +84,18 @@ lessons:
         concept:
           term: Referência em Python
           definition: Atribuir não copia o objeto. Dois nomes podem apontar para a mesma lista, e mudar por um afeta o outro.
+      - title: Uma lista a partir de outra
+        text: |
+          A **compreensão de lista** monta uma lista nova numa linha só. Leia do meio para fora: **para cada** `n` da lista, **se** passar na condição, guarde a conta.
+
+          O **laço** `for` faz o mesmo em mais linhas, repetindo um passo para cada item.
+        code: |
+          precos = [5, 20, 30]
+          [p + 1 for p in precos if p > 10]
+          # 5 não passa no if; 20 e 30 viram [21, 31]
+        concept:
+          term: Compreensão de lista
+          definition: Forma curta de criar uma lista a partir de outra, com uma conta para cada item e um filtro opcional.
       - title: Pense na coluna inteira
         text: |
           No pandas, prefira operações **vetorizadas** a laços. São mais curtas e, em geral, muito mais rápidas, porque o trabalho pesado roda em código compilado.
@@ -108,6 +150,21 @@ lessons:
     title: Perguntas ao DataFrame
     summary: Filtrar, agrupar e juntar com pandas.
     steps:
+      - title: O que é o pandas
+        text: |
+          **pandas** é uma biblioteca, um conjunto de funções prontas, para trabalhar com tabelas em Python. A tabela dela se chama **DataFrame**, e o nome `df` é só um costume.
+
+          - `pd.read_csv` abre um arquivo CSV, que é texto com valores separados por vírgula.
+          - `df["valor"]` pega uma coluna.
+          - `df.head()` mostra as primeiras linhas.
+          - `df.sort_values("valor")` ordena pela coluna.
+        code: |
+          import pandas as pd
+          df = pd.read_csv("vendas.csv")
+          df.sort_values("valor", ascending=False).head(3)
+        concept:
+          term: DataFrame
+          definition: Tabela do pandas, com linhas e colunas, em que as operações valem para a coluna inteira.
       - title: Dividir, aplicar, combinar
         text: O `groupby` segue a mesma ideia do SQL. Separa em grupos, aplica uma função e combina o resultado.
         widget: {kind: groupby}
@@ -125,6 +182,21 @@ lessons:
         concept:
           term: Máscara booleana
           definition: Série de verdadeiro e falso que seleciona linhas de um DataFrame.
+      - title: Pelo nome ou pela posição
+        text: |
+          Cada linha do DataFrame tem um **rótulo**, o índice, que nem sempre é 0, 1, 2. Há dois jeitos de escolher linhas:
+
+          - `loc` usa o **rótulo**
+          - `iloc` usa a **posição**, contada do zero. O "i" lembra inteiro.
+
+          Depois de ordenar ou filtrar, os dois costumam dar linhas diferentes.
+        code: |
+          # índice: 10, 20, 30
+          df.loc[20]    # a linha de rótulo 20
+          df.iloc[0]    # a primeira linha, de rótulo 10
+        concept:
+          term: loc e iloc
+          definition: loc escolhe linhas pelo rótulo do índice. iloc escolhe pela posição, contada a partir do zero.
       - title: Juntar com segurança
         text: |
           `merge` é o JOIN do pandas. O parâmetro `validate` confere a cardinalidade e avisa se a chave se repetir onde não devia.
@@ -189,6 +261,20 @@ lessons:
         concept:
           term: Conversão de tipos
           definition: Passar texto para data ou número logo no início, com to_datetime e to_numeric, para que cálculos e filtros funcionem.
+      - title: Texto que não vira número
+        text: |
+          Um "R$ 10" ou "a combinar" numa coluna de valores impede a conversão. O parâmetro `errors` de `pd.to_numeric` diz o que fazer:
+
+          - sem ele, a conversão **para com erro**
+          - com `errors="coerce"`, o que não vira número vira `NaN`, a marca de **valor ausente** do pandas
+
+          Depois, `isna()` marca os ausentes, e `isna().sum()` conta quantos há em cada coluna. O mesmo vale para `pd.to_datetime`, com datas.
+        code: |
+          df["valor"] = pd.to_numeric(df["valor"], errors="coerce")
+          df.isna().sum()   # ausentes por coluna
+        concept:
+          term: NaN
+          definition: Marca de valor ausente do pandas. Com errors="coerce", o que não pode ser convertido vira NaN.
       - title: Ausente tem motivo
         text: |
           Preencher tudo com a média é rápido e perigoso: **reduz a variação** e pode esconder um padrão. Se a renda falta mais entre desempregados, a ausência já é informação.

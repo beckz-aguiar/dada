@@ -114,3 +114,40 @@ it('não repete id de trilha nem de lição', () => {
   const ids = trails.flatMap(({ raw }) => [raw.id, ...raw.lessons.map((l: { id: string }) => l.id)]);
   expect(new Set(ids).size).toBe(ids.length);
 });
+
+/** Termo que uma pergunta só pode usar depois de explicado na própria trilha. Ao criar lição, acrescente os dela. */
+const TERMS: Record<string, string[]> = {
+  fundamentos: ['API', 'JSON', 'XML', 'PostgreSQL', 'MySQL', 'metadado', 'esquema', 'schema-on-read', 'transaç', 'por coluna', 'governança', 'glossário', 'linhagem', 'acurado', 'lakehouse'],
+  sql: ['DESC', 'LIMIT', 'HAVING', 'IS NULL', '<>', 'CROSS JOIN', 'RANK', 'DENSE_RANK', 'COALESCE', 'AVG', 'acumulado', 'DISTINCT', 'PARTITION BY'],
+  engenharia: ['API', 'JSON', 'warehouse', 'mascar', 'chave substituta', 'chave natural', 'floco de neve', 'modelo estrela', 'binário', 'colunar', 'Avro', 'MERGE', 'data_ref', 'backfill', 'idempot'],
+  bi: ['KPI', 'descritiva', 'diagnóstica', 'preditiva', 'prescritiva', 'pizza', 'ângulos', 'histograma', 'camada semântica'],
+  powerbi: ['DAX', 'segmentador', 'matriz', 'bidirecional', 'CALCULATE', 'SAMEPERIODLASTYEAR', 'DIVIDE', 'SUMX', 'DirectQuery'],
+  github: ['git status', 'git diff', 'git log', 'git clone', 'README', 'switch', '-c ', 'pytest', 'gatilho', 'fork', 'rebase', '.gitignore'],
+  python: ['KeyError', '.get(', 'if n >', 'sort_values', 'read_csv', 'iloc', 'coerce', 'NaN', 'isna', 'validate', 'len('],
+  estatistica: ['Q1', 'Q3', 'IQR', 'cauda', 'viés', 'população', 'erro padrão', 'estatisticamente significativ', 'tamanho do efeito', 'valor-p', 'tipo II'],
+  ciencia: ['regressão', 'classificação', 'agrupamento', 'variância', 'correlação', 'Anscombe', 'normaliz', 'valor-p', 'métrica de proteção', 'falsos positivos', 'treino'],
+  ml: ['underfitting', 'logística', 'K-means', 'PCA', 'fit', 'predict', 'score', 'coeficientes', 'polinômio', 'falso positivo', 'verdadeiro negativo', 'F1', 'acurácia', 'sortear'],
+};
+/** Partes de um texto em que o plural ou a flexão muda a palavra explicada. */
+const SAME: Record<string, RegExp> = { 'if n >': /for \w+ in .{1,25} if \w+ >/, 'falsos positivos': /falsos? positivos?/i, ângulos: /ângulos?/i, DESC: /\bDESC\b/, RANK: /\bRANK\b/, AVG: /\bAVG\b/, fit: /\bfit\b/, F1: /\bF1\b/, API: /\bAPI\b/, PCA: /\bPCA\b/, XML: /\bXML\b/, DISTINCT: /\bDISTINCT\b/, fork: /\bfork\b/i };
+/** Textos que os visuais prontos mostram e que não estão no YAML. */
+const SHOWN: Record<string, string> = { charts: 'histograma', overfit: 'polinômio' };
+
+describe.each(trails)('$f: explicar antes de cobrar', ({ f, raw }) => {
+  const variations = parse(readFileSync(new URL(`../src/content/variacoes/${f}`, import.meta.url), 'utf8')) as TrailVariations;
+  const has = (text: string, term: string) => (SAME[term] ?? { test: (t: string) => t.toLowerCase().includes(term.toLowerCase()) }).test(text);
+  const flat = (v: unknown) => JSON.stringify(v).replaceAll('\\"', '"');
+  it.each(TERMS[raw.id]!)('%s', (term) => {
+    let taught = '';
+    let asked = false;
+    for (const l of raw.lessons) {
+      taught += flat(l.steps) + l.steps.map((s: { widget?: { kind: string } }) => SHOWN[s.widget?.kind ?? ''] ?? '').join(' ');
+      for (const e of [...l.exercises, ...(variations[l.id] ?? [])]) {
+        if (!has(flat(e), term)) continue;
+        asked = true;
+        expect(has(taught, term), `${l.id}/${e.id} usa "${term}" antes de explicar`).toBe(true);
+      }
+    }
+    expect(asked, `nenhuma pergunta usa "${term}"; tire da lista`).toBe(true);
+  });
+});

@@ -11,6 +11,31 @@ lessons:
     title: Dado tem forma
     summary: Estruturado, semiestruturado e não estruturado.
     steps:
+      - title: O que chamamos de dado
+        text: |
+          Um **dado** é um registro de algo que aconteceu: uma venda, um clique, uma temperatura. O lugar mais comum para guardá-lo é uma **tabela**, como numa planilha: cada **linha** é um registro e cada **coluna** é uma característica dele.
+
+          Um **banco de dados** é o programa que guarda e consulta essas tabelas. PostgreSQL, MySQL e SQL Server são bancos conhecidos.
+
+          **Esquema** é o combinado sobre a forma do dado: quais colunas existem e que **tipo** cada uma aceita, como número, texto ou data.
+        concept:
+          term: Esquema
+          definition: O combinado sobre a forma do dado, com os campos que existem e o tipo que cada um aceita.
+      - title: API e JSON, sem mistério
+        text: |
+          Muitos dados chegam de outro sistema por uma **API**, um jeito combinado de um programa pedir algo a outro. É como o garçom: você pede pelo cardápio e recebe o prato, sem entrar na cozinha. Percorra o pedido.
+
+          A resposta costuma vir em **JSON**, um texto que leva o nome de cada campo junto com o valor. Chaves `{ }` envolvem um registro, e colchetes `[ ]`, uma lista. O **XML** segue a mesma ideia com etiquetas, como `<nome>Ana</nome>`.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Pedido, detail: 'O aplicativo da loja pergunta: qual é o pedido 17?'}
+            - {label: API, detail: 'Recebe a pergunta no formato combinado e confere se você pode perguntar.'}
+            - {label: Sistema, detail: 'Busca a informação. Quem pediu não precisa saber como.'}
+            - {label: Resposta em JSON, detail: '{ "id": 17, "cliente": "Ana", "valor": 89.90 }. Cada valor vem com o seu nome.'}
+        concept:
+          term: API
+          definition: Jeito combinado de um programa pedir dados ou ações a outro, sem conhecer o funcionamento interno dele.
       - title: Três formas de guardar a mesma compra
         text: |
           Um dado é um registro de algo que aconteceu. O que muda é **quanta estrutura** vem junto com ele.
@@ -40,6 +65,14 @@ lessons:
         concept:
           term: Dado semiestruturado
           definition: Dado que carrega a própria organização, como JSON e XML, mas sem um esquema rígido definido antes.
+      - title: JSON e metadado
+        text: |
+          Repare no exemplo semiestruturado: o registro diz `"id": 17`, e não só `17`. Por isso um registro JSON pode ter um campo a mais, ou a menos, sem estragar os outros.
+
+          Informação que descreve o dado tem nome: **metadado**. O nome da coluna, o tipo dela, quem criou a tabela e quando foi atualizada são metadados.
+        concept:
+          term: JSON
+          definition: Formato de texto em que cada registro leva os nomes dos campos junto com os valores. Muito usado em respostas de API.
       - title: O esquema decide quando você descobre o erro
         text: |
           No **schema-on-write**, o dado precisa obedecer ao esquema para entrar. O erro aparece na gravação.
@@ -87,6 +120,16 @@ lessons:
     title: Operar ou analisar
     summary: Por que o banco do sistema não é o banco do relatório.
     steps:
+      - title: O que é uma transação
+        text: |
+          **Transação** é um conjunto de operações no banco que vale como uma só. Pagar um boleto, por exemplo, tira o valor da conta **e** marca o boleto como pago.
+
+          **Consulta** é uma pergunta feita ao banco. Ela pode ler uma linha, como o saldo de uma pessoa, ou milhões, como as vendas de cinco anos.
+
+          Quem opera o sistema vive de transações. Quem analisa vive de consultas grandes.
+        concept:
+          term: Transação
+          definition: Conjunto de operações no banco que vale como uma só, como o débito e o crédito de uma transferência.
       - title: Dois trabalhos bem diferentes
         text: |
           O caixa do mercado registra uma venda por vez, sem falhar. A diretoria quer somar três anos de vendas. Pedir as duas coisas ao mesmo banco faz uma atrapalhar a outra.
@@ -110,6 +153,16 @@ lessons:
         concept:
           term: OLTP e OLAP
           definition: OLTP sustenta a operação com muitas transações curtas. OLAP responde análises que leem muito histórico.
+      - title: Guardar por linha ou por coluna
+        text: |
+          Imagine uma tabela com 50 colunas. Guardada **por linha**, cada registro fica inteiro num lugar só do disco. É ótimo para abrir um pedido.
+
+          Guardada **por coluna**, todos os valores de `valor` ficam juntos, todos os de `data` também. Para somar as vendas, o banco lê **só a coluna** `valor` e pula as outras 49. Como valores parecidos ficam lado a lado, também ocupam menos espaço.
+
+          Dois nomes do quadro anterior: o modelo **normalizado** divide os dados em muitas tabelas para não repetir nada, e o **dimensional** os organiza para facilitar a análise.
+        concept:
+          term: Armazenamento em colunas
+          definition: Guarda juntos os valores de cada coluna. Uma análise lê do disco só as colunas de que precisa.
       - title: ACID protege a transação
         text: |
           Numa transferência, tirar de uma conta e colocar em outra precisa acontecer **por inteiro ou não acontecer**.
@@ -192,6 +245,18 @@ lessons:
         concept:
           term: Validade e acurácia
           definition: Válido é o dado que respeita o formato. Acurado é o que corresponde à realidade. Um CPF pode ser válido e ser da pessoa errada.
+      - title: Alguém precisa cuidar
+        text: |
+          **Governança de dados** é o conjunto de combinados sobre quem cuida, quem acessa e o que cada coisa significa. Na prática:
+
+          - cada base tem uma pessoa **responsável**
+          - o **acesso** a dados pessoais é controlado
+          - um **glossário** diz o que é cada indicador, para "cliente ativo" significar o mesmo para todo mundo
+
+          **Indicador** é um número que acompanha algo importante, como vendas do mês. **Painel** é a tela que reúne indicadores.
+        concept:
+          term: Governança de dados
+          definition: 'Combinados sobre os dados: quem é responsável, quem pode acessar e o que cada termo significa.'
     exercises:
       - id: e1
         type: match

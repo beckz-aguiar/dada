@@ -26,6 +26,20 @@ lessons:
         concept:
           term: Desvio padrão
           definition: Mede quanto os valores costumam se afastar da média, na mesma unidade dos dados.
+      - title: Quartis e caudas
+        text: |
+          Coloque os dados em ordem e corte em quatro partes com a mesma quantidade de valores. Os cortes são os **quartis**:
+
+          - **Q1**: um quarto dos valores está abaixo
+          - **Q2**: metade está abaixo. É a mediana
+          - **Q3**: três quartos estão abaixo
+
+          O **IQR** é Q3 menos Q1. Se Q1 é 20 e Q3 é 50, o IQR é 30.
+
+          Quando poucos valores ficam muito longe dos outros, o gráfico ganha uma **cauda**. Na renda, a cauda é à direita, dos valores altos, e puxa a média para lá.
+        concept:
+          term: Quartis
+          definition: Cortes que dividem os dados ordenados em quatro partes iguais. O IQR é a distância entre o terceiro e o primeiro.
       - title: Extremo não é sinônimo de erro
         text: |
           Um **outlier** pode ser erro de digitação, uma fraude ou o melhor cliente. Investigue antes de remover e registre a decisão.
@@ -76,6 +90,14 @@ lessons:
         concept:
           term: Regra 68-95-99,7
           definition: Na distribuição normal, cerca de 68%, 95% e 99,7% dos dados estão a até 1, 2 e 3 desvios padrão da média.
+      - title: População, amostra e viés
+        text: |
+          **População** é todo mundo que interessa. **Amostra** é a parte que você consegue medir, e `n` é o tamanho dela.
+
+          A amostra só fala pela população se tiver sido escolhida de forma justa, de preferência por **sorteio**. Perguntar sobre ônibus só a quem está no estacionamento dá **viés de seleção**: o grupo ouvido é diferente do todo. Ouvir mais gente no mesmo lugar não conserta.
+        concept:
+          term: Viés de seleção
+          definition: Erro que surge quando a forma de escolher a amostra favorece um grupo. Aumentar a amostra não corrige.
       - title: Amostra tem margem
         text: |
           Você quase nunca mede todo mundo. O **erro padrão** diz quanto a média da amostra costuma variar, e cai com a raiz do tamanho: para reduzir à metade, a amostra precisa ser **quatro vezes** maior.
@@ -141,6 +163,14 @@ lessons:
         concept:
           term: Valor-p
           definition: Probabilidade de observar um resultado tão ou mais extremo que o obtido, supondo que a hipótese nula é verdadeira.
+      - title: Significativo não é grande
+        text: |
+          O limite combinado para o valor-p se chama **nível de significância**, em geral 0,05. Abaixo dele, diz-se que o resultado é **estatisticamente significativo**: seria raro se não houvesse efeito.
+
+          Isso não diz se o efeito importa. Para isso, olhe o **tamanho do efeito**, a diferença em si: 2 minutos a menos, 5% a mais. Com milhões de pessoas, até uma diferença minúscula fica significativa.
+        concept:
+          term: Tamanho do efeito
+          definition: O quanto a diferença é grande na prática. Um resultado pode ser estatisticamente significativo e pequeno demais para importar.
       - title: Dois jeitos de errar
         text: Todo teste pode falhar para dois lados, e reduzir um costuma aumentar o outro.
         widget:
