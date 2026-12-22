@@ -34,6 +34,10 @@ O sistema SHALL somar o tempo em lições, explicações, desafios, revisões, t
 - **WHEN** a pessoa treina variações da trilha de BI
 - **THEN** o tempo é somado à trilha de BI
 
+#### Scenario: Treinar Git ou Python livremente
+- **WHEN** a pessoa passa dez minutos ativos no treino de Git e cinco no notebook
+- **THEN** o dia recebe dez minutos em "Treino de Git" e cinco em "Treino de Python", separados das trilhas
+
 ### Requirement: Pausa automática do tempo
 O sistema SHALL parar de contar quando a janela perde o foco ou fica três minutos sem interação, e SHALL voltar a contar na próxima interação.
 
@@ -90,6 +94,10 @@ O sistema SHALL mostrar um calendário com os dias ativos, em que dia ativo é a
 
 #### Scenario: Só consulta livre
 - **WHEN** a pessoa apenas executa consultas livres em um dia
+- **THEN** o tempo aparece, mas o dia não conta como ativo
+
+#### Scenario: Só treino livre de Git ou Python
+- **WHEN** a pessoa apenas usa o repositório livre ou um notebook em um dia, sem concluir missão nem desafio
 - **THEN** o tempo aparece, mas o dia não conta como ativo
 
 ### Requirement: Progresso por trilha

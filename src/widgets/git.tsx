@@ -1,69 +1,84 @@
 import { useState } from 'react';
-import { Readout } from '../ui/bits';
+import { Readout, Segmented } from '../ui/bits';
+import { act, blocked, guide, MAX, SCENES, START, STEPS, type Action, type Branch, type Repo } from './git-model';
 
-type Branch = 'main' | 'ideia';
-interface Commit { n: number; branch: Branch; parents: number[] }
-interface Repo { commits: Commit[]; tips: Partial<Record<Branch, number>>; head: Branch; log: string; text: string }
+const x = (n: number) => 34 + n * 54;
+const y = (b: Branch) => (b === 'main' ? 88 : 154);
 
-const START: Repo = {
-  commits: [{ n: 0, branch: 'main', parents: [] }],
-  tips: { main: 0 },
-  head: 'main',
-  log: 'git init',
-  text: 'O repositório tem um commit na main. Faça outro ou crie uma branch.',
-};
-const MAX = 9;
+/** Etiqueta da branch, presa ao commit para o qual ela aponta. */
+function Tag({ r, branch }: { r: Repo; branch: Branch }) {
+  const tip = r.tips[branch];
+  if (tip === undefined) return null;
+  const here = r.head === branch;
+  const text = here ? `${branch} (você)` : branch;
+  const width = here ? text.length * 7.2 + 16 : 48;
+  const row = r.commits[tip]!.branch;
+  const from = y(row);
+  // Na linha da main, a ideia fica um andar acima: as duas podem apontar para o mesmo commit.
+  const at = row === 'ideia' ? from + 38 : branch === 'main' ? from - 40 : from - 68;
+  const left = Math.max(4, x(tip) - width / 2);
+  return (
+    <g>
+      <path className="stem" d={`M${x(tip)} ${row === 'main' ? from - 16 : from + 16}V${at}`} />
+      <rect className={`tag ${here ? 'on' : ''}`} x={left} y={at - 11} width={width} height={22} rx={8} />
+      <text className={`tag-text ${here ? 'on' : ''}`} x={left + width / 2} y={at + 4} textAnchor="middle">{text}</text>
+    </g>
+  );
+}
+
+function Graph({ r }: { r: Repo }) {
+  const next = r.commits.length;
+  const tip = r.tips[r.head]!;
+  const curve = (a: number, from: Branch, b: number, to: Branch) => `M${x(a)} ${y(from)}C${x(a) + 28} ${y(from)} ${x(b) - 28} ${y(to)} ${x(b)} ${y(to)}`;
+  const label = `${next} ${next === 1 ? 'commit' : 'commits'}. main aponta para C${r.tips.main}${r.tips.ideia === undefined ? '' : `, ideia aponta para C${r.tips.ideia}`}. Você está na ${r.head}.`;
+  return (
+    <svg className="plot" viewBox="0 0 520 210" role="img" aria-label={label}>
+      {next < MAX && <><path className="line ghost" d={curve(tip, r.commits[tip]!.branch, next, r.head)} /><circle className="commit ghost" cx={x(next)} cy={y(r.head)} r={15} /></>}
+      {r.commits.flatMap((c) => c.parents.map((p) => {
+        const from = r.commits[p]!;
+        return <path key={`${p}-${c.n}`} className={`line ${c.branch === 'ideia' || from.branch === 'ideia' ? 's2' : 's1'}`} d={curve(p, from.branch, c.n, c.branch)} />;
+      }))}
+      <Tag r={r} branch="ideia" />
+      <Tag r={r} branch="main" />
+      {r.commits.map((c) => <g key={c.n}><circle className={`commit ${c.branch === 'main' ? 's1' : 's2'}`} cx={x(c.n)} cy={y(c.branch)} r={15} /><text className="strong" x={x(c.n)} y={y(c.branch) + 4} textAnchor="middle">C{c.n}</text></g>)}
+    </svg>
+  );
+}
 
 export function GitSim() {
+  const [mode, setMode] = useState<'guide' | 'scenes'>('guide');
+  const [scene, setScene] = useState(0);
   const [r, setR] = useState(START);
-  const last = r.commits.length;
-  const full = last >= MAX;
-  const main = r.tips.main!;
-  const idea = r.tips.ideia;
-  /** Há commit na ideia que a main ainda não recebeu. */
-  const pending = idea !== undefined && r.commits[idea]!.branch === 'ideia' && !r.commits.some((c) => c.branch === 'main' && c.parents.includes(idea));
-
-  const commit = () => setR({
-    ...r,
-    commits: [...r.commits, { n: last, branch: r.head, parents: [r.tips[r.head]!] }],
-    tips: { ...r.tips, [r.head]: last },
-    log: 'git commit -m "nova mudança"',
-    text: `O commit C${last} aponta para C${r.tips[r.head]}, e a branch ${r.head} avançou para ele. A outra linha não mudou.`,
-  });
-  const branch = () => setR({ ...r, tips: { ...r.tips, ideia: main }, head: 'ideia', log: 'git switch -c ideia', text: `A branch ideia aponta para o mesmo commit da main, C${main}. Nada foi copiado.` });
-  const swap = () => {
-    const head = r.head === 'main' ? 'ideia' : 'main';
-    setR({ ...r, head, log: `git switch ${head}`, text: `Agora os próximos commits entram na ${head}. Os arquivos da pasta mudam para refletir essa branch.` });
+  /** Por que o último clique não teve efeito. */
+  const [no, setNo] = useState<string | null>(null);
+  const load = (repo: Repo) => { setR(repo); setNo(null); };
+  const choose = (i: number) => { setScene(i); load(SCENES[i]!.repo); };
+  const step = mode === 'guide' ? guide(r) : null;
+  const stuck = step && blocked(r, step.action);
+  const button = (action: Action, text: string) => {
+    const why = blocked(r, action);
+    return <button className={`btn small ${step?.action === action && !why ? '' : 'ghost'}`} aria-disabled={why ? true : undefined} onClick={() => { setNo(why); if (!why) setR(act(r, action)); }}>{text}</button>;
   };
-  const merge = () => setR({
-    ...r,
-    commits: [...r.commits, { n: last, branch: 'main', parents: [main, idea!] }],
-    tips: { ...r.tips, main: last },
-    log: 'git merge --no-ff ideia',
-    text: `C${last} é um commit de merge: tem dois pais, C${main} e C${idea}. A main recebeu o trabalho da ideia.`,
-  });
-
-  const x = (n: number) => 34 + n * 54;
-  const y = (b: Branch) => (b === 'main' ? 50 : 120);
   return (
     <>
-      <svg className="plot" viewBox="0 0 520 165" role="img" aria-label={`${last} commits. Branch atual: ${r.head}`}>
-        {r.commits.flatMap((c) => c.parents.map((p) => {
-          const from = r.commits[p]!;
-          return <path key={`${p}-${c.n}`} className={`line ${c.branch === 'ideia' || from.branch === 'ideia' ? 's2' : 's1'}`} d={`M${x(p)} ${y(from.branch)}C${x(p) + 28} ${y(from.branch)} ${x(c.n) - 28} ${y(c.branch)} ${x(c.n)} ${y(c.branch)}`} />;
-        }))}
-        {r.commits.map((c) => <g key={c.n}><circle className={`commit ${c.branch === 'main' ? 's1' : 's2'}`} cx={x(c.n)} cy={y(c.branch)} r={15} /><text className="strong" x={x(c.n)} y={y(c.branch) + 4} textAnchor="middle">C{c.n}</text></g>)}
-        <text className="strong" x={Math.max(48, x(main))} y={22} textAnchor="middle">main{r.head === 'main' && ' (você)'}</text>
-        {idea !== undefined && <text className="strong" x={Math.max(48, x(idea))} y={r.commits[idea]!.branch === 'main' ? 86 : 154} textAnchor="middle">ideia{r.head === 'ideia' && ' (você)'}</text>}
-      </svg>
+      <Segmented label="Modo" value={mode} options={[{ value: 'guide', label: 'Passo a passo' }, { value: 'scenes', label: 'Cenários' }]} onChange={(m) => { setMode(m); if (m === 'guide') load(START); else choose(0); }} />
+      {mode === 'guide' ? (
+        <div className="git-step" role="status">
+          {step && !stuck ? <><strong>Passo {step.step} de {STEPS}: {step.title}</strong><span>{step.text}</span></>
+            : stuck ? <><strong>O desenho encheu</strong><span>Use Recomeçar para fazer o passo a passo.</span></>
+              : <><strong>Ciclo completo!</strong><span>Continue mexendo à vontade ou abra Cenários para testar outras situações.</span></>}
+        </div>
+      ) : <Segmented label="Cenário" value={String(scene)} options={SCENES.map((s, i) => ({ value: String(i), label: s.title }))} onChange={(i) => choose(Number(i))} />}
+      <Graph r={r} />
+      <p className="git-key"><span><i className="ball" aria-hidden /> Bolinha: um commit</span><span><i className="label" aria-hidden /> Etiqueta: uma branch</span><span><i className="ball next" aria-hidden /> Tracejado: onde entra o próximo commit</span></p>
       <div className="row wrap">
-        <button className="btn small" disabled={full} onClick={commit}>Commit</button>
-        <button className="btn small" disabled={idea !== undefined} onClick={branch}>Criar branch</button>
-        <button className="btn small" disabled={idea === undefined} onClick={swap}>Trocar de branch</button>
-        <button className="btn small" disabled={r.head !== 'main' || !pending || full} onClick={merge}>Merge da ideia</button>
-        <button className="btn ghost small" onClick={() => setR(START)}>Recomeçar</button>
+        {button('branch', 'Criar a branch ideia')}
+        {button('commit', `Fazer commit na ${r.head}`)}
+        {button('swap', r.head === 'main' ? 'Ir para a ideia' : 'Ir para a main')}
+        {button('merge', 'Juntar a ideia na main')}
+        <button className="btn ghost small" onClick={() => (mode === 'guide' ? load(START) : choose(scene))}>Recomeçar</button>
       </div>
-      <Readout><code>{r.log}</code> {r.text}{full && ' O desenho chegou ao limite, recomece para tentar outro caminho.'}{pending && r.head === 'ideia' && ' Para fazer o merge, volte para a main.'}</Readout>
+      <Readout>{no ? <><strong>Ainda não dá.</strong> {no}</> : <><code>{r.log}</code> {r.text}</>}</Readout>
     </>
   );
 }

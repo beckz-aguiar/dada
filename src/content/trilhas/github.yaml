@@ -93,7 +93,10 @@ lessons:
     summary: Branch, merge e rebase.
     steps:
       - title: Uma linha paralela para experimentar
-        text: Uma branch é um **ponteiro** para um commit. Criá-la é barato e não copia a pasta. Faça commits, crie uma branch e junte de volta.
+        text: |
+          Cada bolinha do desenho é um **commit**, uma versão salva do projeto. Uma **branch** é um **ponteiro**, como uma etiqueta presa a um commit.
+
+          Por isso, criar uma branch não cria bolinha nem copia a pasta: só aparece a etiqueta. A bolinha vem no próximo commit. Siga o passo a passo e depois teste os cenários.
         widget: {kind: git}
         concept:
           term: Branch

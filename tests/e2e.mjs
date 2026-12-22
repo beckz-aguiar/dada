@@ -536,6 +536,52 @@ async function practice() {
   assert.deepEqual(errors, []);
 }
 
+/** Visual de branches: passo a passo só pelo teclado, motivo do que não dá, e cenários. */
+async function branchLesson() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('dark')));
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Minhas trilhas');
+  await page.locator('.trail-card').filter({ has: page.getByText('Git e GitHub', { exact: true }) }).click();
+  await page.locator('.pipeline').getByRole('button', { name: /^Trabalho em paralelo/ }).click();
+  const w = page.locator('.widget');
+  const shot = async (name) => { await page.mouse.move(0, 0); await page.waitForTimeout(250); await w.screenshot({ path: `${SHOTS}/${name}.png` }); };
+  const balls = () => w.locator('circle.commit:not(.ghost)').count();
+  const press = async (name) => { await exact(w, name).focus(); await page.keyboard.press('Enter'); };
+  await w.getByText('Passo 1 de 4').waitFor();
+  await press('Juntar a ideia na main');
+  await w.getByText('Ainda não dá.').waitFor();
+  await shot('70-branch-inicio');
+  await press('Criar a branch ideia');
+  assert.equal(await balls(), 1, 'criar branch não cria bolinha');
+  await w.getByText('Não há bolinha nova').waitFor();
+  assert.equal(await w.locator('rect.tag').count(), 2);
+  await w.getByText('Passo 2 de 4').waitFor();
+  await shot('71-branch-criada');
+  await press('Fazer commit na ideia');
+  await press('Ir para a main');
+  await press('Fazer commit na main');
+  await w.getByText('Passo 4 de 4').waitFor();
+  await press('Juntar a ideia na main');
+  await w.getByText('Ciclo completo!').waitFor();
+  assert.equal(await balls(), 4);
+  await shot('72-branch-merge');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  for (const [i, name] of ['Só a ideia andou', 'As duas andaram', 'Depois do merge'].entries()) {
+    if (i === 0) await press('Cenários');
+    await press(name);
+    if (i < 2) await press('Juntar a ideia na main');
+    await overflow(page, name);
+    await shot(`73-branch-cenario-${i + 1}`);
+  }
+  await app.evaluate(({ BrowserWindow }) => { const x = BrowserWindow.getAllWindows()[0]; x.setSize(...x.getMinimumSize()); });
+  await page.waitForTimeout(300);
+  await overflow(page, 'branches na janela mínima');
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
 /** Abre as lições de um grupo de trilhas, passa por todos os passos e resolve todos os exercícios. */
 async function sweep(part, theme) {
   const errors = [];
@@ -1845,7 +1891,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, 'lição de branch': branchLesson, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

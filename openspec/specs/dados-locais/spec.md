@@ -46,10 +46,15 @@ O sistema SHALL converter dados válidos de uma versão anterior do Dada sem per
 - **AND** as lições abertas nas trilhas iniciadas e as trilhas concluídas continuam assim
 - **AND** a pasta de dados contém uma cópia do arquivo da 0.3
 
+#### Scenario: Atualizar da 0.4
+- **WHEN** a pessoa abre a nova versão com dados da 0.4
+- **THEN** encontra também pontos de partida, lições dispensadas e lições abertas como estavam
+- **AND** a pasta de dados contém uma cópia do arquivo da 0.4
+
 #### Scenario: Cópia não pode ser criada
 - **WHEN** não é possível gravar a cópia do arquivo original
 - **THEN** o sistema avisa e não substitui o arquivo original
 
 #### Scenario: Restaurar uma cópia antiga
-- **WHEN** a pessoa restaura uma cópia exportada na versão 0.1, 0.2 ou 0.3
+- **WHEN** a pessoa restaura uma cópia exportada na versão 0.1, 0.2, 0.3 ou 0.4
 - **THEN** ela é aceita e convertida
