@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Base } from '../domain/bases';
 import type { CellResult } from '../domain/python';
+import type { PythonChallenge, Report } from '../domain/python-challenge';
 import { PythonLab, Stopped, type StopReason, type Versions } from '../python/lab';
 
 export interface Shown {
@@ -17,6 +18,7 @@ export type Status = 'preparing' | 'ready' | 'running' | 'failed';
 export function useRunner(base: Base, read: (id: string) => string | undefined) {
   const [status, setStatus] = useState<Status>('preparing');
   const [shown, setShown] = useState<Record<string, Shown>>({});
+  const [checking, setChecking] = useState(false);
   const [versions, setVersions] = useState<Versions | null>(null);
   const latest = useRef(read);
   useEffect(() => { latest.current = read; });
@@ -36,6 +38,7 @@ export function useRunner(base: Base, read: (id: string) => string | undefined) 
       queue = [];
       working = false;
       turn++;
+      setChecking(false);
       if (lost) count = 0;
       setShown((all) => Object.fromEntries(Object.entries(all).filter(([, s]) => s.state === 'done' || s.state === 'stopped').map(([id, s]) => [id, lost ? { ...s, old: true } : s])));
     };
@@ -89,11 +92,38 @@ export function useRunner(base: Base, read: (id: string) => string | undefined) 
       setShown((all) => ({ ...all, ...Object.fromEntries(fresh.filter((id) => all[id]?.state !== 'running').map((id) => [id, { state: 'queued' as const }])) }));
       void pump();
     };
+    /** Corrige um desafio. Devolve por que parou, se parou, ou nulo se a pessoa desistiu ou saiu. */
+    const check = async (cells: [number, string][], c: PythonChallenge): Promise<Report | StopReason | null> => {
+      if (working || !lab) return null;
+      const mine = ++turn;
+      const l = lab;
+      working = true;
+      setChecking(true);
+      if (prepared) setStatus('running');
+      try {
+        await l.ready;
+        if (mine !== turn) return null;
+        const report = await l.check(cells, c);
+        if (mine !== turn) return null;
+        working = false;
+        setChecking(false);
+        setStatus('ready');
+        void pump();
+        return report;
+      } catch (e) {
+        if (mine !== turn) return null;
+        settle(true);
+        if (!(e instanceof Stopped)) { setStatus('failed'); return null; }
+        follow();
+        return e.reason;
+      }
+    };
     const restart = () => { settle(true); lab!.restart(); follow(); };
     return {
       open() { lab = new PythonLab(base); follow(); },
       close() { const l = lab; lab = null; turn++; l?.close(); },
       run,
+      check,
       restart,
       /** Começa do zero e executa na ordem. */
       runAll(ids: string[]) { if (count > 0 || (working && prepared)) restart(); else settle(false); run(ids); },
@@ -107,5 +137,5 @@ export function useRunner(base: Base, read: (id: string) => string | undefined) 
   }, [base]);
 
   useEffect(() => { api.open(); return () => api.close(); }, [api]);
-  return { ...api, status, shown, versions };
+  return { ...api, status, shown, checking, versions };
 }

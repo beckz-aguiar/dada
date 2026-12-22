@@ -95,9 +95,16 @@ O filtro do painel oferece só os campos que todos os gráficos dele têm.
 
 ![Notebook de Python](img/python.png)
 
-Em **Praticar Python**, escolha uma base e crie um notebook. É Python de verdade, com pandas, NumPy e matplotlib, sem instalar nada nem usar internet. O preparo leva alguns segundos, e você já pode escrever enquanto isso.
+Em **Praticar Python**, escolha uma base. É Python de verdade, com pandas, NumPy e matplotlib, sem instalar nada nem usar internet. O preparo leva alguns segundos, e você já pode escrever enquanto isso.
 
-O notebook é feito de **células**. As de código mostram o resultado logo abaixo. As de texto guardam suas anotações.
+**Desafios** são perguntas sobre os dados, cinco por base, em três níveis. Guarde o resultado em uma variável chamada `resposta` e use **Conferir**. O que vale é o resultado, então pode ser com pandas, com um laço ou como preferir. Se algo não bate, o Dada diz o quê: o tipo, as linhas, as colunas ou os valores.
+
+- A correção executa suas células do zero, de cima para baixo. Uma variável criada por uma linha que você já apagou não conta, e o Dada avisa quando for o caso.
+- Conferir não muda as variáveis nem os arquivos do que você está fazendo.
+- Ver a solução antes de resolver tira o XP do desafio, mas você ainda pode fazê-lo.
+- O código dos desafios se perde ao fechar o Dada.
+
+**Notebooks** são seus, para explorar o que quiser, e ficam salvos. Um notebook, como a página de um desafio, é feito de **células**. As de código mostram o resultado logo abaixo. As de texto guardam suas anotações.
 
 - **Ler os dados**: cada tabela da base é um arquivo. `pd.read_csv("pedidos.csv")` abre os pedidos. O painel ao lado lista tabelas e colunas, e clicar em um nome o escreve na célula.
 - **Ordem**: uma célula usa o que as executadas antes criaram. O número entre colchetes mostra a ordem de execução. **Executar tudo** começa do zero, de cima para baixo.
@@ -113,7 +120,7 @@ O notebook é feito de **células**. As de código mostram o resultado logo abai
 | **Tab** e **Shift+Tab** | Aumenta e diminui o recuo |
 | **Esc** e depois **Tab** | Sai do editor |
 
-O código e os textos são salvos sozinhos. Os **resultados não ficam guardados**: ao reabrir, execute de novo.
+O código e os textos dos notebooks são salvos sozinhos. Os **resultados não ficam guardados**: ao reabrir, execute de novo.
 
 Tabelas mostram até 50 linhas e 30 colunas e informam o total. Textos muito longos são cortados, com aviso.
 
@@ -193,7 +200,7 @@ O botão de lua ou sol na barra superior troca o tema na hora, e o Dada lembra a
 
 | | |
 |---|---|
-| **XP** | Lição dá de 10 a 20, conforme a precisão. Desafio, de 20 a 40. Revisão, até 15. Variações, até 10 por sessão e 30 por dia. Desafio de SQL ou de gráficos e missão de Git, 10, 15 ou 20 conforme o nível, só na primeira vez. Cartões vencidos, até 20 |
+| **XP** | Lição dá de 10 a 20, conforme a precisão. Desafio, de 20 a 40. Revisão, até 15. Variações, até 10 por sessão e 30 por dia. Desafio de SQL, de gráficos ou de Python e missão de Git, 10, 15 ou 20 conforme o nível, só na primeira vez. Cartões vencidos, até 20 |
 | **Sequência** | Dias seguidos com alguma atividade |
 | **Protetor** | Salva a sequência se você faltar um dia. Você começa com um e ganha outro a cada 7 dias, até ter 2 |
 | **Energia** | Errar em lição nova gasta um ponto. Volta um a cada 30 minutos ou por revisão. Sem energia, você termina a lição atual e pode revisar à vontade. Dá para desligar em Perfil |

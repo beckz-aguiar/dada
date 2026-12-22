@@ -1,0 +1,111 @@
+- id: streaming-python-ate-o-fim
+  title: Quem fica até o fim
+  level: 1
+  ask: Que **porcentagem** das sessões foi assistida até o fim, com uma casa decimal? Conte todas as linhas de `sessoes`.
+  tables: [sessoes]
+  answer: number
+  decimals: 1
+  hints:
+    - A coluna `concluiu` só tem 0 e 1. Pense no que a média dela representa.
+    - A média dá a proporção, entre 0 e 1. Multiplique por 100 para ter a porcentagem.
+  solution: |
+    import pandas as pd
+
+    sessoes = pd.read_csv("sessoes.csv")
+    resposta = round(sessoes["concluiu"].mean() * 100, 1)
+  why: Numa coluna de zeros e uns, a soma conta os uns, e a média é a proporção deles. O mesmo vale para uma comparação, como em `(sessoes["minutos"] > 60).mean()`.
+- id: streaming-python-generos
+  title: As prateleiras do catálogo
+  level: 1
+  ask: Quais **gêneros** existem no catálogo? Coloque em uma lista, sem repetir e sem o valor vazio, em qualquer ordem.
+  tables: [titulos]
+  answer: list
+  hints:
+    - "`.unique()` devolve cada valor uma vez, inclusive o vazio."
+    - Tire os vazios antes, com `.dropna()`.
+  solution: |
+    import pandas as pd
+
+    titulos = pd.read_csv("titulos.csv")
+    resposta = titulos["genero"].dropna().unique().tolist()
+  why: O valor ausente, `nan`, também aparece no `.unique()`. Tirá-lo é uma escolha sua, então deixe-a visível no código.
+- id: streaming-python-tempo-tipico
+  title: Uma sessão típica
+  level: 2
+  ask: |
+    Qual é a **mediana** de minutos assistidos em sessões de filme e em sessões de série?
+
+    Em algumas sessões o tempo foi gravado em segundos. Deixe de fora toda sessão em que `minutos` passa da duração do título, `duracao_min`. Conte todas as outras linhas.
+  tables: [sessoes, titulos]
+  answer: table
+  columns: [tipo, minutos]
+  hints:
+    - A duração está em `titulos`. Junte as tabelas por `titulo_id` e `id`.
+    - Compare as duas colunas linha a linha, `minutos <= duracao_min`, para montar o filtro.
+    - Agrupe por `tipo` e use `.median()`.
+  solution: |
+    import pandas as pd
+
+    sessoes = pd.read_csv("sessoes.csv")
+    titulos = pd.read_csv("titulos.csv")
+    juntas = sessoes.merge(titulos[["id", "tipo", "duracao_min"]], left_on="titulo_id", right_on="id")
+    validas = juntas[juntas["minutos"] <= juntas["duracao_min"]]
+    resposta = validas.groupby("tipo")["minutos"].median().reset_index()
+  why: A regra para achar o erro veio dos próprios dados, já que ninguém assiste a mais minutos do que o título tem em uma sessão. A mediana sofre menos com valores extremos do que a média, mas isso não dispensa a limpeza.
+- id: streaming-python-faixas-de-idade
+  title: Quem assina, por idade
+  level: 2
+  ask: |
+    Quantas assinaturas há em cada faixa de idade? Considere a idade como **2025 menos o ano de nascimento** e conte todas as assinaturas, ativas ou não.
+
+    Use exatamente estes nomes: `até 29`, `30 a 44`, `45 a 59` e `60 ou mais`.
+  tables: [assinantes]
+  answer: table
+  columns: [faixa, assinaturas]
+  hints:
+    - Os quatro primeiros caracteres de `nascimento` são o ano. `pd.to_datetime` com `.dt.year` também serve.
+    - "`pd.cut` separa números em faixas. O limite da direita entra na faixa, então os cortes são `[0, 29, 44, 59, 200]`."
+    - Uma função com `if` e `elif`, usada com `.apply`, também resolve.
+  solution: |
+    import pandas as pd
+
+    assinantes = pd.read_csv("assinantes.csv")
+    idade = 2025 - pd.to_datetime(assinantes["nascimento"]).dt.year
+    nomes = ["até 29", "30 a 44", "45 a 59", "60 ou mais"]
+    faixa = pd.cut(idade, bins=[0, 29, 44, 59, 200], labels=nomes)
+    resposta = faixa.value_counts().sort_index().reset_index()
+    resposta.columns = ["faixa", "assinaturas"]
+  why: O `pd.cut` inclui o limite da direita, então quem tem 29 fica em `até 29`, e quem tem 30 passa para a próxima. Quando criar faixas, confira sempre onde caem os valores do limite.
+- id: streaming-python-maratona
+  title: A maior maratona
+  level: 3
+  ask: |
+    Qual foi a maior quantidade de **dias seguidos** em que uma mesma pessoa abriu algum título?
+
+    Vale o dia em que a sessão começou. Várias sessões no mesmo dia contam como um dia só.
+  tables: [sessoes]
+  answer: number
+  hints:
+    - Reduza o problema a uma linha por pessoa e dia. Leia `inicio` como data, tire a hora com `.dt.normalize()` e use `.drop_duplicates()`.
+    - Com os dias de cada pessoa em ordem, compare cada um com o anterior. Se a diferença for de um dia, a sequência continua. Se não, começa outra.
+    - Pode ser com um laço e um contador. Com pandas, `.diff()` acha onde a sequência quebra, e `.cumsum()` numera as sequências.
+  solution: |
+    import pandas as pd
+
+    sessoes = pd.read_csv("sessoes.csv")
+    sessoes["dia"] = pd.to_datetime(sessoes["inicio"]).dt.normalize()
+    dias = sessoes[["assinante_id", "dia"]].drop_duplicates().sort_values(["assinante_id", "dia"])
+
+    maior = 0
+    for _, da_pessoa in dias.groupby("assinante_id"):
+        anterior = None
+        seguidos = 0
+        for dia in da_pessoa["dia"]:
+            if anterior is not None and (dia - anterior).days == 1:
+                seguidos += 1
+            else:
+                seguidos = 1
+            maior = max(maior, seguidos)
+            anterior = dia
+    resposta = maior
+  why: O laço guarda só o dia anterior e a contagem atual, que volta a 1 sempre que há uma falha. Separar por pessoa impede que o último dia de uma se emende com o primeiro da outra.

@@ -17,7 +17,7 @@ const figure = z.object({
   title: z.string(),
   axes: z.array(z.object({ title: z.string(), x: z.string(), y: z.string() })),
 });
-const error = z.object({
+export const errorSchema = z.object({
   type: z.string(),
   message: z.string(),
   /** Linha desta célula em que o erro apareceu. */
@@ -35,12 +35,12 @@ export const cellResultSchema = z.object({
   /** Caracteres de texto e tabelas ou gráficos que ficaram de fora. */
   cut: z.number(),
   dropped: z.number(),
-  error: error.nullable(),
+  error: errorSchema.nullable(),
 });
 export type CellResult = z.infer<typeof cellResultSchema>;
 export type CellTable = z.infer<typeof table>;
 export type CellFigure = z.infer<typeof figure>;
-export type CellError = z.infer<typeof error>;
+export type CellError = z.infer<typeof errorSchema>;
 
 export const LIBRARIES = ['pandas', 'numpy', 'matplotlib'];
 

@@ -224,6 +224,38 @@ Ficam em `src/content/desafios-graficos/<base>.yaml`, do nível mais simples ao 
 
 Em `facts`, `dados` é o assunto do desafio. O teste executa cada consulta, compara com o texto e recusa número citado sem prova. Ele não percebe se **outra** opção também seria defensável, então diga no enunciado o período, o status e a conta que valem.
 
+## Desafios de Python
+
+Ficam em `src/content/desafios-python/<base>.yaml`, do nível mais simples ao mais avançado:
+
+```yaml
+- id: hospital-python-leitos-por-andar   # único e definitivo, começa por <base>-python-
+  title: Leitos em cada andar
+  level: 1                               # 1, 2 ou 3
+  ask: Quantos leitos há em cada andar?
+  tables: [setores]                      # tabelas que a primeira célula já abre
+  answer: table                          # number, text, list ou table
+  columns: [andar, leitos]               # só em tabela, nesta ordem
+  hints:                                 # de uma a três, da mais leve à mais direta
+    - Um andar pode ter vários setores. Agrupe por `andar`.
+    - Escolha a coluna `leitos` depois do `groupby` e some com `.sum()`.
+  solution: |
+    import pandas as pd
+
+    setores = pd.read_csv("setores.csv")
+    resposta = setores.groupby("andar")["leitos"].sum().reset_index()
+  why: O `groupby` separa as linhas por andar, e o `.sum()` junta cada grupo em um número. O `reset_index` devolve o andar à condição de coluna.
+```
+
+A solução precisa funcionar sozinha, do `import` em diante, e guardar o resultado em `resposta`. Dois campos são opcionais:
+
+- `order` cobra a ordem: `true` em lista, ou as colunas que a definem em tabela, como `[2]`. Empates são aceitos em qualquer ordem.
+- `decimals: 2` aceita o valor arredondado para duas casas ou sem arredondar.
+
+A correção aceita formas diferentes do mesmo resultado. Uma tabela pode vir com as primeiras colunas no índice, como dicionário ou como lista de registros. Uma lista pode ser tupla, conjunto ou coluna do pandas. Número guardado como texto não passa.
+
+O enunciado precisa ter **uma resposta só**. Confira nos dados se não há empate e se quem esquece o filtro erra mesmo. Todo desafio leva outro caminho certo em `OTHER` e um engano comum em `WRONG`, em `tests/python-challenge.test.ts`.
+
 ## Missões de Git
 
 Ficam em `src/content/missoes-git/`, um arquivo por nível:

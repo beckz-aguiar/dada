@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowLeft, ArrowUp, Check, Code2, ListRestart, Pencil, Play, RotateCcw, Square, StickyNote, Trash2, Undo2 } from 'lucide-react';
-import { memo, useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { findBase } from '../content';
 import type { Base } from '../domain/bases';
 import { insertCell, moveCell, type Notebook, type NotebookCell } from '../domain/notebook';
 import { explainPython, figureText, LIBRARIES, tableSummary, type CellFigure, type CellTable } from '../domain/python';
-import { TIMEOUT_MS } from '../python/lab';
+import type { PythonChallenge, Report } from '../domain/python-challenge';
+import { TIMEOUT_MS, type StopReason } from '../python/lab';
 import { uid, useStore } from '../store';
 import { PageHead, RichText } from '../ui/bits';
 import { RemoveNotebook } from './Notebooks';
@@ -30,7 +31,7 @@ function TableView({ table }: { table: CellTable }) {
 
 const source = (f: CellFigure) => (f.format === 'png' ? `data:image/png;base64,${f.image}` : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.image)}`);
 
-const STOPPED = {
+export const STOPPED = {
   cancel: 'Você interrompeu a execução.',
   timeout: `A célula passou de ${TIMEOUT_MS / 1000} segundos e foi interrompida. Um laço que nunca termina costuma ser a causa: confira a condição do \`while\`.`,
   crash: 'O Python parou de responder, quase sempre por falta de memória. Trabalhe com menos linhas ou colunas.',
@@ -149,14 +150,20 @@ function About({ versions }: { versions: ReturnType<typeof useRunner>['versions'
 
 interface Removed { cell: NotebookCell; at: number }
 
-function NotebookView({ notebook, base }: { notebook: Notebook; base: Base }) {
-  const { update, notify, go } = useStore.getState();
-  const { id, cells } = notebook;
+type Change = (fn: (cells: NotebookCell[]) => NotebookCell[]) => void;
+interface Checking {
+  challenge: PythonChallenge;
+  /** Chamado ao executar ou conferir: o resultado anterior deixou de valer. */
+  onStart: () => void;
+  onDone: (r: Report | StopReason) => void;
+}
+
+/** Células, barra de execução e apoio ao lado. Serve ao notebook e aos desafios. `read` devolve as células neste instante. */
+export function Bench({ base, cells, read: current, write: change, intro, verdict, side, check }: { base: Base; cells: NotebookCell[]; read: () => NotebookCell[]; write: Change; intro?: ReactNode; verdict?: ReactNode; side: ReactNode; check?: Checking }) {
+  const { notify } = useStore.getState();
   useStudyTime('treino-python');
-  const current = () => useStore.getState().data.notebooks.find((n) => n.id === id)?.cells ?? [];
   const runner = useRunner(base, (cell) => current().find((c) => c.id === cell)?.text);
   const [removed, setRemoved] = useState<Removed[]>([]);
-  const [deleting, setDeleting] = useState(false);
   const [files] = useState(() => base.tables.map((t) => `${t.name}.csv`));
   const handles = useRef(new Map<string, CellHandle>());
   const target = useRef<string | null>(cells.find((c) => c.kind === 'code')?.id ?? null);
@@ -165,20 +172,20 @@ function NotebookView({ notebook, base }: { notebook: Notebook; base: Base }) {
   const undo = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => { pending.current?.(); pending.current = null; });
 
-  const change = (fn: (n: Notebook) => Partial<Notebook>) => update((d) => ({ ...d, notebooks: d.notebooks.map((n) => (n.id === id ? { ...n, ...fn(n), updatedAt: new Date().toISOString() } : n)) }));
   const code = (list: NotebookCell[]) => list.filter((c) => c.kind === 'code').map((c) => c.id);
   const focusCell = (cell: string) => { pending.current = () => handles.current.get(cell)?.focus(); };
   const add = (kind: NotebookCell['kind'], at: number) => {
     const cell: NotebookCell = { id: uid(), kind, text: '' };
     focusCell(cell.id);
-    change((n) => ({ cells: insertCell(n.cells, cell, at) }));
+    change((list) => insertCell(list, cell, at));
   };
   const restore = ({ cell, at }: Removed) => {
-    if (!current().some((c) => c.id === cell.id)) { focusCell(cell.id); change((n) => ({ cells: insertCell(n.cells, cell, at) })); }
+    if (!current().some((c) => c.id === cell.id)) { focusCell(cell.id); change((list) => insertCell(list, cell, at)); }
     setRemoved((all) => all.filter((r) => r.cell.id !== cell.id));
   };
   const make = (): Actions => ({
     run: (cell, next) => {
+      check?.onStart();
       runner.run([cell]);
       if (!next) return;
       const list = current();
@@ -187,17 +194,17 @@ function NotebookView({ notebook, base }: { notebook: Notebook; base: Base }) {
       if (after) handles.current.get(after.id)?.focus(); else add('code', i + 1);
     },
     stop: runner.stop,
-    change: (cell, text) => change((n) => ({ cells: n.cells.map((c) => (c.id === cell ? { ...c, text } : c)) })),
+    change: (cell, text) => change((list) => list.map((c) => (c.id === cell ? { ...c, text } : c))),
     move: (cell, by) => {
       pending.current = () => { const b = document.getElementById(`celula-${cell}`); (b?.querySelector<HTMLElement>(`[data-move="${by}"]:enabled`) ?? b?.querySelector<HTMLElement>('[data-move]:enabled'))?.focus(); };
-      change((n) => ({ cells: moveCell(n.cells, cell, by) }));
+      change((list) => moveCell(list, cell, by));
     },
     remove: (cell) => {
       const list = current();
       const gone: Removed = { cell: list.find((c) => c.id === cell)!, at: list.findIndex((c) => c.id === cell) };
       pending.current = () => undo.current?.focus({ preventScroll: true });
       setRemoved((all) => [...all, gone]);
-      change((n) => ({ cells: n.cells.filter((c) => c.id !== cell) }));
+      change((list) => list.filter((c) => c.id !== cell));
       notify('Célula removida.', { label: 'Desfazer', run: () => restore(gone) });
     },
     add: (kind, after) => add(kind, current().findIndex((c) => c.id === after) + 1),
@@ -214,7 +221,13 @@ function NotebookView({ notebook, base }: { notebook: Notebook; base: Base }) {
   }));
 
   const { status, shown } = runner;
-  const busy = Object.values(shown).some((s) => s.state === 'running' || s.state === 'queued');
+  const busy = runner.checking || Object.values(shown).some((s) => s.state === 'running' || s.state === 'queued');
+  const grade = async () => {
+    check!.onStart();
+    const list = current().flatMap((c, i): [number, string][] => (c.kind === 'code' && c.text.trim() ? [[i + 1, c.text]] : []));
+    const r = await runner.check(list, check!.challenge);
+    if (r) check!.onDone(r);
+  };
   const ran = Object.keys(shown).length > 0;
   const write = (text: string) => {
     const h = target.current && handles.current.get(target.current);
@@ -222,38 +235,52 @@ function NotebookView({ notebook, base }: { notebook: Notebook; base: Base }) {
   };
   const latestRemoved = removed.at(-1);
   return (
+    <div className="lab">
+      <div className="lab-main">
+        {intro}
+        <div className="nb-bar">
+          {busy ? <button className="btn danger" onClick={runner.stop}><Square size={16} aria-hidden /> Parar</button>
+            : <button className={check ? 'btn ghost' : 'btn'} disabled={code(cells).length === 0} onClick={() => { check?.onStart(); runner.runAll(code(cells)); }}><ListRestart size={18} aria-hidden /> Executar tudo</button>}
+          {check && !busy && <button className="btn" onClick={grade}><Check size={18} aria-hidden /> Conferir</button>}
+          <button className="btn ghost" onClick={runner.restart} disabled={status === 'preparing'}><RotateCcw size={17} aria-hidden /> Reiniciar</button>
+          {latestRemoved && <button ref={undo} className="btn ghost" onClick={() => restore(latestRemoved)}><Undo2 size={17} aria-hidden /> Desfazer remoção</button>}
+          <span className="muted" role="status">{status === 'preparing' ? (runner.checking ? 'A correção começa assim que o Python estiver pronto.' : 'Preparando o Python. Você já pode escrever.') : status === 'failed' ? 'O Python não abriu. Use Reiniciar para tentar de novo.' : runner.checking ? 'Conferindo…' : busy ? 'Executando…' : 'Python pronto'}</span>
+        </div>
+        {verdict}
+        {!check && !ran && cells.some((c) => c.kind === 'code' && c.text) && <p className="muted">Os resultados não ficam guardados. Execute as células para vê-los.</p>}
+        <p className="sr" id="editor-ajuda">Tab aumenta o recuo. Esc e depois Tab sai do editor.</p>
+        <ol className="cells">{cells.map((c, i) => <CellView key={c.id} cell={c} n={i + 1} total={cells.length} shown={shown[c.id]} files={files} above={code(cells.slice(0, i)).length > 0} act={act} />)}</ol>
+        <div className="row wrap">
+          <button className="btn ghost" onClick={() => add('code', cells.length)}><Code2 size={18} aria-hidden /> Nova célula de código</button>
+          <button className="btn ghost" onClick={() => add('text', cells.length)}><StickyNote size={18} aria-hidden /> Nova célula de texto</button>
+        </div>
+      </div>
+      <aside className="panel" aria-label="Apoio">
+        {side}
+        <h2>Tabelas</h2>
+        <SideTables base={base} onWrite={write} table={(t) => `pd.read_csv("${t}.csv")`} column={(c) => `"${c}"`} />
+        <details className="dialect"><summary>Teclado</summary>
+          <RichText text={'- **Ctrl+Enter** executa a célula.\n- **Shift+Enter** executa e vai para a próxima.\n- **Tab** aumenta o recuo e **Shift+Tab** diminui.\n- **Esc** e depois **Tab** sai do editor.'} />
+        </details>
+        <About versions={runner.versions} />
+      </aside>
+    </div>
+  );
+}
+
+function NotebookView({ notebook, base }: { notebook: Notebook; base: Base }) {
+  const { update, go } = useStore.getState();
+  const { id } = notebook;
+  const [deleting, setDeleting] = useState(false);
+  const change = (fn: (n: Notebook) => Partial<Notebook>) => update((d) => ({ ...d, notebooks: d.notebooks.map((n) => (n.id === id ? { ...n, ...fn(n), updatedAt: new Date().toISOString() } : n)) }));
+  return (
     <main className="page wide">
       <button className="back" onClick={() => go({ page: 'python', id: base.id })}><ArrowLeft size={18} aria-hidden /> Notebooks de {base.title}</button>
       <PageHead title={notebook.name || 'Notebook'} sub={`Base ${base.title}. Cada tabela é um arquivo CSV pronto para ler.`}>
         <button className="btn ghost" onClick={() => setDeleting(true)}><Trash2 size={17} aria-hidden /> Excluir</button>
       </PageHead>
-      <div className="lab">
-        <div className="lab-main">
-          <div className="nb-bar">
-            {busy ? <button className="btn danger" onClick={runner.stop}><Square size={16} aria-hidden /> Parar</button>
-              : <button className="btn" disabled={code(cells).length === 0} onClick={() => runner.runAll(code(cells))}><ListRestart size={18} aria-hidden /> Executar tudo</button>}
-            <button className="btn ghost" onClick={runner.restart} disabled={status === 'preparing'}><RotateCcw size={17} aria-hidden /> Reiniciar</button>
-            {latestRemoved && <button ref={undo} className="btn ghost" onClick={() => restore(latestRemoved)}><Undo2 size={17} aria-hidden /> Desfazer remoção</button>}
-            <span className="muted" role="status">{status === 'preparing' ? 'Preparando o Python. Você já pode escrever.' : status === 'failed' ? 'O Python não abriu. Use Reiniciar para tentar de novo.' : busy ? 'Executando…' : 'Python pronto'}</span>
-          </div>
-          {!ran && cells.some((c) => c.kind === 'code' && c.text) && <p className="muted">Os resultados não ficam guardados. Execute as células para vê-los.</p>}
-          <p className="sr" id="editor-ajuda">Tab aumenta o recuo. Esc e depois Tab sai do editor.</p>
-          <ol className="cells">{cells.map((c, i) => <CellView key={c.id} cell={c} n={i + 1} total={cells.length} shown={shown[c.id]} files={files} above={code(cells.slice(0, i)).length > 0} act={act} />)}</ol>
-          <div className="row wrap">
-            <button className="btn ghost" onClick={() => add('code', cells.length)}><Code2 size={18} aria-hidden /> Nova célula de código</button>
-            <button className="btn ghost" onClick={() => add('text', cells.length)}><StickyNote size={18} aria-hidden /> Nova célula de texto</button>
-          </div>
-        </div>
-        <aside className="panel" aria-label="Apoio">
-          <label className="field">Nome do notebook<input maxLength={60} value={notebook.name} onChange={(e) => change(() => ({ name: e.target.value }))} onBlur={() => { if (!notebook.name.trim()) change(() => ({ name: 'Notebook' })); }} /></label>
-          <h2>Tabelas</h2>
-          <SideTables base={base} onWrite={write} table={(t) => `pd.read_csv("${t}.csv")`} column={(c) => `"${c}"`} />
-          <details className="dialect"><summary>Teclado</summary>
-            <RichText text={'- **Ctrl+Enter** executa a célula.\n- **Shift+Enter** executa e vai para a próxima.\n- **Tab** aumenta o recuo e **Shift+Tab** diminui.\n- **Esc** e depois **Tab** sai do editor.'} />
-          </details>
-          <About versions={runner.versions} />
-        </aside>
-      </div>
+      <Bench base={base} cells={notebook.cells} read={() => useStore.getState().data.notebooks.find((n) => n.id === id)?.cells ?? []} write={(fn) => change((n) => ({ cells: fn(n.cells) }))}
+        side={<label className="field">Nome do notebook<input maxLength={60} value={notebook.name} onChange={(e) => change(() => ({ name: e.target.value }))} onBlur={() => { if (!notebook.name.trim()) change(() => ({ name: 'Notebook' })); }} /></label>} />
       {deleting && <RemoveNotebook notebook={notebook} onDone={() => go({ page: 'python', id: base.id })} onCancel={() => setDeleting(false)} />}
     </main>
   );

@@ -74,7 +74,8 @@ A escolha do simulador está no [ADR 0006](adr/0006-simulador-de-git.md).
 3. `cell.py` executa a célula, guarda o que ela imprime, o valor da última linha, os gráficos em SVG e o erro. Devolve **só dados**, conferidos por um esquema antes de ir à tela.
 4. `explainPython`, em `domain/python.ts`, explica o erro em português. A mensagem original continua na tela.
 5. O gráfico é exibido como imagem, então nada dentro dele é executado.
-6. Parar, ou passar de 30 segundos, encerra o worker e cria outro. O preparo não conta no limite.
+6. Num desafio, `check`, em `cell.py`, executa as células e a solução em ambientes novos, numa pasta à parte, com os arquivos originais. As variáveis do notebook ficam intactas. `judge`, em `domain/python-challenge.ts`, compara os dois resultados e diz a diferença.
+7. Parar, ou passar de 30 segundos, encerra o worker e cria outro. O preparo não conta no limite.
 
 A escolha está no [ADR 0007](adr/0007-python-com-pyodide.md).
 
@@ -111,9 +112,9 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 | Comando | Cobre |
 |---|---|
-| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro, o simulador de Git contra casos gravados do Git real, as 12 missões, os arquivos e as licenças do Python, resultados e erros de células executadas no Python que acompanha o app e contas dos visuais |
+| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro, o simulador de Git contra casos gravados do Git real, as 12 missões, os arquivos e as licenças do Python, resultados e erros de células executadas no Python que acompanha o app, os 15 desafios de Python, com outros caminhos e enganos comuns, e contas dos visuais |
 | `npm run spec` | Formato das specs |
-| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, treino de Git com as 12 missões, notebook de Python com o isolamento e o limite de tempo, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
+| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, treino de Git com as 12 missões, notebook de Python com os 15 desafios, o isolamento e o limite de tempo, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
 
 `node scripts/git-casos.mjs` grava de novo os casos do Git real. Só é preciso ao mudar os casos, e exige o Git instalado.
 

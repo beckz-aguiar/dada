@@ -33,8 +33,9 @@ export type Route =
   /** Treino de Git: repositório livre, lista de missões e uma missão. */
   | { page: 'git' | 'missoes-git' }
   | { page: 'missao-git'; id: string }
-  /** Notebooks de Python da base, e um notebook. */
-  | { page: 'python' | 'notebook'; id: string }
+  /** Notebooks e desafios de Python da base, um notebook e um desafio. */
+  | { page: 'python' | 'desafios-python'; id: string }
+  | { page: 'notebook' | 'desafio-python'; id: string }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }

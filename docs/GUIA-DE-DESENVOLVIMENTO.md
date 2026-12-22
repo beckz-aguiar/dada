@@ -18,6 +18,7 @@ O ciclo com specs está em [SDD.md](SDD.md): propor, validar, implementar, verif
 | Escrever variações ou mudar uma base de treino | `src/content/variacoes/` ou `scripts/bases.mjs`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
 | Criar um desafio de SQL | `src/content/desafios-sql/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
 | Criar um desafio de gráficos | `src/content/desafios-graficos/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
+| Criar um desafio de Python | `src/content/desafios-python/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
 | Mudar a orientação sobre gráficos | `advice`, em `src/domain/chart.ts`, com um caso em `tests/chart.test.ts` |
 | Explicar um erro de SQL em português | `explainError`, em `src/domain/sql.ts`, com um caso em `tests/sql.test.ts` |
 | Explicar um erro de Python em português | `explainPython`, em `src/domain/python.ts`, com um caso em `tests/python-cell.test.ts` |

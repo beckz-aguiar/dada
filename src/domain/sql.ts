@@ -37,7 +37,7 @@ export interface SqlResult {
 
 const number = (v: Cell) => (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v);
 
-function same(a: Cell, b: Cell, decimals?: number): boolean {
+export function same(a: Cell, b: Cell, decimals?: number): boolean {
   const [x, y] = [number(a), number(b)];
   if (typeof x !== 'number' || typeof y !== 'number') return x === y;
   const gap = Math.abs(x - y);
@@ -45,7 +45,7 @@ function same(a: Cell, b: Cell, decimals?: number): boolean {
 }
 
 /** Linhas esperadas que não têm par, contando repetição. Textos e nulos agrupam; números toleram diferença. */
-function unmatched(expected: Cell[][], got: Cell[][], decimals?: number): number {
+export function unmatched(expected: Cell[][], got: Cell[][], decimals?: number): number {
   const bucket = (row: Cell[]) => JSON.stringify(row.map((v) => (typeof number(v) === 'number' ? 0 : [v])));
   const free = new Map<string, Cell[][]>();
   for (const row of got) {

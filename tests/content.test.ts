@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { drawSchema, exerciseSchema, LEVELS, placementSchema, trailSchema, type Exercise, type PlacementQuestion, type TrailVariations } from '../src/domain/content';
+import { pythonChallengeSchema } from '../src/domain/python-challenge';
 import { blanks } from '../src/domain/exercise';
 import { missionSchema } from '../src/domain/git/mission';
 import { build } from '../src/domain/variation';
@@ -129,6 +130,14 @@ it('o exemplo de desafio de gráficos do guia de conteúdo é um desafio de verd
   const guide = readFileSync(new URL('../docs/GUIA-DE-CONTEUDO.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   const [example] = parse(guide.match(/```yaml\n(- id: loja-analise-[\s\S]*?)```/)![1]!);
   const real = parse(readFileSync(new URL('../src/content/desafios-graficos/loja.yaml', import.meta.url), 'utf8')) as { id: string }[];
+  expect(example).toEqual(real.find((c) => c.id === example.id));
+});
+
+it('o exemplo de desafio de Python do guia de conteúdo é um desafio de verdade', () => {
+  const guide = readFileSync(new URL('../docs/GUIA-DE-CONTEUDO.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const [example] = parse(guide.match(/```yaml\n(- id: hospital-python-[\s\S]*?)```/)![1]!);
+  expect(pythonChallengeSchema.safeParse(example).error?.issues ?? []).toEqual([]);
+  const real = parse(readFileSync(new URL('../src/content/desafios-python/hospital.yaml', import.meta.url), 'utf8')) as { id: string }[];
   expect(example).toEqual(real.find((c) => c.id === example.id));
 });
 

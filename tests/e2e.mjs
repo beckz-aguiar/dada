@@ -1380,6 +1380,7 @@ async function openNotebook(dir, errors, name) {
   const { app, page } = await open(dir, errors);
   await nav(page, 'Treinos');
   await page.locator('.py-list').getByText('Loja', { exact: true }).click();
+  await exact(page, 'Notebooks').click();
   if (name) await page.locator('.notebooks').getByText(name).click(); else await exact(page, 'Novo notebook').click();
   const cell = (n) => page.locator('.cell').nth(n - 1);
   const editor = (n) => page.getByLabel(`Código da célula ${n}`, { exact: true });
@@ -1483,6 +1484,129 @@ async function notebook() {
   assert.deepEqual(errors, []);
 }
 
+/** Escreve em uma célula de um desafio e confere. */
+const respond = async (page, code, n = 2) => {
+  await page.getByLabel(`Código da célula ${n}`, { exact: true }).fill(code);
+  await exact(page, 'Conferir').click();
+};
+
+/** As cinco soluções de Python de cada base, pela tela. */
+const pythonSolutions = (b) => async () => {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('dark')));
+  const { app, page } = await open(dir, errors);
+  const list = parse(readFileSync(`src/content/desafios-python/${b.id}.yaml`, 'utf8'));
+  await nav(page, 'Treinos');
+  await page.locator('.py-list .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+  await page.locator('.list-main').first().click();
+  for (const c of list) {
+    await page.getByRole('heading', { name: c.title, exact: true }).waitFor();
+    await respond(page, c.solution);
+    await page.locator('.verdict.ok').waitFor({ timeout: 40_000 });
+    await overflow(page, c.id);
+    await page.locator('.verdict .btn').click();
+  }
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, 10 + 10 + 15 + 15 + 20);
+  assert.equal(Object.keys(data.solved).length, 5);
+  assert.deepEqual(errors, []);
+};
+
+/** Desafio de Python: diferença, erro, variável perdida, outro caminho, parada, dicas e solução vista. */
+async function pythonChallenge() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  /** O começo do resultado fica à vista, sem a barra fixa por cima. */
+  const clear = async () => assert(await page.evaluate(() => document.querySelector('.verdict').getBoundingClientRect().top >= document.querySelector('.nb-bar').getBoundingClientRect().bottom), 'resultado coberto pela barra');
+  const says = async (text) => { await page.locator('.verdict').getByText(text).first().waitFor({ timeout: 40_000 }); await readable(page, String(text)); await clear(); };
+  const enter = async (title) => {
+    await nav(page, 'Treinos');
+    await page.locator('.py-list').getByText('Loja', { exact: true }).click();
+    await page.locator('.list-main').getByText(title, { exact: true }).click();
+    await page.getByRole('heading', { name: title, exact: true }).waitFor();
+  };
+  await enter('Um estado, uma sigla');
+  // Conferir antes de o Python estar pronto: espera e corrige sem novo clique
+  await exact(page, 'Conferir').click();
+  await page.getByText('A correção começa assim que').waitFor();
+  await says('Falta guardar uma tabela');
+  await respond(page, 'resposta = clientes["uf"].value_counts()');
+  await says(/linhas, e o esperado são/);
+  assert(!(await page.locator('.verdict').innerText()).includes('SÃO PAULO'), 'não mostra a solução');
+  await shot('64-python-desafio-diferenca');
+  await respond(page, 'resposta = len(clientes)');
+  await says(/guarda um número, e o pedido é uma tabela/);
+  await respond(page, 'resposta = clientes["estado"]');
+  await says(/Mensagem original/);
+
+  // Variável que só existe na memória do notebook
+  await page.getByLabel('Código da célula 2', { exact: true }).fill('siglas = clientes["uf"].str.upper()\nsiglas.head()');
+  await exact(page, 'Executar célula 1').click();
+  await exact(page, 'Executar célula 2').click();
+  await page.locator('.cell').nth(1).getByText('5 linhas e 1 coluna').waitFor({ timeout: 30_000 });
+  await respond(page, 'resposta = siglas.replace({"SÃO PAULO": "SP"}).value_counts()');
+  await says(/ainda está na memória do notebook/);
+  await shot('65-python-desafio-variavel');
+  // Conferir não apaga o que está no notebook
+  await page.getByLabel('Código da célula 2', { exact: true }).fill('len(siglas) > 100');
+  await exact(page, 'Executar célula 2').click();
+  await page.locator('.cell').nth(1).getByText('True').waitFor({ timeout: 10_000 });
+  assert.equal(await page.locator('.verdict').count(), 0, 'executar tira o resultado antigo');
+
+  // Parar a correção
+  await respond(page, 'while True:\n    pass');
+  await page.getByText('Conferindo…').waitFor();
+  await page.waitForTimeout(300);
+  await exact(page, 'Parar').click();
+  await says('Você interrompeu a execução');
+
+  // Outro caminho, com laço, devolvendo um dicionário
+  await respond(page, 'resposta = {}\nfor uf in clientes["uf"]:\n    uf = uf.upper().replace("SÃO PAULO", "SP")\n    resposta[uf] = resposta.get(uf, 0) + 1');
+  await page.locator('.verdict.ok').getByText('Certo! +15 XP').waitFor({ timeout: 40_000 });
+  await readable(page, 'certo');
+  await clear();
+  await shot('66-python-desafio-certo');
+  await exact(page, 'Conferir').click();
+  await says('Você já tinha resolvido');
+
+  // Solução vista antes: sem XP. As células continuam lá ao voltar
+  await page.locator('.verdict .btn').click();
+  await page.getByRole('heading', { name: 'Vendas sem cadastro', exact: true }).waitFor();
+  assert.equal(await page.locator('.hints').count(), 0);
+  await exact(page, 'Ver dica 1 de 2').click();
+  assert.equal(await page.locator('.hints li').count(), 1);
+  await exact(page, 'Ver solução').click();
+  await exact(page.getByRole('dialog'), 'Mostrar').click();
+  await page.locator('.solution pre').waitFor();
+  await nav(page, 'Usar tema escuro');
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await page.waitForTimeout(400);
+  await respond(page, 'resposta = set(itens["produto_id"]) - set(produtos["id"])');
+  await says('este desafio não dá XP');
+  await overflow(page, 'desafio de Python na janela mínima');
+  await shot('67-python-desafio-escuro');
+  await enter('Vendas sem cadastro');
+  assert.match(await page.getByLabel('Código da célula 2', { exact: true }).innerText(), /set\(itens/);
+  await page.locator('.back').click();
+  assert.equal(await page.locator('.state').filter({ hasText: 'Resolvido' }).count(), 1);
+  assert.equal(await page.locator('.state').filter({ hasText: 'Praticado' }).count(), 1);
+  await shot('68-python-desafios');
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, 15);
+  assert.equal(data.solved['loja-python-clientes-por-estado'].seen, false);
+  assert.equal(data.solved['loja-python-produtos-fantasmas'].seen, true);
+  assert.equal(data.notebooks.length, 0, 'o desafio não cria notebook');
+  assert.deepEqual(errors, []);
+}
+
 /** Notebook guardado: parada, reinício, tema escuro, reabertura, tempo e exclusão. */
 async function notebookSaved() {
   const errors = [];
@@ -1554,7 +1678,8 @@ async function notebookSaved() {
   await nav(page, 'Evolução');
   await page.locator('.sources').getByText('Treino de Python').waitFor();
   await nav(page, 'Treinos');
-  await page.locator('.py-list').getByText('1 notebook', { exact: true }).click();
+  await page.locator('.py-list').getByText('Loja', { exact: true }).click();
+  await exact(page, 'Notebooks').click();
   await page.locator('.notebooks').getByText('Situação dos pedidos').click();
   await page.getByText('Os resultados não ficam guardados').waitFor();
   assert.equal(await page.locator('.cell').count(), 5);
@@ -1720,7 +1845,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

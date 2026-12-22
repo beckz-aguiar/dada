@@ -46,10 +46,10 @@
 
 ## 6. Desafios de Python
 
-- [ ] 6.1 Criar a comparação de resultados e verificar com testes número, texto, lista, tabela, tolerância, índice e ordem
-- [ ] 6.2 Escrever 15 desafios, cinco por base em três níveis, verificando por teste que toda solução passa na própria correção
-- [ ] 6.3 Criar a tela de desafios com XP, verificando em e2e outro caminho, diferença apontada, variável perdida e solução vista
-- [ ] 6.4 Explicar os desafios no guia de conteúdo, validando o exemplo com o esquema
+- [x] 6.1 Criar a comparação de resultados e verificar com testes número, texto, lista, tabela, tolerância, índice e ordem
+- [x] 6.2 Escrever 15 desafios, cinco por base em três níveis, verificando por teste que toda solução passa na própria correção
+- [x] 6.3 Criar a tela de desafios com XP, verificando em e2e outro caminho, diferença apontada, variável perdida e solução vista
+- [x] 6.4 Explicar os desafios no guia de conteúdo, validando o exemplo com o esquema
 
 ## 7. Verificação integrada e entrega
 

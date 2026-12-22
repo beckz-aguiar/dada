@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bases, chartChallenges, freeStart, missions, sqlChallenges } from '../src/content';
+import { bases, chartChallenges, freeStart, missions, pythonChallenges, sqlChallenges } from '../src/content';
 import { COMMANDS, run, words, type Reply } from '../src/domain/git/commands';
 import { lanes } from '../src/domain/git/graph';
 import { disputes, merge3, settle } from '../src/domain/git/lines';
@@ -208,7 +208,7 @@ describe('missões', () => {
     expect(freeSchema.safeParse(freeStart).error?.message).toBeUndefined();
     expect([1, 2, 3].map((l) => missions.filter((m) => m.level === l).length)).toEqual([4, 4, 4]);
     expect(missions.map((m) => m.level)).toEqual([...missions.map((m) => m.level)].sort());
-    const ids = [...missions, ...bases.flatMap((b) => [...sqlChallenges(b.id), ...chartChallenges(b.id)])].map((x) => x.id);
+    const ids = [...missions, ...bases.flatMap((b) => [...sqlChallenges(b.id), ...chartChallenges(b.id), ...pythonChallenges(b.id)])].map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
   it.each(missions.map((m) => [m.id, m] as const))('%s: a solução cumpre tudo, e o começo não', (_id, m) => {

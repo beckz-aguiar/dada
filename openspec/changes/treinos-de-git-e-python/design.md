@@ -88,7 +88,7 @@ Um worker por notebook aberto. Parar, ou passar de 30 segundos, encerra o worker
 O matplotlib só é carregado quando o código o importa. O worker devolve dados, nunca HTML: tabelas são desenhadas pela interface, e gráficos chegam como imagem SVG, exibida como figura, sem executar nada.
 
 ### Correção em Python
-O desafio pede que o resultado fique em uma variável, `resposta`. O código das células roda em um ambiente novo, com arquivos originais, e a solução roda em outro. A comparação aceita número, texto, lista e tabela, com tolerância para decimais. Índice e ordem só contam quando o desafio declara. Os testes executam as 15 soluções no mesmo Pyodide, pelo Node.
+O desafio pede que o resultado fique em uma variável, `resposta`. O código das células roda em um ambiente novo, em uma pasta à parte com os arquivos originais, e a solução roda em outro. Tudo acontece no mesmo processo, então conferir é rápido e não apaga as variáveis do notebook. A comparação aceita número, texto, lista e tabela, com tolerância para decimais. A ordem só conta quando o desafio declara, e o índice, quando guarda uma das colunas pedidas. Os testes executam as 15 soluções no mesmo Pyodide, pelo Node.
 
 ### XP e atividade
 Missões e desafios seguem a regra atual dos desafios: 10, 15 ou 20 XP na primeira solução, conforme o nível, e nada se a solução foi vista antes. Treino livre soma tempo, sem XP nem dia ativo.

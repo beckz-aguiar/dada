@@ -1,6 +1,7 @@
 import type { Base } from '../domain/bases';
 import type { ChartChallenge } from '../domain/chart';
 import type { FreeStart, MissionFile } from '../domain/git/mission';
+import type { PythonChallenge } from '../domain/python-challenge';
 import type { SqlChallenge } from '../domain/sql';
 import type { Exercise, Goal, Lesson, PlacementQuestion, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
@@ -40,7 +41,10 @@ const sqlFiles = import.meta.glob<SqlChallenge[]>('./desafios-sql/*.yaml', { eag
 export const sqlChallenges = (baseId: string): SqlChallenge[] => sqlFiles[`./desafios-sql/${baseId}.yaml`] ?? [];
 const chartFiles = import.meta.glob<ChartChallenge[]>('./desafios-graficos/*.yaml', { eager: true, import: 'default' });
 export const chartChallenges = (baseId: string): ChartChallenge[] => chartFiles[`./desafios-graficos/${baseId}.yaml`] ?? [];
+const pythonFiles = import.meta.glob<PythonChallenge[]>('./desafios-python/*.yaml', { eager: true, import: 'default' });
+export const pythonChallenges = (baseId: string): PythonChallenge[] => pythonFiles[`./desafios-python/${baseId}.yaml`] ?? [];
 
+export const findPythonChallenge = (id: string) => findIn(pythonChallenges, id);
 export const findSqlChallenge = (id: string) => findIn(sqlChallenges, id);
 export const findChartChallenge = (id: string) => findIn(chartChallenges, id);
 function findIn<T extends { id: string }>(list: (baseId: string) => T[], id: string): { base: Base; challenge: T; next?: T } | undefined {

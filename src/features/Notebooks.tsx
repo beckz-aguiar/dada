@@ -1,23 +1,39 @@
 import { ArrowLeft, NotebookText, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { bases, findBase } from '../content';
+import { bases, findBase, pythonChallenges } from '../content';
+import type { Base } from '../domain/bases';
 import { firstCode, freeName, type Notebook } from '../domain/notebook';
 import { uid, useStore } from '../store';
 import { Confirm, PageHead, Segmented } from '../ui/bits';
-import { Icon } from '../ui/Icon';
+import { ChallengeLevels, LabList } from './SqlChallenges';
 
-const many = (n: number) => (n === 0 ? 'Nenhum notebook ainda' : n === 1 ? '1 notebook' : `${n} notebooks`);
+/** Topo comum dos notebooks e da lista de desafios. */
+export function PythonHead({ base, page }: { base: Base; page: 'python' | 'desafios-python' }) {
+  const go = useStore((s) => s.go);
+  return (
+    <>
+      <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
+      <PageHead title={`Python: ${base.title}`} sub={base.summary}>
+        <Segmented label="Base" value={base.id} options={bases.map((b) => ({ value: b.id, label: b.title }))} onChange={(id) => go({ page, id })} />
+        <Segmented label="Modo" value={page} options={[{ value: 'desafios-python', label: 'Desafios' }, { value: 'python', label: 'Notebooks' }]} onChange={(p) => go({ page: p, id: base.id })} />
+      </PageHead>
+    </>
+  );
+}
 
 /** Entrada do treino de Python na aba Treinos. */
 export function PythonList() {
-  const { data, go } = useStore();
+  const go = useStore((s) => s.go);
+  return <LabList title="Praticar Python" text="Resolva desafios com pandas ou analise as bases em um notebook seu, sem instalar nada." name="py" list={pythonChallenges} onOpen={(id) => go({ page: 'desafios-python', id })} />;
+}
+
+export function PythonChallengesPage({ id }: { id: string }) {
+  const go = useStore((s) => s.go);
   return (
-    <section><h2>Praticar Python</h2>
-      <p className="muted">Analise as bases em um notebook, com pandas e gráficos, sem instalar nada.</p>
-      <ul className="list bases lab-list py-list">{bases.map((b) => (
-        <li key={b.id}><button className="list-main" onClick={() => go({ page: 'python', id: b.id })}><Icon name={b.icon} size={26} /><span><b>{b.title}</b><small>{many(data.notebooks.filter((n) => n.base === b.id).length)}</small></span></button></li>
-      ))}</ul>
-    </section>
+    <main className="page wide">
+      <PythonHead base={findBase(id)!} page="desafios-python" />
+      <ChallengeLevels list={pythonChallenges(id)} onOpen={(c) => go({ page: 'desafio-python', id: c })} />
+    </main>
   );
 }
 
@@ -39,10 +55,7 @@ export function NotebooksPage({ id }: { id: string }) {
   };
   return (
     <main className="page wide">
-      <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
-      <PageHead title={`Python: ${base.title}`} sub={base.summary}>
-        <Segmented label="Base" value={id} options={bases.map((b) => ({ value: b.id, label: b.title }))} onChange={(b) => go({ page: 'python', id: b })} />
-      </PageHead>
+      <PythonHead base={base} page="python" />
       <section>
         <p className="muted">Um notebook reúne código, resultados e anotações na mesma página. O que você escreve fica salvo no seu computador, e os resultados são refeitos ao executar.</p>
         {mine.length > 0 && (

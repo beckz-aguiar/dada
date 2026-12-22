@@ -735,6 +735,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 /* Treino de Python */
 .nb-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; background: var(--bg); }
 .cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* A barra fixa pode ter duas linhas: o resultado para abaixo dela. */
+.nb-bar ~ .verdict { scroll-margin-top: 124px; }
 /* `relative` prende os textos só para leitor de tela, que senão esticariam a página. */
 .cell, .lab-main { position: relative; }
 .cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-width: 0; }
