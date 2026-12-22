@@ -20,7 +20,7 @@ let win = null;
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1240,
+    width: 1290,
     height: 820,
     minWidth: 940,
     minHeight: 620,

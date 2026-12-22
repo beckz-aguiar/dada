@@ -9,6 +9,7 @@ import { Confirm, Dialog, PageHead } from '../ui/bits';
 import { CARD_ICONS, Icon } from '../ui/Icon';
 import { Mark } from '../ui/Brand';
 import { Result, SessionFrame } from './Session';
+import { useStudyTime } from './useStudyTime';
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
   const names = ['Violeta', 'Lavanda', 'Rosa', 'Roxo', 'Azul', 'Âmbar', 'Verde', 'Cinza'];
@@ -145,6 +146,7 @@ export function StudyPage({ id, all }: { id: string | null; all?: boolean }) {
   const [done, setDone] = useState(0);
   const card = useStore((s) => s.data.cards.find((c) => c.id === queue[0]));
   const exit = () => go(id ? { page: 'baralho', id } : { page: 'cartoes' });
+  useStudyTime('cartoes', card !== undefined && outcome === null);
 
   const grade = (g: Grade) => {
     if (!card) return;

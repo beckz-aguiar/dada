@@ -8,6 +8,7 @@ import { uid, useStore } from '../store';
 import { Confirm, Dialog, PageHead } from '../ui/bits';
 import { Mark } from '../ui/Brand';
 import { ColorPicker } from './Cards';
+import { useStudyTime } from './useStudyTime';
 
 export function MapsPage() {
   const { data, go, saveMap, removeMap } = useStore();
@@ -53,6 +54,7 @@ function Editor({ map }: { map: MindMap }) {
   const { go, saveMap, notify, keepCard } = useStore.getState();
   const [nodes, setNodes, onNodesChange] = useNodesState<IdeaNode>(map.ideas.map((i) => toNode(i)));
   const [link, setLink] = useState<string | null>(null);
+  useStudyTime('mapas');
   const flow = useReactFlow();
   const picked = nodes.filter((n) => n.selected).map((n) => n.id);
   const idea = picked.length === 1 ? map.ideas.find((i) => i.id === picked[0]) : undefined;

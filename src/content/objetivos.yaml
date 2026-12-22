@@ -1,0 +1,17 @@
+# Sugestão de ordem por objetivo. Todas as trilhas continuam abertas a qualquer pessoa.
+- id: analise
+  title: Análise e BI
+  description: Responder perguntas do negócio com indicadores e painéis.
+  trails: [fundamentos, sql, bi, powerbi, estatistica]
+- id: engenharia
+  title: Engenharia de dados
+  description: Construir pipelines e modelos em que as pessoas confiam.
+  trails: [fundamentos, sql, engenharia, github, python]
+- id: ciencia
+  title: Ciência de dados e ML
+  description: Explorar dados, testar hipóteses e treinar modelos.
+  trails: [python, estatistica, ciencia, ml, sql]
+- id: explorar
+  title: Explorar um pouco de tudo
+  description: Sem caminho definido. Você escolhe a cada dia.
+  trails: []

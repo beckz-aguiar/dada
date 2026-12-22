@@ -30,7 +30,7 @@ O ciclo com specs está em [SDD.md](SDD.md): propor, validar, implementar, verif
 ## Publicar uma versão
 
 1. Atualize `version` no `package.json` e o `CHANGELOG.md`.
-2. `npm run check`, depois `npm run test:e2e`.
+2. `npm run check`, depois `npm run test:e2e`. Para investigar uma parte só: `npm run test:e2e -- jornada`.
 3. `npm run dist`.
 4. Teste o empacotado: `$env:DADA_EXE="release\win-unpacked\Dada.exe"; npm run test:e2e`.
 5. Abra o portátil numa pasta limpa e confira se `DadaDados` aparece ao lado.

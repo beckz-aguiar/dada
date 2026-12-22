@@ -1,30 +1,56 @@
-import { ArrowLeft, Check, Lock, Network, Play, Swords } from 'lucide-react';
+import { ArrowLeft, Check, Lock, Network, Play, Star, Swords } from 'lucide-react';
+import { useState } from 'react';
 import { findTrail, trails } from '../content';
 import { AREAS, type Trail } from '../domain/content';
 import { currentEnergy } from '../domain/gamification';
 import { mapFromTrail } from '../domain/mindmap';
 import { uid, useStore } from '../store';
-import { doneIn, isUnlocked, trailDone } from '../store/progress';
-import { Meter, PageHead } from '../ui/bits';
+import { doneIn, isUnlocked, ongoing, trailDone } from '../store/progress';
+import { Meter, PageHead, Segmented } from '../ui/bits';
 import { Icon } from '../ui/Icon';
+
+function FavoriteButton({ trail }: { trail: Trail }) {
+  const on = useStore((s) => s.data.favorites.includes(trail.id));
+  const label = on ? `Tirar ${trail.title} das favoritas` : `Marcar ${trail.title} como favorita`;
+  return <button className="icon-btn favorite" aria-pressed={on} aria-label={label} title={label} onClick={() => useStore.getState().toggleFavorite(trail.id)}><Star size={21} fill={on ? 'currentColor' : 'none'} aria-hidden /></button>;
+}
 
 export function TrailCard({ trail }: { trail: Trail }) {
   const data = useStore((s) => s.data);
   const done = doneIn(data, trail);
   return (
-    <button className="trail-card" style={{ '--c': trail.color } as React.CSSProperties} onClick={() => useStore.getState().go({ page: 'trilha', id: trail.id })}>
+    <div className="trail-slot"><button className="trail-card" style={{ '--c': trail.color } as React.CSSProperties} onClick={() => useStore.getState().go({ page: 'trilha', id: trail.id })}>
       <span className="tile"><Icon name={trail.icon} size={28} /></span>
       <span className="trail-text"><b>{trail.title}</b><small>{trail.description}</small></span>
-      <span className="trail-foot"><Meter value={done} max={trail.lessons.length} label={`${done} de ${trail.lessons.length} lições`} color={trail.color} /><small>{done}/{trail.lessons.length}</small></span>
-    </button>
+      <span className="trail-foot"><Meter value={done} max={trail.lessons.length} label={`${done} de ${trail.lessons.length} lições`} color="var(--ct)" /><small>{done}/{trail.lessons.length}</small></span>
+    </button><FavoriteButton trail={trail} /></div>
   );
 }
 
+type Filter = 'todas' | 'andamento' | 'favoritas' | 'concluidas';
+const EMPTY: Record<Filter, string> = {
+  todas: '',
+  andamento: 'Uma trilha aparece aqui depois da primeira lição concluída e sai quando todas estiverem prontas.',
+  favoritas: 'Use a estrela de uma trilha para guardá-la aqui, mesmo antes de começar.',
+  concluidas: 'Uma trilha aparece aqui quando todas as lições dela estiverem concluídas.',
+};
+
 export function TrailsPage() {
+  const data = useStore((s) => s.data);
+  const [filter, setFilter] = useState<Filter>('todas');
+  const lists: Record<Filter, Trail[]> = {
+    todas: trails,
+    andamento: ongoing(data, trails),
+    favoritas: trails.filter((t) => data.favorites.includes(t.id)),
+    concluidas: trails.filter((t) => trailDone(data, t)),
+  };
+  const names: Record<Filter, string> = { todas: 'Todas', andamento: 'Em andamento', favoritas: 'Favoritas', concluidas: 'Concluídas' };
   return (
     <main className="page">
       <PageHead title="Minhas trilhas" sub="Comece por qualquer uma. Dentro de cada trilha, uma lição abre a próxima." />
-      {AREAS.map((area) => {
+      <Segmented label="Filtrar trilhas" value={filter} onChange={setFilter} options={(Object.keys(names) as Filter[]).map((f) => ({ value: f, label: `${names[f]} (${lists[f].length})` }))} />
+      {filter !== 'todas' && (lists[filter].length === 0 ? <div className="empty"><p>{EMPTY[filter]}</p></div> : <div className="cards-grid">{lists[filter].map((t) => <TrailCard key={t.id} trail={t} />)}</div>)}
+      {filter === 'todas' && AREAS.map((area) => {
         const list = trails.filter((t) => t.area === area);
         return list.length > 0 && <section key={area}><h2>{area}</h2><div className="cards-grid">{list.map((t) => <TrailCard key={t.id} trail={t} />)}</div></section>;
       })}
@@ -55,7 +81,7 @@ export function TrailPage({ id }: { id: string }) {
       <div className="trail-hero">
         <span className="tile big"><Icon name={trail.icon} size={40} /></span>
         <div><h1>{trail.title}</h1><p>{trail.description}</p></div>
-        <button className="btn ghost" onClick={makeMap}><Network size={18} aria-hidden /> Gerar mapa mental</button>
+        <div className="row"><FavoriteButton trail={trail} /><button className="btn ghost" onClick={makeMap}><Network size={18} aria-hidden /> Gerar mapa mental</button></div>
       </div>
       <ol className="pipeline">
         {trail.lessons.map((l, i) => {

@@ -2,11 +2,13 @@
 
 ## Abrir o Dada
 
-**Instalador.** Execute `Dada-Instalador-0.1.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
+**Instalador.** Execute `Dada-Instalador-0.2.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
 
-**Portátil.** Copie `Dada-Portatil-0.1.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
+**Portátil.** Copie `Dada-Portatil-0.2.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
 
 **Aviso azul do Windows.** O programa ainda não tem assinatura digital, então o SmartScreen pode dizer que protegeu o computador. Se você recebeu o arquivo de quem confia, clique em "Mais informações" e em "Executar assim mesmo".
+
+**Primeiro uso.** Um tour de sete passos apresenta as ferramentas e pergunta seu objetivo, que só orienta a sugestão em Hoje. Dá para pular a qualquer momento, com o botão ou com Esc. Para ver de novo ou mudar o objetivo, vá ao Perfil.
 
 ## Estudar
 
@@ -18,11 +20,28 @@
 4. Errou? O exercício volta no fim da lição, até você acertar.
 5. Terminou todas as lições? O **desafio** mistura a trilha inteira.
 
+Para se organizar, marque com a **estrela** as trilhas que interessam e use os filtros: Todas, Em andamento, Favoritas e Concluídas. Uma trilha conta como concluída quando todas as lições estão prontas, mesmo sem o desafio.
+
 Quer escolher a ordem? No perfil, o círculo à direita na barra, ative "Liberar todas as lições".
 
 ## Revisar
 
 O que você praticou volta perto da hora em que seria esquecido. Errou, volta logo. Acertou várias vezes, demora mais. Isso fica em **Exercícios**, e o número ao lado do nome diz quantos exercícios estão no ponto. Alguns minutos por dia rendem mais que uma hora no domingo.
+
+## Acompanhar sua evolução
+
+![Evolução](img/evolucao.png)
+
+Em **Evolução**, escolha dia, semana ou mês e use as setas para voltar no tempo. Clique num dia do calendário para ver só aquele dia.
+
+| | |
+|---|---|
+| **Tempo de estudo** | Conta em lições, explicações, desafios, revisões, cartões e mapas. Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
+| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão ou sessão de cartões. É o mesmo critério da sequência |
+| **Conceito aprendido** | Entra no dia em que você concluiu a lição dele pela primeira vez. Refazer não conta de novo |
+| **Sem registro** | Período anterior à versão 0.2, quando o tempo ainda não era contado |
+
+Se você refez uma lição na versão 0.1, a data de conclusão dela é a da última vez, porque a primeira não era guardada.
 
 ## Cartões
 
@@ -62,6 +81,8 @@ Nada sai do seu computador. Em **Perfil**:
 - **Salvar cópia** guarda tudo num arquivo. Faça isso de vez em quando.
 - **Restaurar cópia** troca o que está aberto pelo conteúdo do arquivo.
 - **Abrir pasta** mostra onde os dados ficam.
+
+**Veio da versão 0.1?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados como `dada.v1.json`. A 0.1 não abre dados já convertidos. Para voltar a ela, feche o Dada, guarde o `dada.json` em outro lugar e renomeie `dada.v1.json` para `dada.json`. O que você estudou depois não aparece na 0.1.
 
 Desinstalar não apaga seus dados. Para apagar de vez, use "Começar do zero" ou remova a pasta de dados.
 
