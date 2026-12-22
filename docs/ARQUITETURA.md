@@ -99,7 +99,7 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 - Desafios de treino ficam em `solved`, com a data da primeira solução e se a resposta foi vista antes. As consultas ficam em `queries`, por base, e os painéis de gráficos, em `boards`.
 - `repo` guarda o repositório do treino livre de Git, ou nulo. As missões em andamento ficam só na memória. `notebooks` guarda o nome, a base e as células de cada notebook. Resultados não são gravados.
 - `jobs` guarda as vagas: cargo, senioridade, dados opcionais e os assuntos marcados, com a avaliação de 0 a 3 ou nulo. A descrição colada é lida por `findTopics`, em `domain/interview.ts`, e só existe no componente enquanto ele está aberto.
-- O preparo não é gravado: `buildPrep`, em `domain/prep.ts`, o calcula a cada abertura com a vaga, o conteúdo e o progresso. São guardadas só as escolhas: etapas puladas (`jobs[].skipped`), anotação, arquivamento e resumos lidos (`read`). `fromPrep`, no estado da tela, lembra de qual preparo a pessoa saiu para saber aonde voltar.
+- O preparo não é gravado: `buildPrep`, em `domain/prep.ts`, o calcula a cada abertura com a vaga, o conteúdo e o progresso. São guardadas só as escolhas: etapas puladas (`jobs[].skipped`), anotação, arquivamento e resumos lidos (`read`). `stories` guarda as histórias de experiência, sem ligação com uma vaga. `fromPrep`, no estado da tela, lembra de qual preparo a pessoa saiu para saber aonde voltar.
 - Conceitos aprendidos não são gravados: saem de `lessons[id].firstAt` e do conteúdo, em `domain/evolution.ts`.
 - O progresso aponta para `id-da-lição/id-do-exercício`. Por isso **ids publicados não mudam**. Se um exercício sair do conteúdo, a agenda dele é ignorada.
 

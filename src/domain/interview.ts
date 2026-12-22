@@ -99,5 +99,17 @@ export function findTopics(description: string, topics: Topic[]): Match[] {
   });
 }
 
+/** Partes de uma história de experiência. */
+export const STORY_PARTS = [
+  { id: 'situation', title: 'Situação', help: 'Onde foi e o que estava acontecendo.' },
+  { id: 'task', title: 'Tarefa', help: 'O que dependia de você.' },
+  { id: 'action', title: 'Ação', help: 'O que você fez, passo a passo, e por quê.' },
+  { id: 'result', title: 'Resultado', help: 'O que mudou, com um número se houver, e o que você aprendeu.' },
+] as const;
+export const storySchema = z.object({ id: z.string(), title: z.string(), situation: z.string(), task: z.string(), action: z.string(), result: z.string(), updatedAt: z.string() });
+export type Story = z.infer<typeof storySchema>;
+export const storyFilled = (s: Story) => STORY_PARTS.filter((p) => s[p.id].trim()).length;
+export const storyTitle = (s: Story) => s.title.trim() || 'História sem nome';
+
 /** Como a vaga aparece nas listas. */
 export const jobTitle = (job: Job, role: Role) => job.name.trim() || `${role.title}, ${SENIORITIES.find((s) => s.id === job.seniority)!.title}`;

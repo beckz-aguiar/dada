@@ -1,4 +1,4 @@
-import { ArrowLeft, BriefcaseBusiness, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookHeart, BriefcaseBusiness, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { findRole, roles, topics } from '../content';
 import { findTopics, jobTitle, RATINGS, SENIORITIES, switchTopics, usualTopics, type Job, type JobDraft, type Match, type Seniority, type Topic } from '../domain/interview';
@@ -55,7 +55,9 @@ export function JobsPage() {
           {archived.length > 0 && <section><h2>Arquivadas</h2><ul className="list jobs">{archived.map(row)}</ul></section>}
         </>
       )}
-      {removing && <Confirm title="Excluir esta vaga?" text={`"${jobTitle(removing, findRole(removing.role)!)}" será apagada com o preparo e as anotações dela. Lições, XP e tempo de estudo continuam. Isso não pode ser desfeito.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeJob(removing.id); setRemoving(null); }} />}
+      <section><h2>Para qualquer entrevista</h2>
+        <ul className="list"><li><button className="list-main" onClick={() => go({ page: 'historias' })}><BookHeart size={24} aria-hidden /><span><b>Minhas histórias</b><small>{data.stories.length === 0 ? 'Suas experiências, prontas para perguntas de comportamento' : data.stories.length === 1 ? '1 história escrita' : `${data.stories.length} histórias escritas`}</small></span></button></li></ul></section>
+      {removing && <Confirm title="Excluir esta vaga?" text={`"${jobTitle(removing, findRole(removing.role)!)}" será apagada com o preparo e as anotações dela. Suas histórias continuam. Lições, XP e tempo de estudo continuam. Isso não pode ser desfeito.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeJob(removing.id); setRemoving(null); }} />}
     </main>
   );
 }

@@ -78,6 +78,8 @@ dbt e Excel ainda não têm lição no Dada. Para eles há um resumo, que não s
 
 O preparo da vaga mais recente também aparece em **Hoje**.
 
+**Minhas histórias** guarda experiências suas para perguntas como "conte uma vez em que...". Cada uma tem situação, tarefa, ação e resultado, e o texto é salvo sozinho. Se você está começando na área, valem estudos, projetos pessoais e outros empregos. A página traz um exemplo.
+
 ### Praticar SQL
 
 ![Ambiente de SQL](img/sql.png)

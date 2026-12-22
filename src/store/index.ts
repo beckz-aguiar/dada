@@ -38,7 +38,8 @@ export type Route =
   | { page: 'python' | 'desafios-python'; id: string }
   | { page: 'notebook' | 'desafio-python'; id: string }
   /** Vagas cadastradas e o formulário. `draft` retoma o que não foi salvo. */
-  | { page: 'entrevistas' }
+  | { page: 'entrevistas' | 'historias' }
+  | { page: 'historia'; id: string }
   | { page: 'vaga'; id?: string; draft?: JobDraft }
   /** Trilha de preparo de uma vaga e resumo de um assunto. */
   | { page: 'preparo' | 'resumo'; id: string }

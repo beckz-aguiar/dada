@@ -2080,6 +2080,43 @@ async function prep() {
   assert.deepEqual(errors, []);
 }
 
+/** Histórias: criar, salvar sozinha, reabrir, descartar a vazia e excluir. */
+async function stories() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  let { app, page } = await open(dir, errors);
+  const enter = async () => { await nav(page, 'Treinos'); await page.locator('.job-list .list-main').click(); await page.getByRole('button', { name: /Minhas histórias/ }).click(); };
+  await enter();
+  await page.getByText('Está começando na área?').waitFor();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${SHOTS}/92-historias.png` });
+  await exact(page, 'Nova história').click();
+  await exact(page, 'Pronto').click();
+  assert.equal(await page.locator('.jobs li').count(), 0, 'história em branco não fica');
+  await exact(page, 'Nova história').click();
+  await page.getByLabel('Nome da história').fill('O prazo que mudou');
+  await page.getByLabel(/^Situação/).fill('Um painel precisava ficar pronto antes.');
+  await page.getByLabel(/^Ação/).fill('Negociei o que entrava primeiro.');
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${SHOTS}/93-historia.png` });
+  // Fechar sem tocar em nada mais: o texto já está salvo
+  await page.waitForTimeout(400);
+  await app.close();
+  assert.equal(saved(dir).stories[0].action, 'Negociei o que entrava primeiro.');
+  assert.deepEqual([saved(dir).study, saved(dir).activity], [{}, {}], 'escrever história não conta como estudo');
+  ({ app, page } = await open(dir, errors));
+  await enter();
+  await page.getByText('2 de 4 partes escritas').waitFor();
+  await overflow(page, 'histórias');
+  await exact(page, 'Excluir O prazo que mudou').click();
+  await exact(page.getByRole('dialog'), 'Excluir').click();
+  await page.waitForTimeout(500);
+  await app.close();
+  assert.deepEqual(saved(dir).stories, []);
+  assert.deepEqual(errors, []);
+}
+
 /** As 12 missões pela tela, seguindo cada solução. */
 async function gitMissions() {
   const errors = [];
@@ -2155,7 +2192,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, histórias: stories, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

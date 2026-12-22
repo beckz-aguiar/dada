@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { boardSchema } from '../domain/chart';
 import { packedSchema } from '../domain/git/repo';
-import { jobSchema } from '../domain/interview';
+import { jobSchema, storySchema } from '../domain/interview';
 import { notebookSchema } from '../domain/notebook';
 import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
@@ -124,6 +124,8 @@ export const dataSchema = z.object({
   jobs: z.array(jobSchema),
   /** Resumos de entrevista já lidos, pelo assunto. */
   read: z.array(z.string()).default([]),
+  /** Experiências para perguntas de comportamento, da mais nova para a mais antiga. */
+  stories: z.array(storySchema).default([]),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -166,6 +168,7 @@ export function emptyData(now: Date): Data {
     notebooks: [],
     jobs: [],
     read: [],
+    stories: [],
   };
 }
 
@@ -218,7 +221,7 @@ function fromV3(old: V3): V4 {
 
 const fromV4 = (old: V4): V5 => ({ ...old, version: 5, repo: null, notebooks: [] });
 
-const fromV5 = (old: V5): Data => ({ ...old, version: 6, jobs: [], read: [] });
+const fromV5 = (old: V5): Data => ({ ...old, version: 6, jobs: [], read: [], stories: [] });
 
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {

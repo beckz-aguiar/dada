@@ -18,6 +18,7 @@ import { ProfilePage } from './features/Profile';
 import { NotebooksPage, PythonChallengesPage } from './features/Notebooks';
 import { ReviewPage, ReviewSession } from './features/Review';
 import { SqlChallengesPage } from './features/SqlChallenges';
+import { StoriesPage, StoryPage } from './features/Stories';
 import { Tour } from './features/Tour';
 import { TrailPage, TrailsPage } from './features/Trails';
 import { useStore, type Route } from './store';
@@ -39,7 +40,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga', 'preparo', 'resumo'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga', 'preparo', 'resumo', 'historias', 'historia'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -98,6 +99,8 @@ function Screen({ route }: { route: Route }) {
     case 'missao-git': return <GitMissionPage id={route.id} />;
     case 'entrevistas': return <JobsPage />;
     case 'vaga': return <JobPage id={route.id} draft={route.draft} />;
+    case 'historias': return <StoriesPage />;
+    case 'historia': return <StoryPage id={route.id} />;
     case 'preparo': return <PrepPage id={route.id} />;
     case 'resumo': return <SummaryPage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;

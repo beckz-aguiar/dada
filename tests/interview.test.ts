@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { findLesson, findRole, findTrail, roles, topics } from '../src/content';
-import { findTopics, jobTitle, roleSchema, SENIORITIES, switchTopics, topicSchema, usualTopics, type Job } from '../src/domain/interview';
+import { findTopics, jobTitle, roleSchema, SENIORITIES, storyFilled, storyTitle, switchTopics, topicSchema, usualTopics, type Job } from '../src/domain/interview';
 import { emptyData, parseData } from '../src/store/schema';
 
 const read = (name: string): unknown => parse(readFileSync(new URL(`../src/content/entrevista/${name}`, import.meta.url), 'utf8'));
@@ -122,9 +122,15 @@ describe('vaga guardada', () => {
     expect(bad({ date: '2027-02-31' })).toBeNull();
   });
   it('converte dados da 0.5 sem perder nada', () => {
-    const { jobs: _, read: _r, ...rest } = emptyData(now);
+    const { jobs: _, read: _r, stories: _s, ...rest } = emptyData(now);
     const old = { ...rest, version: 5, xp: 40, notebooks: [{ id: 'n', name: 'N', base: 'loja', updatedAt: now.toISOString(), cells: [{ id: 'c', kind: 'code', text: '1' }] }] };
-    expect(parseData(JSON.stringify(old), now)).toEqual({ ...old, version: 6, jobs: [], read: [] });
+    expect(parseData(JSON.stringify(old), now)).toEqual({ ...old, version: 6, jobs: [], read: [], stories: [] });
+  });
+  it('história incompleta é aceita e contada', () => {
+    const story = { id: 's', title: ' ', situation: 'a', task: '', action: ' ', result: 'b', updatedAt: '' };
+    const data = { ...emptyData(now), stories: [story] };
+    expect(parseData(JSON.stringify(data), now)).toEqual(data);
+    expect([storyFilled(story), storyTitle(story)]).toEqual([2, 'História sem nome']);
   });
   it('usa o nome da pessoa ou o cargo como título', () => {
     expect(jobTitle(job, bi)).toBe('Analista de BI, Pleno');

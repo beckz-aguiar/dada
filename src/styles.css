@@ -822,6 +822,12 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 .prep-item span { display: grid; }
 .prep-item small { color: var(--muted); }
 .prep-skipped { flex: 1; padding: 14px 18px; font-weight: 650; }
+.story-form, .story-help { display: grid; gap: 18px; }
+.story-help > ul { display: grid; gap: 6px; }
+.story-help summary, .story-notes summary { cursor: pointer; font-weight: 650; color: var(--link); padding: 4px 0; }
+.story-text { display: grid; gap: 10px; margin-top: 8px; }
+.story-text dt { font-weight: 650; }
+.story-text dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 .summary-text { padding: 28px 32px; }
 .summary-text .rich { max-width: 72ch; }
 
