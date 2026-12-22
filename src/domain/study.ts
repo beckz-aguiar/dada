@@ -6,7 +6,7 @@ export const IDLE_MS = 3 * 60_000;
 /** Intervalo maior que isto entre batidas indica suspensão ou relógio alterado. */
 const MAX_GAP_MS = 3 * BEAT_MS;
 
-/** Segundos por dia e por origem: id da trilha, `revisao`, `cartoes`, `mapas` ou `treino-sql`. */
+/** Segundos por dia e por origem: id da trilha, `revisao`, `cartoes`, `mapas`, `treino-sql` ou `treino-graficos`. */
 export type StudyLog = Record<string, Record<string, number>>;
 
 export interface Beat {

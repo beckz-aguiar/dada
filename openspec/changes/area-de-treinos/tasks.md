@@ -2,7 +2,7 @@
 
 ## 1. Dados e aba Treinos
 
-- [ ] 1.1 Criar o esquema 3 e a conversão das versões 1 e 2, verificando com testes que tudo é preservado, que `dada.v2.json` é criado e que cópias antigas são restauradas
+- [x] 1.1 Criar o esquema 3 e a conversão das versões 1 e 2, verificando com testes que tudo é preservado, que `dada.v2.json` é criado e que cópias antigas são restauradas
 - [x] 1.2 Trocar "Exercícios" por "Treinos" na barra, na tela e no tour, verificando em e2e a revisão no topo, os sete passos e a barra de 940 a 1280 px
 - [x] 1.3 Atualizar arquitetura e procedimento de retorno no guia, conferindo-o com o portátil 0.2.0
 
@@ -35,18 +35,18 @@
 
 ## 5. Ambiente de gráficos
 
-- [ ] 5.1 Criar a consulta gerada a partir das escolhas e verificar com testes medidas, razão, datas, filtros e nomes fora do dicionário recusados
-- [ ] 5.2 Criar os cinco tipos de gráfico, com valores em tabela, verificando em imagem nos dois temas e em 940 px
-- [ ] 5.3 Criar a orientação sobre escolhas e verificar com testes cada comentário
-- [ ] 5.4 Criar painéis com filtro comum e verificar em e2e o limite de seis e a permanência após reabrir
-- [ ] 5.5 Escrever 15 desafios de análise e verificar por teste que os números das explicações conferem com as bases
-- [ ] 5.6 Verificar em e2e montar um gráfico só com o teclado e concluir um desafio
-- [ ] 5.7 Descrever o ambiente no guia do usuário, com imagem
+- [x] 5.1 Criar a consulta gerada a partir das escolhas e verificar com testes medidas, razão, datas, filtros e nomes fora do dicionário recusados
+- [x] 5.2 Criar os cinco tipos de gráfico, com valores em tabela, verificando em imagem nos dois temas e em 940 px
+- [x] 5.3 Criar a orientação sobre escolhas e verificar com testes cada comentário
+- [x] 5.4 Criar painéis com filtro comum e verificar em e2e o limite de seis e a permanência após reabrir
+- [x] 5.5 Escrever 15 desafios de análise e verificar por teste que os números das explicações conferem com as bases
+- [x] 5.6 Verificar em e2e montar um gráfico só com o teclado e concluir um desafio
+- [x] 5.7 Descrever o ambiente no guia do usuário, com imagem
 
 ## 6. XP, tempo e evolução
 
-- [ ] 6.1 Conceder XP e registrar atividade, verificando com testes limite diário, repetição, solução vista e consulta livre
-- [ ] 6.2 Contar o tempo dos ambientes e mostrá-lo em Evolução, verificando em e2e que não se mistura às trilhas SQL e BI
+- [x] 6.1 Conceder XP e registrar atividade, verificando com testes limite diário, repetição, solução vista e consulta livre
+- [x] 6.2 Contar o tempo dos ambientes e mostrá-lo em Evolução, verificando em e2e que não se mistura às trilhas SQL e BI
 
 ## 7. Verificação integrada e entrega
 

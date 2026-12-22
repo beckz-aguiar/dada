@@ -141,8 +141,8 @@ subjects:
       - {name: genero, title: Gênero, kind: dimension}
       - {name: dispositivo, title: Dispositivo, kind: dimension}
       - {name: plano, title: Plano, kind: dimension}
-      - {name: assinante, title: Assinante, kind: dimension}
-      - {name: minutos, title: Minutos assistidos, kind: number}
+      - {name: assinante, title: Assinante, kind: id}
+      - {name: minutos, title: Tempo assistido, kind: number, unit: min}
       - {name: concluidas, title: Sessões concluídas, kind: number}
       - {name: sessoes, title: Sessões, kind: number}
   - id: assinaturas
@@ -164,6 +164,6 @@ subjects:
       - {name: plano, title: Plano, kind: dimension}
       - {name: origem, title: Origem, kind: dimension}
       - {name: uf, title: Estado, kind: dimension}
-      - {name: mensalidade, title: Mensalidade, kind: number}
+      - {name: mensalidade, title: Mensalidade, kind: number, unit: R$}
       - {name: cancelamentos, title: Cancelamentos, kind: number}
       - {name: assinaturas, title: Assinaturas, kind: number}

@@ -121,6 +121,7 @@ subjects:
         CASE WHEN a.inicio >= a.chegada
           THEN round((julianday(a.inicio) - julianday(a.chegada)) * 1440) END AS espera,
         a.satisfacao AS satisfacao,
+        CASE WHEN a.satisfacao IS NULL THEN 0 ELSE 1 END AS respostas,
         CASE WHEN a.desfecho = 'desistência' THEN 1 ELSE 0 END AS desistencias,
         1 AS atendimentos
       FROM atendimentos a
@@ -129,13 +130,14 @@ subjects:
       WHERE a.id IN (SELECT min(id) FROM atendimentos GROUP BY paciente_id, chegada)
     fields:
       - {name: data, title: Data, kind: date}
-      - {name: hora, title: Hora da chegada, kind: dimension}
+      - {name: hora, title: Hora da chegada, kind: dimension, ordered: true}
       - {name: setor, title: Setor, kind: dimension}
       - {name: risco, title: Cor de risco, kind: dimension}
       - {name: desfecho, title: Desfecho, kind: dimension}
       - {name: convenio, title: Convênio, kind: dimension}
-      - {name: espera, title: Espera em minutos, kind: number}
-      - {name: satisfacao, title: Satisfação, kind: number}
+      - {name: espera, title: Espera, kind: number, unit: min, additive: false}
+      - {name: satisfacao, title: Satisfação, kind: number, additive: false}
+      - {name: respostas, title: Respostas da pesquisa, kind: number}
       - {name: desistencias, title: Desistências, kind: number}
       - {name: atendimentos, title: Atendimentos, kind: number}
   - id: exames
@@ -153,6 +155,6 @@ subjects:
       - {name: tipo, title: Tipo de exame, kind: dimension}
       - {name: setor, title: Setor, kind: dimension}
       - {name: risco, title: Cor de risco, kind: dimension}
-      - {name: tempo, title: Minutos até o resultado, kind: number}
-      - {name: custo, title: Custo, kind: number}
+      - {name: tempo, title: Tempo até o resultado, kind: number, unit: min, additive: false}
+      - {name: custo, title: Custo, kind: number, unit: R$}
       - {name: exames, title: Exames, kind: number}

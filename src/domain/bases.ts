@@ -37,12 +37,24 @@ export const baseSchema = z.strictObject({
     title: text,
     text,
     sql: text,
-    fields: z.array(z.strictObject({ name, title: text, kind: z.enum(['dimension', 'date', 'number']) })).min(3),
+    fields: z.array(z.strictObject({
+      name,
+      title: text,
+      /** `id` só serve para contar valores distintos. */
+      kind: z.enum(['dimension', 'date', 'number', 'id']),
+      unit: z.enum(['R$', 'min']).optional(),
+      /** A dimensão tem ordem própria, como a hora do dia. */
+      ordered: z.literal(true).optional(),
+      /** Somar não faz sentido, como em uma nota. */
+      additive: z.literal(false).optional(),
+    })).min(3),
   })).min(1),
 });
 
 export type Base = z.infer<typeof baseSchema>;
 export type BaseTable = Base['tables'][number];
+export type Subject = Base['subjects'][number];
+export type SubjectField = Subject['fields'][number];
 export type Cell = string | number | null;
 
 /** Lê CSV com vírgula e aspas duplas. Campo vazio vira nulo. */

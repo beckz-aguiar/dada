@@ -1,4 +1,4 @@
-import { ArrowLeft, Database } from 'lucide-react';
+import { ArrowLeft, ChartColumn, Database } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { bases, findBase, loadCsv } from '../content';
 import { COLUMN_TYPES, readTable, type Base, type BaseTable, type Cell } from '../domain/bases';
@@ -83,6 +83,7 @@ export function BasePage({ id }: { id: string }) {
       <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
       <PageHead title={base.title} sub="Dados fictícios. Nenhuma linha se refere a pessoa ou empresa real.">
         <button className="btn" onClick={() => go({ page: 'sql', id })}><Database size={18} aria-hidden /> Consultar com SQL</button>
+        <button className="btn ghost" onClick={() => go({ page: 'graficos', id })}><ChartColumn size={18} aria-hidden /> Montar gráficos</button>
       </PageHead>
       <section className="panel"><RichText text={base.context} /></section>
       <div className="base-tables">

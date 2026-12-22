@@ -21,13 +21,14 @@ export type CheckResult = RunResult & { difference: string | null };
 const cell = (v: unknown): Cell => (v instanceof Uint8Array ? '(binário)' : (v as Cell));
 const changes = (db: Database) => db.exec('SELECT total_changes()')[0]!.values[0]![0] as number;
 
-export function runSql(db: Database, sql: string, limit = MAX_ROWS): RunResult {
+export function runSql(db: Database, sql: string, limit = MAX_ROWS, params: string[] = []): RunResult {
   const start = performance.now();
   const before = changes(db);
   let result: SqlResult | null = null;
   let commands = 0;
   for (const statement of db.iterateStatements(sql)) {
     commands++;
+    if (params.length) statement.bind(params);
     const columns = statement.getColumnNames();
     const rows: Cell[][] = [];
     let total = 0;

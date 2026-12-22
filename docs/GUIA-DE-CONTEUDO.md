@@ -140,6 +140,8 @@ Cada base tem um dicionário em `src/content/bases/<id>.yaml` e um CSV por tabel
 
 O dicionário tem `tables` (colunas, tipos, chaves e ligações), `issues` (problemas propositais) e `subjects` (visões já limpas, para gráficos).
 
+Cada campo de um assunto tem `kind`: `dimension` e `date` dividem o gráfico, `number` entra nas contas e `id` só serve para contagem distinta. São opcionais `unit` (`R$` ou `min`), `ordered: true`, para categorias com ordem natural, como hora, e `additive: false`, para números que não faz sentido somar, como nota.
+
 - Todo problema traz a consulta que o encontra e a quantidade de linhas. O teste executa a consulta e compara.
 - Defeito que não está na lista é erro. Ao criar uma regra nova no gerador, acrescente a verificação em `SOUND`, em `tests/bases.test.ts`.
 - Tudo é inventado: sem sobrenome, e-mail, telefone, documento ou nome de empresa.
@@ -170,6 +172,34 @@ Dois campos são opcionais:
 - `decimals: 2` aceita o valor arredondado para duas casas ou sem arredondar.
 
 A correção compara resultados, então o enunciado precisa ter **uma resposta só**. Diga o que fazer com repetidos, vazios e datas trocadas, quais status contam e, se pedir "o maior de cada", confira se não há empate. O teste executa toda solução na própria correção, mas não percebe um enunciado ambíguo. Ajuda acrescentar outro caminho certo em `OTHER` e um engano comum em `WRONG`, em `tests/sql.test.ts`.
+
+## Desafios de gráficos
+
+Ficam em `src/content/desafios-graficos/<base>.yaml`, do nível mais simples ao mais avançado:
+
+```yaml
+- id: loja-analise-maior-loja   # único e definitivo, começa por <base>-analise-
+  title: A loja que mais fatura
+  level: 1   # 1, 2 ou 3
+  subject: vendas   # assunto em que a exploração começa
+  ask: Considerando só pedidos **concluídos**, qual loja teve a maior receita em 2024 e 2025?
+  hint: Divida a soma da receita por loja e filtre o status.
+  options:   # três ou quatro, só uma com `correct`
+    - text: Loja Virtual
+      correct: true
+      why: A Loja Virtual somou R$ 108.264, à frente da Loja Pinheiros, com R$ 99.566. Barras em ordem de tamanho respondem a esse tipo de pergunta em um olhar.
+    - text: Loja Pinheiros
+      why: Ela é a maior entre as lojas físicas, com R$ 99.566, mas não na rede inteira. Confira se algum canal ficou de fora do seu gráfico.
+    - text: Loja Boa Vista
+      why: A Loja Boa Vista ficou em terceiro, com R$ 66.292. Ordene pela receita e veja quem está antes dela.
+  chart: {title: Receita de pedidos concluídos, type: bar, by: loja, measure: {op: sum, field: receita}, filters: [{field: status, values: [concluído]}]}
+  facts:   # todo número citado, com a consulta que o prova
+    - {show: R$ 108.264, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Virtual'"}
+    - {show: R$ 99.566, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Pinheiros'"}
+    - {show: R$ 66.292, sql: "SELECT sum(receita) FROM dados WHERE status = 'concluído' AND loja = 'Loja Boa Vista'"}
+```
+
+Em `facts`, `dados` é o assunto do desafio. O teste executa cada consulta, compara com o texto e recusa número citado sem prova. Ele não percebe se **outra** opção também seria defensável, então diga no enunciado o período, o status e a conta que valem.
 
 ## Escrever bem
 

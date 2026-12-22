@@ -1,6 +1,7 @@
 import { Flame, Moon, Search, Sun, User, Zap } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { currentEnergy, currentStreak } from './domain/gamification';
+import { BoardsPage, ChartChallengesPage } from './features/ChartLists';
 import { BasePage } from './features/Bases';
 import { DeckPage, DecksPage, StudyPage } from './features/Cards';
 import { dueKeys, HomePage } from './features/Home';
@@ -20,12 +21,15 @@ import { Logo } from './ui/Brand';
 // O editor e o motor de SQL são grandes: só carregam quando alguém entra no ambiente.
 const SqlPage = lazy(() => import('./features/Sql').then((m) => ({ default: m.SqlPage })));
 const SqlChallengePage = lazy(() => import('./features/Sql').then((m) => ({ default: m.SqlChallengePage })));
+const ChartPage = lazy(() => import('./features/Charts').then((m) => ({ default: m.ChartPage })));
+const ChartChallengePage = lazy(() => import('./features/Charts').then((m) => ({ default: m.ChartChallengePage })));
+const BoardPage = lazy(() => import('./features/Charts').then((m) => ({ default: m.BoardPage })));
 
 const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -69,6 +73,11 @@ function Screen({ route }: { route: Route }) {
     case 'sql': return <SqlPage id={route.id} />;
     case 'desafios-sql': return <SqlChallengesPage id={route.id} />;
     case 'desafio-sql': return <SqlChallengePage id={route.id} />;
+    case 'graficos': return <ChartPage id={route.id} board={route.board} chart={route.chart} />;
+    case 'desafios-graficos': return <ChartChallengesPage id={route.id} />;
+    case 'desafio-grafico': return <ChartChallengePage id={route.id} />;
+    case 'paineis': return <BoardsPage id={route.id} />;
+    case 'painel': return <BoardPage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;

@@ -150,10 +150,10 @@ subjects:
       - {name: produto, title: Produto, kind: dimension}
       - {name: status, title: Status, kind: dimension}
       - {name: cupom, title: Cupom, kind: dimension}
-      - {name: pedido, title: Número do pedido, kind: dimension}
+      - {name: pedido, title: Pedido, kind: id}
       - {name: quantidade, title: Quantidade, kind: number}
-      - {name: receita, title: Receita, kind: number}
-      - {name: lucro, title: Lucro, kind: number}
+      - {name: receita, title: Receita, kind: number, unit: R$}
+      - {name: lucro, title: Lucro, kind: number, unit: R$}
   - id: conversao
     title: Visitas e compras
     text: Uma linha por loja e mês. A taxa de conversão é a soma das compras dividida pela soma das visitas.

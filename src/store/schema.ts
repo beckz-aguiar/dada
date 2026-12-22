@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { boardSchema } from '../domain/chart';
 import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
 
@@ -83,6 +84,8 @@ export const dataSchema = z.object({
     recent: z.array(z.object({ sql: z.string(), at: z.string() })),
     saved: z.array(z.object({ id: z.string(), name: z.string(), sql: z.string(), at: z.string() })),
   })).default({}),
+  /** Painéis do ambiente de gráficos, do mais recente para o mais antigo. */
+  boards: z.array(boardSchema).default([]),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -117,6 +120,7 @@ export function emptyData(now: Date): Data {
     practiceXp: { day: dayKey(now), xp: 0 },
     solved: {},
     queries: {},
+    boards: [],
   };
 }
 
@@ -137,7 +141,7 @@ function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   };
 }
 
-const fromV2 = (old: V2, now: Date): Data => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 }, solved: {}, queries: {} });
+const fromV2 = (old: V2, now: Date): Data => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 }, solved: {}, queries: {}, boards: [] });
 
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {

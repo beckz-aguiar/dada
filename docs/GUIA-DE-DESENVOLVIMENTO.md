@@ -17,6 +17,8 @@ O ciclo com specs está em [SDD.md](SDD.md): propor, validar, implementar, verif
 | Corrigir texto ou acrescentar exercício | `src/content/trilhas/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
 | Escrever variações ou mudar uma base de treino | `src/content/variacoes/` ou `scripts/bases.mjs`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
 | Criar um desafio de SQL | `src/content/desafios-sql/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
+| Criar um desafio de gráficos | `src/content/desafios-graficos/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
+| Mudar a orientação sobre gráficos | `advice`, em `src/domain/chart.ts`, com um caso em `tests/chart.test.ts` |
 | Explicar um erro de SQL em português | `explainError`, em `src/domain/sql.ts`, com um caso em `tests/sql.test.ts` |
 | Criar um visual interativo | Componente em `src/widgets/`, nome em `WIDGETS` (`src/domain/content.ts`) e em `REGISTRY` (`src/widgets/index.tsx`). O TypeScript acusa se faltar um |
 | Criar um formato de exercício | Esquema em `content.ts`, correção em `exercise.ts`, entrada em `ExerciseInput.tsx`, caso no teste e em `tests/e2e.mjs` |

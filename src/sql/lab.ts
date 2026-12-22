@@ -1,6 +1,7 @@
 // Conversa com o worker: um pedido por vez, com cancelamento e tempo máximo.
 import { loadCsv } from '../content';
-import type { Base } from '../domain/bases';
+import type { Base, Cell } from '../domain/bases';
+import type { Query } from '../domain/chart';
 import type { SqlChallenge } from '../domain/sql';
 import type { CheckResult, RunResult } from './engine';
 import SqlWorker from './worker?worker&inline';
@@ -18,6 +19,7 @@ export class SqlLab {
   private ready!: Promise<unknown>;
   private stop: ((e: Error) => void) | null = null;
   private closed = false;
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly base: Base) { this.start(); }
 
@@ -61,6 +63,12 @@ export class SqlLab {
   run = (sql: string) => this.timed({ kind: 'run', sql }) as Promise<RunResult>;
   check = (challenge: SqlChallenge, sql: string) =>
     this.timed({ kind: 'check', sql, challenge: { solution: challenge.solution, order: challenge.order, decimals: challenge.decimals } }) as Promise<CheckResult>;
+  /** Vários gráficos pedem ao mesmo tempo, e o worker atende um por vez. */
+  query = (queries: Query[]) => {
+    const job = this.queue.then(() => this.timed({ kind: 'query', queries }) as Promise<Cell[][][]>);
+    this.queue = job.catch(() => {});
+    return job;
+  };
   reset = () => this.timed({ kind: 'reset' }) as Promise<null>;
   cancel = () => this.interrupt('cancel');
   close() { this.closed = true; this.interrupt('cancel'); }

@@ -59,8 +59,15 @@ describe('consultas guardadas', () => {
     d = removeQuery(d, 'loja', 'b');
     expect([d.queries.loja!.saved, d.queries.hospital!.saved.length]).toEqual([[], 1]);
   });
-  it('abre dados da versão 3 gravados antes do ambiente de SQL', () => {
-    const { solved: _s, queries: _q, ...old } = emptyData(now);
+  it('guarda painéis na cópia e recusa mais de seis gráficos', () => {
+    const chart = { subject: 'vendas', type: 'bar' as const, by: 'loja', grain: 'month' as const, measure: { op: 'count' as const, field: null, per: null }, measure2: null, filters: [] };
+    const board = (n: number) => ({ id: 'p', base: 'loja', title: 'Rede', updatedAt: now.toISOString(), filters: [{ field: 'regiao', values: ['Sul'] }], charts: Array.from({ length: n }, (_, i) => ({ id: `g${i}`, title: '', chart })) });
+    const d = { ...emptyData(now), boards: [board(6)] };
+    expect(parseData(JSON.stringify(d), now)).toEqual(d);
+    expect(parseData(JSON.stringify({ ...d, boards: [board(7)] }), now)).toBeNull();
+  });
+  it('abre dados da versão 3 gravados antes dos ambientes', () => {
+    const { solved: _s, queries: _q, boards: _b, ...old } = emptyData(now);
     expect(parseData(JSON.stringify(old), now)).toEqual(emptyData(now));
   });
 });

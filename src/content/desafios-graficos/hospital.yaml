@@ -1,0 +1,104 @@
+- id: hospital-analise-horario-de-pico
+  title: Os horários mais cheios
+  level: 1
+  subject: atendimentos
+  ask: O hospital vai reforçar a equipe em dois turnos curtos. Em quais horários chega mais gente?
+  hint: Some os atendimentos e divida pela hora da chegada.
+  options:
+    - text: Das 8h às 11h e das 17h às 20h
+      correct: true
+      why: Há dois picos bem marcados, com 323 chegadas às 10h e 301 às 20h, no ano. No meio da tarde, às 14h, foram 179.
+    - text: Das 12h às 16h, no meio do dia
+      why: Este é o intervalo entre os dois picos. Às 14h chegaram 179 pessoas no ano, e às 10h, 323.
+    - text: Das 21h à meia-noite
+      why: Depois das 20h, com 301 chegadas, o movimento cai. Às 22h foram 166.
+  chart: {title: Atendimentos por hora da chegada, type: bar, by: hora, measure: {op: sum, field: atendimentos}}
+  facts:
+    - {show: '323', sql: "SELECT count(*) FROM dados WHERE hora = '10'"}
+    - {show: '301', sql: "SELECT count(*) FROM dados WHERE hora = '20'"}
+    - {show: '179', sql: "SELECT count(*) FROM dados WHERE hora = '14'"}
+    - {show: '166', sql: "SELECT count(*) FROM dados WHERE hora = '22'"}
+- id: hospital-analise-exame-demorado
+  title: O resultado que mais demora
+  level: 1
+  subject: exames
+  ask: Qual tipo de exame leva mais tempo, em média, do pedido ao resultado?
+  hint: Use a média do tempo até o resultado, por tipo de exame. A soma responderia a outra pergunta.
+  options:
+    - text: Tomografia
+      correct: true
+      why: A tomografia leva 179,9 minutos em média, quase três horas. É o exame menos pedido, então some em um gráfico de quantidade ou de soma.
+    - text: Hemograma
+      why: O hemograma é o mais pedido, 763 vezes, e por isso lidera a soma do tempo. Em média, fica pronto em 90,9 minutos.
+    - text: Ultrassom
+      why: O ultrassom leva 117,1 minutos em média e fica em segundo.
+  chart: {title: Tempo médio até o resultado, type: bar, by: tipo, measure: {op: avg, field: tempo}}
+  facts:
+    - {show: '179,9', sql: "SELECT avg(tempo) FROM dados WHERE tipo = 'Tomografia'"}
+    - {show: '763', sql: "SELECT count(*) FROM dados WHERE tipo = 'Hemograma'"}
+    - {show: '90,9', sql: "SELECT avg(tempo) FROM dados WHERE tipo = 'Hemograma'"}
+    - {show: '117,1', sql: "SELECT avg(tempo) FROM dados WHERE tipo = 'Ultrassom'"}
+- id: hospital-analise-setor-com-desistencia
+  title: Onde a desistência pesa mais
+  level: 2
+  subject: atendimentos
+  ask: Em qual setor quem chega tem **mais chance** de desistir antes do atendimento?
+  hint: Compare a soma das desistências com a razão entre desistências e atendimentos, por setor.
+  options:
+    - text: Ortopedia
+      correct: true
+      why: Em Ortopedia, 9,0% das pessoas desistem, a maior taxa entre os setores. A espera média ali também é a mais longa, 95,4 minutos, o que dá uma pista de onde investigar.
+    - text: Clínica geral
+      why: A Clínica geral tem mais desistências, 78, porque atende muito mais gente. A taxa é de 5,7%. Contagem alta não quer dizer chance alta.
+    - text: Observação
+      why: Observação tem a menor taxa, 3,0%, e o menor movimento.
+  chart: {title: Taxa de desistência por setor, type: bar, by: setor, measure: {op: ratio, field: desistencias, per: atendimentos}}
+  facts:
+    - {show: '9,0%', sql: "SELECT avg(desistencias) FROM dados WHERE setor = 'Ortopedia'"}
+    - {show: '95,4', sql: "SELECT avg(espera) FROM dados WHERE setor = 'Ortopedia'"}
+    - {show: '78', sql: "SELECT sum(desistencias) FROM dados WHERE setor = 'Clínica geral'"}
+    - {show: '5,7%', sql: "SELECT avg(desistencias) FROM dados WHERE setor = 'Clínica geral'"}
+    - {show: '3,0%', sql: "SELECT avg(desistencias) FROM dados WHERE setor = 'Observação'"}
+- id: hospital-analise-espera-e-desistencia
+  title: Esperar e ir embora
+  level: 2
+  subject: atendimentos
+  ask: Compare as cores de risco pela **espera média** e pela **taxa de desistência**. O que aparece?
+  hint: Use dispersão com um ponto por cor de risco. Na horizontal, a média da espera; na vertical, a razão entre desistências e atendimentos.
+  options:
+    - text: Só há desistência nas cores com espera longa, e ela é maior onde se espera mais
+      correct: true
+      why: O azul espera 152,2 minutos em média e tem 17,4% de desistência. O verde espera 101,1 e tem 8,2%. Nas outras cores, ninguém desistiu. São só cinco pontos, e quem tem risco maior também tem mais motivo para ficar, então o gráfico mostra associação, e não prova a causa.
+    - text: Quanto mais atendimentos a cor tem, maior a desistência
+      why: O amarelo teve 1.207 atendimentos e nenhuma desistência. O azul teve 602 e a maior taxa. O volume não explica.
+    - text: Não há relação entre espera e desistência
+      why: Olhe os dois pontos mais à direita. Azul e verde são os que mais esperam e os únicos com desistência, 17,4% e 8,2%.
+  chart: {title: Espera média e taxa de desistência, type: scatter, by: risco, measure: {op: avg, field: espera}, measure2: {op: ratio, field: desistencias, per: atendimentos}}
+  facts:
+    - {show: '152,2', sql: "SELECT avg(espera) FROM dados WHERE risco = 'azul'"}
+    - {show: '17,4%', sql: "SELECT avg(desistencias) FROM dados WHERE risco = 'azul'"}
+    - {show: '101,1', sql: "SELECT avg(espera) FROM dados WHERE risco = 'verde'"}
+    - {show: '8,2%', sql: "SELECT avg(desistencias) FROM dados WHERE risco = 'verde'"}
+    - {show: '1.207', sql: "SELECT count(*) FROM dados WHERE risco = 'amarelo'"}
+    - {show: '602', sql: "SELECT count(*) FROM dados WHERE risco = 'azul'"}
+- id: hospital-analise-nota-otimista
+  title: A nota que ouve só uma parte
+  level: 3
+  subject: atendimentos
+  ask: A satisfação média é 3,66, em uma escala de 1 a 5. Ela retrata bem a experiência de quem passou pelo pronto atendimento?
+  hint: Veja que parte das pessoas respondeu à pesquisa, com a razão entre respostas e atendimentos, por cor de risco. Depois compare com a nota média de cada cor.
+  options:
+    - text: Não, porque quem espera mais dá notas menores e responde menos, então a média sai otimista
+      correct: true
+      why: No azul, a nota média é 2,44 e só 26,6% responderam. No laranja, a nota é 4,48 e 64,5% responderam. As piores experiências aparecem menos na conta, e a média sobe.
+    - text: Sim, porque a pesquisa teve muitas respostas
+      why: Quantidade não resolve quando a falta de resposta tem padrão. No azul, só 26,6% responderam, e no laranja, 64,5%.
+    - text: Não, porque a média está errada e o certo seria somar as notas
+      why: A soma cresce com o número de respostas e não diz se a experiência foi boa. O problema está em quem deixou de responder.
+  chart: {title: Parte que respondeu à pesquisa, type: bar, by: risco, measure: {op: ratio, field: respostas, per: atendimentos}}
+  facts:
+    - {show: '3,66', sql: SELECT avg(satisfacao) FROM dados}
+    - {show: '2,44', sql: "SELECT avg(satisfacao) FROM dados WHERE risco = 'azul'"}
+    - {show: '26,6%', sql: "SELECT avg(respostas) FROM dados WHERE risco = 'azul'"}
+    - {show: '4,48', sql: "SELECT avg(satisfacao) FROM dados WHERE risco = 'laranja'"}
+    - {show: '64,5%', sql: "SELECT avg(respostas) FROM dados WHERE risco = 'laranja'"}

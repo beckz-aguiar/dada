@@ -1,4 +1,5 @@
 import type { Base } from '../domain/bases';
+import type { ChartChallenge } from '../domain/chart';
 import type { SqlChallenge } from '../domain/sql';
 import type { Exercise, Goal, Lesson, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
@@ -32,9 +33,14 @@ export const loadCsv = (baseId: string, table: string): Promise<string> => table
 const sqlFiles = import.meta.glob<SqlChallenge[]>('./desafios-sql/*.yaml', { eager: true, import: 'default' });
 /** Desafios de SQL da base, do nível mais simples ao mais avançado. */
 export const sqlChallenges = (baseId: string): SqlChallenge[] => sqlFiles[`./desafios-sql/${baseId}.yaml`] ?? [];
-export function findSqlChallenge(id: string): { base: Base; challenge: SqlChallenge; next?: SqlChallenge } | undefined {
+const chartFiles = import.meta.glob<ChartChallenge[]>('./desafios-graficos/*.yaml', { eager: true, import: 'default' });
+export const chartChallenges = (baseId: string): ChartChallenge[] => chartFiles[`./desafios-graficos/${baseId}.yaml`] ?? [];
+
+export const findSqlChallenge = (id: string) => findIn(sqlChallenges, id);
+export const findChartChallenge = (id: string) => findIn(chartChallenges, id);
+function findIn<T extends { id: string }>(list: (baseId: string) => T[], id: string): { base: Base; challenge: T; next?: T } | undefined {
   for (const base of bases) {
-    const all = sqlChallenges(base.id);
+    const all = list(base.id);
     const i = all.findIndex((c) => c.id === id);
     if (i >= 0) return { base, challenge: all[i]!, next: all[i + 1] };
   }

@@ -143,7 +143,7 @@ describe.each(files)('base %s', (f) => {
     for (const { name, kind } of subject.fields) {
       const all = found.map((r) => r[name]!);
       if (kind === 'date') expect(all.every((v) => FITS.date(v)), name).toBe(true);
-      if (kind === 'dimension') expect(all.every((v) => v !== null), name).toBe(true);
+      if (kind === 'dimension' || kind === 'id') expect(all.every((v) => v !== null), name).toBe(true);
       if (kind === 'number') expect(all.every((v) => v === null || (typeof v === 'number' && v > -1000)), name).toBe(true);
     }
   });

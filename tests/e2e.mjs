@@ -267,7 +267,7 @@ async function tools() {
   await nav(page, 'Perfil');
   await exact(page, 'Claro').click();
   await nav(page, 'Usar tema escuro');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(24, 14, 44)');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(20, 20, 22)');
   await exact(page, 'Escuro').and(page.locator('[aria-pressed=true]')).waitFor();
   await shot('12-perfil-escuro');
   await nav(page, 'Hoje');
@@ -546,13 +546,13 @@ async function practiceBases() {
   writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
   const { app, page } = await open(dir, errors);
   await nav(page, 'Treinos');
-  assert.equal(await page.locator('.bases:not(.sql-list) .list-main').count(), bases.length);
+  assert.equal(await page.locator('.bases:not(.lab-list) .list-main').count(), bases.length);
   await page.screenshot({ path: `${SHOTS}/28-treinos-bases.png`, fullPage: true });
   for (const [i, b] of bases.entries()) {
     if (i === 1) await nav(page, 'Usar tema escuro');
     if (i === 2) { await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); }); await page.waitForTimeout(300); }
     await nav(page, 'Treinos');
-    await page.locator('.bases:not(.sql-list) .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.locator('.bases:not(.lab-list) .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
     await page.getByText('Dados fictícios.', { exact: false }).waitFor();
     for (const t of b.tables) {
       await exact(page.getByRole('group', { name: 'Tabela' }), t.name).click();
@@ -772,12 +772,250 @@ async function sqlSolutions() {
   assert.deepEqual(errors, []);
 }
 
+/** Ambiente de gráficos: tipos, teclado, orientação, painéis e um desafio. */
+async function chartLab() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  let { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const card = () => page.locator('.chart-card').first();
+  const ready = async () => { await page.waitForTimeout(80); await page.waitForFunction(() => { const l = [...document.querySelectorAll('[data-ready]')]; return l.length > 0 && l.every((e) => e.dataset.ready === 'true'); }); };
+  const pick = async (label, value) => { await page.getByLabel(label, { exact: true }).selectOption({ label: value }); };
+  const enter = async (base) => { await nav(page, 'Treinos'); await page.locator('.chart-list .list-main').filter({ has: page.getByText(base, { exact: true }) }).click(); };
+  const table = () => page.locator('.chart-card tbody tr').evaluateAll((l) => l.map((r) => [...r.children].map((c) => c.textContent)));
+  const saveIn = async (board) => {
+    await exact(page, 'Adicionar ao painel').click();
+    if (board) await page.getByRole('dialog').getByLabel('Nome').fill(board);
+    await exact(page.getByRole('dialog'), 'Adicionar').click();
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+
+  await enter('Loja');
+  assert.equal(await page.locator('.challenges .list-main').count(), 5);
+  await exact(page, 'Explorar').click();
+  await ready();
+  assert(await page.locator('.hbars li').count() > 3, 'começa com um gráfico pronto');
+  await shot('41-graficos-barras');
+
+  // Só teclado: receita por mês em linha, com um valor de filtro
+  const focused = () => page.evaluate(() => { const e = document.activeElement; return e.labels?.[0]?.textContent ?? e.getAttribute('aria-label') ?? e.textContent; });
+  const tabTo = async (name) => { for (let i = 0; i < 40; i++) { if (await focused() === name) return; await page.keyboard.press('Tab'); } throw new Error(`o Tab não chega em ${name}`); };
+  await exact(page, 'Explorar').focus();
+  await tabTo('Tipo de gráfico');
+  await page.keyboard.type('Linha');
+  await tabTo('Dividir por');
+  await page.keyboard.type('Data');
+  await tabTo('Período');
+  assert.equal(await page.getByLabel('Período', { exact: true }).inputValue(), 'month');
+  await tabTo('Campo');
+  await page.keyboard.type('Receita');
+  await tabTo('Adicionar filtro');
+  await page.keyboard.type('Status');
+  const done = page.getByRole('checkbox', { name: 'concluído' });
+  await done.waitFor();
+  await done.evaluate((e) => { e.dataset.goal = 'sim'; });
+  for (let i = 0; i < 60 && !(await page.evaluate(() => document.activeElement.dataset.goal)); i++) await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
+  await ready();
+  assert(await done.isChecked());
+  assert.equal(await card().getByRole('heading').first().textContent(), 'Receita, por mês');
+  const plot = page.locator('.plot-box');
+  for (let i = 0; i < 40 && !(await plot.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
+  assert.match(await plot.locator('.sr').textContent(), /^jan\/24: R\$/);
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.tooltip').waitFor();
+  await shot('42-graficos-linha');
+  await tabTo('Ver valores em tabela');
+  await page.keyboard.press('Enter');
+  const months = await table();
+  assert.equal(months.length, 24);
+  assert.deepEqual([months[0][0], months[11], months[23]], ['jan/24', ['dez/24', 'R$ 32.705'], ['dez/25', 'R$ 40.578']]);
+  await exact(page, 'Ver gráfico').click();
+
+  // Trocar o tipo mantém as escolhas
+  await pick('Tipo de gráfico', 'Tabela');
+  await ready();
+  assert.deepEqual(await table(), months);
+  assert(await done.isChecked());
+  await pick('Tipo de gráfico', 'Barras');
+  await ready();
+  await page.locator('.plot .fill').nth(23).waitFor();
+  assert.equal(await page.locator('.plot .fill').count(), 24);
+  await page.locator('.plot').hover({ position: { x: 300, y: 150 } });
+  await page.locator('.tooltip').waitFor();
+  await shot('43-graficos-colunas');
+  await saveIn('Resultado da rede');
+
+  // Orientação, mais categorias do que cabem e razão
+  await pick('Dividir por', 'Produto');
+  await ready();
+  assert.equal(await page.locator('.hbars li').count(), 13);
+  await page.locator('.advice').getByText(/somadas em "Outros"/).waitFor();
+  await exact(page, 'Ver valores em tabela').click();
+  assert((await table()).length > 13, 'a tabela mostra todas');
+  await pick('Tipo de gráfico', 'Linha');
+  await page.locator('.advice').getByText(/Barras comparam melhor/).waitFor();
+  await page.locator('.plot .line').waitFor(); // o gráfico escolhido continua
+  await shot('44-graficos-orientacao');
+  await exact(page, 'Visitas e compras').click();
+  await pick('Tipo de gráfico', 'Barras');
+  await pick('Cálculo', 'Razão entre somas');
+  await page.getByText('Escolha por qual campo dividir da medida.').or(page.getByText('Escolha o campo da medida.')).waitFor();
+  await pick('Soma de', 'Compras');
+  await pick('Dividida pela soma de', 'Visitas');
+  await ready();
+  await page.getByText(/^Total geral: \d+,\d%$/).waitFor();
+  await saveIn();
+  await pick('Tipo de gráfico', 'Dispersão');
+  await page.getByText('A dispersão compara duas medidas.').waitFor();
+  assert.equal(await page.locator('.plot').count(), 0, 'sem gráfico vazio');
+  assert(await exact(page, 'Adicionar ao painel').isDisabled());
+  const vertical = page.getByRole('group', { name: 'Medida vertical' });
+  await vertical.getByLabel('Cálculo').selectOption({ label: 'Soma' });
+  await vertical.getByLabel('Campo').selectOption({ label: 'Visitas' });
+  await ready();
+  await page.locator('.plot circle').nth(4).waitFor();
+  await shot('45-graficos-dispersao');
+  await saveIn();
+  await pick('Tipo de gráfico', 'Indicador');
+  await ready();
+  assert.match(await page.locator('.figure b').textContent(), /^\d+,\d%$/);
+  await shot('46-graficos-indicador');
+
+  // Filtro sem linhas
+  await pick('Tipo de gráfico', 'Barras');
+  await pick('Adicionar filtro', 'Mês');
+  await page.getByLabel('De', { exact: true }).fill('2030-01-01');
+  await page.getByText('Nenhuma linha atende aos filtros.').waitFor();
+  await exact(page, 'Remover filtro Mês').click();
+  await ready();
+
+  // Painel: filtro comum, ordem, edição, limite e permanência
+  await saveIn(); await saveIn(); await saveIn();
+  assert.equal(saved(dir).boards?.length ?? 1, 1);
+  await exact(page, 'Painéis').click();
+  await page.locator('.list-main').filter({ hasText: 'Resultado da rede' }).click();
+  await ready();
+  assert.equal(await page.locator('.board > li').count(), 6);
+  assert(await exact(page, 'Montar gráfico').isDisabled(), 'no máximo seis');
+  await pick('Adicionar filtro', 'Região');
+  const region = page.locator('.checks label').first();
+  const name = (await region.textContent()).trim();
+  const before = await page.locator('.chart-foot small').allTextContents();
+  await region.click();
+  await ready();
+  const after = await page.locator('.chart-foot small').allTextContents();
+  assert(before.length === after.length && before.every((t, i) => t !== after[i]), `todos os gráficos mudam com ${name}`);
+  await overflow(page, 'painel');
+  await shot('47-painel');
+  await page.getByRole('button', { name: /^Editar / }).nth(1).click();
+  await page.getByLabel('Título', { exact: true }).fill('Conversão por loja');
+  await exact(page, 'Salvar no painel').click();
+  await exact(page, 'Mover Conversão por loja para antes').click();
+  assert.equal(await page.locator('.board h2').first().textContent(), 'Conversão por loja');
+  await page.getByRole('button', { name: /^Remover / }).last().click();
+  assert.equal(await page.locator('.board > li').count(), 5);
+  await exact(page, 'Desfazer').click();
+  assert.equal(await page.locator('.board > li').count(), 6);
+  await page.getByLabel('Título do painel').fill('Rede em 2025');
+  await page.waitForTimeout(500);
+  await app.close();
+  let data = saved(dir);
+  assert.deepEqual([data.xp, data.activity, data.streak.lastDay], [0, {}, null], 'explorar não dá XP nem dia ativo');
+  assert(data.study[key(new Date())]['treino-graficos'] >= 1);
+  assert.equal(data.study[key(new Date())].bi, undefined);
+
+  ({ app, page } = await open(dir, errors));
+  await nav(page, 'Evolução');
+  await page.locator('.sources').getByText('Treino de gráficos').waitFor();
+  await enter('Loja');
+  await exact(page, 'Painéis').click();
+  await page.locator('.list-main').filter({ hasText: 'Rede em 2025' }).click();
+  await ready();
+  assert.equal(await page.locator('.board h2').first().textContent(), 'Conversão por loja');
+  assert(await page.getByRole('checkbox', { name, exact: true }).isChecked(), 'o filtro continua');
+  await page.locator('.board > li').nth(1).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await shot('52-painel-graficos');
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await nav(page, 'Usar tema escuro');
+  await page.waitForTimeout(400);
+  await ready();
+  await overflow(page, 'painel na janela mínima');
+  await shot('48-painel-escuro-minima');
+  await exact(page, 'Excluir painel').click();
+  await exact(page.getByRole('dialog'), 'Excluir').click();
+  await exact(page, 'Novo painel').waitFor();
+  assert.equal(await page.locator('.challenges li').count(), 0);
+
+  // Desafio: erro explicado, nova tentativa e gráfico que sustenta a conclusão
+  await exact(page, 'Desafios').click();
+  const [, , c] = parse(readFileSync('src/content/desafios-graficos/loja.yaml', 'utf8'));
+  await page.locator('.list-main').filter({ hasText: c.title }).click();
+  await ready();
+  await overflow(page, 'desafio de gráficos na janela mínima');
+  await exact(page, 'Ver dica').click();
+  await shot('49-desafio-grafico-escuro');
+  const choose = async (o) => { await page.locator('.pick').filter({ hasText: o.text }).click(); await exact(page, 'Conferir').click(); };
+  await choose(c.options.find((o) => !o.correct));
+  await page.locator('.verdict.bad').waitFor();
+  assert.equal(await page.locator('.evidence').count(), 0, 'o erro não entrega a resposta');
+  await choose(c.options.find((o) => o.correct));
+  await page.locator('.verdict.ok').getByText(`+${[10, 15, 20][c.level - 1]} XP`).waitFor();
+  await ready();
+  await overflow(page, 'conclusão na janela mínima');
+  await page.locator('.verdict').scrollIntoViewIfNeeded();
+  await shot('50-desafio-grafico-certo');
+  await page.waitForTimeout(500);
+  await app.close();
+  data = saved(dir);
+  assert.equal(data.xp, [10, 15, 20][c.level - 1]);
+  assert.equal(data.streak.count, 1);
+  assert.deepEqual(data.boards, []);
+  assert.deepEqual(errors, []);
+}
+
+/** Todo desafio de análise se resolve pela tela e mostra o gráfico que o sustenta. */
+async function chartSolutions() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('dark')));
+  const { app, page } = await open(dir, errors);
+  let total = 0;
+  for (const b of bases) {
+    const list = parse(readFileSync(`src/content/desafios-graficos/${b.id}.yaml`, 'utf8'));
+    await nav(page, 'Treinos');
+    await page.locator('.chart-list .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.locator('.list-main').first().click();
+    for (const c of list) {
+      await page.getByRole('heading', { name: c.title, exact: true }).waitFor();
+      await page.locator('.pick').filter({ has: page.getByText(c.options.find((o) => o.correct).text, { exact: true }) }).or(page.locator('.pick').filter({ hasText: c.options.find((o) => o.correct).text })).first().click();
+      await exact(page, 'Conferir').click();
+      await page.locator('.verdict.ok').waitFor();
+      await page.locator('.evidence').locator('.chart, .figure').waitFor();
+      await overflow(page, c.id);
+      await page.locator('.evidence').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${SHOTS}/51-${c.id}.png` });
+      total += [10, 15, 20][c.level - 1];
+      await page.locator('.verdict .btn').click();
+    }
+  }
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, total);
+  assert.equal(Object.keys(data.solved).length, 15);
+  assert.deepEqual(errors, []);
+}
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
