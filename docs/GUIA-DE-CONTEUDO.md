@@ -320,6 +320,38 @@ Dois campos são opcionais. `review` é o colega que segura o merge até as cond
 
 O teste executa toda solução, exige que ela cumpra todos os objetivos e que o começo não cumpra todos. Ele não percebe se um objetivo recusa **outro caminho certo**: confira o estado final, nunca a mensagem do commit, e resolva a missão de um segundo jeito antes de publicar.
 
+## Cargos e assuntos de entrevista
+
+Em `src/content/entrevista/`. Um cargo novo não exige mudar nenhuma tela.
+
+`assuntos.yaml` lista o que uma vaga pode pedir:
+
+```yaml
+- id: orquestracao
+  title: Orquestração
+  description: Agendar tarefas, tratar falhas e reprocessar.
+  terms: [Airflow, orquestração, Dagster]   # palavras procuradas na descrição da vaga
+  needs: [pipelines]                        # assuntos que são base deste
+  lessons: [engenharia-orquestracao]
+```
+
+- `terms` não diferencia maiúsculas nem acentos e só encontra palavras inteiras. Inclua singular, plural e o nome em inglês. O mesmo termo não pode estar em dois assuntos.
+- `practice` é opcional e liga o assunto a um treino: `sql`, `python`, `graficos` ou `git`.
+- `summary` é obrigatório quando não há lição e bem-vindo quando a lição cobre só uma parte. Diga nele que não substitui a prática.
+
+`cargos.yaml` dá o peso de cada assunto em Júnior, Pleno e Sênior: 3 é central, 2 é importante, 1 é complementar e 0 não vem marcado.
+
+```yaml
+- id: analista-bi
+  title: Analista de BI
+  description: Transforma dados em indicadores e painéis para as áreas de negócio.
+  weights:
+    sql: [3, 3, 3]
+    excel: [2, 1, 0]
+```
+
+Baseie os pesos em descrições reais de vagas e registre as fontes. Os ids de cargo e de assunto são definitivos, porque as vagas salvas apontam para eles.
+
 ## Explicar antes de cobrar
 
 Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas, para as variações e para a triagem. Não conte com outra trilha: cada uma pode ser a primeira.

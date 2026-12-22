@@ -2,6 +2,7 @@
 
 ## Ainda não publicado
 
+- **Entrevistas**, na aba Treinos: cadastre uma vaga com cargo, senioridade e assuntos, e diga quanto já sabe de cada um. O Dada reconhece os assuntos em uma descrição colada, sem guardar o texto. Por enquanto, para Analista de BI e Engenharia de Analytics.
 - O visual de branches, na trilha Git e GitHub, ganhou passo a passo, cenários prontos e etiquetas que mostram para qual commit cada branch aponta. O que não está disponível agora explica por quê.
 
 ## 0.5.0 (2026-12-22)

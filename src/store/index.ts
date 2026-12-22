@@ -3,6 +3,7 @@ import { trails } from '../content';
 import { changeEnergy } from '../domain/gamification';
 import type { PeriodKind } from '../domain/evolution';
 import type { Board } from '../domain/chart';
+import type { Job, JobDraft } from '../domain/interview';
 import type { MindMap } from '../domain/mindmap';
 import { newMemory, review, type Grade } from '../domain/srs';
 import { addStudy } from '../domain/study';
@@ -36,6 +37,9 @@ export type Route =
   /** Notebooks e desafios de Python da base, um notebook e um desafio. */
   | { page: 'python' | 'desafios-python'; id: string }
   | { page: 'notebook' | 'desafio-python'; id: string }
+  /** Vagas cadastradas e o formulário. `draft` retoma o que não foi salvo. */
+  | { page: 'entrevistas' }
+  | { page: 'vaga'; id?: string; draft?: JobDraft }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }
@@ -76,6 +80,8 @@ interface State {
   removeMap: (id: string) => void;
   saveBoard: (board: Omit<Board, 'updatedAt'>) => void;
   removeBoard: (id: string) => void;
+  saveJob: (job: Job) => void;
+  removeJob: (id: string) => void;
   replaceAll: (data: Data) => void;
 }
 
@@ -141,6 +147,8 @@ export const useStore = create<State>()((set, get) => {
       return { ...d, boards: d.boards.some((b) => b.id === board.id) ? d.boards.map((b) => (b.id === board.id ? next : b)) : [next, ...d.boards] };
     }),
     removeBoard: (id) => update((d) => ({ ...d, boards: d.boards.filter((b) => b.id !== id) })),
+    saveJob: (job) => update((d) => ({ ...d, jobs: [job, ...d.jobs.filter((j) => j.id !== job.id)] })),
+    removeJob: (id) => update((d) => ({ ...d, jobs: d.jobs.filter((j) => j.id !== id) })),
     replaceAll: (data) => set(data.tourDone ? { data } : { data, tour: true, route: { page: 'hoje' } }),
   };
 });

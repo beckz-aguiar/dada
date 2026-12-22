@@ -1,6 +1,8 @@
 # Assuntos e pesos por cargo
 
-Situação: **aguardando aprovação da pessoa responsável pelo projeto** (tarefa 1.2).
+Situação: aprovada pela pessoa responsável pelo projeto em 22/12/2026.
+
+Em `assuntos.yaml`, "Testes, qualidade e documentação" e "Qualidade e governança" são um assunto só, e "camada semântica" faz parte de "Indicadores".
 
 ## Como a lista foi feita
 

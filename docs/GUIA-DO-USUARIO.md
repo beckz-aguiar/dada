@@ -42,7 +42,7 @@ Mudou de ideia? Use **Mudar ponto de partida**, na página da trilha. O que voc�
 
 ## Treinar
 
-A aba **Treinos** reúne a revisão do dia, as variações das trilhas, os ambientes de SQL, de gráficos, de Python e de Git e as bases de dados fictícias.
+A aba **Treinos** reúne a revisão do dia, as variações das trilhas, as vagas para as quais você se prepara, os ambientes de SQL, de gráficos, de Python e de Git e as bases de dados fictícias.
 
 ### Revisar
 
@@ -53,6 +53,17 @@ O que você praticou volta perto da hora em que seria esquecido. Errou, volta lo
 Concluiu ao menos uma lição? Use **Continuar treinando**, na trilha ou na aba Treinos. São 10 exercícios por sessão, com números ou situações que mudam, só das lições que você já terminou. Os assuntos em que você mais erra aparecem mais.
 
 Pode repetir quantas vezes quiser: não gasta energia, e errar aqui não muda a agenda de revisão.
+
+### Entrevistas
+
+Vai fazer uma entrevista? Em **Minhas vagas**, cadastre a vaga:
+
+1. Escolha o **cargo** e a **senioridade**. Os assuntos comuns já aparecem marcados. Se o seu cargo não estiver na lista, parta do mais parecido.
+2. Ajuste os **assuntos**. Para ir mais rápido, use **Colar a descrição da vaga**: o Dada mostra o que reconheceu e o trecho de cada um, e você confirma. O texto colado não é guardado.
+3. Diga **quanto já sabe** de cada assunto. Toque de novo na opção para voltar a deixar em branco.
+4. Nome, empresa e dia da entrevista são opcionais.
+
+Você pode ter várias vagas. Clique em uma para editar. Se sair sem salvar, o aviso no rodapé traz o formulário de volta por alguns segundos.
 
 ### Praticar SQL
 
@@ -213,13 +224,13 @@ Nada sai do seu computador. Em **Perfil**:
 - **Restaurar cópia** troca o que está aberto pelo conteúdo do arquivo.
 - **Abrir pasta** mostra onde os dados ficam.
 
-**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v4.json` se você usava a 0.4, `dada.v3.json` se usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
+**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v5.json` se você usava a 0.5, `dada.v4.json` se usava a 0.4, `dada.v3.json` se usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
 
 **Quer voltar à versão anterior?** Ela não abre dados já convertidos. Antes de abri-la:
 
 1. Feche o Dada.
 2. Na pasta de dados, mova o `dada.json` para outro lugar e guarde-o.
-3. Renomeie `dada.v4.json` (para a 0.4), `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
+3. Renomeie `dada.v5.json` (para a 0.5), `dada.v4.json` (para a 0.4), `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
 4. Abra a versão antiga. O que você estudou depois da conversão não aparece nela.
 
 Desinstalar não apaga seus dados. Para apagar de vez, use "Começar do zero" ou remova a pasta de dados.

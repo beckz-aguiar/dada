@@ -776,6 +776,32 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 .note { display: grid; gap: 10px; }
 
 /* Barra compacta: com sete abas, o espaço normal só basta acima de 1240 px */
+/* Entrevistas */
+.job-form .panel { display: grid; gap: 18px; }
+.job-form h3 { margin-bottom: -8px; }
+.role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.role-options label, .topics label, .found label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.role-options label { padding: 14px; border-radius: 13px; background: var(--inset); }
+.role-options label:has(:checked) { background: var(--soft); box-shadow: 0 0 0 2px var(--link) inset; }
+.role-options input, .topics input, .found input { margin-top: 3px; }
+.role-options span, .topics label span { display: grid; }
+.role-options small, .topics small { font-weight: 450; color: var(--muted); }
+.job-optional { display: grid; grid-template-columns: 1fr 1fr 200px; gap: 14px; align-items: end; }
+.job-optional small { font-weight: 450; }
+.topics { display: grid; gap: 8px; }
+.topics li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; min-height: 64px; padding: 10px 14px; border-radius: 13px; border: 1px solid var(--line); }
+.topics li.on { border-color: color-mix(in oklab, var(--link), var(--line) 45%); }
+.topics .segmented button[aria-pressed='true'] { background: var(--soft); box-shadow: 0 0 0 1.5px var(--link) inset; }
+.topics label { flex: 1 1 260px; }
+.topics .segmented button { padding: 6px 10px; font-size: .88rem; }
+.from-description { background: var(--inset); }
+.from-description textarea { background: var(--surface); }
+.found { display: grid; gap: 14px; outline: 0; }
+.found ul { display: grid; gap: 10px; }
+.found .excerpt { display: block; font-weight: 450; color: var(--muted); overflow-wrap: anywhere; }
+.found mark { background: var(--soft); color: var(--ink); font-weight: 650; border-radius: 4px; padding: 0 3px; }
+.list.jobs .icon-btn { margin-left: auto; }
+
 @media (max-width: 1240px) {
   nav { padding: 0 14px; }
   .logo { height: 26px; }

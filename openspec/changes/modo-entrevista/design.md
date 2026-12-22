@@ -65,7 +65,7 @@ Usa os desafios atuais de SQL, Python e gráficos, preferindo os não resolvidos
 Fica em Treinos. Uma aba nova aumentaria a barra, que já está no limite em 940 px. Com uma vaga ativa, Hoje mostra um atalho pequeno, sem trocar a sugestão principal.
 
 ### Formato 6
-Acrescenta `interviews` (vagas, avaliações, etapas puladas, simulações) e `stories`. Guarda até 20 simulações por vaga; antes de descartar a mais antiga, a tela pede confirmação.
+Acrescenta `jobs` (vagas e avaliações, depois etapas puladas e simulações) e `stories`. Guarda até 20 simulações por vaga; antes de descartar a mais antiga, a tela pede confirmação.
 
 ### Exceção ao princípio de explicar antes
 Como na triagem, a entrevista pergunta antes de explicar, porque esse é o exercício. A explicação vem sempre depois, e nada é perdido por errar. `docs/PRINCIPIOS.md` registra a exceção.

@@ -11,6 +11,7 @@ import { PythonList } from './Notebooks';
 import { PracticeList } from './Practice';
 import { Session } from './Session';
 import { GitList } from './GitMissions';
+import { JobList } from './Jobs';
 import { ChartList } from './ChartLists';
 import { SqlList } from './SqlChallenges';
 
@@ -39,6 +40,7 @@ export function ReviewPage() {
         </div>
       </section>
       <PracticeList />
+      <JobList />
       <SqlList />
       <ChartList />
       <GitList />

@@ -1,6 +1,7 @@
 import type { Base } from '../domain/bases';
 import type { ChartChallenge } from '../domain/chart';
 import type { FreeStart, MissionFile } from '../domain/git/mission';
+import type { Role, Topic } from '../domain/interview';
 import type { PythonChallenge } from '../domain/python-challenge';
 import type { SqlChallenge } from '../domain/sql';
 import type { Exercise, Goal, Lesson, PlacementQuestion, Step, Trail, TrailVariations, Variation } from '../domain/content';
@@ -64,6 +65,13 @@ export function findMission(id: string): { mission: MissionFile; next?: MissionF
 }
 const freeFile = import.meta.glob<FreeStart>('./git/livre.yaml', { eager: true, import: 'default' });
 export const freeStart: FreeStart = Object.values(freeFile)[0]!;
+
+const topicFile = import.meta.glob<Topic[]>('./entrevista/assuntos.yaml', { eager: true, import: 'default' });
+/** Assuntos que uma vaga pode pedir. */
+export const topics: Topic[] = Object.values(topicFile).flat();
+const roleFile = import.meta.glob<Role[]>('./entrevista/cargos.yaml', { eager: true, import: 'default' });
+export const roles: Role[] = Object.values(roleFile).flat();
+export const findRole = (id: string) => roles.find((r) => r.id === id);
 
 export interface KeyedExercise {
   key: string;

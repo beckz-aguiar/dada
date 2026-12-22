@@ -8,9 +8,9 @@ electron/requests.cjs  decide o que a interface pode pedir
 electron/preload.cjs   ponte mínima: window.dada
         │
 src/store/             estado (Zustand), esquema dos dados (Zod), transições
-src/domain/            regras puras: correção, sessão, variações, XP, sequência, FSRS, mapa, tempo, evolução, triagem
+src/domain/            regras puras: correção, sessão, variações, XP, sequência, FSRS, mapa, tempo, evolução, triagem, entrevista
 src/domain/git/        simulador de Git e GitHub, também puro
-src/content/           trilhas, variações, bases, desafios e missões de treino, validados nos testes
+src/content/           trilhas, variações, bases, desafios e missões de treino, cargos e assuntos de entrevista, validados nos testes
 src/sql/               SQLite em processo separado e a conversa com ele
 src/python/            Python em processo separado e a conversa com ele
 src/features/          telas
@@ -92,12 +92,13 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 - A gravação vai para um arquivo temporário e só então substitui o atual. O anterior vira `dada.anterior.json`.
 - Um arquivo que não abre ou não segue o esquema é renomeado para `dada.corrompido-<hora>.json`, e o anterior assume.
-- O esquema está na versão 5. Dados das versões 1 a 4 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, o 0.2, até o 2, o 0.3, até o 3, e o 0.4, até o 4. O guia do usuário explica como voltar.
+- O esquema está na versão 6. Dados das versões 1 a 5 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, o 0.2, até o 2, o 0.3, até o 3, o 0.4, até o 4, e o 0.5, até o 5. O guia do usuário explica como voltar.
 - `placements` guarda o ponto de partida de cada trilha. Lição dispensada não é gravada: é a que vem antes dele e não foi concluída. `opened` lista as lições já liberadas e só cresce, e `completed` guarda quando a trilha foi concluída. Os dois existem para que uma lição nova no meio de uma trilha publicada não feche nada para quem já a estuda.
 - As variações guardam só dois números por lição em `practice`, com peso maior para o recente, e o XP do dia em `practiceXp`.
 - O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes`, `mapas`, `treino-sql`, `treino-graficos`, `treino-git` ou `treino-python`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
 - Desafios de treino ficam em `solved`, com a data da primeira solução e se a resposta foi vista antes. As consultas ficam em `queries`, por base, e os painéis de gráficos, em `boards`.
 - `repo` guarda o repositório do treino livre de Git, ou nulo. As missões em andamento ficam só na memória. `notebooks` guarda o nome, a base e as células de cada notebook. Resultados não são gravados.
+- `jobs` guarda as vagas: cargo, senioridade, dados opcionais e os assuntos marcados, com a avaliação de 0 a 3 ou nulo. A descrição colada é lida por `findTopics`, em `domain/interview.ts`, e só existe no componente enquanto ele está aberto.
 - Conceitos aprendidos não são gravados: saem de `lessons[id].firstAt` e do conteúdo, em `domain/evolution.ts`.
 - O progresso aponta para `id-da-lição/id-do-exercício`. Por isso **ids publicados não mudam**. Se um exercício sair do conteúdo, a agenda dele é ignorada.
 

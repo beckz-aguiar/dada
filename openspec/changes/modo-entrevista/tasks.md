@@ -3,24 +3,24 @@
 ## 1. Cargos e assuntos
 
 - [x] 1.1 Comparar descrições públicas de vagas de Analista de BI e Engenharia de Analytics nas três senioridades e registrar assuntos e pesos, com as fontes consultadas
-- [ ] 1.2 Apresentar a lista à pessoa responsável pelo projeto e registrar a aprovação ou os ajustes
-- [ ] 1.3 Criar o esquema de cargos, assuntos, perguntas e casos, verificando com teste ids, ligações existentes, dependências sem ciclo e ausência de dados pessoais
-- [ ] 1.4 Escrever os dois cargos e os assuntos, com resumo para os que não têm lição, e verificar com o teste de conteúdo
-- [ ] 1.5 Explicar os arquivos no guia de conteúdo e validar o exemplo com o esquema
+- [x] 1.2 Apresentar a lista à pessoa responsável pelo projeto e registrar a aprovação ou os ajustes
+- [x] 1.3 Criar o esquema de cargos e assuntos, verificando com teste ids, ligações existentes e dependências sem ciclo
+- [x] 1.4 Escrever os dois cargos e os assuntos, com resumo para os que não têm lição, e verificar com o teste de conteúdo
+- [x] 1.5 Explicar os arquivos no guia de conteúdo e validar o exemplo com o esquema
 
 ## 2. Dados e preparo
 
-- [ ] 2.1 Criar o formato 6 e a conversão dos anteriores, verificando com testes que tudo é preservado, que `dada.v5.json` é criado e que cópias da 0.1 à 0.5 podem ser restauradas
-- [ ] 2.2 Criar o reconhecimento da descrição e verificar com testes acentos, limites de palavra, trechos e texto sem termos
+- [x] 2.1 Criar o formato 6 e a conversão dos anteriores, verificando com testes que tudo é preservado, que `dada.v5.json` é criado e que cópias da 0.1 à 0.5 podem ser restauradas
+- [x] 2.2 Criar o reconhecimento da descrição e verificar com testes acentos, limites de palavra, trechos e texto sem termos
 - [ ] 2.3 Criar a montagem do preparo e verificar com testes prioridade, base, lição feita, etapa pulada, data próxima, data passada e assunto sem lição
-- [ ] 2.4 Criar o formulário e a lista de vagas, verificando em e2e cadastro, sugestão, edição, segunda vaga, exclusão e que a descrição não é gravada
+- [x] 2.4 Criar o formulário e a lista de vagas, verificando em e2e cadastro, sugestão, edição, segunda vaga, exclusão e que a descrição não é gravada
 - [ ] 2.5 Criar a tela do preparo e verificar em e2e abrir lição fechada, abrir treino, pular e refazer, com imagem nos dois temas e em 940 px
 - [ ] 2.6 Criar Minhas histórias e verificar em e2e criar, editar, excluir e consultar
 - [ ] 2.7 Atualizar arquitetura e guia do usuário e conferir com as telas
 
 ## 3. Simulação
 
-- [ ] 3.1 Criar a montagem da simulação e verificar com testes cargo, senioridade, requisitos, repetição, esgotamento e rodada única
+- [ ] 3.1 Criar o esquema de perguntas e casos, verificando com teste ids, assuntos existentes e ausência de dados pessoais, e a montagem da simulação e verificar com testes cargo, senioridade, requisitos, repetição, esgotamento e rodada única
 - [ ] 3.2 Criar o andamento e o relatório no domínio e verificar com testes os dois ritmos, tempo, "Não sei", continuação, pouca amostra e pergunta removida
 - [ ] 3.3 Criar as rodadas de conversa, conceitos e caso, verificando em e2e resposta falada, escrita, aprofundamento e autoavaliação
 - [ ] 3.4 Ligar a prática aos ambientes existentes e verificar em e2e SQL, Python e gráfico, e que a lista de treinos não muda

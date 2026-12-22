@@ -1,0 +1,149 @@
+# Assuntos que uma vaga pode pedir, na ordem em que a tela os mostra.
+# `terms` são as palavras reconhecidas na descrição colada; `needs`, a base que vem antes.
+- id: sql
+  title: SQL
+  description: Consultar, juntar, resumir e comparar dados.
+  terms: [SQL, MySQL, PostgreSQL, Postgres, PL/SQL, joins, window functions, funções de janela]
+  needs: []
+  lessons: [sql-consulta, sql-filtrar, sql-select, sql-joins, sql-agrupar, sql-etapas, sql-comparar, sql-desempenho]
+  practice: sql
+- id: modelagem
+  title: Modelagem dimensional
+  description: Fatos, dimensões e a granularidade de cada tabela.
+  terms: [modelagem dimensional, modelagem de dados, data modeling, data modelling, dimensional modeling, dimensional modelling, star schema, modelo estrela, Kimball, fatos e dimensões, SCD]
+  needs: [sql]
+  lessons: [fundamentos-oltp-olap, engenharia-modelagem]
+- id: indicadores
+  title: Indicadores
+  description: Definir métricas que todos calculam do mesmo jeito.
+  terms: [indicador, indicadores, KPI, KPIs, métrica, métricas, metrics, camada semântica, semantic layer]
+  needs: []
+  lessons: [fundamentos-metricas, bi-indicadores]
+- id: visualizacao
+  title: Visualização e painéis
+  description: Escolher o gráfico e montar um painel que responde perguntas.
+  terms: [dashboard, dashboards, painel, painéis, visualização de dados, data visualization, Tableau, Looker, Looker Studio, Qlik, Qlik Sense, QlikView, Metabase]
+  needs: [indicadores]
+  lessons: [bi-graficos, bi-painel]
+  practice: graficos
+- id: powerbi
+  title: Power BI e DAX
+  description: Modelo, relacionamentos e medidas no Power BI.
+  terms: [Power BI, PowerBI, DAX, Power Query]
+  needs: [modelagem]
+  lessons: [powerbi-fluxo, powerbi-modelo, powerbi-contexto]
+- id: comunicacao
+  title: Comunicação com o negócio
+  description: Entender o pedido, alinhar prioridades e apresentar resultados.
+  terms: [storytelling, stakeholder, stakeholders, áreas de negócio, área de negócio, levantamento de requisitos, levantar requisitos, boa comunicação, comunicação clara]
+  needs: []
+  lessons: [bi-painel]
+- id: qualidade
+  title: Qualidade, testes e documentação
+  description: Fazer com que as pessoas confiem no dado e saibam o que ele significa.
+  terms: [qualidade de dados, qualidade dos dados, data quality, testes de dados, data tests, governança, governance, documentação, documentation, catálogo de dados, data catalog]
+  needs: []
+  lessons: [fundamentos-qualidade]
+- id: pipelines
+  title: ETL, ELT e pipelines
+  description: Levar dados da origem até a tabela de análise.
+  terms: [ETL, ELT, pipeline, pipelines, ingestão de dados, integração de dados, data ingestion, SSIS, Integration Services, Pentaho, Fivetran, Airbyte]
+  needs: [sql]
+  lessons: [fundamentos-fluxo, engenharia-etl]
+- id: dbt
+  title: dbt
+  description: Transformar dados com SQL versionado, testado e documentado.
+  terms: [dbt, data build tool]
+  needs: [sql, modelagem, git]
+  lessons: []
+  summary: |
+    O dbt transforma dados que já estão no data warehouse. Você escreve `SELECT`, e ele cria as tabelas e views na ordem certa. É o **T** do ELT: ele não busca dados na origem.
+
+    **Modelo** é um arquivo `.sql` com um `SELECT`. A função `ref('pedidos')` aponta para outro modelo. É por ela que o dbt descobre as dependências e monta o grafo de execução. `source()` aponta para as tabelas brutas.
+
+    **Materialização** é a forma de guardar o resultado:
+
+    - `view`: não guarda dados, calcula a cada consulta.
+    - `table`: recria a tabela inteira a cada execução.
+    - `incremental`: processa só o que é novo ou mudou. Fica mais rápido e barato, mas exige cuidado com registros atrasados e corrigidos.
+    - `ephemeral`: vira um trecho dentro de quem o usa.
+
+    **Testes** verificam os dados. Os prontos são `unique`, `not_null`, `accepted_values` e `relationships`. Um teste seu é uma consulta que devolve as linhas com problema: se não voltar nenhuma, passou.
+
+    **Camadas** comuns são *staging* (limpar e renomear), *intermediate* (combinar) e *marts* (tabelas prontas para o negócio).
+
+    **Snapshots** guardam o histórico de registros que mudam na origem.
+
+    Este resumo ajuda a conversar sobre dbt, mas não substitui a prática. Se a vaga pedir experiência, diga com clareza o que você já fez e o que está estudando.
+- id: git
+  title: Git e revisão de código
+  description: Versionar o trabalho e colaborar por pull request.
+  terms: [Git, GitHub, GitLab, Bitbucket, versionamento, versionamento de código, version control, code review, pull request, pull requests, CI/CD]
+  needs: []
+  lessons: [github-commits, github-branches, github-colaborar]
+  practice: git
+- id: orquestracao
+  title: Orquestração
+  description: Agendar tarefas, tratar falhas e reprocessar.
+  terms: [Airflow, orquestração, orquestrador, orchestration, Dagster, Prefect]
+  needs: [pipelines]
+  lessons: [engenharia-orquestracao]
+- id: nuvem
+  title: Nuvem e data warehouse
+  description: Guardar e consultar grandes volumes com custo sob controle.
+  terms: [Snowflake, BigQuery, Redshift, Databricks, AWS, Azure, GCP, Google Cloud, data warehouse, DW, lakehouse, data lake, Athena, Synapse, Microsoft Fabric]
+  needs: [sql]
+  lessons: [fundamentos-arquitetura, engenharia-armazenamento]
+  summary: |
+    Os serviços mudam de nome, mas as ideias se repetem. Entender as ideias vale mais do que decorar uma marca.
+
+    **Armazenamento e processamento separados.** Os dados ficam em um lugar barato, e o processamento é ligado quando alguém consulta. Assim, cada parte cresce por conta própria.
+
+    **De onde vem o custo.** Alguns serviços cobram pelo volume lido em cada consulta. Outros cobram pelo tempo em que o processamento fica ligado. No primeiro caso, `SELECT *` sai caro. No segundo, sai caro deixar tudo ligado sem uso.
+
+    **Como ler menos:**
+
+    - Escolher só as colunas necessárias, porque o formato é por coluna.
+    - Filtrar pela coluna de partição, que costuma ser a data.
+    - Guardar pronto o resultado que muita gente consulta.
+
+    **Data lake** guarda arquivos de qualquer formato. **Data warehouse** guarda tabelas organizadas para análise. **Lakehouse** põe recursos de tabela, como transações, sobre os arquivos do lake.
+
+    **Acesso.** Cada pessoa recebe só a permissão de que precisa, e dados pessoais pedem cuidado extra.
+
+    Se a vaga pedir um serviço que você não usou, conte qual usou e o que há em comum entre os dois.
+- id: python
+  title: Python
+  description: Limpar, analisar e automatizar com código.
+  terms: [Python, pandas, PySpark]
+  needs: []
+  lessons: [python-inicio, python-repetir, python-estruturas, python-pandas, python-limpeza, python-remodelar, python-memoria, python-confianca]
+  practice: python
+- id: estatistica
+  title: Estatística básica
+  description: Resumir, comparar e saber quando a diferença é acaso.
+  terms: [estatística, estatísticas, análise estatística, statistics, statistical, teste A/B, testes A/B]
+  needs: []
+  lessons: [estatistica-resumo, estatistica-normal, estatistica-testes]
+- id: excel
+  title: Excel
+  description: Organizar, conferir e resumir dados em planilhas.
+  terms: [Excel, planilhas, Google Sheets, tabela dinâmica, tabelas dinâmicas, PROCV, VBA]
+  needs: []
+  lessons: []
+  summary: |
+    Em entrevistas de dados, o Excel costuma aparecer em testes rápidos e em perguntas sobre organização.
+
+    **Base organizada.** Uma linha por registro, uma coluna por informação, sem células mescladas nem totais no meio. Transformar o intervalo em **Tabela** faz as fórmulas acompanharem as linhas novas.
+
+    **Buscar em outra tabela.** O `PROCV` procura na primeira coluna do intervalo e devolve outra à direita. Use `FALSO` no fim para exigir valor exato. O `PROCX`, das versões mais novas, busca em qualquer direção e aceita uma resposta para quando não encontra.
+
+    **Somar com condição.** `SOMASES` e `CONT.SES` somam e contam linhas que atendem a vários critérios.
+
+    **Tabela dinâmica.** Resume sem fórmula: arraste categorias para linhas e colunas e números para valores. Confira se o campo está somando ou contando, porque um texto no meio dos números muda isso.
+
+    **Power Query.** Guarda os passos de limpeza e os repete quando chegam dados novos. É o mesmo recurso do Power BI.
+
+    **Quando sair do Excel.** Muitas linhas, várias pessoas editando, ou uma conta que precisa ser repetida e conferida são sinais de que um banco de dados ou um painel serve melhor.
+
+    Este resumo não substitui a prática. Abra uma planilha e refaça cada item antes da entrevista.

@@ -114,7 +114,7 @@ async function narrow() {
   assert.equal(await page.locator('.tour').count(), 0);
   await app.close();
   const data = saved(dir);
-  assert.equal(data.version, 5);
+  assert.equal(data.version, 6);
   assert.equal(data.streak.count, 365);
   assert.deepEqual(data.memory, memory);
   assert.equal(JSON.parse(readFileSync(join(dir, 'dada.v1.json'), 'utf8')).version, 1);
@@ -715,7 +715,7 @@ async function evolution() {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.waitForTimeout(4000);
   await app.close();
-  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [5, 2], 'dados da 0.2 convertidos, com cópia');
+  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [6, 2], 'dados da 0.2 convertidos, com cópia');
   const total = saved(dir).study[today].sql - first;
   assert(total >= 2 && total <= 4, `fechar a janela sem foco: ${total} s`);
   ({ app, page } = await open(dir, errors));
@@ -1816,6 +1816,146 @@ async function pythonLimit() {
   assert.deepEqual(errors, []);
 }
 
+/** Vagas: cadastro, descrição colada, troca de senioridade, saída sem salvar, segunda vaga e exclusão. */
+async function jobForm() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const v5 = { ...seed('light'), version: 5, xp: 70, practice: {}, practiceXp: { day: key(new Date()), xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: [], completed: {}, repo: null, notebooks: [] };
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(v5));
+  let { app, page } = await open(dir, errors);
+  const shot = async (name, full = true) => {
+    // A área que rola é interna: aumenta a janela para a imagem mostrar a tela inteira.
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full });
+  };
+  const topic = (name) => page.locator('.topics li').filter({ has: page.locator('b', { hasText: new RegExp(`^${name}$`) }) });
+  const marked = () => page.locator('.topics li.on b').allTextContents();
+  const rate = (name, value) => exact(topic(name), value).click();
+  await nav(page, 'Treinos');
+  await page.locator('.job-list').getByText('Nenhuma vaga cadastrada').waitFor();
+  await page.locator('.job-list .list-main').click();
+  await shot('80-vagas-vazio');
+  await exact(page, 'Cadastrar vaga').click();
+
+  // Sem cargo e senioridade não há o que salvar
+  assert(await exact(page, 'Salvar vaga').isDisabled());
+  assert.equal(await page.locator('.topics').count(), 0);
+  await page.getByRole('radio', { name: /Analista de BI/ }).check();
+  await exact(page, 'Júnior').click();
+  assert(!(await marked()).includes('Python'));
+  await exact(page, 'Pleno').click();
+  assert.deepEqual((await marked()).slice(0, 3), ['SQL', 'Modelagem dimensional', 'Indicadores']);
+  assert((await marked()).includes('Python'));
+
+  // Descrição colada: só vale depois de confirmar
+  const secret = 'Texto do anúncio que não pode ser guardado';
+  await exact(page, 'Colar a descrição da vaga').click();
+  await page.getByLabel('Descrição da vaga').fill('Nada que sirva aqui.');
+  await exact(page, 'Procurar assuntos').click();
+  await page.getByText('Nenhum assunto reconhecido.').waitFor();
+  await exact(page, 'Voltar ao texto').click();
+  await page.getByLabel('Descrição da vaga').fill(`${secret}. Domínio de SQL e Power BI.\nDesejável dbt, Airflow e versionamento com Git.`);
+  await exact(page, 'Procurar assuntos').click();
+  await page.getByText('5 assuntos encontrados.').waitFor();
+  assert.deepEqual(await page.locator('.found mark').allTextContents(), ['SQL', 'Power BI', 'dbt', 'versionamento', 'Airflow']);
+  assert(!(await marked()).includes('dbt'), 'nada muda antes de confirmar');
+  await shot('81-vaga-descricao');
+  await page.locator('.found li').filter({ hasText: 'Orquestração' }).getByRole('checkbox').uncheck();
+  await exact(page, 'Usar estes assuntos').click();
+  assert.equal(await page.locator('.from-description').count(), 0);
+  assert((await marked()).includes('dbt') && !(await marked()).includes('Orquestração'));
+
+  // Avaliação: escolher, desfazer, desmarcar e marcar de novo
+  await rate('SQL', 'Uso com segurança');
+  await rate('dbt', 'Nunca vi');
+  await rate('Python', 'Já usei com ajuda');
+  await rate('Excel', 'Conheço a ideia');
+  await rate('Excel', 'Conheço a ideia');
+  assert.equal(await topic('Excel').locator('[aria-pressed=true]').count(), 0);
+  await topic('Python').getByRole('checkbox').uncheck();
+  assert.equal(await topic('Python').locator('.segmented').count(), 0);
+  await topic('Python').getByRole('checkbox').check();
+  assert.equal(await topic('Python').locator('[aria-pressed=true]').textContent(), 'Já usei com ajuda');
+  await topic('Nuvem e data warehouse').getByRole('checkbox').uncheck();
+
+  // Mudar a senioridade respeita o que a pessoa escolheu
+  await exact(page, 'Sênior').click();
+  const senior = await marked();
+  assert(senior.includes('dbt') && !senior.includes('Nuvem e data warehouse') && !senior.includes('Excel'), senior.join());
+  await exact(page, 'Pleno').click();
+  await page.getByLabel('Empresa').fill('Mercado Fictício');
+  await page.getByLabel('Dia da entrevista').fill('2027-01-12');
+  await shot('82-vaga-formulario');
+  await page.locator('.topics').first().evaluate((e) => e.scrollIntoView());
+  await shot('82-vaga-assuntos');
+  await overflow(page, 'formulário da vaga');
+
+  // Sair pelo menu sem salvar: o aviso traz tudo de volta
+  await nav(page, 'Hoje');
+  await page.getByText('A vaga não foi salva.').waitFor();
+  assert.equal((await page.locator('.toast').count()), 1);
+  await exact(page, 'Voltar a ela').click();
+  assert.equal(await page.getByLabel('Empresa').inputValue(), 'Mercado Fictício');
+  assert.equal(await topic('dbt').locator('[aria-pressed=true]').textContent(), 'Nunca vi');
+  await exact(page, 'Salvar vaga').click();
+  await page.getByText('Vaga salva.').waitFor();
+  await page.getByText(/Mercado Fictício · entrevista em 12\/01\/2027 · \d+ assuntos/).waitFor();
+
+  // Segunda vaga, só com o teclado
+  await exact(page, 'Nova vaga').click();
+  await page.getByRole('radio', { name: /Analista de BI/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  assert(await page.getByRole('radio', { name: /Engenharia de Analytics/ }).isChecked());
+  await exact(page, 'Sênior').focus();
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Nome para esta vaga').fill('Vaga dos sonhos');
+  await topic('SQL').getByRole('checkbox').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  assert.equal(await topic('SQL').locator('[aria-pressed=true]').textContent(), 'Nunca vi');
+  await exact(page, 'Salvar vaga').click();
+  assert.equal(await page.locator('.jobs li').count(), 2);
+  await page.waitForTimeout(500);
+  assert(!readFileSync(join(dir, 'dada.json'), 'utf8').includes(secret), 'a descrição não é gravada');
+  const [second, first] = saved(dir).jobs;
+  assert.equal(second.topics.sql, 0);
+  assert.deepEqual([first.role, first.seniority, first.company, first.date, first.topics.sql, first.topics.dbt, first.topics.excel, 'nuvem' in first.topics], ['analista-bi', 'pleno', 'Mercado Fictício', '2027-01-12', 3, 0, null, false]);
+  assert.deepEqual([saved(dir).version, saved(dir).xp, JSON.parse(readFileSync(join(dir, 'dada.v5.json'), 'utf8')).version], [6, 70, 5], 'dados da 0.5 convertidos, com cópia');
+  assert.deepEqual([saved(dir).study, saved(dir).activity], [{}, {}], 'cadastrar vaga não conta como estudo');
+  await shot('83-vagas-lista');
+  await app.close();
+
+  // Reabrir, editar uma sem mexer na outra e excluir, no tema escuro e na menor janela
+  ({ app, page } = await open(dir, errors));
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await nav(page, 'Treinos');
+  await page.locator('.job-list').getByText('2 vagas cadastradas').waitFor();
+  await page.locator('.job-list .list-main').click();
+  await page.locator('.jobs .list-main').filter({ hasText: 'Mercado Fictício' }).click();
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await page.waitForTimeout(400);
+  await overflow(page, 'formulário da vaga na janela mínima');
+  await page.locator('.topics').first().evaluate((e) => e.scrollIntoView());
+  await shot('84-vaga-escuro-minima', false);
+  await exact(page, 'Sair sem salvar').click();
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('.toast').count(), 0, 'sem mudança, sem aviso');
+  await page.locator('.jobs .list-main').filter({ hasText: 'Mercado Fictício' }).click();
+  await page.getByLabel('Dia da entrevista').fill('');
+  await exact(page, 'Salvar vaga').click();
+  await exact(page, 'Excluir Vaga dos sonhos').click();
+  await shot('85-vaga-excluir', false);
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  assert.equal(await page.locator('.jobs li').count(), 2);
+  await exact(page, 'Excluir Vaga dos sonhos').click();
+  await exact(page.getByRole('dialog'), 'Excluir').click();
+  assert.equal(await page.locator('.jobs li').count(), 1);
+  await page.waitForTimeout(500);
+  await app.close();
+  assert.deepEqual(saved(dir).jobs.map((j) => [j.company, j.date]), [['Mercado Fictício', null]]);
+  assert.deepEqual(errors, []);
+}
+
 /** As 12 missões pela tela, seguindo cada solução. */
 async function gitMissions() {
   const errors = [];
@@ -1891,7 +2031,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, 'lição de branch': branchLesson, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
