@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { trails } from '../content';
 import { changeEnergy } from '../domain/gamification';
+import type { PeriodKind } from '../domain/evolution';
 import type { MindMap } from '../domain/mindmap';
 import { newMemory, review, type Grade } from '../domain/srs';
+import { addStudy } from '../domain/study';
 import { platform } from './platform';
 import { award, finish, type Finish, type Outcome } from './progress';
 import { emptyData, parseData, type Card, type Data, type Deck } from './schema';
@@ -12,7 +14,8 @@ export type Route =
   | { page: 'biblioteca'; search?: boolean }
   | { page: 'trilha'; id: string }
   | { page: 'licao'; id: string }
-  | { page: 'explicacao'; id: string; step?: number }
+  | { page: 'evolucao'; kind?: PeriodKind; day?: string }
+  | { page: 'explicacao'; id: string; step?: number; back?: Route }
   | { page: 'desafio'; id: string }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
@@ -31,12 +34,17 @@ interface State {
   route: Route;
   toast: Toast | null;
   saveError: boolean;
+  tour: boolean;
   go: (route: Route) => void;
   notify: (text: string, action?: Toast['action']) => void;
   dismiss: () => void;
   update: (fn: (d: Data) => Data) => void;
   finish: (f: Finish) => Outcome;
   loseEnergy: () => void;
+  addStudy: (source: string, msByDay: Record<string, number>) => void;
+  toggleFavorite: (trailId: string) => void;
+  openTour: () => void;
+  endTour: () => void;
   saveDeck: (deck: Deck) => void;
   removeDeck: (id: string) => void;
   saveCard: (card: Omit<Card, 'memory'>) => void;
@@ -65,6 +73,7 @@ export const useStore = create<State>()((set, get) => {
     route: { page: 'hoje' },
     toast: null,
     saveError: false,
+    tour: false,
     go: (route) => set({ route }),
     notify: (text, action) => set({ toast: { id: Date.now(), text, action } }),
     dismiss: () => set({ toast: null }),
@@ -75,6 +84,10 @@ export const useStore = create<State>()((set, get) => {
       return outcome;
     },
     loseEnergy: () => update((d) => (d.settings.energy ? { ...d, energy: changeEnergy(d.energy, -1, new Date()) } : d)),
+    addStudy: (source, msByDay) => update((d) => ({ ...d, study: addStudy(d.study, source, msByDay) })),
+    toggleFavorite: (id) => update((d) => ({ ...d, favorites: d.favorites.includes(id) ? d.favorites.filter((x) => x !== id) : [...d.favorites, id] })),
+    openTour: () => set({ tour: true, route: { page: 'hoje' } }),
+    endTour: () => set((s) => ({ tour: false, data: { ...s.data, tourDone: true } })),
     saveDeck: (deck) =>
       update((d) => ({
         ...d,
@@ -100,23 +113,26 @@ export const useStore = create<State>()((set, get) => {
     saveMap: (map) =>
       updateAndAward((d) => ({ ...d, maps: d.maps.some((m) => m.id === map.id) ? d.maps.map((m) => (m.id === map.id ? map : m)) : [map, ...d.maps] })),
     removeMap: (id) => update((d) => ({ ...d, maps: d.maps.filter((m) => m.id !== id) })),
-    replaceAll: (data) => set({ data }),
+    replaceAll: (data) => set(data.tourDone ? { data } : { data, tour: true, route: { page: 'hoje' } }),
   };
 });
+
+/** Chamados ao fechar a janela, antes da gravação final. */
+export const beforeClose = new Set<() => void>();
 
 const serialize = () => JSON.stringify(useStore.getState().data);
 
 export async function boot() {
   const { text, recovered } = await platform.load();
-  let data = text === null ? null : parseData(text);
+  let data = text === null ? null : parseData(text, new Date());
   let rescued = recovered;
   if (text !== null && !data) {
     // Lê como JSON, mas não segue o formato: isola e tenta a versão anterior.
     const previous = await platform.quarantine();
-    data = previous === null ? null : parseData(previous);
+    data = previous === null ? null : parseData(previous, new Date());
     rescued = true;
   }
-  useStore.setState({ ready: true, ...(data ? { data } : {}) });
+  useStore.setState({ ready: true, tour: !data?.tourDone, ...(data ? { data } : {}) });
   if (rescued) {
     useStore.getState().notify(
       data
@@ -137,7 +153,10 @@ export async function boot() {
       );
     }, 300);
   });
+  // Convertido de um formato antigo: grava já, para fixar o dia em que o tempo começou a contar.
+  if (data && text !== null && !rescued && (JSON.parse(text) as Data).version !== data.version) useStore.setState((s) => ({ data: { ...s.data } }));
   window.addEventListener('beforeunload', () => {
+    for (const fn of beforeClose) fn();
     if (timer !== undefined) platform.saveNow(serialize());
   });
 }

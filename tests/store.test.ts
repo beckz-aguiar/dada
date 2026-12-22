@@ -26,7 +26,7 @@ describe('progresso', () => {
     expect(Object.keys(r.data.memory)).toHaveLength(lesson.exercises.length);
     const again = finish(r.data, trails, { kind: 'lesson', lessonId: lesson.id, first }, now);
     expect(again.outcome.achievements).toEqual([]);
-    expect(parseData(JSON.stringify(again.data))).toEqual(again.data);
+    expect(parseData(JSON.stringify(again.data), now)).toEqual(again.data);
   });
   it('liberar tudo abre qualquer lição', () => {
     const d = emptyData(now);
@@ -38,8 +38,8 @@ describe('progresso', () => {
     expect(finish(d, trails, { kind: 'cards', reviewed: 8, due: 0 }, now).outcome.xp).toBe(0);
   });
   it('recusa arquivo que não é do Dada', () => {
-    expect(parseData('{"a":1}')).toBeNull();
-    expect(parseData('oi')).toBeNull();
+    expect(parseData('{"a":1}', now)).toBeNull();
+    expect(parseData('oi', now)).toBeNull();
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "name": "dada",
   "productName": "Dada",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Dada: trilhas gamificadas para estudar dados, de engenharia a machine learning",
   "author": "Projeto Dada",
   "private": true,

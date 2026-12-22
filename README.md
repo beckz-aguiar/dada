@@ -10,6 +10,8 @@ Aplicativo para Windows que mantém seus conceitos de dados ativos. Cada lição
 - **Visuais interativos**: mude o tipo de JOIN, ajuste uma regressão, mova o limiar de um classificador, faça commits e merges.
 - **Sete formatos de exercício**, XP, sequência de dias, energia opcional e conquistas.
 - **Revisão espaçada** com FSRS para exercícios e cartões.
+- **Evolução**: tempo de estudo, dias ativos e conceitos aprendidos por dia, semana ou mês.
+- **Trilhas organizadas** por situação, com favoritas, e um tour no primeiro uso.
 - **Cartões** com cor, símbolo e dica.
 - **Mapas mentais** em branco ou gerados de uma trilha.
 - **Tema claro ou escuro**, com troca na barra.

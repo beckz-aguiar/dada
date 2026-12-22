@@ -1,9 +1,12 @@
-import type { Exercise, Lesson, Step, Trail } from '../domain/content';
+import type { Exercise, Goal, Lesson, Step, Trail } from '../domain/content';
 
 // O formato é garantido por tests/content.test.ts antes de empacotar.
 const modules = import.meta.glob<Trail>('./trilhas/*.yaml', { eager: true, import: 'default' });
 
 export const trails: Trail[] = Object.values(modules).sort((a, b) => a.order - b.order);
+
+const goalFile = import.meta.glob<Goal[]>('./objetivos.yaml', { eager: true, import: 'default' });
+export const goals: Goal[] = Object.values(goalFile).flat();
 
 export const lessons: { trail: Trail; lesson: Lesson; index: number }[] = trails.flatMap((trail) =>
   trail.lessons.map((lesson, index) => ({ trail, lesson, index })),

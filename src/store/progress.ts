@@ -1,5 +1,5 @@
 // Transições de estado puras: recebem os dados e o momento, devolvem dados novos.
-import type { Trail } from '../domain/content';
+import type { Goal, Trail } from '../domain/content';
 import * as g from '../domain/gamification';
 import { newMemory, review, type Grade } from '../domain/srs';
 import type { Data } from './schema';
@@ -18,6 +18,22 @@ export function isUnlocked(d: Data, trail: Trail, index: number): boolean {
 
 export const doneIn = (d: Data, trail: Trail) => trail.lessons.filter((l) => l.id in d.lessons).length;
 export const trailDone = (d: Data, trail: Trail) => doneIn(d, trail) === trail.lessons.length;
+
+export type TrailStatus = 'nova' | 'andamento' | 'concluida';
+export const trailStatus = (d: Data, trail: Trail): TrailStatus => (trailDone(d, trail) ? 'concluida' : doneIn(d, trail) > 0 ? 'andamento' : 'nova');
+
+/** Última conclusão na trilha, ou vazio. */
+const lastIn = (d: Data, trail: Trail) => trail.lessons.map((l) => d.lessons[l.id]?.at ?? '').sort().at(-1)!;
+
+/** Trilhas começadas e não terminadas, da mais recente para a mais antiga. */
+export const ongoing = (d: Data, trails: Trail[]) =>
+  trails.filter((t) => trailStatus(d, t) === 'andamento').sort((a, b) => lastIn(d, b).localeCompare(lastIn(d, a)));
+
+/** Continua a trilha mexida por último; sem nenhuma, segue o objetivo e depois a ordem do catálogo. */
+export function nextTrail(d: Data, trails: Trail[], goals: Goal[]): Trail | undefined {
+  const wanted = goals.find((g) => g.id === d.goal)?.trails ?? [];
+  return [...ongoing(d, trails), ...wanted.flatMap((id) => trails.filter((t) => t.id === id)), ...trails].find((t) => !trailDone(d, t));
+}
 
 /** Primeiro contato conta como "Lembrei" se acertou de primeira e "Esqueci" se errou. */
 export function scheduleExercises(d: Data, first: Record<string, boolean>, now: Date): Data {
@@ -80,7 +96,7 @@ export function finish(before: Data, trails: Trail[], f: Finish, now: Date): { d
     d = {
       ...d,
       perfects: d.perfects + (accuracy === 1 ? 1 : 0),
-      lessons: { ...d.lessons, [f.lessonId]: { times: (old?.times ?? 0) + 1, best: Math.max(old?.best ?? 0, accuracy), at: now.toISOString() } },
+      lessons: { ...d.lessons, [f.lessonId]: { times: (old?.times ?? 0) + 1, best: Math.max(old?.best ?? 0, accuracy), at: now.toISOString(), firstAt: old?.firstAt ?? now.toISOString() } },
     };
   }
   if (f.kind === 'challenge') d = { ...d, challenges: { ...d.challenges, [f.trailId]: Math.max(d.challenges[f.trailId] ?? 0, accuracy) } };

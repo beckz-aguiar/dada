@@ -21,6 +21,10 @@ lessons:
     exercises: []          # cinco ou mais, com três formatos ou mais
 ```
 
+## Objetivos de estudo
+
+`src/content/objetivos.yaml` lista os objetivos do tour e do Perfil. Cada um tem `id`, `title`, `description` e `trails`, com os ids das trilhas na ordem sugerida. Ao criar uma trilha, inclua o id dela nos objetivos em que faz sentido. O teste confere se todas existem.
+
 ## Passo da explicação
 
 ```yaml

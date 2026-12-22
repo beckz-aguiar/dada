@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react';
 import { exerciseKey, exercises, findLesson, findTrail } from '../content';
 import type { Lesson, Trail } from '../domain/content';
 import { shuffle } from '../domain/exercise';
-import { useStore } from '../store';
+import { useStore, type Route } from '../store';
 import { CodeBlock, RichText } from '../ui/bits';
 import { WidgetView } from '../widgets';
 import { Session, SessionFrame } from './Session';
+import { useStudyTime } from './useStudyTime';
 
 function KeepConcept({ trail, term, definition }: { trail: Trail; term: string; definition: string }) {
   const deckId = `trilha-${trail.id}`;
@@ -26,6 +27,7 @@ function Explain({ trail, lesson, start = 0, onExit, onPractice, practiceLabel }
   trail: Trail; lesson: Lesson; start?: number; onExit: () => void; onPractice: () => void; practiceLabel: string;
 }) {
   const [at, setAt] = useState(start);
+  useStudyTime(trail.id);
   const step = lesson.steps[at]!;
   const last = at === lesson.steps.length - 1;
   return (
@@ -58,16 +60,17 @@ export function LessonPage({ id }: { id: string }) {
   if (phase === 'explain') return <Explain trail={trail} lesson={lesson} onExit={exit} onPractice={() => setPhase('practice')} practiceLabel="Ir para os exercícios" />;
   const next = trail.lessons[index + 1];
   return (
-    <Session keys={keys} title="Lição concluída" spendsEnergy={wasNew} onExit={exit}
+    <Session keys={keys} study={trail.id} title="Lição concluída" spendsEnergy={wasNew} onExit={exit}
       toFinish={(first) => ({ kind: 'lesson', lessonId: id, first })}
       renderNext={next && <span className="muted">A seguir: {next.title}</span>} />
   );
 }
 
-export function ExplainPage({ id, step }: { id: string; step?: number }) {
+export function ExplainPage({ id, step, back = { page: 'biblioteca' } }: { id: string; step?: number; back?: Route }) {
   const { go } = useStore.getState();
+  const leave = () => go(back);
   const { trail, lesson } = findLesson(id)!;
-  return <Explain trail={trail} lesson={lesson} start={step} onExit={() => go({ page: 'biblioteca' })} onPractice={() => go({ page: 'biblioteca' })} practiceLabel="Voltar à biblioteca" />;
+  return <Explain trail={trail} lesson={lesson} start={step} onExit={leave} onPractice={leave} practiceLabel={back.page === 'evolucao' ? 'Voltar à evolução' : 'Voltar à biblioteca'} />;
 }
 
 export function ChallengePage({ id }: { id: string }) {
@@ -75,5 +78,5 @@ export function ChallengePage({ id }: { id: string }) {
   const trail = findTrail(id)!;
   // Pelo menos três por lição, para o desafio cobrir a trilha inteira.
   const keys = useMemo(() => shuffle(trail.lessons.flatMap((l) => shuffle(exercises.filter((e) => e.lesson.id === l.id)).slice(0, 4).map((e) => e.key))), [trail]);
-  return <Session keys={keys} title="Desafio vencido" spendsEnergy={false} onExit={() => go({ page: 'trilha', id })} toFinish={(first) => ({ kind: 'challenge', trailId: id, first })} />;
+  return <Session keys={keys} study={id} title="Desafio vencido" spendsEnergy={false} onExit={() => go({ page: 'trilha', id })} toFinish={(first) => ({ kind: 'challenge', trailId: id, first })} />;
 }

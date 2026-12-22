@@ -59,6 +59,10 @@ export const trailSchema = z.strictObject({
   lessons: z.array(lessonSchema).min(1),
 });
 
+/** Objetivo de estudo: sugere uma ordem de trilhas, sem restringir as outras. */
+export const goalSchema = z.strictObject({ id: text, title: text, description: text, trails: z.array(text) });
+
+export type Goal = z.infer<typeof goalSchema>;
 export type Exercise = z.infer<typeof exerciseSchema>;
 export type Step = z.infer<typeof stepSchema>;
 export type Widget = z.infer<typeof widgetSchema>;

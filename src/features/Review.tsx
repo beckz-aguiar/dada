@@ -45,5 +45,5 @@ export function ReviewSession({ free }: { free?: boolean }) {
     const { data } = useStore.getState();
     return free ? shuffle(Object.keys(data.memory).filter(findExercise)).slice(0, LIMIT) : shuffle(dueKeys(data, new Date()).slice(0, LIMIT));
   }, [free]);
-  return <Session keys={keys} title="Revisão concluída" spendsEnergy={false} onExit={() => go({ page: 'revisar' })} toFinish={(first) => ({ kind: 'review', first })} />;
+  return <Session keys={keys} study="revisao" title="Revisão concluída" spendsEnergy={false} onExit={() => go({ page: 'revisar' })} toFinish={(first) => ({ kind: 'review', first })} />;
 }

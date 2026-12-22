@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
 
 const memory = z.custom<Memory>((v) => {
@@ -26,15 +27,13 @@ const mapSchema = z.object({
   links: z.array(z.object({ id: z.string(), from: z.string(), to: z.string() })),
 });
 
-export const dataSchema = z.object({
+const common = {
   app: z.literal('dada'),
-  version: z.literal(1),
   name: z.string(),
   xp: z.number().min(0),
   streak: z.object({ count: z.number(), best: z.number(), lastDay: z.string().nullable(), freezes: z.number() }),
   energy: z.object({ value: z.number(), updatedAt: z.number() }),
   activity: z.record(z.string(), z.number()),
-  lessons: z.record(z.string(), z.object({ times: z.number(), best: z.number(), at: z.string() })),
   challenges: z.record(z.string(), z.number()),
   perfects: z.number(),
   reviews: z.number(),
@@ -50,6 +49,22 @@ export const dataSchema = z.object({
     sound: z.boolean(),
     dailyGoal: z.number().min(10),
   }),
+};
+const lesson = { times: z.number(), best: z.number(), at: z.string() };
+
+/** Formato da versão 0.1 do programa. */
+const v1Schema = z.object({ ...common, version: z.literal(1), lessons: z.record(z.string(), z.object(lesson)) });
+
+export const dataSchema = z.object({
+  ...common,
+  version: z.literal(2),
+  lessons: z.record(z.string(), z.object({ ...lesson, firstAt: z.string() })),
+  /** Segundos de estudo por dia e origem. */
+  study: z.record(z.string(), z.record(z.string(), z.number().min(0))),
+  studySince: z.string(),
+  favorites: z.array(z.string()),
+  goal: z.string().nullable(),
+  tourDone: z.boolean(),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -59,7 +74,7 @@ export type Deck = z.infer<typeof deckSchema>;
 export function emptyData(now: Date): Data {
   return {
     app: 'dada',
-    version: 1,
+    version: 2,
     name: '',
     xp: 0,
     streak: { count: 0, best: 0, lastDay: null, freezes: 1 },
@@ -75,13 +90,35 @@ export function emptyData(now: Date): Data {
     cards: [],
     maps: [],
     settings: { theme: 'auto', energy: true, unlockAll: false, sound: true, dailyGoal: 30 },
+    study: {},
+    studySince: dayKey(now),
+    favorites: [],
+    goal: null,
+    tourDone: false,
   };
 }
 
-/** Lê uma cópia; devolve null se não for um arquivo válido do Dada. */
-export function parseData(text: string): Data | null {
+function fromV1(old: z.infer<typeof v1Schema>, now: Date): Data {
+  const used = old.xp > 0 || [old.lessons, old.memory, old.activity, old.decks, old.cards, old.maps].some((x) => Object.keys(x).length > 0);
+  return {
+    ...old,
+    version: 2,
+    // A versão 1 só guardava a última conclusão: para lição refeita, a data é aproximada.
+    lessons: Object.fromEntries(Object.entries(old.lessons).map(([id, l]) => [id, { ...l, firstAt: l.at }])),
+    study: {},
+    studySince: dayKey(now),
+    favorites: [],
+    goal: null,
+    tourDone: used,
+  };
+}
+
+/** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
+export function parseData(text: string, now: Date): Data | null {
   try {
-    const result = dataSchema.safeParse(JSON.parse(text));
+    const raw: unknown = JSON.parse(text);
+    const old = v1Schema.safeParse(raw);
+    const result = dataSchema.safeParse(old.success ? fromV1(old.data, now) : raw);
     return result.success ? result.data : null;
   } catch {
     return null;

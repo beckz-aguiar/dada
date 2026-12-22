@@ -11,6 +11,7 @@ import { Icon } from '../ui/Icon';
 import { Mark } from '../ui/Brand';
 import { play } from '../ui/sound';
 import { ExerciseInput } from './ExerciseInput';
+import { useStudyTime } from './useStudyTime';
 
 export function SessionFrame({ value, max, onExit, children, extra }: { value: number; max: number; onExit: () => void; children: ReactNode; extra?: ReactNode }) {
   return (
@@ -45,8 +46,8 @@ export function Result({ outcome, title, lines, onDone, children }: { outcome: O
 }
 
 /** Roda uma lista de exercícios até todos serem acertados. */
-export function Session({ keys, title, spendsEnergy, toFinish, onExit, renderNext }: {
-  keys: string[]; title: string; spendsEnergy: boolean; toFinish: (first: Record<string, boolean>) => Finish; onExit: () => void; renderNext?: ReactNode;
+export function Session({ keys, study, title, spendsEnergy, toFinish, onExit, renderNext }: {
+  keys: string[]; /** Origem do tempo de estudo. */ study: string; title: string; spendsEnergy: boolean; toFinish: (first: Record<string, boolean>) => Finish; onExit: () => void; renderNext?: ReactNode;
 }) {
   const store = useStore();
   const [s, setS] = useState(() => startSession(keys));
@@ -55,6 +56,7 @@ export function Session({ keys, title, spendsEnergy, toFinish, onExit, renderNex
   const [checked, setChecked] = useState<boolean | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  useStudyTime(study, outcome === null);
   const button = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLElement>(null);
   const current = s.queue[0] === undefined ? undefined : findExercise(s.queue[0]);

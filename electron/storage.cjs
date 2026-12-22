@@ -43,10 +43,32 @@ function load(dir) {
   return { text: previous, recovered: previous !== null };
 }
 
+const versionOf = (text) => (text !== null && isReadable(text) ? JSON.parse(text).version : undefined);
+
+/**
+ * Antes de gravar num formato mais novo, guarda o arquivo antigo à parte.
+ * Se a cópia falhar, o erro sobe e nada é substituído.
+ */
+function keepOldFormat(dir, version) {
+  for (const name of [FILE, PREVIOUS]) {
+    const old = readIfExists(path.join(dir, name));
+    const from = versionOf(old);
+    if (from === undefined) continue;
+    if (!(from < version)) return;
+    let target = path.join(dir, `dada.v${from}.json`);
+    const kept = readIfExists(target);
+    if (kept === old) return;
+    if (kept !== null) target = path.join(dir, `dada.v${from}-${Date.now()}.json`);
+    fs.writeFileSync(target, old, { encoding: 'utf8', flag: 'wx', flush: true });
+    return;
+  }
+}
+
 /** Escreve num temporário, guarda o atual como anterior e troca. */
 function save(dir, text) {
   if (!isReadable(text)) throw new Error('Conteúdo inválido: nada foi gravado.');
   fs.mkdirSync(dir, { recursive: true });
+  keepOldFormat(dir, versionOf(text));
   const file = path.join(dir, FILE);
   const tmp = `${file}.tmp`;
   const fd = fs.openSync(tmp, 'w');

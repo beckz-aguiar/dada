@@ -6,7 +6,7 @@ electron/storage.cjs   gravação em disco (sem Electron, testável)
 electron/preload.cjs   ponte mínima: window.dada
         │
 src/store/             estado (Zustand), esquema dos dados (Zod), transições
-src/domain/            regras puras: correção, sessão, XP, sequência, FSRS, mapa
+src/domain/            regras puras: correção, sessão, XP, sequência, FSRS, mapa, tempo, evolução
 src/content/trilhas/   conteúdo em YAML, validado nos testes
 src/features/          telas
 src/widgets/           visuais interativos
@@ -35,6 +35,9 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 - A gravação vai para um arquivo temporário e só então substitui o atual. O anterior vira `dada.anterior.json`.
 - Um arquivo que não abre ou não segue o esquema é renomeado para `dada.corrompido-<hora>.json`, e o anterior assume.
+- O esquema está na versão 2. Dados da versão 1 são convertidos por `parseData`, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo como `dada.v1.json`; se a cópia falhar, nada é substituído. A versão 0.1 não lê o formato 2.
+- O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes` ou `mapas`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
+- Conceitos aprendidos não são gravados: saem de `lessons[id].firstAt` e do conteúdo, em `domain/evolution.ts`.
 - O progresso aponta para `id-da-lição/id-do-exercício`. Por isso **ids publicados não mudam**. Se um exercício sair do conteúdo, a agenda dele é ignorada.
 
 ## Segurança
