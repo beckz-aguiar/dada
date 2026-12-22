@@ -10,12 +10,16 @@ Aplicativo para Windows que mantém seus conceitos de dados ativos. Cada lição
 - **Visuais interativos**: mude o tipo de JOIN, ajuste uma regressão, mova o limiar de um classificador, faça commits e merges.
 - **Sete formatos de exercício**, XP, sequência de dias, energia opcional e conquistas.
 - **Revisão espaçada** com FSRS para exercícios e cartões.
+- **Treinos** com exercícios que mudam a cada vez, em todas as trilhas.
+- **SQL de verdade** sobre bases fictícias, com 30 desafios, e **gráficos e painéis**, com 15 desafios de análise.
 - **Evolução**: tempo de estudo, dias ativos e conceitos aprendidos por dia, semana ou mês.
 - **Trilhas organizadas** por situação, com favoritas, e um tour no primeiro uso.
 - **Cartões** com cor, símbolo e dica.
 - **Mapas mentais** em branco ou gerados de uma trilha.
 - **Tema claro ou escuro**, com troca na barra.
 - Funciona **sem internet e sem conta**. Seus dados ficam no seu computador.
+
+![Painel de gráficos](docs/img/graficos.png)
 
 ## Baixar
 
@@ -44,8 +48,8 @@ npm run dist       # gera instalador e portátil em release/
 
 | Documento | Conteúdo |
 |---|---|
-| [Guia do usuário](docs/GUIA-DO-USUARIO.md) | Instalar, estudar, criar cartões e mapas, guardar os dados |
-| [Guia de conteúdo](docs/GUIA-DE-CONTEUDO.md) | Criar ou corrigir trilhas, sem programar |
+| [Guia do usuário](docs/GUIA-DO-USUARIO.md) | Instalar, estudar, treinar, criar cartões e mapas, guardar os dados |
+| [Guia de conteúdo](docs/GUIA-DE-CONTEUDO.md) | Criar ou corrigir trilhas, variações e desafios, sem programar |
 | [Guia de desenvolvimento](docs/GUIA-DE-DESENVOLVIMENTO.md) | Fluxo de trabalho com specs, testes e publicação |
 | [Por que OpenSpec](docs/SDD.md) | Comparação dos métodos de SDD e a escolha |
 | [Arquitetura](docs/ARQUITETURA.md) | Camadas, dados e segurança |
@@ -54,3 +58,7 @@ npm run dist       # gera instalador e portátil em release/
 | [Roadmap](docs/ROADMAP.md) | Próximas mudanças |
 | [Decisões](docs/adr/) | Registros de decisão de arquitetura |
 | [Specs](openspec/specs/) | O comportamento que vale hoje |
+
+## Componentes de terceiros
+
+O Dada usa React, CodeMirror, SQLite (por `sql.js`), React Flow e outros componentes livres, além das fontes DM Sans e JetBrains Mono. O build reúne as licenças em `LICENCAS.md`, que fica na pasta do programa instalado.

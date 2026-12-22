@@ -2,15 +2,6 @@
 
 Ordem sugerida. Cada item vira uma proposta do OpenSpec quando for começar.
 
-## 0.3: treinos
-
-Proposta em `openspec/changes/area-de-treinos/`.
-
-- Aba **Treinos**, com a revisão, o "Continuar treinando" e os ambientes de prática.
-- **Variações** de exercícios em todas as trilhas, com foco no que a pessoa mais erra.
-- Bases fictícias, com problemas de qualidade propositais.
-- Ambiente de **SQL** e ambiente de **gráficos**, com exploração livre e desafios.
-
 ## 0.4: treinos de Git e Python
 
 - **Git e GitHub** simulados: commit, branch, push, conflito e pull request em um repositório fictício, sem tocar em contas reais.

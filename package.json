@@ -1,7 +1,7 @@
 {
   "name": "dada",
   "productName": "Dada",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Dada: trilhas gamificadas para estudar dados, de engenharia a machine learning",
   "author": "Projeto Dada",
   "private": true,
@@ -65,6 +65,12 @@
       "dist/**",
       "electron/**",
       "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "dist/licencas.md",
+        "to": "LICENCAS.md"
+      }
     ],
     "asar": true,
     "electronLanguages": [

@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.3.0 (2026-12-22)
+
+- Aba **Treinos**, no lugar de Exercícios, com a revisão e os ambientes de prática.
+- **Continuar treinando**: sessões com exercícios que mudam a cada vez, em todas as trilhas, com foco no que você mais erra. Funciona também depois de concluir a trilha.
+- **Praticar SQL**: consultas de verdade, sem internet, com erros explicados em português e 30 desafios corrigidos pelo resultado.
+- **Praticar gráficos**: barras, linha, dispersão, tabela e indicador, painéis com filtro comum e 15 desafios de análise.
+- Três **bases fictícias**, Loja, Streaming e Hospital, com dicionário e problemas de qualidade propositais.
+- Tema escuro em **grafite**, com o roxo só em ações, destaques e dados.
+- O tempo nos ambientes aparece em Evolução, separado das trilhas.
+- Os dados da 0.1 e da 0.2 são convertidos automaticamente, e o arquivo original fica guardado como `dada.v1.json` ou `dada.v2.json`. As versões anteriores não abrem dados já convertidos.
+
 ## 0.2.0 (2026-12-22)
 
 - Aba **Evolução**: tempo de estudo, dias ativos, lições e conceitos aprendidos por dia, semana ou mês, calendário de atividade e progresso por trilha.

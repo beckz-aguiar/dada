@@ -824,6 +824,12 @@ async function chartLab() {
   for (let i = 0; i < 40 && !(await plot.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowRight');
   assert.match(await plot.locator('.sr').textContent(), /^jan\/24: R\$/);
+  // Outra janela por cima: o foco sai da janela, e o mouse sai do gráfico
+  for (const event of ['focusout', 'pointerout']) {
+    await plot.locator(event === 'focusout' ? 'xpath=.' : '.plot').evaluate((e, type) => e.dispatchEvent(type === 'focusout' ? new FocusEvent(type, { bubbles: true }) : new PointerEvent(type, { bubbles: true, relatedTarget: document.body })), event);
+    await page.waitForTimeout(50);
+    assert.match(await plot.locator('.sr').textContent(), /^jan\/24: R\$/, `${event} não perde o ponto lido pelo teclado`);
+  }
   await page.keyboard.press('ArrowLeft');
   await page.locator('.tooltip').waitFor();
   await shot('42-graficos-linha');

@@ -50,11 +50,11 @@
 
 ## 7. Verificação integrada e entrega
 
-- [ ] 7.1 Subir a versão para 0.3.0 e atualizar changelog, roadmap, README, imagens e licenças das dependências, conferindo os links
-- [ ] 7.2 Rodar `npm run check` e `npm run test:e2e` sem falhas
-- [ ] 7.3 Gerar os executáveis, comparar o tamanho com a 0.2.0 e repetir o e2e no app empacotado
-- [ ] 7.4 Abrir o portátil 0.3.0 com dados da 0.1 e da 0.2 e verificar que tudo foi preservado
-- [ ] 7.5 Instalar a 0.3.0 sobre a 0.2.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
+- [x] 7.1 Subir a versão para 0.3.0 e atualizar changelog, roadmap, README, imagens e licenças das dependências, conferindo os links
+- [x] 7.2 Rodar `npm run check` e `npm run test:e2e` sem falhas
+- [x] 7.3 Gerar os executáveis, comparar o tamanho com a 0.2.0 e repetir o e2e no app empacotado
+- [x] 7.4 Abrir o portátil 0.3.0 com dados da 0.1 e da 0.2 e verificar que tudo foi preservado
+- [x] 7.5 Instalar a 0.3.0 sobre a 0.2.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
 
 ## Workflow follow-up
 

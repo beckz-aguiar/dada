@@ -42,6 +42,8 @@ const BOTTOM = 32;
 function Plot({ kind, points, x: fx, y: fy, names, height, label }: { kind: 'column' | 'line' | 'scatter'; points: Point[]; x: Format; y: Format; names: { x: string; y: string }; height: number; label: string }) {
   const [ref, width] = useWidth();
   const [on, setOn] = useState<number | null>(null);
+  /** O mouse só apaga a leitura que ele mesmo abriu. */
+  const byKey = useRef(false);
   const scatter = kind === 'scatter';
   const all = scatter ? points.filter((p) => p.value !== null && p.value2 !== null) : points;
   const ys = all.flatMap((p) => (scatter ? p.value2 : p.value) ?? []);
@@ -69,6 +71,7 @@ function Plot({ kind, points, x: fx, y: fy, names, height, label }: { kind: 'col
       const d = Math.hypot(sx(p, i) - mx, scatter ? sy(p.value2!) - my : 0);
       if (d < gap) { gap = d; best = i; }
     });
+    byKey.current = false;
     setOn(best);
   };
   const key = (e: KeyboardEvent) => {
@@ -76,6 +79,7 @@ function Plot({ kind, points, x: fx, y: fy, names, height, label }: { kind: 'col
     if (e.key === 'Escape') setOn(null);
     if (!by) return;
     e.preventDefault();
+    byKey.current = true;
     setOn((i) => (i === null ? (by > 0 ? 0 : all.length - 1) : Math.max(0, Math.min(all.length - 1, i + by))));
   };
   let path = '';
@@ -101,9 +105,9 @@ function Plot({ kind, points, x: fx, y: fy, names, height, label }: { kind: 'col
   const near = current ? sx(current, on!) : 0;
   const text = current && (scatter ? `${current.label}: ${names.x} ${formatValue(current.value, fx)}, ${names.y} ${formatValue(current.value2, fy)}` : `${current.label}: ${formatValue(current.value, fy)}`);
   return (
-    <div ref={ref} className="plot-box" role="group" tabIndex={0} aria-label={`${label}. Use as setas para ler cada ponto.`} onKeyDown={key} onBlur={() => setOn(null)}>
+    <div ref={ref} className="plot-box" role="group" tabIndex={0} aria-label={`${label}. Use as setas para ler cada ponto.`} onKeyDown={key} onBlur={(e) => { if (document.activeElement !== e.currentTarget) setOn(null); /* trocar de janela mantém a leitura */ }}>
       {width > 0 && (
-        <svg className="plot" width={width} height={h} aria-hidden onPointerMove={move} onPointerLeave={() => setOn(null)}>
+        <svg className="plot" width={width} height={h} aria-hidden onPointerMove={move} onPointerLeave={() => { if (!byKey.current) setOn(null); }}>
           {ay.ticks.map((t) => <g key={t}><line className="grid" x1={LEFT} x2={right} y1={sy(t)} y2={sy(t)} /><text x={LEFT - 8} y={sy(t) + 4} textAnchor="end">{formatValue(t, fy, true)}</text></g>)}
           {ax && ax.ticks.map((t) => <text key={t} x={LEFT + ((t - ax.min) / (ax.max - ax.min)) * (right - LEFT)} y={h - bottom + 20} textAnchor="middle">{formatValue(t, fx, true)}</text>)}
           {scatter && <text className="strong" x={(LEFT + right) / 2} y={h - 8} textAnchor="middle">{names.x}</text>}
