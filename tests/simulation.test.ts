@@ -58,7 +58,7 @@ describe('perguntas', () => {
     for (const t of [...bank.questions.flatMap((q) => q.topic ?? []), ...bank.cases.flatMap((c) => c.topics)]) expect(known).toContain(t);
     for (const r of [...bank.questions, ...bank.cases].flatMap((q) => q.roles ?? [])) expect(roles.map((x) => x.id)).toContain(r);
   });
-  const prompts: [string, Prompt][] = [...bank.questions.flatMap((q): [string, Prompt][] => [[q.id, q], ...(q.then ? [[`${q.id}, continuação`, q.then] as [string, Prompt]] : [])]), ...bank.cases.flatMap((c) => c.steps.map((p): [string, Prompt] => [c.id, p])), ...Object.entries(bank.prompts)];
+  const prompts: [string, Prompt][] = [...bank.questions.flatMap((q): [string, Prompt][] => [[q.id, q], ...(q.then ? [[`${q.id}, continuação`, q.then] as [string, Prompt]] : [])]), ...bank.cases.flatMap((c) => c.steps.map((p): [string, Prompt] => [c.id, p])), ...Object.entries(bank.prompts).flatMap(([id, l]) => l.map((p): [string, Prompt] => [id, p]))];
   it('sempre esperam algo de cada senioridade e só cobram à parte quem recebe a pergunta', () => {
     for (const q of bank.questions) for (const s of q.seniorities) expect(q.points.filter((p) => isExpected(p, s)).length, `${q.id} ${s}`).toBeGreaterThanOrEqual(2);
     for (const x of [...bank.questions.map((q) => ({ ...q, all: [q, ...(q.then ? [q.then] : [])] })), ...bank.cases.map((c) => ({ ...c, all: c.steps }))]) {
@@ -78,6 +78,37 @@ describe('perguntas', () => {
       const s = build(job(r.id, id));
       expect(['conversa', 'conceitos', 'pratica', 'caso'].map((x) => s.items.filter((i) => i.round === x).length), `${r.id} ${id}`).toEqual([3, 4, 1, 1]);
       expect(new Set(s.items.map((i) => i.id)).size).toBe(9);
+    }
+  });
+});
+
+describe('três simulações seguidas', () => {
+  // Engenharia de Analytics entra aqui quando o conjunto dela estiver completo.
+  it.each(SENIORITIES.map((s) => s.id))('Analista de BI, %s, não repete nenhuma pergunta', (level) => {
+    for (let n = 1; n <= 30; n++) {
+      let j = job('analista-bi', level);
+      const random = seeded(n);
+      const asked: string[] = [];
+      for (let k = 0; k < 3; k++) {
+        const s = play(build(j, { random, guided: k % 2 === 0, now: new Date(2026, 11, 22 + k) }), { cover: k ? 0 : 1 }).s;
+        expect(s.items).toHaveLength(9);
+        asked.push(...s.items.flatMap((i) => [i.id, ...promptsOf(bank, i)!.map((p) => p.ask)]));
+        j = { ...j, simulations: [s, ...j.simulations] };
+      }
+      const twice = asked.filter((x, i) => asked.indexOf(x) !== i);
+      expect(twice, `sorteio ${n}`).toEqual([]);
+    }
+  });
+  it('sobram perguntas para trocar de assunto na vaga de BI', () => {
+    for (const { id } of SENIORITIES) {
+      const fits = (q: { roles?: string[]; seniorities: Seniority[] }) => (!q.roles || q.roles.includes('analista-bi')) && q.seniorities.includes(id);
+      const usual = usualTopics(findRole('analista-bi')!, id);
+      expect(bank.questions.filter((q) => q.round === 'conversa' && fits(q)).length, id).toBeGreaterThanOrEqual(9);
+      const concepts = bank.questions.filter((q) => q.topic && usual.includes(q.topic) && fits(q));
+      expect(concepts.length, id).toBeGreaterThanOrEqual(12);
+      // Todo assunto comum no cargo tem ao menos uma pergunta.
+      expect(usual.filter((t) => !concepts.some((q) => q.topic === t)), id).toEqual([]);
+      expect(bank.cases.filter((c) => fits(c) && c.topics.every((t) => usual.includes(t))).length, id).toBeGreaterThanOrEqual(3);
     }
   });
 });

@@ -359,9 +359,10 @@ Em `src/content/entrevista/perguntas/`. O esquema está em `src/domain/simulatio
 | Arquivo | Conteúdo |
 |---|---|
 | `conversa.yaml` | perguntas sobre experiências, sem assunto |
-| `conceitos.yaml` | perguntas de um assunto |
+| `conceitos.yaml` | perguntas de um assunto, para qualquer cargo que o peça |
+| `conceitos-bi.yaml` | perguntas de conceito só para Analista de BI |
 | `casos.yaml` | problemas em duas a quatro etapas |
-| `pratica.yaml` | a pergunta feita depois do desafio, uma por ambiente |
+| `pratica.yaml` | perguntas feitas depois do desafio, ao menos três por ambiente. Acrescente sempre no fim |
 
 ```yaml
 - id: sql-exemplo-de-pergunta
@@ -381,6 +382,7 @@ Em `src/content/entrevista/perguntas/`. O esquema está em `src/domain/simulatio
     - Um erro comum e por que ele atrapalha
 ```
 
+- Para três simulações seguidas sem repetir, cada cargo e senioridade precisa de 9 perguntas de conversa, 12 de conceito e 3 casos. O teste verifica.
 - Sem `roles`, a pergunta serve a todos os cargos.
 - Cada ponto começa com um verbo no passado e descreve algo observável. Nada de "demonstrou domínio".
 - `from` marca o ponto esperado só a partir daquela senioridade. Para as outras, ele aparece como extra.

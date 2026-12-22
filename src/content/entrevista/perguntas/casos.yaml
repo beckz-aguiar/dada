@@ -114,6 +114,235 @@
       slips:
         - Ceder na hora, sem mostrar o custo
         - Retirar as páginas sem avisar
+- id: caso-primeiro-painel
+  title: O primeiro painel da escola
+  topics: [visualizacao]
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  context: Uma escola de idiomas com quatro unidades nunca teve um painel. A coordenadora pede "um painel com os dados dos alunos" e diz que você tem liberdade para decidir o que colocar.
+  steps:
+    - ask: O que você perguntaria à coordenadora antes de começar?
+      hint: Liberdade para decidir não quer dizer que ela não tenha uma necessidade.
+      minutes: 3
+      points:
+        - Perguntou que decisões ela toma hoje e com que frequência
+        - Perguntou quem mais vai usar o painel
+        - Perguntou onde os dados estão e quem os preenche
+        - text: Perguntou como ela saberá que o painel deu certo
+          from: pleno
+      example: |
+        Eu pediria que ela contasse a última decisão difícil que tomou e que informação faltou. Também perguntaria se o painel é só dela ou das quatro unidades.
+
+        Por fim, perguntaria onde estão os dados e quem os atualiza, porque isso limita o que dá para prometer.
+      slips:
+        - Começar pelo visual porque ela deu liberdade
+        - Perguntar quais gráficos ela quer
+    - info: |
+        A maior preocupação dela é a desistência. Todo mês, alguns alunos param de ir, e a escola só percebe quando deixam de pagar. Há uma planilha de matrículas e um sistema com as presenças de cada aula.
+      ask: O que você colocaria no painel e o que deixaria de fora na primeira versão?
+      hint: O que a escola precisa enxergar antes de o aluno parar de pagar?
+      minutes: 4
+      points:
+        - Colocou a desistência no centro, com uma definição clara dela
+        - Usou as faltas como um aviso antecipado
+        - Permitiu chegar à lista de alunos que precisam de contato
+        - Deixou algo de fora e explicou por quê
+        - text: Lembrou que são dados pessoais e que nem todos devem ver a lista
+          from: pleno
+      example: |
+        No topo, quantos alunos desistiram no mês em cada unidade, contando como desistência quem ficou 30 dias sem aula e sem aviso. Abaixo, a lista de quem faltou às três últimas aulas, para a escola ligar antes de perder o aluno.
+
+        Notas e idade dos alunos ficam para depois, porque não mudam o que ela faz hoje.
+      slips:
+        - Mostrar tudo o que existe nas duas fontes
+        - Mostrar só o total de desistências, que chega tarde demais
+    - ask: Duas semanas depois, a coordenadora diz que não abriu o painel nenhuma vez. O que você faz?
+      hint: Curiosidade antes de solução. O que atrapalhou?
+      minutes: 2
+      points:
+        - Perguntou o que aconteceu, sem se defender
+        - Observou como ela trabalha na hora em que o painel seria útil
+        - Propôs um ajuste pequeno, como enviar a lista por e-mail toda segunda-feira
+        - text: Combinou uma nova data para verificar se passou a ser usado
+          from: pleno
+      example: Eu pediria para acompanhar uma segunda-feira dela. Talvez ela passe a manhã longe do computador, e a lista chegando por e-mail ou impressa resolva mais do que o painel. Ajusto isso e volto em duas semanas para ver se os contatos começaram a acontecer.
+      slips:
+        - Marcar um treinamento sem saber o motivo
+        - Concluir que ela não gosta de dados
+- id: caso-numero-errado-na-reuniao
+  title: O número errado, minutos antes da reunião
+  topics: [qualidade]
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  context: Você cuida do painel de uma rede de farmácias. Às 8h40, percebe que o total de ontem está em zero para três das vinte lojas. A reunião em que o painel é usado começa às 9h.
+  steps:
+    - ask: O que você faz nesses vinte minutos?
+      hint: O que dá para verificar rápido, e quem precisa saber mesmo sem a resposta completa?
+      minutes: 3
+      points:
+        - Verificou se é um problema dos dados ou se as lojas não abriram
+        - Conferiu se as outras lojas e os outros dias estão certos
+        - Avisou quem conduz a reunião antes das 9h, mesmo sem saber a causa
+        - Não tentou uma correção apressada sem conferir
+      example: |
+        Primeiro vejo se há algo parecido nas outras lojas e se o dia anterior está certo. Se só essas três estão zeradas, provavelmente os dados delas não chegaram.
+
+        Às 8h50 aviso quem conduz a reunião: "O total de ontem está sem três lojas, que listo aqui. O restante está certo. Usem os dados até anteontem para comparar." Depois sigo investigando.
+      slips:
+        - Passar os vinte minutos procurando a causa e não avisar ninguém
+        - Tirar as três lojas do painel para não chamar atenção
+    - info: |
+        As três lojas trocaram o sistema de caixa na noite anterior. O arquivo delas chegou com a data no formato mês, dia e ano, e a carga descartou as linhas por não reconhecer a data.
+      ask: Como você corrige e confere que ficou certo?
+      hint: Uma data como 03/04 pode ser lida dos dois jeitos. Como ter certeza?
+      minutes: 4
+      points:
+        - Ajustou a leitura da data só para as lojas que mudaram
+        - Percebeu que datas como 03/04 podem ser lidas errado sem dar falha
+        - Carregou de novo o dia sem duplicar o que já existia
+        - Comparou o total com o do caixa das três lojas
+        - text: Perguntou se outros campos mudaram no sistema novo
+          from: pleno
+      example: |
+        Eu trataria o formato novo só para essas três lojas. O perigo é uma data como 03/04, que é válida nos dois formatos e entraria no mês errado sem nenhum aviso.
+
+        Carrego o dia de novo, trocando o que havia, e comparo o total com o fechamento do caixa de cada loja. Também peço um exemplo do arquivo novo inteiro, para ver se algo mais mudou.
+      slips:
+        - Mudar o formato para todas as lojas
+        - Digitar os três valores à mão e seguir em frente
+    - ask: O que você faria para a equipe descobrir isso antes de quem usa o painel?
+      hint: Que verificação simples teria apontado o problema às 6h?
+      minutes: 3
+      points:
+        - Propôs uma verificação que avisa quando uma loja fica sem vendas
+        - Propôs avisar quando linhas são descartadas na carga
+        - Combinou com as lojas ou com a equipe do sistema um aviso antes de mudanças
+        - text: Pensou em como evitar alarmes falsos, como lojas fechadas no feriado
+          from: pleno
+      example: Uma verificação depois da carga poderia comparar as lojas de ontem com as da semana anterior e avisar se alguma sumiu. Outra avisaria quando linhas são descartadas, porque descartar em silêncio foi o que escondeu o problema. Para não tocar à toa, eu informaria os dias em que cada loja fecha.
+      slips:
+        - Prometer conferir à mão todos os dias
+        - Criar tantos avisos que ninguém os leia
+- id: caso-campanha-funcionou
+  title: A campanha funcionou?
+  topics: [indicadores, estatistica]
+  roles: [analista-bi]
+  seniorities: [junior, pleno, senior]
+  context: Um aplicativo de receitas enviou um cupom a uma parte dos assinantes para que renovassem o plano. A equipe de marketing comemora, porque 60% de quem usou o cupom renovou, e a média do aplicativo é 45%.
+  steps:
+    - ask: Você concorda que a campanha funcionou? O que perguntaria?
+      hint: Quem usa um cupom de renovação já estava pensando em quê?
+      minutes: 3
+      points:
+        - Percebeu que quem usou o cupom já tinha mais chance de renovar
+        - Perguntou como foi escolhido quem recebeu
+        - Perguntou quantas pessoas receberam, e não só quantas usaram
+        - text: Perguntou quanto custou o desconto
+          from: pleno
+      example: |
+        Ainda não dá para dizer. Quem usou um cupom de renovação provavelmente já queria renovar. O certo é comparar todos os que receberam com pessoas parecidas que não receberam.
+
+        Eu perguntaria como a lista foi montada. Se escolheram os assinantes mais ativos, eles já renovariam mais mesmo sem cupom.
+      slips:
+        - Aceitar porque 60 é maior que 45
+        - Dizer que a campanha falhou sem ter a comparação
+    - info: |
+        O cupom foi enviado por sorteio a 10 mil dos 50 mil assinantes que venciam no mês. Entre os que receberam, 48% renovaram. Entre os 40 mil que não receberam, 45% renovaram. O plano custa 20 reais, e o cupom dá 5 reais de desconto.
+      ask: O que esses números dizem? Faça a conta em voz alta ou por escrito.
+      hint: Compare quantas renovações a mais houve com o desconto dado a todos os que renovaram.
+      minutes: 5
+      points:
+        - Comparou 48% com 45%, e não com os 60%
+        - Chegou a cerca de 300 renovações a mais entre os 10 mil
+        - Percebeu que o desconto também foi para quem renovaria sem ele
+        - text: Comparou o ganho com o custo e viu que, no primeiro mês, a campanha perde dinheiro
+          from: pleno
+        - text: Disse que o resultado depende de quanto tempo esses clientes ficam
+          from: senior
+      example: |
+        Como houve sorteio, posso comparar os dois grupos. São 3 pontos a mais, ou cerca de 300 renovações em 10 mil pessoas.
+
+        Se todos os 4.800 que renovaram usaram o cupom, a empresa recebeu 15 reais de cada um, ou 72 mil. Sem a campanha, seriam 4.500 a 20 reais, ou 90 mil. No primeiro mês, ela perde 18 mil. Só compensa se essas 300 pessoas ficarem por bastante tempo ou se o desconto for para menos gente.
+      slips:
+        - Continuar usando os 60% depois de saber do sorteio
+        - Olhar só o aumento e esquecer o custo do desconto
+    - ask: A equipe de marketing já anunciou o sucesso. Como você apresenta a sua conclusão?
+      hint: O cupom teve efeito. Comece pelo que é verdade para os dois lados.
+      minutes: 3
+      points:
+        - Reconheceu o que funcionou, que foi o aumento de 3 pontos
+        - Mostrou o custo de um jeito simples
+        - Conversou com a equipe antes de levar a outras pessoas
+        - Propôs um próximo teste, como um desconto menor ou só para quem tem pouco uso
+        - text: Sugeriu combinar antes da próxima campanha como o resultado será medido
+          from: senior
+      example: |
+        Eu procuraria a equipe antes de qualquer reunião. Diria que o cupom fez mais gente renovar, e que o sorteio foi uma ótima decisão, porque permite ter certeza disso.
+
+        Depois mostraria que quase todo o desconto foi para quem renovaria de qualquer jeito. Proporia testar o cupom só com quem usou pouco o aplicativo no último mês, medindo do mesmo jeito.
+      slips:
+        - Corrigir a equipe na frente da diretoria
+        - Suavizar tanto que a perda não fica clara
+- id: caso-planilhas-para-o-power-bi
+  title: Sessenta planilhas para substituir
+  topics: [powerbi, comunicacao]
+  roles: [analista-bi]
+  seniorities: [pleno, senior]
+  context: Uma distribuidora de alimentos controla tudo em 60 planilhas, enviadas por e-mail. A nova diretora quer "tudo no Power BI em seis meses". Você e mais uma pessoa vão cuidar disso.
+  steps:
+    - ask: Como você decidiria por onde começar?
+      hint: Nem toda planilha merece virar painel. Quais param a empresa se falharem?
+      minutes: 3
+      points:
+        - Levantou quem usa cada planilha e para quê
+        - Agrupou as que respondem à mesma pergunta
+        - Priorizou por impacto e por facilidade
+        - Considerou que algumas podem simplesmente acabar
+        - text: Confirmou com a diretora o que ela espera ver mudar, além das ferramentas
+          from: senior
+      example: |
+        Eu faria uma lista com dono, uso e frequência de cada uma. Aposto que várias são versões da mesma coisa. Das 60, talvez saiam 12 assuntos.
+
+        Começaria por um que muita gente usa e cujos dados são fáceis de obter. Um resultado rápido e visível ajuda a ganhar confiança para os mais difíceis.
+      slips:
+        - Converter as 60, uma por uma, na ordem da lista
+        - Começar pela mais difícil para "tirar da frente"
+    - info: |
+        Três planilhas tratam de estoque, e cada uma tem um total diferente. A pessoa que cuida da mais usada fez as fórmulas ao longo de oito anos e está desconfiada da mudança.
+      ask: Como você trataria o estoque e essa pessoa?
+      hint: Oito anos de fórmulas guardam regras que não estão escritas em nenhum outro lugar.
+      minutes: 4
+      points:
+        - Tratou a pessoa como quem conhece as regras, e não como obstáculo
+        - Escreveu com ela as regras que estão nas fórmulas
+        - Comparou os três totais e explicou cada diferença
+        - Manteve a planilha e o painel juntos por um tempo, até os números baterem
+        - text: Deu a ela um papel depois da mudança, como responsável pela definição
+          from: senior
+      example: |
+        Eu passaria uma tarde com ela para entender cada fórmula. Ali devem estar regras como "produto vencido não conta", que ninguém mais lembra. Escreveria tudo e pediria que ela conferisse.
+
+        Durante um mês, os dois ficariam no ar, e cada diferença seria explicada. No fim, ela seria a responsável pela definição de estoque, porque é quem mais sabe disso.
+      slips:
+        - Refazer do zero sem consultar a pessoa
+        - Escolher um dos três totais sem explicar os outros
+    - ask: No quarto mês, só 5 dos 12 assuntos estão prontos. O que você diz à diretora?
+      hint: Fato, consequência, opções e a sua recomendação.
+      minutes: 3
+      points:
+        - Disse a situação com clareza e sem demora
+        - Mostrou o que já mudou para quem usa
+        - Levou opções, com o que se ganha e o que se perde em cada uma
+        - Recomendou uma delas
+        - text: Reviu a estimativa com base no ritmo real, e não na esperança de acelerar
+          from: senior
+      example: |
+        "Temos 5 dos 12 assuntos no ar, e eles cobrem 70% das consultas do dia a dia. Nesse ritmo, chegamos a 7 ou 8 em seis meses, e não a 12.
+
+        Vejo três saídas: aceitar mais três meses, trazer mais uma pessoa ou deixar de fora os quatro assuntos menos usados. Recomendo a última, porque eles quase não são abertos. Posso mostrar quais são."
+      slips:
+        - Prometer recuperar o atraso sem mudar nada
+        - Esperar o sexto mês para contar
 - id: caso-receita-diverge
   title: Duas receitas para o mesmo mês
   topics: [qualidade]

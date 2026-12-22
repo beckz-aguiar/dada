@@ -1,0 +1,115 @@
+# Perguntas de conceito só para Analista de BI. Exemplos com empresas e números fictícios.
+# Pontos de Power BI conferidos em 22/12/2026:
+#   https://learn.microsoft.com/dax/removefilters-function-dax
+#   https://learn.microsoft.com/fabric/security/service-admin-row-level-security
+#   https://learn.microsoft.com/power-bi/connect-data/desktop-directquery-about
+#   https://learn.microsoft.com/power-bi/connect-data/refresh-data
+- id: powerbi-porcentagem-do-total
+  round: conceitos
+  topic: powerbi
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  ask: Em uma tabela do Power BI com as vendas por região, como você mostraria a porcentagem de cada região no total?
+  hint: Em cada linha, o filtro da região já está agindo. Como obter o total de todas elas ali?
+  minutes: 3
+  points:
+    - Explicou que cada linha da tabela já filtra a região
+    - Dividiu as vendas da linha pelo total sem o filtro de região
+    - Citou `CALCULATE` com `REMOVEFILTERS` ou `ALL`, ou a opção pronta do visual
+    - text: Disse o que acontece com os outros filtros da página, como o ano
+      from: pleno
+  example: |
+    Na linha do Sul, a medida de vendas já mostra só o Sul. Para o total, uso `CALCULATE` com `REMOVEFILTERS` na coluna de região. Depois divido um pelo outro com `DIVIDE`.
+
+    Como tiro só o filtro de região, o de ano continua valendo. Se for só para um visual, a opção "mostrar valor como porcentagem do total geral" já resolve sem medida nova.
+  slips:
+    - Escrever o total como um número fixo
+    - Tirar todos os filtros sem querer e comparar um ano com a história inteira
+- id: powerbi-cada-regiao-ve-a-sua
+  round: conceitos
+  topic: powerbi
+  roles: [analista-bi]
+  seniorities: [pleno, senior]
+  ask: Um mesmo relatório do Power BI vai para dez gerentes, e cada pessoa só pode ver a própria região. Como você faz isso?
+  hint: Dá para manter um relatório só e filtrar as linhas conforme quem abre.
+  minutes: 3
+  points:
+    - Propôs segurança em nível de linha, com um relatório só, em vez de dez cópias
+    - Descreveu uma tabela que liga cada pessoa à região dela
+    - Testou como uma pessoa específica antes de publicar
+    - Lembrou que a regra não vale para quem pode editar no workspace, só para quem lê
+    - text: Definiu quem mantém a lista de acessos quando alguém muda de função
+      from: senior
+  example: |
+    Eu usaria segurança em nível de linha. Uma tabela liga o e-mail de cada gerente à região, e a regra filtra as linhas conforme quem abriu o relatório. Assim mantenho um arquivo só.
+
+    Antes de publicar, testo vendo como uma das pessoas. E dou a elas acesso só de leitura, porque quem tem papel de edição no workspace vê tudo.
+  slips:
+    - Esconder a região com um filtro na página, que não é proteção
+    - Fazer dez cópias do relatório
+- id: powerbi-importar-ou-consultar-direto
+  round: conceitos
+  topic: powerbi
+  roles: [analista-bi]
+  seniorities: [pleno, senior]
+  ask: No Power BI, quando você importa os dados e quando consulta a fonte direto, com DirectQuery?
+  hint: Compare rapidez para quem usa, atualização dos dados e peso na fonte.
+  minutes: 3
+  points:
+    - Disse que a importação guarda uma cópia na memória e costuma responder mais rápido
+    - Disse que a cópia só muda quando é atualizada
+    - Disse que o DirectQuery consulta a fonte a cada interação e depende da velocidade dela
+    - Perguntou de quanto em quanto tempo os dados realmente precisam mudar
+    - text: Considerou alternativas, como atualização incremental ou combinar os dois
+      from: senior
+  example: |
+    Começo pela importação, porque os visuais respondem mais rápido. A troca é que os dados ficam parados até a próxima atualização.
+
+    Uso DirectQuery quando os dados precisam estar quase em tempo real, quando são grandes demais para copiar ou quando uma regra impede a cópia. Aí, cada clique vira uma consulta na fonte, e ela precisa aguentar. Antes disso, pergunto se "tempo real" não seria, na prática, uma vez por hora.
+  slips:
+    - Escolher DirectQuery só porque pediram tempo real
+    - Dizer que a importação atualiza sozinha a cada abertura
+- id: visualizacao-eixo-cortado
+  round: conceitos
+  topic: visualizacao
+  roles: [analista-bi]
+  seniorities: [junior, pleno, senior]
+  ask: Um gráfico de barras mostra a satisfação subindo de 81 para 84, com o eixo começando em 80. O que você acha dele?
+  hint: O que o tamanho das barras diz a quem olha rápido?
+  minutes: 2
+  points:
+    - Disse que a barra comunica pelo tamanho, e o corte exagera a diferença
+    - Propôs começar o eixo no zero ou trocar de gráfico
+    - Reconheceu que uma diferença pequena pode ser importante e precisa ser visível
+    - text: Perguntou se três pontos são mais do que a variação comum de um mês para outro
+      from: pleno
+    - text: Tratou de como dizer isso a quem fez o gráfico ou a quem gostou dele
+      from: senior
+  example: |
+    Com o eixo em 80, a segunda barra fica quatro vezes maior que a primeira, e a satisfação subiu menos de 4%. Quem olha rápido leva a ideia errada.
+
+    Se uso barras, começo no zero. Se a diferença pequena importa, prefiro uma linha com os últimos doze meses e a escala visível. Assim também dá para ver se três pontos é muito ou se oscila isso todo mês.
+  slips:
+    - Dizer que todo eixo precisa começar no zero, inclusive o de linhas
+    - Achar o gráfico correto porque os números escritos estão certos
+- id: visualizacao-muitos-paineis
+  round: conceitos
+  topic: visualizacao
+  roles: [analista-bi]
+  seniorities: [senior]
+  ask: A empresa tem 150 painéis feitos por pessoas diferentes, e cada um mostra as vendas de um jeito. Como você colocaria ordem nisso?
+  hint: Separe o que precisa ser igual para todos do que cada área pode decidir.
+  minutes: 3
+  points:
+    - Levantou quais são usados e quais podem sair
+    - Definiu uma base comum para os números principais, para todos partirem do mesmo lugar
+    - Propôs um padrão visual curto, com modelo pronto para copiar
+    - Deixou espaço para as áreas criarem, com uma marca do que é oficial
+    - Começou por uma área e ampliou depois do resultado
+  example: |
+    Primeiro veria o uso, porque muitos dos 150 devem estar parados. Entre os usados, o problema mais sério não é a cor, e sim cada um calcular vendas de um jeito. Eu levaria esse cálculo para um modelo compartilhado.
+
+    Depois criaria um modelo de página e um selo para painéis oficiais. As áreas continuariam criando os delas, mas quem abre saberia em qual confiar. Começaria por vendas, que é onde dói mais.
+  slips:
+    - Centralizar tudo e virar uma fila de pedidos
+    - Escrever um manual longo que ninguém lê

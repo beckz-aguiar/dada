@@ -77,7 +77,7 @@ export const findRole = (id: string) => roles.find((r) => r.id === id);
 
 const askFiles = import.meta.glob<Question[]>(['./entrevista/perguntas/*.yaml', '!./entrevista/perguntas/casos.yaml', '!./entrevista/perguntas/pratica.yaml'], { eager: true, import: 'default' });
 const caseFiles = import.meta.glob<Case[]>('./entrevista/perguntas/casos.yaml', { eager: true, import: 'default' });
-const afterFiles = import.meta.glob<Record<PracticeKind, Prompt>>('./entrevista/perguntas/pratica.yaml', { eager: true, import: 'default' });
+const afterFiles = import.meta.glob<Record<PracticeKind, Prompt[]>>('./entrevista/perguntas/pratica.yaml', { eager: true, import: 'default' });
 /** Tudo o que uma simulação de entrevista pode sortear. */
 export const bank: Bank = {
   questions: Object.values(askFiles).flat(),

@@ -32,9 +32,9 @@
 
 ## 4. Perguntas de Analista de BI
 
-- [ ] 4.1 Escrever as perguntas de conversa comuns aos dois cargos e verificar com o teste de conteúdo
-- [ ] 4.2 Escrever conceitos e casos de BI para Júnior, Pleno e Sênior, conferindo cada resposta em fonte oficial e o mínimo por combinação em teste
-- [ ] 4.3 Fazer uma simulação completa por senioridade no app, corrigir o que não fizer sentido e apresentar à pessoa responsável pelo projeto
+- [x] 4.1 Escrever as perguntas de conversa comuns aos dois cargos e verificar com o teste de conteúdo
+- [x] 4.2 Escrever conceitos e casos de BI para Júnior, Pleno e Sênior, conferindo cada resposta em fonte oficial e o mínimo por combinação em teste
+- [x] 4.3 Fazer uma simulação completa por senioridade no app, corrigir o que não fizer sentido e apresentar à pessoa responsável pelo projeto
 
 ## 5. Perguntas de Engenharia de Analytics
 

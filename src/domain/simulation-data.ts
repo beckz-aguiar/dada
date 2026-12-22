@@ -20,6 +20,8 @@ const itemSchema = z.object({
   round: z.enum(['conversa', 'conceitos', 'pratica', 'caso']),
   id: z.string(),
   topic: z.string().nullable(),
+  /** Só na prática: qual das perguntas do ambiente vem depois do desafio. */
+  variant: z.number().default(0),
   /** Só na prática: correção do Dada, o que foi entregue, se a solução foi vista e o tempo. */
   solved: z.boolean().nullable(),
   work: z.array(z.object({ kind: z.enum(['code', 'text']), text: z.string() })),

@@ -54,8 +54,9 @@ export const caseSchema = z.strictObject({
 
 export const PRACTICE_KINDS = { sql: 'sql', python: 'python', graficos: 'visualizacao' } as const;
 export type PracticeKind = keyof typeof PRACTICE_KINDS;
-/** Pergunta feita depois do desafio, por ambiente. */
-export const practicePromptsSchema = z.strictObject({ sql: promptSchema, python: promptSchema, graficos: promptSchema });
+const variants = z.array(promptSchema).min(3);
+/** Perguntas feitas depois do desafio, por ambiente. Três bastam para três simulações sem repetir. */
+export const practicePromptsSchema = z.strictObject({ sql: variants, python: variants, graficos: variants });
 
 export type Prompt = z.infer<typeof promptSchema>;
 export type Point = z.infer<typeof pointSchema>;
@@ -66,7 +67,7 @@ export type Round = 'conversa' | 'conceitos' | 'pratica' | 'caso';
 export interface Bank {
   questions: Question[];
   cases: Case[];
-  prompts: Record<PracticeKind, Prompt>;
+  prompts: Record<PracticeKind, Prompt[]>;
   challenges: { kind: PracticeKind; id: string; level: 1 | 2 | 3 }[];
 }
 
@@ -89,13 +90,13 @@ export const isExpected = (p: Point, s: Seniority) => typeof p === 'string' || L
 const isPractice = (item: Pick<SimItem, 'kind'>): boolean => item.kind in PRACTICE_KINDS;
 
 /** Perguntas abertas de um item, ou nulo se ele não faz mais parte do Dada. */
-export function promptsOf(bank: Bank, item: Pick<SimItem, 'kind' | 'id'>): Prompt[] | null {
+export function promptsOf(bank: Bank, item: Pick<SimItem, 'kind' | 'id' | 'variant'>): Prompt[] | null {
   if (item.kind === 'caso') return bank.cases.find((c) => c.id === item.id)?.steps ?? null;
   if (item.kind === 'pergunta') {
     const q = bank.questions.find((x) => x.id === item.id);
     return q ? [q, ...(q.then ? [q.then] : [])] : null;
   }
-  return bank.challenges.some((c) => c.id === item.id) ? [bank.prompts[item.kind]] : null;
+  return bank.challenges.some((c) => c.id === item.id) ? [bank.prompts[item.kind][item.variant] ?? bank.prompts[item.kind][0]!] : null;
 }
 
 /** Desafios que a vaga permite. */
@@ -153,9 +154,9 @@ export function buildSimulation({ id, job, role, bank, jobs, solved, scope, guid
     return chosen;
   };
 
-  const make = (kind: SimItem['kind'], round: Round, itemId: string, topic: string | null): SimItem => ({
-    kind, round, id: itemId, topic, solved: null, work: [], seen: false, seconds: 0,
-    answers: promptsOf(bank, { kind, id: itemId })!.map(blank),
+  const make = (kind: SimItem['kind'], round: Round, itemId: string, topic: string | null, variant = 0): SimItem => ({
+    kind, round, id: itemId, topic, variant, solved: null, work: [], seen: false, seconds: 0,
+    answers: promptsOf(bank, { kind, id: itemId, variant })!.map(blank),
   });
   const rounds: Record<Round, (count: number) => SimItem[]> = {
     conversa: (n) => pick(bank.questions.filter((q) => q.round === 'conversa' && fits(q)), n, (q) => (q.opens ? 2 : random()))
@@ -175,7 +176,7 @@ export function buildSimulation({ id, job, role, bank, jobs, solved, scope, guid
         const near = all.filter((c) => Math.abs(c.level - target) <= 1);
         const next = pick(near.length ? near : all, 1, (c) => (solved(c.id) ? 0 : 10) - 2 * Math.abs(c.level - target) + random())[0];
         if (!next) break;
-        chosen.push(make(kind, 'pratica', next.id, PRACTICE_KINDS[kind]));
+        chosen.push(make(kind, 'pratica', next.id, PRACTICE_KINDS[kind], times(kind) % bank.prompts[kind].length));
       }
       return chosen;
     },
