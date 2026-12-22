@@ -2,8 +2,10 @@ import { ArrowLeft, ArrowRight, BookmarkPlus, Check } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { exerciseKey, exercises, findLesson, findTrail } from '../content';
 import type { Lesson, Trail } from '../domain/content';
+import { challengeShare } from '../domain/placement';
 import { shuffle } from '../domain/exercise';
 import { useStore, type Route } from '../store';
+import { pending } from '../store/progress';
 import { CodeBlock, RichText } from '../ui/bits';
 import { WidgetView } from '../widgets';
 import { Session, SessionFrame } from './Session';
@@ -76,7 +78,11 @@ export function ExplainPage({ id, step, back = { page: 'biblioteca' } }: { id: s
 export function ChallengePage({ id }: { id: string }) {
   const { go } = useStore.getState();
   const trail = findTrail(id)!;
-  // Pelo menos três por lição, para o desafio cobrir a trilha inteira.
-  const keys = useMemo(() => shuffle(trail.lessons.flatMap((l) => shuffle(exercises.filter((e) => e.lesson.id === l.id)).slice(0, 4).map((e) => e.key))), [trail]);
+  // Só do que foi estudado ou dispensado: lição nova em trilha concluída ainda não foi explicada.
+  const keys = useMemo(() => {
+    const left = pending(useStore.getState().data, trail);
+    const known = trail.lessons.filter((l) => !left.includes(l));
+    return shuffle(known.flatMap((l) => shuffle(exercises.filter((e) => e.lesson.id === l.id)).slice(0, challengeShare(known.length)).map((e) => e.key)));
+  }, [trail]);
   return <Session keys={keys} study={id} title="Desafio vencido" spendsEnergy={false} onExit={() => go({ page: 'trilha', id })} toFinish={(first) => ({ kind: 'challenge', trailId: id, first })} />;
 }

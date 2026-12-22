@@ -1,0 +1,81 @@
+# Triagem de Fundamentos: duas perguntas por lição, menos no último nível. "Não sei" é acrescentado pela tela.
+- id: t1
+  lesson: fundamentos-dado
+  q: Numa tabela de clientes, o que uma linha representa?
+  correct: Um cliente
+  wrong: [Uma característica dos clientes, O total de clientes, O tipo de um valor]
+  why: Cada linha é um registro. As características ficam nas colunas.
+- id: t2
+  lesson: fundamentos-dado
+  q: Por que é melhor guardar um número de telefone como texto?
+  correct: Para manter um zero no começo
+  wrong: [Para poder somar os telefones, Para impedir telefones repetidos, Para ordenar pela data da ligação]
+  why: O número descarta zeros à esquerda, e ninguém faz conta com telefone.
+- id: t3
+  lesson: fundamentos-origens
+  q: Para que serve uma API?
+  correct: Para um programa pedir dados ou ações a outro
+  wrong: [Para desenhar os gráficos de um relatório, Para guardar arquivos antigos em disco, Para transformar textos em números]
+  why: A API é o jeito combinado de um programa conversar com outro.
+- id: t4
+  lesson: fundamentos-origens
+  q: Em que formato está este registro?
+  code: '{ "cidade": "Recife", "lojas": 4 }'
+  correct: JSON
+  wrong: [CSV, XML, Fórmula de planilha]
+  why: As chaves envolvem o registro, e cada valor vem com o nome do campo. O CSV traria só os valores separados por vírgula.
+- id: t5
+  lesson: fundamentos-formatos
+  q: Qual destes é um dado não estruturado?
+  correct: A gravação de uma ligação
+  wrong: [Uma tabela de estoque, Um registro em JSON, Um arquivo XML]
+  why: O áudio não tem campos. Tabelas têm esquema fixo, e JSON e XML levam os nomes dos campos.
+- id: t6
+  lesson: fundamentos-formatos
+  q: No schema-on-read, o que acontece com um registro que foge do esquema?
+  correct: Entra, e o problema aparece na leitura
+  wrong: [É recusado na hora de gravar, É corrigido sozinho ao gravar, É apagado depois da primeira leitura]
+  why: O esquema só é aplicado ao ler, então a gravação aceita o registro como veio.
+- id: t7
+  lesson: fundamentos-metricas
+  q: Quantos pedidos esta tabela registra?
+  code: |
+    pedido | produto
+    31     | mesa
+    31     | cadeira
+    31     | vaso
+    32     | mesa
+    32     | lustre
+  correct: 2 pedidos
+  wrong: [5 pedidos, 4 pedidos, 3 pedidos]
+  why: São 5 linhas e 4 produtos diferentes, mas só os pedidos 31 e 32.
+- id: t8
+  lesson: fundamentos-metricas
+  q: Uma tabela tem uma linha por loja e mês. O que não dá para descobrir com ela?
+  correct: O melhor dia de vendas
+  wrong: [O melhor mês de cada loja, A loja que mais vendeu no ano, O total da rede em março]
+  why: O dia se perdeu quando os valores foram somados por mês. Do resumo não se volta ao detalhe.
+- id: t9
+  lesson: fundamentos-oltp-olap
+  q: Qual destes trabalhos é típico de OLAP?
+  correct: Comparar dez anos de vendas por região
+  wrong: [Registrar uma compra no caixa, Trocar o endereço de uma entrega, Cancelar um ingresso]
+  why: OLAP lê muito histórico para analisar. As outras são operações curtas do dia a dia, ou OLTP.
+- id: t10
+  lesson: fundamentos-oltp-olap
+  q: Uma transação de três etapas falhou na segunda. O que a atomicidade garante?
+  correct: Nenhuma etapa fica valendo
+  wrong: [A primeira etapa fica valendo, A terceira etapa é feita mesmo assim, As três são repetidas até dar certo]
+  why: A transação acontece por inteiro ou não acontece.
+- id: t11
+  lesson: fundamentos-qualidade
+  q: Um terço dos clientes está sem data de nascimento. Que dimensão de qualidade falhou?
+  correct: Completude
+  wrong: [Unicidade, Acurácia, Validade]
+  why: Falta valor. As outras tratam de repetição, de correspondência com a realidade e de formato.
+- id: t12
+  lesson: fundamentos-qualidade
+  q: O que a linhagem de um dado mostra?
+  correct: De onde veio e por onde passou
+  wrong: [Quem tem permissão para vê-lo, Quanto espaço ele ocupa, Se o formato está correto]
+  why: A linhagem registra a origem e as transformações até o uso.

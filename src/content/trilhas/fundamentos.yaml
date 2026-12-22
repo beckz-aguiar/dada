@@ -4,41 +4,247 @@ area: Base
 order: 1
 color: '#392065'
 icon: Shapes
-description: O vocabulário que sustenta todas as outras trilhas, do formato do dado à qualidade.
+description: O vocabulário que sustenta todas as outras trilhas, da primeira tabela à escolha da arquitetura.
 reviewedAt: '2026-12-22'
 lessons:
-  - id: fundamentos-formatos
-    title: Dado tem forma
-    summary: Estruturado, semiestruturado e não estruturado.
+  - id: fundamentos-dado
+    level: iniciante
+    title: O que é um dado
+    summary: Registro, tabela, linha, coluna e tipo.
     steps:
-      - title: O que chamamos de dado
+      - title: Algo aconteceu e alguém anotou
         text: |
-          Um **dado** é um registro de algo que aconteceu: uma venda, um clique, uma temperatura. O lugar mais comum para guardá-lo é uma **tabela**, como numa planilha: cada **linha** é um registro e cada **coluna** é uma característica dele.
+          Um **dado** é o registro de algo: uma venda, uma temperatura, o nome de uma pessoa.
 
-          Um **banco de dados** é o programa que guarda e consulta essas tabelas. PostgreSQL, MySQL e SQL Server são bancos conhecidos.
-
-          **Esquema** é o combinado sobre a forma do dado: quais colunas existem e que **tipo** cada uma aceita, como número, texto ou data.
+          Sozinho, ele diz pouco. O que significa **38**? Pode ser uma idade, um tamanho de sapato ou uma febre. Quando sabemos que é "38 °C, Ana, terça-feira", o dado ganhou contexto e virou **informação**: agora dá para decidir algo com ele.
         concept:
-          term: Esquema
-          definition: O combinado sobre a forma do dado, com os campos que existem e o tipo que cada um aceita.
-      - title: API e JSON, sem mistério
+          term: Dado e informação
+          definition: Dado é o registro de algo que aconteceu. Informação é o dado com contexto suficiente para ser entendido e usado.
+      - title: A tabela organiza os registros
         text: |
-          Muitos dados chegam de outro sistema por uma **API**, um jeito combinado de um programa pedir algo a outro. É como o garçom: você pede pelo cardápio e recebe o prato, sem entrar na cozinha. Percorra o pedido.
+          O jeito mais comum de organizar dados é a **tabela**, como numa planilha.
 
-          A resposta costuma vir em **JSON**, um texto que leva o nome de cada campo junto com o valor. Chaves `{ }` envolvem um registro, e colchetes `[ ]`, uma lista. O **XML** segue a mesma ideia com etiquetas, como `<nome>Ana</nome>`.
+          - cada **linha** é um registro, como uma pessoa ou uma venda
+          - cada **coluna** é uma característica, como nome ou cidade
+          - cada **célula**, o encontro das duas, guarda um valor
+
+          Na tabela abaixo há três clientes. A segunda linha conta tudo o que se sabe sobre o Bruno.
+        code: |
+          nome   | cidade   | nascimento
+          Ana    | Recife   | 1990-05-12
+          Bruno  | Curitiba | 1985-11-30
+          Carla  | Recife   | 2001-02-08
+        concept:
+          term: Linha e coluna
+          definition: Numa tabela, cada linha é um registro e cada coluna é uma característica que todos os registros têm.
+      - title: Cada coluna tem um tipo
+        text: |
+          O **tipo** diz que valores cabem na coluna e o que dá para fazer com eles. Escolha um tipo e veja.
+        widget:
+          kind: compare
+          options:
+            - label: Número
+              detail: Quantidades e medidas. Serve para fazer contas.
+              points: [Dá para somar e tirar média, Dá para comparar maior e menor, 'Exemplos: preço, idade, estoque']
+              code: |
+                25 + 10 = 35
+            - label: Texto
+              detail: Nomes, descrições e códigos. Não entra em conta.
+              points: [Guarda os caracteres como foram escritos, Preserva zeros no começo, 'Exemplos: nome, cidade, CEP']
+              code: |
+                "01310-100" continua com o zero
+            - label: Data
+              detail: Um dia ou um momento no calendário.
+              points: [Dá para ordenar no tempo, Dá para contar os dias entre duas datas, 'Exemplos: nascimento, dia da entrega']
+              code: |
+                de 2026-03-01 a 2026-03-10: 9 dias
+            - label: Sim ou não
+              detail: Só dois valores possíveis.
+              points: [Responde a uma pergunta fechada, Bom para filtrar, 'Exemplos: pago, ativo']
+              code: |
+                pago: sim
+        concept:
+          term: Tipo de dado
+          definition: Define que valores uma coluna aceita e o que dá para fazer com eles, como somar números ou ordenar datas.
+      - title: Como saber quem é quem
+        text: |
+          Duas clientes se chamam Ana. Qual delas comprou a caneca? O nome não resolve.
+
+          Por isso as tabelas têm uma coluna que serve de **identificador**, muitas vezes chamada de `id`. Um bom identificador nunca se repete, nunca fica vazio e não muda com o tempo.
+        code: |
+          id | nome | cidade
+          17 | Ana  | Recife
+          42 | Ana  | Curitiba
+        concept:
+          term: Identificador
+          definition: Coluna que aponta um único registro. Não se repete, não fica vazia e não muda.
+    exercises:
+      - id: e1
+        type: match
+        q: Ligue cada parte da tabela ao que ela guarda.
+        pairs:
+          - [Linha, Um registro inteiro]
+          - [Coluna, Uma característica de todos os registros]
+          - [Célula, Um único valor]
+        why: A linha conta tudo sobre um registro, a coluna repete a mesma característica para todos, e a célula é o encontro das duas.
+      - id: e2
+        type: sort
+        q: Que tipo combina com cada coluna?
+        groups:
+          Número: [Quantidade de itens, Preço]
+          Texto: [Nome do produto, CEP]
+          Data: [Dia da entrega]
+        why: Com quantidade e preço se faz conta. CEP só tem algarismos, mas ninguém soma dois CEPs.
+      - id: e3
+        type: choice
+        q: O que pode dar errado ao guardar o CEP 01310-100 como número?
+        correct: O zero do começo se perde
+        wrong: [A coluna deixa de aceitar outros CEPs, O CEP passa a mudar todo ano]
+        why: Para um número, 01310 e 1310 são iguais. O texto guarda os caracteres como foram escritos.
+      - id: e4
+        type: choice
+        q: Uma tabela tem uma linha por aluno, com 4 colunas e 120 linhas. Quantos alunos ela registra?
+        correct: 120 alunos
+        wrong: [4 alunos, 480 alunos]
+        why: Cada linha é um aluno. As 4 colunas são características dele, e 480 é a quantidade de células.
+      - id: e5
+        type: multi
+        q: O que se espera de um bom identificador?
+        correct: [Não se repetir, Não mudar com o tempo]
+        wrong: [Ser o nome da pessoa, Poder ficar vazio]
+        why: Nomes se repetem e podem mudar. Um identificador vazio não aponta para ninguém.
+  - id: fundamentos-origens
+    level: iniciante
+    title: De onde os dados vêm
+    summary: Sistemas, planilhas, arquivos e APIs.
+    steps:
+      - title: Todo dado nasce em algum lugar
+        text: |
+          Antes de analisar, pergunte de onde o dado veio. As **fontes** mais comuns são:
+
+          - um **sistema**, como o caixa da loja ou o aplicativo do banco
+          - uma **planilha** que alguém preenche
+          - um **sensor**, que mede sozinho, como um termômetro
+          - um **formulário** respondido por pessoas
+
+          A fonte diz muito sobre os problemas que você vai encontrar. Pessoas digitam errado, e sensores param de medir.
+        concept:
+          term: Fonte de dados
+          definition: O lugar onde o dado nasce ou de onde ele é obtido, como um sistema, uma planilha, um sensor ou um formulário.
+      - title: Arquivo, planilha ou banco de dados
+        text: |
+          Depois de nascer, o dado precisa ser guardado. Compare três lugares comuns.
+        widget:
+          kind: compare
+          options:
+            - label: Arquivo CSV
+              detail: Um texto simples, com os valores de cada linha separados por vírgula ou ponto e vírgula.
+              points: [Quase todo programa abre, Bom para levar dados de um lugar a outro, Não guarda o tipo das colunas]
+              code: |
+                nome,cidade
+                Ana,Recife
+                Bruno,Curitiba
+            - label: Planilha
+              detail: Uma grade para digitar, calcular e olhar os dados na mesma tela.
+              points: [Fácil de começar, Ótima para contas rápidas, Fica difícil de controlar com muita gente e muitas linhas]
+              code: |
+                =SOMA(B2:B10)
+            - label: Banco de dados
+              detail: Um programa feito para guardar e consultar tabelas com segurança.
+              points: [Muita gente usa ao mesmo tempo, Confere o tipo do que entra, Responde rápido mesmo com milhões de linhas]
+              code: |
+                PostgreSQL, MySQL e SQL Server
+                são bancos conhecidos
+        concept:
+          term: Banco de dados
+          definition: Programa que guarda e consulta tabelas, com muitas pessoas usando ao mesmo tempo e regras sobre o que pode entrar.
+      - title: 'API: um programa pede dados a outro'
+        text: |
+          O aplicativo da loja mostra o prazo de entrega, mas quem sabe o prazo é a transportadora. Como um sistema pergunta ao outro?
+
+          Por uma **API**, um jeito combinado de um programa pedir algo a outro. É como o garçom: você pede pelo cardápio e recebe o prato, sem entrar na cozinha. Percorra o pedido.
         widget:
           kind: flow
           nodes:
-            - {label: Pedido, detail: 'O aplicativo da loja pergunta: qual é o pedido 17?'}
-            - {label: API, detail: 'Recebe a pergunta no formato combinado e confere se você pode perguntar.'}
-            - {label: Sistema, detail: 'Busca a informação. Quem pediu não precisa saber como.'}
-            - {label: Resposta em JSON, detail: '{ "id": 17, "cliente": "Ana", "valor": 89.90 }. Cada valor vem com o seu nome.'}
+            - {label: Pedido, detail: 'O aplicativo da loja pergunta: quando chega a encomenda 17?'}
+            - {label: API, detail: 'Recebe a pergunta no formato combinado e confere se quem perguntou tem permissão.'}
+            - {label: Sistema, detail: 'O sistema da transportadora busca a informação. Quem pediu não precisa saber como.'}
+            - {label: Resposta, detail: 'Volta um texto organizado, que o aplicativo lê e mostra na tela.'}
         concept:
           term: API
           definition: Jeito combinado de um programa pedir dados ou ações a outro, sem conhecer o funcionamento interno dele.
+      - title: Como ler uma resposta em JSON
+        text: |
+          A resposta de uma API costuma vir em **JSON**, um texto que leva o nome de cada **campo** junto com o valor.
+
+          - chaves `{ }` envolvem um registro
+          - colchetes `[ ]` envolvem uma lista
+          - antes dos dois-pontos vem o nome do campo; depois, o valor
+
+          Leia o exemplo: a encomenda 17 está a caminho e tem dois itens. O **XML** segue a mesma ideia com etiquetas, como `<nome>Ana</nome>`.
+        code: |
+          {
+            "encomenda": 17,
+            "situacao": "a caminho",
+            "itens": ["caneca", "café"]
+          }
+      - title: A cópia para no tempo
+        text: |
+          Você baixou as vendas em um CSV na segunda-feira. Na quarta, uma venda foi cancelada no sistema. O seu arquivo não sabe disso: ele é uma **cópia** do que existia na segunda.
+
+          Tirar uma cópia dos dados de uma fonte se chama **extração**. Anote sempre quando ela foi feita.
+        concept:
+          term: Extração
+          definition: Cópia dos dados de uma fonte em um certo momento. O que mudar na fonte depois disso não aparece na cópia.
+    exercises:
+      - id: e1
+        type: match
+        q: O que combina com cada situação?
+        pairs:
+          - [Cem atendentes registram pedidos ao mesmo tempo, Banco de dados]
+          - [Uma pessoa faz uma conta rápida com dez valores, Planilha]
+          - [Um programa pede a previsão do tempo a outro, API]
+        why: O banco aguenta muita gente ao mesmo tempo, a planilha resolve contas pequenas, e a API liga dois programas.
+      - id: e2
+        type: order
+        q: Coloque em ordem o que acontece num pedido por API.
+        items: [O aplicativo faz o pedido, A API confere o pedido, O sistema busca a informação, A resposta volta ao aplicativo]
+        why: A API fica no meio, como o garçom entre a mesa e a cozinha.
+      - id: e3
+        type: choice
+        q: Nesta resposta em JSON, qual é o valor do campo preco?
+        code: '{ "produto": "caneca", "preco": 25, "cor": "azul" }'
+        correct: '25'
+        wrong: [caneca, azul]
+        why: Antes dos dois-pontos vem o nome do campo, e depois, o valor dele.
+      - id: e4
+        type: choice
+        q: Você extraiu as vendas na segunda. Na quarta, o sistema corrigiu uma delas. O que o seu arquivo mostra?
+        correct: O valor de segunda
+        wrong: [O valor corrigido, Os dois valores]
+        why: A extração é uma cópia daquele momento. Para ver a correção, é preciso extrair de novo.
+      - id: e5
+        type: multi
+        q: O que é verdade sobre um arquivo CSV?
+        correct: [É um texto simples, Quase todo programa abre]
+        wrong: [Guarda o tipo de cada coluna, Impede que alguém digite errado]
+        why: O CSV leva só os valores. Quem abre o arquivo é que decide o que é número, texto ou data.
+  - id: fundamentos-formatos
+    level: basico
+    title: Dado tem forma
+    summary: Estruturado, semiestruturado e não estruturado.
+    steps:
+      - title: O combinado sobre a forma
+        text: |
+          Você já viu que uma tabela tem linhas, colunas e tipos. O combinado sobre quais colunas existem e que tipo cada uma aceita tem nome: **esquema**.
+
+          Num **banco de dados**, como PostgreSQL ou MySQL, o esquema é definido antes, e tudo o que entra precisa obedecer a ele. Já o que chega de uma **API**, o jeito de um programa pedir dados a outro, costuma vir em **JSON** ou **XML**, textos que levam o nome de cada campo junto com o valor.
+        concept:
+          term: Esquema
+          definition: O combinado sobre a forma do dado, com os campos que existem e o tipo que cada um aceita.
       - title: Três formas de guardar a mesma compra
         text: |
-          Um dado é um registro de algo que aconteceu. O que muda é **quanta estrutura** vem junto com ele.
+          A mesma informação pode ser guardada com mais ou menos **estrutura**.
 
           Escolha cada formato e veja a mesma compra guardada de três jeitos.
         widget:
@@ -116,7 +322,112 @@ lessons:
         text: 'No schema-on-{{write}} o erro aparece na gravação. No schema-on-{{read}} ele aparece na leitura.'
         extra: [delete, update]
         why: Write é gravação e read é leitura. O nome diz quando o esquema é aplicado.
+  - id: fundamentos-metricas
+    level: basico
+    title: O que o número conta
+    summary: Métrica, dimensão, granularidade e proporção.
+    steps:
+      - title: Medir e dividir
+        text: |
+          "Vendas por loja" junta duas coisas diferentes:
+
+          - **métrica** é o número calculado, como o total de vendas ou a quantidade de pedidos
+          - **dimensão** é a característica usada para dividir esse número, como loja, mês ou produto
+
+          Quando alguém pedir um número, procure as duas. "Quantos clientes novos por cidade?" tem a métrica **clientes novos** e a dimensão **cidade**.
+        concept:
+          term: Métrica e dimensão
+          definition: Métrica é o número calculado, como o total de vendas. Dimensão é a característica que o divide, como loja ou mês.
+      - title: O que cada linha representa
+        text: |
+          A mesma venda pode ser guardada com mais ou menos detalhe. Isso se chama **granularidade**, e a pergunta que a revela é: **o que uma linha representa aqui?**
+
+          As três tabelas abaixo falam do mesmo dia. Escolha cada uma e veja o que se perde no caminho.
+        widget:
+          kind: compare
+          options:
+            - label: Por item
+              detail: Uma linha para cada produto de cada pedido. É o nível mais detalhado.
+              points: ['Responde sobre produto, pedido e dia', Tem mais linhas]
+              code: |
+                pedido | produto | valor
+                17     | caneca  | 40
+                17     | café    | 30
+                18     | café    | 30
+            - label: Por pedido
+              detail: Uma linha para cada pedido. Os produtos já foram somados.
+              points: ['Responde sobre pedido e dia', Não diz mais o que foi comprado]
+              code: |
+                pedido | valor
+                17     | 70
+                18     | 30
+            - label: Por dia
+              detail: Uma linha para cada dia. É o mais resumido dos três.
+              points: [Responde sobre o dia, Não diz mais quais foram os pedidos]
+              code: |
+                dia        | pedidos | valor
+                2026-03-02 | 2       | 100
+        concept:
+          term: Granularidade
+          definition: O nível de detalhe de uma tabela, ou seja, o que cada linha representa. Do detalhe dá para resumir, mas do resumo não se volta ao detalhe.
+      - title: Contar linhas nem sempre é contar pedidos
+        text: |
+          Na tabela por item do passo anterior há **três linhas**, mas só **dois pedidos**: o 17 aparece duas vezes, porque teve dois produtos.
+
+          Para saber quantos pedidos existem, conte cada número de pedido **uma vez só**. Isso se chama **contagem distinta**.
+        concept:
+          term: Contagem distinta
+          definition: Conta quantos valores diferentes existem, sem repetir. É como se contam pedidos numa tabela que tem uma linha por item.
+      - title: Total ou proporção
+        text: |
+          A loja A recebeu 50 reclamações e a B, 30. A loja A é pior? Falta saber quantos pedidos cada uma teve.
+
+          - loja A: 50 em 1.000 pedidos, ou **5%**
+          - loja B: 30 em 300 pedidos, ou **10%**
+
+          O **total** mostra o tamanho. A **taxa** divide uma parte pelo todo e permite comparar grupos de tamanhos diferentes.
+        concept:
+          term: Taxa
+          definition: Uma parte dividida pelo todo, como reclamações por pedido. Permite comparar grupos de tamanhos diferentes.
+    exercises:
+      - id: e1
+        type: sort
+        q: Métrica ou dimensão?
+        groups:
+          Métrica: [Receita total, Quantidade de pedidos]
+          Dimensão: [Loja, Mês, Categoria do produto]
+        why: Métricas são números calculados. Dimensões são as características que dividem esses números.
+      - id: e2
+        type: choice
+        q: Quantos pedidos diferentes há nesta tabela?
+        code: |
+          pedido | produto
+          21     | livro
+          21     | caderno
+          21     | lápis
+          22     | livro
+        correct: 2 pedidos
+        wrong: [4 pedidos, 3 pedidos]
+        why: Há 4 linhas e 3 produtos diferentes, mas só os pedidos 21 e 22.
+      - id: e3
+        type: choice
+        q: Uma tabela tem uma linha por dia, com o total vendido. Que pergunta ela não responde?
+        correct: Qual produto vendeu mais?
+        wrong: [Qual dia vendeu mais?, Quanto foi vendido no mês?]
+        why: O produto se perdeu quando o dia foi somado. Os dias ainda podem ser somados para formar o mês.
+      - id: e4
+        type: order
+        q: Ordene do mais detalhado ao mais resumido.
+        items: [Uma linha por item, Uma linha por pedido, Uma linha por dia, Uma linha por mês]
+        why: Um pedido reúne itens, um dia reúne pedidos e um mês reúne dias.
+      - id: e5
+        type: choice
+        q: A loja A teve 40 devoluções em 800 pedidos. A loja B teve 30 em 300. Onde é mais comum devolver?
+        correct: 'Na B, com 10%'
+        wrong: ['Na A, com 40 devoluções', 'Nas duas, por igual']
+        why: 40 em 800 são 5%, e 30 em 300 são 10%. O total maior da A vem de ela ter mais pedidos.
   - id: fundamentos-oltp-olap
+    level: intermediario
     title: Operar ou analisar
     summary: Por que o banco do sistema não é o banco do relatório.
     steps:
@@ -217,6 +528,7 @@ lessons:
           - [Lakehouse, Tabelas com transações sobre arquivos]
         why: O lakehouse aproxima a flexibilidade do lake das garantias do warehouse.
   - id: fundamentos-qualidade
+    level: intermediario
     title: Dado em que se confia
     summary: Ciclo de vida, dimensões de qualidade e governança.
     steps:
@@ -290,3 +602,194 @@ lessons:
         correct: [Definir responsáveis por cada base, Controlar quem acessa dados pessoais, Manter um glossário de indicadores]
         wrong: [Trocar a cor dos gráficos todo mês]
         why: Governança cuida de responsabilidade, acesso e significado comum.
+  - id: fundamentos-fluxo
+    level: avancado
+    title: Lote ou fluxo
+    summary: Quando esperar para processar e quando agir na hora.
+    steps:
+      - title: Juntar ou processar um a um
+        text: |
+          Dados chegam o tempo todo, mas nem sempre precisam ser tratados na hora. Um **evento** é algo que acabou de acontecer, como um clique ou um pagamento. Compare três formas de lidar com eles.
+        widget:
+          kind: compare
+          options:
+            - label: Lote
+              detail: Junta os dados e processa tudo de uma vez, em horários marcados. Em inglês, batch.
+              points: [Simples de operar e de refazer, Mais barato, O resultado espera o próximo horário]
+              code: |
+                02:00  processa todas as vendas de ontem
+            - label: Microlote
+              detail: Lotes pequenos e frequentes, de segundos ou minutos.
+              points: [Meio-termo entre custo e rapidez, Aproveita parte da simplicidade do lote]
+              code: |
+                a cada 5 minutos, processa o que chegou
+            - label: Fluxo
+              detail: Trata cada evento assim que ele chega. Em inglês, streaming.
+              points: [Resposta em segundos ou menos, Precisa funcionar sem parar, Mais difícil de testar e de corrigir]
+              code: |
+                pagamento chegou -> avalia -> libera ou barra
+        concept:
+          term: Lote e fluxo
+          definition: No lote, os dados são reunidos e processados em horários marcados. No fluxo, cada evento é tratado assim que chega.
+      - title: Quanto atraso a decisão aceita
+        text: |
+          **Latência** é o tempo entre o fato acontecer e o dado ficar pronto para uso. **Vazão** é quanto se processa por período, como mil eventos por segundo.
+
+          Não pergunte "dá para ser em tempo real?". Pergunte **o que alguém fará de diferente** se souber antes:
+
+          - barrar uma compra suspeita exige segundos
+          - repor uma prateleira aceita algumas horas
+          - fechar o mês aceita um dia
+
+          Latência baixa custa mais. Só vale quando muda a decisão.
+        concept:
+          term: Latência
+          definition: Tempo entre algo acontecer e o dado ficar disponível para uso. A decisão que depende dele diz quanto atraso é aceitável.
+      - title: O evento que chega atrasado
+        text: |
+          Uma pessoa compra pelo celular às **9h58**, sem sinal. O evento só chega às **10h07**. A venda é de qual hora?
+
+          Existem duas horas: a **do evento**, quando aconteceu, e a **de processamento**, quando chegou. Para saber o movimento de cada hora, vale a do evento.
+
+          Quem agrupa eventos por período usa uma **janela**, como "das 9h às 10h". Como há atrasos, é preciso decidir quanto tempo esperar antes de fechar cada janela.
+        code: |
+          compra | hora do evento | hora de processamento
+          A      | 09:41          | 09:41
+          B      | 09:58          | 10:07
+          C      | 10:02          | 10:02
+        concept:
+          term: Hora do evento
+          definition: Momento em que o fato aconteceu, que pode ser anterior ao momento em que o dado chegou e foi processado.
+      - title: A mesma mensagem duas vezes
+        text: |
+          Redes falham. Quando um sistema não tem certeza de que a mensagem chegou, ele **envia de novo**. É melhor do que perder, mas a mesma venda pode aparecer duas vezes.
+
+          A proteção é tornar a repetição inofensiva: cada evento leva um **identificador**, e quem recebe ignora o que já processou. Assim, receber uma ou três vezes dá o mesmo resultado.
+        concept:
+          term: Entrega repetida
+          definition: Mensagem que chega mais de uma vez por reenvio. Com um identificador por evento, quem recebe reconhece e ignora a repetição.
+    exercises:
+      - id: e1
+        type: sort
+        q: Lote ou fluxo?
+        groups:
+          Lote: [Fechar a folha de pagamento do mês, Gerar o relatório semanal de vendas]
+          Fluxo: [Barrar uma compra suspeita no cartão, Avisar que a câmara fria esquentou]
+        why: Fraude e câmara fria exigem ação imediata. A folha e o relatório têm data marcada.
+      - id: e2
+        type: match
+        q: O que quer dizer cada termo do processamento de eventos?
+        pairs:
+          - [Latência, Tempo até o dado ficar pronto para uso]
+          - [Vazão, Quantidade processada por período]
+          - [Janela, Período usado para agrupar eventos]
+        why: Um sistema pode ter vazão alta e latência alta, como um lote enorme que roda de madrugada.
+      - id: e3
+        type: choice
+        q: A gerência olha o painel de vendas uma vez por dia, às 8h. Que solução atende com menos esforço?
+        correct: Um lote de madrugada
+        wrong: [Um fluxo que atualiza a cada segundo, Um microlote a cada dez segundos]
+        why: Ninguém decide nada de diferente entre uma atualização e outra. O lote é mais simples e barato.
+      - id: e4
+        type: choice
+        q: Uma compra feita às 9h58 chegou ao sistema às 10h07. Para medir o movimento por hora, em qual janela ela entra?
+        correct: Das 9h às 10h
+        wrong: [Das 10h às 11h, Nas duas]
+        why: O movimento é de quando as pessoas compraram, então vale a hora do evento.
+      - id: e5
+        type: choice
+        q: O mesmo pagamento foi recebido duas vezes por causa de um reenvio. Como evitar somá-lo em dobro?
+        correct: Ignorar um identificador já processado
+        wrong: [Dividir por dois o total do dia, Desligar o reenvio de mensagens]
+        why: O identificador mostra que é o mesmo evento. Sem reenvio, uma falha de rede faria o pagamento sumir.
+  - id: fundamentos-arquitetura
+    level: avancado
+    title: Escolher uma arquitetura
+    summary: Requisitos, custos, camadas e contratos.
+    steps:
+      - title: Comece pelo uso, não pela ferramenta
+        text: |
+          **Arquitetura de dados** é o desenho de onde os dados ficam e como chegam a quem usa. Antes de escolher, responda:
+
+          - quem vai usar, e para decidir o quê?
+          - em que formato os dados chegam?
+          - quanto cresce por mês?
+          - quanto atraso é aceitável?
+          - quantas pessoas vão cuidar disso?
+
+          Cada resposta é um **requisito**, uma condição que a solução precisa cumprir. A última é a mais esquecida: o que ninguém consegue manter não serve.
+        concept:
+          term: Requisito
+          definition: Condição que uma solução precisa cumprir, como atraso máximo, volume ou tamanho da equipe. Vem antes da escolha da ferramenta.
+      - title: O que cada escolha cobra
+        text: |
+          Você já conhece o warehouse, o lake e o lakehouse. Compare agora o que cada um exige em troca.
+        widget:
+          kind: compare
+          options:
+            - label: Data warehouse
+              detail: Tabelas tratadas, prontas para relatórios.
+              points: ['Ganha: consulta rápida e simples', 'Cobra: modelar os dados antes de carregar', 'Cobra: não foi feito para áudio e imagem brutos']
+            - label: Data lake
+              detail: Arquivos de qualquer formato, a baixo custo.
+              points: ['Ganha: guarda tudo, até o que ainda não tem uso', 'Cobra: organização, para não virar um depósito em que ninguém acha nada', 'Cobra: mais trabalho na hora de consultar']
+            - label: Lakehouse
+              detail: Tabelas com transações sobre os arquivos do lake.
+              points: ['Ganha: um só lugar para arquivos e relatórios', 'Cobra: mais peças para configurar e manter', 'Cobra: equipe com mais experiência']
+        concept:
+          term: Custo total
+          definition: Soma do que se gasta para guardar, processar e manter uma solução, incluindo o tempo das pessoas que cuidam dela.
+      - title: Do bruto ao pronto, em camadas
+        text: |
+          Uma prática comum em qualquer das três é separar os dados em **camadas**. Percorra o caminho.
+
+          A vantagem aparece no erro: se uma regra estava errada, dá para corrigi-la e **refazer** as camadas seguintes a partir da bruta.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Bruta, detail: 'O dado como chegou, sem alteração. É a prova do que a fonte enviou.'}
+            - {label: Tratada, detail: 'Tipos corrigidos, repetições removidas e nomes padronizados.'}
+            - {label: Pronta para uso, detail: 'Indicadores e tabelas organizados para quem vai decidir.'}
+        concept:
+          term: Camadas de dados
+          definition: 'Separação entre dado bruto, tratado e pronto para uso. Guardar o bruto permite refazer as outras camadas.'
+      - title: Quando a origem muda sem avisar
+        text: |
+          O sistema de vendas trocou o campo `valor` por `valor_total`. Na manhã seguinte, todos os relatórios pararam. Ninguém errou de propósito: a equipe de vendas não sabia quem usava aquele campo.
+
+          Um **contrato de dados** evita isso. É um acordo escrito entre quem produz e quem usa: quais campos existem, o que significam, quando chegam, quem responde por eles e como uma mudança é avisada.
+        concept:
+          term: Contrato de dados
+          definition: Acordo entre quem produz e quem usa um dado, com campos, significado, prazo, responsável e forma de avisar mudanças.
+    exercises:
+      - id: e1
+        type: match
+        q: Que escolha atende melhor a cada necessidade?
+        pairs:
+          - [Só relatórios sobre tabelas já tratadas, Data warehouse]
+          - [Guardar áudios e imagens a baixo custo, Data lake]
+          - [Relatórios e arquivos brutos no mesmo lugar, Lakehouse]
+        why: O warehouse serve relatórios, o lake guarda qualquer arquivo, e o lakehouse reúne os dois usos.
+      - id: e2
+        type: order
+        q: Coloque as camadas na ordem em que o dado passa por elas.
+        items: [Bruta, Tratada, Pronta para uso]
+        why: O dado chega como veio, é corrigido e só então vira indicador.
+      - id: e3
+        type: choice
+        q: Uma regra de cálculo estava errada havia três meses. O que permite refazer os números?
+        correct: Ter guardado a camada bruta
+        wrong: [Ter um painel com mais filtros, Ter apagado os dados antigos]
+        why: Com o dado original, basta corrigir a regra e processar de novo.
+      - id: e4
+        type: multi
+        q: O que faz parte de um contrato de dados?
+        correct: [Campos e o que significam, Prazo de chegada, Quem responde pelo dado]
+        wrong: [Cor dos gráficos do painel, Salário da equipe]
+        why: O contrato descreve o que é entregue, quando e por quem. A aparência do painel é decisão de quem usa.
+      - id: e5
+        type: choice
+        q: Uma empresa tem uma pessoa na área de dados, poucas tabelas e três relatórios semanais. Por onde começar?
+        correct: Um warehouse simples, carregado em lote
+        wrong: [Um lakehouse com processamento em fluxo, Um data lake para todos os formatos possíveis]
+        why: Os dados já são tabelas, e o relatório é semanal. O resto traria custo de manutenção sem mudar nenhuma decisão.

@@ -29,6 +29,7 @@ Fora do escopo:
 ### Modified Capabilities
 - `trilhas-e-licoes`: progresso, desbloqueio, conclusão e desafio passam a considerar lições dispensadas e lições acrescentadas depois.
 - `evolucao`: o progresso por trilha mostra as dispensadas separadas das concluídas.
+- `mapas-mentais`: trilhas com níveis geram um mapa por nível.
 - `dados-locais`: a conversão de dados passa a cobrir a versão 0.3.
 
 ## Impact

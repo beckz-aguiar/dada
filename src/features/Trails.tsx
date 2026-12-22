@@ -1,13 +1,16 @@
-import { ArrowLeft, Check, Lock, Network, Play, Star, Swords } from 'lucide-react';
-import { useState } from 'react';
-import { findTrail, trails } from '../content';
-import { AREAS, type Trail } from '../domain/content';
+import { ArrowLeft, Check, ChevronsRight, Compass, Flag, Lock, Network, Play, Star, Swords } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { findTrail, placementOf, trails } from '../content';
+import { AREAS, LEVEL_NAMES, type Lesson, type Level, type Trail } from '../domain/content';
 import { currentEnergy } from '../domain/gamification';
 import { mapFromTrail } from '../domain/mindmap';
+import { levelsOf } from '../domain/placement';
 import { uid, useStore } from '../store';
-import { doneIn, isUnlocked, ongoing, trailDone } from '../store/progress';
+import type { Data } from '../store/schema';
+import { countIn, dismissed, doneIn, isUnlocked, ongoing, pending, trailDone } from '../store/progress';
 import { Meter, PageHead, Segmented } from '../ui/bits';
 import { Icon } from '../ui/Icon';
+import { LevelPicker } from './Placement';
 import { PracticeButton } from './Practice';
 
 function FavoriteButton({ trail }: { trail: Trail }) {
@@ -16,14 +19,27 @@ function FavoriteButton({ trail }: { trail: Trail }) {
   return <button className="icon-btn favorite" aria-pressed={on} aria-label={label} title={label} onClick={() => useStore.getState().toggleFavorite(trail.id)}><Star size={21} fill={on ? 'currentColor' : 'none'} aria-hidden /></button>;
 }
 
+/** O que a contagem de lições não mostra: dispensadas e, em trilha já concluída, o que chegou depois. */
+function extras(data: Data, trail: Trail): string {
+  const out = Object.keys(dismissed(data, trail)).length;
+  const left = trail.id in data.completed ? pending(data, trail).length : 0;
+  const many = (n: number, one: string, more: string) => (n > 0 ? [`${n} ${n === 1 ? one : more}`] : []);
+  return [
+    ...many(out, 'dispensada', 'dispensadas'),
+    ...(trail.id in data.placements ? many(left, 'lição por fazer', 'lições por fazer') : many(left, 'lição nova', 'lições novas')),
+  ].join(', ');
+}
+
 export function TrailCard({ trail }: { trail: Trail }) {
   const data = useStore((s) => s.data);
   const done = doneIn(data, trail);
+  const total = countIn(data, trail);
+  const extra = extras(data, trail);
   return (
     <div className="trail-slot"><button className="trail-card" style={{ '--c': trail.color } as React.CSSProperties} onClick={() => useStore.getState().go({ page: 'trilha', id: trail.id })}>
       <span className="tile"><Icon name={trail.icon} size={28} /></span>
       <span className="trail-text"><b>{trail.title}</b><small>{trail.description}</small></span>
-      <span className="trail-foot"><Meter value={done} max={trail.lessons.length} label={`${done} de ${trail.lessons.length} lições`} color="var(--ct)" /><small>{done}/{trail.lessons.length}</small></span>
+      <span className="trail-foot"><Meter value={done} max={total} label={`${done} de ${total} lições`} color="var(--ct)" /><small>{done}/{total}</small>{extra && <small className="extra">{extra}</small>}</span>
     </button><FavoriteButton trail={trail} /></div>
   );
 }
@@ -59,9 +75,37 @@ export function TrailsPage() {
   );
 }
 
-export function TrailPage({ id }: { id: string }) {
+/** Por onde começar: triagem, início ou um nível. */
+function StartPanel({ trail, fresh, onClose }: { trail: Trail; fresh: boolean; onClose: () => void }) {
+  const { go, place } = useStore.getState();
+  const [choosing, setChoosing] = useState(false);
+  const put = (lesson: string, from: 'inicio' | 'escolha') => { place(trail.id, lesson, from); onClose(); go({ page: 'trilha', id: trail.id, start: true }); };
+  const most = placementOf(trail.id).length;
+  return (
+    <section className="panel start-panel" aria-label="Ponto de partida">
+      <div><h2>{fresh ? 'Por onde começar?' : 'Mudar o ponto de partida'}</h2>
+        <p className="muted">{fresh ? `Responda a no máximo ${most} perguntas rápidas e receba uma sugestão, ou decida por conta própria. Dá para mudar depois.` : 'O que você já concluiu ou abriu continua como está.'}</p></div>
+      <div className="row wrap">
+        <button className="btn" onClick={() => go({ page: 'triagem', id: trail.id })}><Compass size={18} aria-hidden /> {fresh ? 'Descobrir meu nível' : 'Fazer a triagem'}</button>
+        <button className="btn ghost" onClick={() => put(trail.lessons[0]!.id, 'inicio')}>{fresh ? 'Nunca vi isso' : 'Voltar ao início'}</button>
+        <button className="btn ghost" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>Escolher um nível</button>
+      </div>
+      {choosing && <LevelPicker trail={trail} onPick={(l) => put(l, 'escolha')} />}
+    </section>
+  );
+}
+
+export function TrailPage({ id, start }: { id: string; start?: boolean }) {
   const { data, go, saveMap, notify } = useStore();
   const trail = findTrail(id)!;
+  const levels = levelsOf(trail);
+  const placeable = levels.length > 1 && placementOf(id).length > 0;
+  const placement = data.placements[id];
+  const fresh = placeable && !placement && doneIn(data, trail) === 0;
+  const [changing, setChanging] = useState(false);
+  const out = dismissed(data, trail);
+  const startNode = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (start) startNode.current?.focus(); }, [start, placement?.at]);
   const complete = trailDone(data, trail);
   const energy = data.settings.energy ? currentEnergy(data.energy, new Date()).value : 1;
   const open = (lessonId: string) => {
@@ -71,40 +115,55 @@ export function TrailPage({ id }: { id: string }) {
     }
     go({ page: 'licao', id: lessonId });
   };
-  const makeMap = () => {
-    const map = mapFromTrail(trail, uid(), new Date());
+  const makeMap = (level?: Level) => {
+    const map = mapFromTrail(trail, uid(), new Date(), level);
     saveMap(map);
     go({ page: 'mapa', id: map.id });
   };
+  const node = (l: Lesson) => {
+    const done = l.id in data.lessons;
+    const free = isUnlocked(data, trail, trail.lessons.indexOf(l));
+    const skip = l.id in out;
+    const here = placement?.lesson === l.id;
+    return (
+      <li key={l.id} className={done ? 'done' : skip ? 'free skip' : free ? 'free' : 'locked'}>
+        <button ref={here ? startNode : undefined} className="node" disabled={!free} aria-label={`${l.title}${done ? ', concluída' : skip ? ', dispensada' : free ? '' : ', bloqueada'}`} onClick={() => open(l.id)}>{done ? <Check size={30} /> : skip ? <ChevronsRight size={28} /> : free ? <Play size={28} /> : <Lock size={24} />}</button>
+        <div className="node-text">
+          <b>{l.title}</b><p>{l.summary}</p>
+          {here && !done && <small className="here"><Flag size={14} aria-hidden /> Seu ponto de partida</small>}
+          {done && <small>Melhor resultado: {Math.round(data.lessons[l.id]!.best * 100)}%</small>}
+          {skip && <small>Dispensada. Abra se quiser rever.</small>}
+          {!free && <small>Conclua a lição anterior para abrir</small>}
+        </div>
+      </li>
+    );
+  };
+  const challenge = (
+    <li className={id in data.challenges ? 'done' : complete ? 'free' : 'locked'}>
+      <button className="node" disabled={!complete} aria-label="Desafio da trilha" onClick={() => go({ page: 'desafio', id })}><Swords size={28} /></button>
+      <div className="node-text"><b>Desafio da trilha</b><p>Exercícios de todas as lições, misturados.</p>
+        {id in data.challenges ? <small>Melhor resultado: {Math.round(data.challenges[id]! * 100)}%</small> : !complete && <small>Abre quando todas as lições estiverem concluídas{placeable && ' ou dispensadas'}</small>}</div>
+    </li>
+  );
+  const extra = extras(data, trail);
   return (
     <main className="page" style={{ '--c': trail.color } as React.CSSProperties}>
       <button className="back" onClick={() => go({ page: 'trilhas' })}><ArrowLeft size={18} aria-hidden /> Minhas trilhas</button>
       <div className="trail-hero">
         <span className="tile big"><Icon name={trail.icon} size={40} /></span>
-        <div><h1>{trail.title}</h1><p>{trail.description}</p></div>
-        <div className="row wrap end"><FavoriteButton trail={trail} /><PracticeButton trail={trail} /><button className="btn ghost" onClick={makeMap}><Network size={18} aria-hidden /> Gerar mapa mental</button></div>
+        <div><h1>{trail.title}</h1><p>{trail.description}</p>{extra && <p className="small">{doneIn(data, trail)} de {countIn(data, trail)} lições concluídas, {extra}.</p>}</div>
+        <div className="row wrap end"><FavoriteButton trail={trail} /><PracticeButton trail={trail} />{levels.length === 0 && <button className="btn ghost" onClick={() => makeMap()}><Network size={18} aria-hidden /> Gerar mapa mental</button>}{placeable && !fresh && <button className="btn ghost" aria-expanded={changing} onClick={() => setChanging(!changing)}><Compass size={18} aria-hidden /> Mudar ponto de partida</button>}</div>
       </div>
-      <ol className="pipeline">
-        {trail.lessons.map((l, i) => {
-          const done = l.id in data.lessons;
-          const free = isUnlocked(data, trail, i);
-          return (
-            <li key={l.id} className={done ? 'done' : free ? 'free' : 'locked'}>
-              <button className="node" disabled={!free} aria-label={`${l.title}${done ? ', concluída' : free ? '' : ', bloqueada'}`} onClick={() => open(l.id)}>{done ? <Check size={30} /> : free ? <Play size={28} /> : <Lock size={24} />}</button>
-              <div className="node-text">
-                <b>{l.title}</b><p>{l.summary}</p>
-                {done && <small>Melhor resultado: {Math.round(data.lessons[l.id]!.best * 100)}%</small>}
-                {!free && <small>Conclua a lição anterior para abrir</small>}
-              </div>
-            </li>
-          );
-        })}
-        <li className={id in data.challenges ? 'done' : complete ? 'free' : 'locked'}>
-          <button className="node" disabled={!complete} aria-label="Desafio da trilha" onClick={() => go({ page: 'desafio', id })}><Swords size={28} /></button>
-          <div className="node-text"><b>Desafio da trilha</b><p>Exercícios de todas as lições, misturados.</p>
-            {id in data.challenges ? <small>Melhor resultado: {Math.round(data.challenges[id]! * 100)}%</small> : !complete && <small>Abre quando todas as lições estiverem concluídas</small>}</div>
-        </li>
-      </ol>
+      {(fresh || changing) && <StartPanel trail={trail} fresh={fresh} onClose={() => setChanging(false)} />}
+      {levels.length === 0 ? <ol className="pipeline">{trail.lessons.map(node)}{challenge}</ol> : <>
+        {levels.map(({ level, lessons }) => (
+          <section key={level} className="level">
+            <h2>{LEVEL_NAMES[level]} <small>{lessons.filter((l) => l.id in data.lessons).length} de {lessons.length}</small><button className="linkish" aria-label={`Gerar mapa mental do nível ${LEVEL_NAMES[level]}`} onClick={() => makeMap(level)}><Network size={16} aria-hidden /> Gerar mapa</button></h2>
+            <ol className="pipeline">{lessons.map(node)}</ol>
+          </section>
+        ))}
+        <section className="level"><h2>Para fechar</h2><ol className="pipeline">{challenge}</ol></section>
+      </>}
       <p className="muted small">Conteúdo revisado em {trail.reviewedAt.split('-').reverse().join('/')}.</p>
     </main>
   );

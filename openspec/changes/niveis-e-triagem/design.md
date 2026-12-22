@@ -79,7 +79,7 @@ De 3 para 4, a conversão usa uma lista fixa com a ordem das 31 lições da 0.3,
 - **Página da trilha**: quando não iniciada e sem ponto de partida, um painel acima das lições com "Descobrir por onde começar", "Nunca vi isso" e "Escolher um nível". As lições continuam visíveis abaixo. Depois, a opção vira o botão "Mudar ponto de partida".
 - **Triagem**: rota própria, com a moldura da sessão, sem energia nem retorno de acerto. O tempo conta para a trilha, como nas explicações.
 - **Resultado**: ponto sugerido, motivo, assuntos firmes, escolha de outro nível e respostas comentadas.
-- **Mapa gerado**: hoje põe lições dos dois lados, uma linha por conceito. Com oito lições, a altura mais que dobra. O mapa abre ajustado à janela, então a legibilidade precisa ser conferida em imagem; se não ficar legível, gerar por nível.
+- **Mapa gerado**: hoje põe lições dos dois lados, uma linha por conceito. Com oito lições, o texto ficou ilegível na janela mínima. Por isso, trilhas com níveis geram um mapa por nível.
 
 ### Desafio
 Até 16 exercícios divididos entre as lições: quatro por lição com até quatro, como hoje, e dois com oito.

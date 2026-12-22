@@ -3,7 +3,7 @@ import { findExercise, goals, trails } from '../content';
 import { currentStreak, dayKey, lastDays, levelOf } from '../domain/gamification';
 import { isDue } from '../domain/srs';
 import { useStore } from '../store';
-import { isUnlocked, nextTrail } from '../store/progress';
+import { nextLesson, nextTrail } from '../store/progress';
 import type { Data } from '../store/schema';
 import { Icon } from '../ui/Icon';
 import { Mark } from '../ui/Brand';
@@ -12,11 +12,10 @@ import { TrailCard } from './Trails';
 export const dueKeys = (d: Data, now: Date) =>
   Object.keys(d.memory).filter((k) => findExercise(k) && isDue(d.memory[k]!, now)).sort((a, b) => d.memory[a]!.dueAt.localeCompare(d.memory[b]!.dueAt));
 
-function nextLesson(d: Data) {
+function suggestion(d: Data) {
   const trail = nextTrail(d, trails, goals);
   if (!trail) return null;
-  const index = trail.lessons.findIndex((l, i) => !(l.id in d.lessons) && isUnlocked(d, trail, i));
-  return { trail, lesson: trail.lessons[index]!, index };
+  return { trail, lesson: nextLesson(d, trail)! };
 }
 
 export function HomePage() {
@@ -24,7 +23,7 @@ export function HomePage() {
   const now = new Date();
   const today = data.activity[dayKey(now)] ?? 0;
   const goal = data.settings.dailyGoal;
-  const next = nextLesson(data);
+  const next = suggestion(data);
   const due = dueKeys(data, now).length;
   const cards = data.cards.filter((c) => isDue(c.memory, now)).length;
   const streak = currentStreak(data.streak, now);

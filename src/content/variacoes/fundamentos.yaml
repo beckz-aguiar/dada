@@ -1,4 +1,95 @@
 # Variações da trilha de Fundamentos. A cada sessão, os valores entre chaves são sorteados.
+fundamentos-dado:
+  - id: v1
+    type: sort
+    vars:
+      n: [Altura em centímetros, Total da conta, Vagas disponíveis]
+      t: [Placa do carro, Nome da rua, Código do produto]
+      d: [Dia da consulta, Vencimento do boleto, Início do contrato]
+    q: Que tipo combina com cada coluna?
+    groups:
+      Número: ['{n}']
+      Texto: ['{t}']
+      Data: ['{d}']
+    why: Número serve para contas, texto guarda nomes e códigos, e data permite ordenar no tempo.
+  - id: v2
+    type: choice
+    vars:
+      c: [{tabela: livros, um: livro}, {tabela: pacientes, um: paciente}, {tabela: veículos, um: veículo}]
+      l: {from: 40, to: 200, step: 10}
+      k: {from: 3, to: 9}
+    calc: {x: l * k}
+    q: 'Uma tabela de {c.tabela} tem uma linha por {c.um}, com {l} linhas e {k} colunas. Quantos registros ela tem?'
+    correct: '{l} registros'
+    wrong: ['{k} registros', '{x} registros']
+    why: 'Cada linha é um registro: são {l}. As {k} colunas são características, e {x} é a quantidade de células.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {q: 'Dois alunos têm o mesmo nome. O que separa um do outro na tabela?', r: O identificador, x: O tipo da coluna, y: A ordem das linhas, m: 'O identificador nunca se repete, então aponta uma pessoa só.'}
+        - {q: 'O que torna o e-mail um identificador ruim para clientes?', r: A pessoa pode trocar de e-mail, x: O e-mail é um texto, y: O e-mail tem letras e símbolos, m: 'Um bom identificador não muda com o tempo.'}
+        - {q: 'Por que a cidade não serve de identificador?', r: Várias pessoas moram na mesma cidade, x: Cidade não é um dado, y: Cidade precisa ser número, m: 'Um identificador não pode se repetir.'}
+    q: '{c.q}'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {q: '"72"', r: '72 quilos, peso do Rui em 3 de março', x: 'O número 72 em negrito', y: '72, 72 e 72'}
+        - {q: '"19"', r: '19 graus em Porto Alegre, às 8h de hoje', x: 'O número 19 em outra cor', y: '19, repetido em duas linhas'}
+        - {q: '"350"', r: '350 pedidos entregues em fevereiro', x: 'O número 350 escrito por extenso', y: '350, copiado para outra planilha'}
+    q: 'Alguém envia só o valor {c.q}. Qual opção o transforma em informação?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: Informação é o dado com contexto. É preciso saber o que foi medido, de quem ou quando.
+fundamentos-origens:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: 'Trezentos vendedores registram vendas ao mesmo tempo.', r: Banco de dados, x: Planilha, y: Arquivo CSV, m: 'O banco foi feito para muita gente gravando ao mesmo tempo.'}
+        - {q: 'Uma pessoa quer somar os gastos de uma viagem.', r: Planilha, x: Banco de dados, y: API, m: 'Poucos valores e uma conta rápida pedem uma planilha.'}
+        - {q: 'Um site precisa consultar a cotação do dólar em outro sistema.', r: API, x: Planilha, y: Arquivo CSV, m: 'A API é o jeito combinado de um programa pedir dados a outro.'}
+        - {q: 'É preciso enviar uma tabela pequena para alguém abrir em qualquer programa.', r: Arquivo CSV, x: Banco de dados, y: API, m: 'O CSV é um texto simples, que quase todo programa abre.'}
+    q: '{c.q} O que combina melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v2
+    type: choice
+    vars:
+      c: [{p: mochila, cor: verde}, {p: relógio, cor: preto}, {p: luminária, cor: branco}]
+      e: {from: 12, to: 90}
+    q: Qual é o valor do campo estoque nesta resposta em JSON?
+    code: '{"produto": "{c.p}", "estoque": {e}, "cor": "{c.cor}"}'
+    correct: '{e}'
+    wrong: ['{c.p}', '{c.cor}']
+    why: 'O nome do campo vem antes dos dois-pontos, e o valor, depois: estoque é {e}.'
+  - id: v3
+    type: choice
+    vars:
+      a: {from: 20, to: 60}
+      n: {from: 3, to: 15}
+      c: [{x: terça, y: sexta, o: matrículas}, {x: segunda, y: quinta, o: reservas}, {x: quarta, y: sábado, o: inscrições}]
+    calc: {b: a + n}
+    q: 'Você extraiu {a} {c.o} na {c.x}. Até {c.y}, o sistema recebeu mais {n}. Quantas {c.o} há no seu arquivo?'
+    correct: '{a} {c.o}'
+    wrong: ['{b} {c.o}', '{n} {c.o}']
+    why: 'A extração parou na {c.x}, com {a}. O sistema já tem {b}, mas o arquivo só saberia disso com uma nova extração.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {q: 'A temperatura parou de mudar às 3h, sempre com o mesmo valor.', r: Um sensor com defeito, x: Uma pessoa digitando rápido, y: Um formulário incompleto}
+        - {q: 'A cidade aparece como "Recife", "recfe" e "REC".', r: Pessoas digitando em campo livre, x: Um sensor com defeito, y: Um termômetro desligado}
+        - {q: 'Muita gente deixou a renda em branco numa pesquisa.', r: Um formulário com pergunta opcional, x: Um sensor com defeito, y: Um termômetro desligado}
+    q: '{c.q} Qual é a origem mais provável do problema?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: Cada fonte tem falhas típicas. Pessoas erram a digitação ou pulam perguntas, e sensores travam ou param.
 fundamentos-formatos:
   - id: v1
     type: sort
@@ -56,6 +147,52 @@ fundamentos-formatos:
     correct: ['{c.a}', '{c.b}']
     wrong: ['{c.x}', '{c.y}']
     why: Quanto mais estrutura vem definida, mais simples validar e consultar, e mais difícil mudar.
+fundamentos-metricas:
+  - id: v1
+    type: sort
+    vars:
+      a: [Total de matrículas, Receita do mês, Número de visitas]
+      b: [Tempo médio de espera, Valor médio do pedido, Quantidade em estoque]
+      d: [Cidade, Curso, Canal de venda]
+      e: [Dia da semana, Mês, Ano]
+    q: Métrica ou dimensão?
+    groups:
+      Métrica: ['{a}', '{b}']
+      Dimensão: ['{d}', '{e}']
+    why: Métrica é o número calculado. Dimensão é a característica usada para dividi-lo.
+  - id: v2
+    type: choice
+    vars:
+      p: {from: 20, to: 60, step: 5}
+      i: [2, 3, 4]
+    calc: {l: p * i, s: p + i}
+    q: 'Uma tabela tem uma linha por item. Foram {p} pedidos, cada um com {i} itens. Quantas linhas ela tem?'
+    correct: '{l}'
+    wrong: ['{p}', '{s}']
+    why: '{p} × {i} = {l} linhas. Para voltar aos {p} pedidos, é preciso a contagem distinta do número do pedido.'
+  - id: v3
+    type: choice
+    vars:
+      a: [400, 500, 800, 1000]
+      b: [100, 200]
+      ta: [2, 3, 4]
+      tb: [8, 10, 12]
+    calc: {na: a * ta / 100, nb: b * tb / 100}
+    q: 'A loja A teve {na} trocas em {a} vendas. A loja B teve {nb} em {b}. Onde a troca é mais comum?'
+    correct: 'Na B, com {tb}%'
+    wrong: ['Na A, com {ta}%', 'Nas duas, por igual']
+    why: '{na} ÷ {a} = {ta}%, e {nb} ÷ {b} = {tb}%. A taxa permite comparar lojas de tamanhos diferentes.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {g: por turma, r: Que aluno faltou mais?, x: Que turma teve mais faltas?, y: Quantas faltas a escola teve?, m: aluno}
+        - {g: por mês, r: Que dia teve mais visitas?, x: Que mês teve mais visitas?, y: Quantas visitas houve no ano?, m: dia}
+        - {g: por loja, r: Que vendedor vendeu mais?, x: Que loja vendeu mais?, y: Quanto a rede vendeu?, m: vendedor}
+    q: 'Uma tabela tem uma linha {c.g}, com o total. Que pergunta ela não responde?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: 'O detalhe de {c.m} se perdeu na soma. Do resumo não se volta ao detalhe.'
 fundamentos-oltp-olap:
   - id: v1
     type: sort
@@ -174,3 +311,91 @@ fundamentos-qualidade:
     correct: '{c.r}'
     wrong: ['{c.x}', '{c.y}']
     why: '{c.m}'
+fundamentos-fluxo:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: 'Um hospital precisa avisar na hora quando o batimento de um paciente cai.', r: Fluxo, x: Lote uma vez por dia, y: Lote semanal, m: 'A ação precisa acontecer em segundos.'}
+        - {q: 'A contabilidade fecha os impostos no fim do mês.', r: Lote mensal, x: Fluxo, y: Microlote a cada minuto, m: 'A data é marcada, e saber antes não muda a decisão.'}
+        - {q: 'Um painel de trânsito é útil se tiver no máximo cinco minutos de atraso.', r: Microlote a cada minuto, x: Lote uma vez por dia, y: Lote semanal, m: 'Lotes pequenos e frequentes cumprem os cinco minutos com menos esforço que um fluxo.'}
+    q: '{c.q} O que atende melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v2
+    type: choice
+    vars:
+      h: {from: 8, to: 17}
+      m: {from: 51, to: 59}
+      k: {from: 11, to: 25}
+    calc: {n: h + 1, f: h + 2}
+    q: 'Um evento aconteceu às {h}h{m} e chegou às {n}h{k}. Pela hora do evento, em que janela ele entra?'
+    correct: 'Das {h}h às {n}h'
+    wrong: ['Das {n}h às {f}h', 'Nas duas']
+    why: 'O fato aconteceu às {h}h{m}. A chegada, às {n}h{k}, só mostra o atraso.'
+  - id: v3
+    type: choice
+    vars:
+      v: {from: 40, to: 90, step: 10}
+      w: [15, 25, 35]
+    calc: {s: v + w, d: v + v + w, u: v + v}
+    q: 'Chegaram os pagamentos: id 1, de R$ {v}; id 2, de R$ {w}; e de novo o id 1, de R$ {v}. Qual é o total correto?'
+    correct: 'R$ {s}'
+    wrong: ['R$ {d}', 'R$ {u}']
+    why: 'O id 1 repetido é o mesmo pagamento reenviado. Ignorando a repetição, {v} + {w} = {s}.'
+  - id: v4
+    type: choice
+    vars:
+      s: {from: 2, to: 9}
+      e: [100, 200, 500]
+    calc: {t: s * e}
+    q: 'Um sistema processa {e} eventos por segundo, e cada evento fica pronto {s} segundos depois de acontecer. Qual é a latência?'
+    correct: '{s} segundos'
+    wrong: ['{e} eventos por segundo', '{t} eventos']
+    why: 'Latência é tempo: {s} segundos. Os {e} eventos por segundo são a vazão.'
+fundamentos-arquitetura:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: 'Um time quer guardar milhares de horas de áudio, sem uso definido ainda.', r: Data lake, x: Data warehouse, y: Uma planilha, m: 'O lake guarda qualquer formato a baixo custo.'}
+        - {q: 'Uma rede de lojas só precisa de relatórios rápidos sobre tabelas já tratadas.', r: Data warehouse, x: Data lake, y: Uma pasta de imagens, m: 'O warehouse foi feito para consultar tabelas prontas.'}
+        - {q: 'Uma equipe experiente quer imagens, arquivos brutos e relatórios no mesmo lugar, com transações.', r: Lakehouse, x: Data warehouse, y: Uma planilha, m: 'O lakehouse põe tabelas com transações sobre os arquivos do lake.'}
+    q: '{c.q} O que atende melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {q: 'Uma tabela tem datas ainda como texto, exatamente como a fonte enviou.', r: Bruta, x: Tratada, y: Pronta para uso, m: 'Nada foi alterado desde a chegada.'}
+        - {q: 'As repetições já saíram e os nomes foram padronizados, mas ainda não há indicadores.', r: Tratada, x: Bruta, y: Pronta para uso, m: 'O dado foi corrigido, mas ainda não organizado para a decisão.'}
+        - {q: 'A tabela traz a receita por região e mês, usada no painel da diretoria.', r: Pronta para uso, x: Bruta, y: Tratada, m: 'O indicador já está calculado para quem decide.'}
+    q: '{c.q} Em que camada estão esses dados?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {q: 'Um campo mudou de nome sem aviso, e os relatórios pararam.', r: Contrato de dados, x: Camada bruta, y: Mais espaço em disco, m: 'O contrato combina os campos e como avisar uma mudança.'}
+        - {q: 'Uma regra errada foi usada por meses, e é preciso recalcular tudo.', r: Camada bruta, x: Contrato de dados, y: Mais espaço em disco, m: 'Com o dado original guardado, dá para corrigir a regra e refazer.'}
+        - {q: 'Ninguém sabe a que horas os dados da loja deveriam chegar.', r: Contrato de dados, x: Camada bruta, y: Um painel mais bonito, m: 'O prazo de chegada faz parte do contrato.'}
+    q: '{c.q} O que teria ajudado?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v4
+    type: multi
+    vars:
+      a: [Quanto atraso é aceitável, Quem vai usar os dados]
+      b: [Quantas pessoas vão manter, Quanto o volume cresce por mês]
+      x: [A cor do logotipo, O nome do servidor]
+      y: [A ferramenta mais comentada do ano, A ferramenta que o concorrente usa]
+    q: Que perguntas ajudam a levantar requisitos antes de escolher uma arquitetura?
+    correct: ['{a}', '{b}']
+    wrong: ['{x}', '{y}']
+    why: Requisitos vêm do uso, do volume, do atraso aceitável e da equipe. A ferramenta é consequência deles.

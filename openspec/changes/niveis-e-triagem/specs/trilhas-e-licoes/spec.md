@@ -31,7 +31,7 @@ O sistema SHALL liberar uma lição quando a anterior da mesma trilha for conclu
 - **AND** a lição nova também pode ser aberta
 
 ### Requirement: Desafio da trilha
-O sistema SHALL oferecer um desafio com até 16 exercícios misturados da trilha, com ao menos um de cada lição, quando a trilha estiver concluída.
+O sistema SHALL oferecer um desafio com até 16 exercícios misturados da trilha, com ao menos um de cada lição concluída ou dispensada, quando a trilha estiver concluída.
 
 #### Scenario: Abrir o desafio
 - **WHEN** todas as lições da trilha estão concluídas ou dispensadas
@@ -40,6 +40,7 @@ O sistema SHALL oferecer um desafio com até 16 exercícios misturados da trilha
 #### Scenario: Desafio já aberto antes da atualização
 - **WHEN** a pessoa já tinha concluído a trilha e uma atualização acrescenta lições
 - **THEN** o desafio continua disponível, com o melhor resultado preservado
+- **AND** traz só exercícios de lições já concluídas ou dispensadas
 
 ### Requirement: Filtro por situação
 O sistema SHALL permitir filtrar as trilhas em Todas, Em andamento, Favoritas e Concluídas, com a quantidade em cada uma, e SHALL começar em Todas. Uma trilha está concluída quando cada lição foi concluída ou dispensada.

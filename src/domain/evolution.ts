@@ -1,6 +1,7 @@
 // Resumo do que foi estudado em um dia, semana (de segunda a domingo) ou mês.
 import type { Step, Trail } from './content';
 import { dayKey } from './gamification';
+import { skipped } from './placement';
 import type { StudyLog } from './study';
 
 export type PeriodKind = 'dia' | 'semana' | 'mes';
@@ -12,6 +13,7 @@ export interface History {
   activity: Record<string, number>;
   lessons: Record<string, { at: string; firstAt: string }>;
   challenges: Record<string, number>;
+  placements: Record<string, { lesson: string }>;
 }
 
 export const dateOf = (day: string) => new Date(`${day}T12:00`);
@@ -82,7 +84,7 @@ export function trailProgress(h: History, trails: Trail[]) {
       if (done.length === 0 && seconds === 0) return [];
       const last = done.map((l) => l.at).sort().at(-1) ?? null;
       const before = done.some((l) => dayKey(new Date(l.firstAt)) < h.studySince);
-      return [{ trail, done: done.length, seconds: seconds === 0 && before ? null : seconds, challenge: h.challenges[trail.id] ?? null, last }];
+      return [{ trail, done: done.length, dismissed: skipped(trail, h.placements[trail.id]?.lesson, h.lessons).length, seconds: seconds === 0 && before ? null : seconds, challenge: h.challenges[trail.id] ?? null, last }];
     })
     .sort((a, b) => (b.last ?? '').localeCompare(a.last ?? ''));
 }

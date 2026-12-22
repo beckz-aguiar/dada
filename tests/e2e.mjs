@@ -109,7 +109,7 @@ async function narrow() {
   assert.equal(await page.locator('.tour').count(), 0);
   await app.close();
   const data = saved(dir);
-  assert.equal(data.version, 3);
+  assert.equal(data.version, 4);
   assert.equal(data.streak.count, 365);
   assert.deepEqual(data.memory, memory);
   assert.equal(JSON.parse(readFileSync(join(dir, 'dada.v1.json'), 'utf8')).version, 1);
@@ -326,6 +326,155 @@ async function answerVariation(page, known) {
   return id;
 }
 
+/** Níveis, triagem e ponto de partida, inclusive para quem vem da 0.3. */
+async function placement() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed('light'), settings: { ...seed('light').settings, unlockAll: false }, energy: { value: 0, updatedAt: Date.now() } }));
+  let { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const base = trails.find((t) => t.id === 'fundamentos');
+  const questions = parse(readFileSync('src/content/triagem/fundamentos.yaml', 'utf8'));
+  const enter = async () => { await nav(page, 'Minhas trilhas'); await page.locator('.trail-card').filter({ hasText: base.title }).click(); };
+  /** Responde só com o teclado até o resultado; `miss` diz o que não sabe. */
+  const run = async (miss) => {
+    let n = 0;
+    for (;;) {
+      await page.locator('.exercise h1, .placement-result h1').first().waitFor();
+      if (await page.locator('.placement-result').count()) return n;
+      const heading = await page.locator('.exercise h1').textContent();
+      const q = questions.find((x) => x.q === heading);
+      const text = miss.includes(q.id) ? 'Não sei' : q.correct;
+      const options = await page.locator('.option span').allTextContents();
+      assert.equal(options.at(-1), 'Não sei');
+      await page.keyboard.press(String(options.indexOf(text) + 1));
+      if (n === 0) { await page.waitForTimeout(350); await shot('61-triagem'); }
+      assert.equal(await page.locator('.right, .wrong').count(), 0, 'sem certo ou errado durante a triagem');
+      await overflow(page, q.id);
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((h) => document.querySelector('.exercise h1')?.textContent !== h, heading);
+      n++;
+    }
+  };
+  // Trilha sem níveis não muda
+  await nav(page, 'Minhas trilhas');
+  await page.locator('.trail-card').filter({ hasText: 'Git e GitHub' }).click();
+  assert.equal(await page.locator('.start-panel, .level').count(), 0);
+
+  // Oferta, saída no meio e "Nunca vi isso"
+  await enter();
+  await page.waitForTimeout(300);
+  await shot('60-niveis');
+  assert.equal(await page.locator('.level').count(), 5);
+  await exact(page, 'Descobrir meu nível').click();
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await page.getByText('Pergunta 2, de no máximo 12').waitFor();
+  await exact(page, 'Sair').first().click();
+  await page.locator('dialog').getByRole('button', { name: 'Sair' }).click();
+  await exact(page, 'Nunca vi isso').click();
+  await page.getByText('Seu ponto de partida').waitFor();
+  assert(await exact(page, base.lessons[0].title).evaluate((e) => e === document.activeElement), 'foco no ponto de partida');
+  assert.equal(await page.locator('.start-panel').count(), 0);
+
+  // Sem energia, só pelo teclado: dúvida na segunda lição do Básico
+  await exact(page, 'Mudar ponto de partida').click();
+  await exact(page, 'Fazer a triagem').click();
+  assert.equal(await run(['t8']), 8);
+  await page.getByRole('heading', { name: `Sugestão: começar em "${base.lessons[3].title}"` }).waitFor();
+  assert.deepEqual((await page.locator('.firm li').allTextContents()).map((t) => t.trim()), base.lessons.slice(0, 3).map((l) => l.title));
+  await shot('62-triagem-resultado');
+  await page.getByText('Ver as respostas').click();
+  assert.equal(await page.locator('.answers > li').count(), 8);
+  await overflow(page, 'respostas da triagem');
+  await exact(page, 'Começar por aqui').click();
+  await exact(page, `${base.lessons[0].title}, dispensada`).waitFor();
+  assert(await exact(page, base.lessons[3].title).evaluate((e) => e === document.activeElement));
+  assert(await exact(page, `${base.lessons[4].title}, bloqueada`).isDisabled());
+  await page.waitForTimeout(300);
+  await shot('63-dispensadas');
+  await nav(page, 'Hoje');
+  await exact(page, `Começar por ${base.title}`).waitFor();
+  await page.waitForTimeout(600);
+  const placed = saved(dir);
+  assert.deepEqual([placed.xp, placed.energy.value, placed.activity, placed.memory, placed.lessons, placed.streak.count], [0, 0, {}, {}, {}, 0], 'triagem sem custo');
+  assert.equal(placed.placements.fundamentos.from, 'triagem');
+
+  // Tudo certo: último nível; a pessoa prefere outro
+  await enter();
+  await exact(page, 'Mudar ponto de partida').click();
+  await exact(page, 'Fazer a triagem').click();
+  assert.equal(await run([]), 12);
+  await page.getByText('Você acertou tudo').waitFor();
+  await page.locator('.levels').getByRole('button', { name: /^Intermediário/ }).click();
+  await exact(page, `${base.lessons[3].title}, dispensada`).waitFor();
+  await exact(page, 'Mudar ponto de partida').click();
+  await exact(page, 'Voltar ao início').click();
+  await page.waitForFunction(() => !document.body.innerText.includes('Dispensada.'));
+  assert(await exact(page, base.lessons[4].title).isEnabled(), 'lição aberta não volta a fechar');
+
+  // Desligar a energia, partir do último nível e concluir a trilha
+  await nav(page, 'Perfil');
+  await page.getByText(/^Energia/).first().click();
+  await enter();
+  await exact(page, 'Mudar ponto de partida').click();
+  await exact(page, 'Escolher um nível').click();
+  await shot('64-escolher-nivel');
+  await page.locator('.levels').getByRole('button', { name: /^Avançado/ }).click();
+  for (const l of base.lessons.slice(6)) {
+    await exact(page, l.title).click();
+    await exact(page, 'Ir para os exercícios').click();
+    for (let i = 0; i < l.exercises.length; i++) { await answer(page, true); await exact(page, 'Continuar').click(); }
+    await exact(page, 'Continuar').click();
+  }
+  await exact(page, 'Desafio da trilha').click();
+  for (let i = 0; i < 16; i++) { await answer(page, true); await exact(page, 'Continuar').click(); }
+  await page.getByText('Sem nenhum erro!').waitFor();
+  await exact(page, 'Continuar').click();
+  await nav(page, 'Minhas trilhas');
+  await exact(page, 'Concluídas (1)').click();
+  await page.getByText('6 dispensadas').waitFor();
+  await nav(page, 'Evolução');
+  await page.locator('.progress').getByText('2 de 2', { exact: true }).waitFor();
+  assert.equal(await page.locator('.learned li').count(), base.lessons.slice(6).flatMap((l) => l.steps).filter((s) => s.concept).length, 'conceitos das dispensadas ficam de fora');
+  await page.locator('.progress').scrollIntoViewIfNeeded();
+  await shot('65-evolucao-dispensadas');
+  await app.close();
+  assert(saved(dir).study[key(new Date())].fundamentos > 0, 'tempo da triagem vai para a trilha');
+
+  // Da 0.3: trilha concluída continua assim, com lições novas; em andamento não perde o que estava aberto
+  const old = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const V3 = ['fundamentos-formatos', 'fundamentos-oltp-olap', 'fundamentos-qualidade'];
+  const learned = (list) => Object.fromEntries(list.map((id, i) => [id, { times: 1, best: 1, at: daysAgo(9 - i).toISOString(), firstAt: daysAgo(9 - i).toISOString() }]));
+  const v3 = (list) => ({ ...seed('dark'), version: 3, settings: { ...seed('dark').settings, unlockAll: false }, practice: {}, practiceXp: { day: key(new Date()), xp: 0 }, solved: {}, queries: {}, boards: [], lessons: learned(list) });
+  writeFileSync(join(old, 'dada.json'), JSON.stringify(v3(V3)));
+  ({ app, page } = await open(old, errors));
+  await nav(page, 'Minhas trilhas');
+  await exact(page, 'Concluídas (1)').click();
+  await page.getByText('5 lições novas').waitFor();
+  await shot('66-licoes-novas');
+  await page.locator('.trail-card').click();
+  assert.equal(await page.locator('.node:disabled').count(), 0);
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await page.waitForTimeout(400);
+  await overflow(page, 'níveis na janela mínima');
+  await shot('67-niveis-escuro-minima');
+  await exact(page, 'Gerar mapa mental do nível Básico').click();
+  assert.equal(await page.getByLabel('Título do mapa').inputValue(), `Mapa: ${base.title}, Básico`);
+  assert.equal(await page.locator('.react-flow__node').count(), 1 + 2 + base.lessons.slice(2, 4).flatMap((l) => l.steps).filter((s) => s.concept).length);
+  await page.waitForTimeout(900);
+  await shot('68-mapa-de-um-nivel');
+  await app.close();
+  assert.equal(JSON.parse(readFileSync(join(old, 'dada.v3.json'), 'utf8')).version, 3);
+  writeFileSync(join(old, 'dada.json'), JSON.stringify(v3(V3.slice(0, 1))));
+  ({ app, page } = await open(old, errors));
+  await exact(page, `Continuar ${base.title}: ${base.lessons[3].title}`).click();
+  assert(await exact(page, base.lessons[4].title).isEnabled(), 'lição aberta na 0.3 continua aberta');
+  assert.equal(await page.locator('.start-panel').count(), 0, 'trilha iniciada não oferece a triagem');
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
 /** Continuar treinando: quando aparece, o que sorteia, e o que não altera. */
 async function practice() {
   const errors = [];
@@ -505,7 +654,7 @@ async function evolution() {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.waitForTimeout(4000);
   await app.close();
-  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [3, 2], 'dados da 0.2 convertidos, com cópia');
+  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [4, 2], 'dados da 0.2 convertidos, com cópia');
   const total = saved(dir).study[today].sql - first;
   assert(total >= 2 && total <= 4, `fechar a janela sem foco: ${total} s`);
   ({ app, page } = await open(dir, errors));
@@ -1025,7 +1174,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

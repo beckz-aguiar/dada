@@ -1,7 +1,7 @@
 import type { Base } from '../domain/bases';
 import type { ChartChallenge } from '../domain/chart';
 import type { SqlChallenge } from '../domain/sql';
-import type { Exercise, Goal, Lesson, Step, Trail, TrailVariations, Variation } from '../domain/content';
+import type { Exercise, Goal, Lesson, PlacementQuestion, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
 // O formato é garantido por tests/content.test.ts antes de empacotar.
 const modules = import.meta.glob<Trail>('./trilhas/*.yaml', { eager: true, import: 'default' });
@@ -21,6 +21,10 @@ export const findTrail = (id: string) => trails.find((t) => t.id === id);
 const variationFiles = import.meta.glob<TrailVariations>('./variacoes/*.yaml', { eager: true, import: 'default' });
 const variationsByLesson = new Map<string, Variation[]>(Object.values(variationFiles).flatMap((f) => Object.entries(f)));
 export const variationsOf = (lessonId: string) => variationsByLesson.get(lessonId) ?? [];
+
+const placementFiles = import.meta.glob<PlacementQuestion[]>('./triagem/*.yaml', { eager: true, import: 'default' });
+/** Perguntas da triagem; lista vazia quando a trilha não tem. */
+export const placementOf = (trailId: string): PlacementQuestion[] => placementFiles[`./triagem/${trailId}.yaml`] ?? [];
 
 const baseFiles = import.meta.glob<Base>('./bases/*.yaml', { eager: true, import: 'default' });
 export const bases: Base[] = Object.values(baseFiles).sort((a, b) => a.order - b.order);

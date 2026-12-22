@@ -1,4 +1,4 @@
-import type { Trail } from './content';
+import { LEVEL_NAMES, type Level, type Trail } from './content';
 
 export interface Idea {
   id: string;
@@ -23,8 +23,12 @@ export interface MindMap {
 
 export const MAP_COLORS = ['#8453DE', '#BEA5FF', '#C23B7A', '#392065', '#3F5BD9', '#B0640F', '#12805C', '#645F71'];
 
-/** Trilha no centro, lições dos dois lados e conceitos ao lado de cada lição. */
-export function mapFromTrail(trail: Trail, id: string, now: Date): MindMap {
+/**
+ * Trilha no centro, lições dos dois lados e conceitos ao lado de cada lição.
+ * Trilha com níveis gera um mapa por nível: com todas as lições, o texto fica pequeno demais para ler.
+ */
+export function mapFromTrail(trail: Trail, id: string, now: Date, level?: Level): MindMap {
+  const included = level ? trail.lessons.filter((l) => l.level === level) : trail.lessons;
   const ideas: Idea[] = [{ id: 'centro', x: 0, y: 0, label: trail.title, note: trail.description, color: '#BEA5FF' }];
   const links: Link[] = [];
   const add = (from: string, idea: Idea) => {
@@ -33,7 +37,7 @@ export function mapFromTrail(trail: Trail, id: string, now: Date): MindMap {
   };
   const ROW = 78;
   const GAP = 40;
-  const sides = [trail.lessons.filter((_, i) => i % 2 === 0), trail.lessons.filter((_, i) => i % 2 === 1)];
+  const sides = [included.filter((_, i) => i % 2 === 0), included.filter((_, i) => i % 2 === 1)];
   sides.forEach((lessons, side) => {
     const dir = side === 0 ? 1 : -1;
     const blocks = lessons.map((l) => ({ lesson: l, concepts: l.steps.flatMap((s) => (s.concept ? [s.concept] : [])) }));
@@ -49,7 +53,7 @@ export function mapFromTrail(trail: Trail, id: string, now: Date): MindMap {
       y += h + GAP;
     });
   });
-  return { id, title: `Mapa: ${trail.title}`, updatedAt: now.toISOString(), ideas, links };
+  return { id, title: `Mapa: ${trail.title}${level ? `, ${LEVEL_NAMES[level]}` : ''}`, updatedAt: now.toISOString(), ideas, links };
 }
 
 export function removeIdeas(map: MindMap, ids: string[]): MindMap {

@@ -6,7 +6,7 @@ electron/storage.cjs   gravação em disco (sem Electron, testável)
 electron/preload.cjs   ponte mínima: window.dada
         │
 src/store/             estado (Zustand), esquema dos dados (Zod), transições
-src/domain/            regras puras: correção, sessão, variações, XP, sequência, FSRS, mapa, tempo, evolução
+src/domain/            regras puras: correção, sessão, variações, XP, sequência, FSRS, mapa, tempo, evolução, triagem
 src/content/           trilhas, variações, bases e desafios de treino, validados nos testes
 src/sql/               SQLite em processo separado e a conversa com ele
 src/features/          telas
@@ -66,7 +66,8 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 - A gravação vai para um arquivo temporário e só então substitui o atual. O anterior vira `dada.anterior.json`.
 - Um arquivo que não abre ou não segue o esquema é renomeado para `dada.corrompido-<hora>.json`, e o anterior assume.
-- O esquema está na versão 3. Dados das versões 1 e 2 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, e o 0.2, até o 2. O guia do usuário explica como voltar.
+- O esquema está na versão 4. Dados das versões 1, 2 e 3 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, o 0.2, até o 2, e o 0.3, até o 3. O guia do usuário explica como voltar.
+- `placements` guarda o ponto de partida de cada trilha. Lição dispensada não é gravada: é a que vem antes dele e não foi concluída. `opened` lista as lições já liberadas e só cresce, e `completed` guarda quando a trilha foi concluída. Os dois existem para que uma lição nova no meio de uma trilha publicada não feche nada para quem já a estuda.
 - As variações guardam só dois números por lição em `practice`, com peso maior para o recente, e o XP do dia em `practiceXp`.
 - O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes`, `mapas`, `treino-sql` ou `treino-graficos`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
 - Desafios de treino ficam em `solved`, com a data da primeira solução e se a resposta foi vista antes. As consultas ficam em `queries`, por base, e os painéis de gráficos, em `boards`.
@@ -86,6 +87,6 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 |---|---|
 | `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro e contas dos visuais |
 | `npm run spec` | Formato das specs |
-| `npm run test:e2e` | App real: jornada completa, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
+| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
 
 Para testar um executável: `$env:DADA_EXE="release\win-unpacked\Dada.exe"; npm run test:e2e`.

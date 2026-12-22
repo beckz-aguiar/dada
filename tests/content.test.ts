@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { drawSchema, exerciseSchema, trailSchema, type Exercise, type TrailVariations } from '../src/domain/content';
+import { drawSchema, exerciseSchema, LEVELS, placementSchema, trailSchema, type Exercise, type PlacementQuestion, type TrailVariations } from '../src/domain/content';
 import { blanks } from '../src/domain/exercise';
 import { build } from '../src/domain/variation';
 import { seeded } from './seeded';
@@ -55,6 +55,35 @@ describe.each(trails)('trilha $f', ({ raw }) => {
   });
 });
 
+const placement = new URL('../src/content/triagem/', import.meta.url);
+const questionsOf = (f: string): PlacementQuestion[] => (readdirSync(placement).includes(f) ? parse(readFileSync(new URL(f, placement), 'utf8')) : []);
+describe('níveis e triagem', () => {
+  it('toda triagem pertence a uma trilha com níveis, e o contrário', () => {
+    expect(readdirSync(placement).sort()).toEqual(trails.filter(({ raw }) => raw.lessons[0].level).map((t) => t.f).sort());
+  });
+  it.each(trails)('$f: todas as lições têm nível, em ordem, ou nenhuma tem', ({ raw }) => {
+    const levels = raw.lessons.map((l: { level?: string }) => LEVELS.indexOf(l.level as never));
+    if (levels.every((n: number) => n < 0)) return;
+    expect(levels.every((n: number) => n >= 0)).toBe(true);
+    expect(levels).toEqual([...levels].sort());
+    expect(new Set(levels).size).toBeGreaterThan(1);
+  });
+  it.each(readdirSync(placement))('%s: duas perguntas próprias por lição, menos no último nível', (f) => {
+    const list = placementSchema.array().parse(questionsOf(f));
+    const { raw } = trails.find((t) => t.f === f)!;
+    const last = raw.lessons.at(-1).level;
+    expect(list.map((q) => q.lesson)).toEqual(raw.lessons.filter((l: { level: string }) => l.level !== last).flatMap((l: { id: string }) => [l.id, l.id]));
+    expect(list.length).toBeLessThanOrEqual(12);
+    expect(new Set(list.map((q) => q.id)).size).toBe(list.length);
+    const vars = parse(readFileSync(new URL(`../src/content/variacoes/${f}`, import.meta.url), 'utf8')) as TrailVariations;
+    const used = [...raw.lessons.flatMap((l: { exercises: Exercise[] }) => l.exercises), ...Object.values(vars).flat()].map((e) => e.q);
+    for (const q of list) {
+      expect(new Set([q.correct, ...q.wrong, 'Não sei']).size, q.id).toBe(5);
+      expect(used, q.id).not.toContain(q.q);
+    }
+  });
+});
+
 const variations = new URL('../src/content/variacoes/', import.meta.url);
 describe.each(readdirSync(variations))('variações de %s', (f) => {
   const file = parse(readFileSync(new URL(f, variations), 'utf8')) as TrailVariations;
@@ -81,6 +110,11 @@ describe.each(readdirSync(variations))('variações de %s', (f) => {
     if (vars) expect(texts.size, 'o sorteio precisa variar').toBeGreaterThan(2);
     expect(exercise.type).toBeTruthy();
   });
+});
+
+it('o exemplo de triagem do guia de conteúdo é uma pergunta de verdade', () => {
+  const guide = readFileSync(new URL('../docs/GUIA-DE-CONTEUDO.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  expect(parse(guide.match(/```yaml\n(- id: t1\n[\s\S]*?)```/)![1]!)).toEqual(questionsOf('fundamentos.yaml').slice(0, 1));
 });
 
 it('o exemplo de desafio de SQL do guia de conteúdo é um desafio de verdade', () => {
@@ -117,7 +151,7 @@ it('não repete id de trilha nem de lição', () => {
 
 /** Termo que uma pergunta só pode usar depois de explicado na própria trilha. Ao criar lição, acrescente os dela. */
 const TERMS: Record<string, string[]> = {
-  fundamentos: ['API', 'JSON', 'XML', 'PostgreSQL', 'MySQL', 'metadado', 'esquema', 'schema-on-read', 'transaç', 'por coluna', 'governança', 'glossário', 'linhagem', 'acurado', 'lakehouse'],
+  fundamentos: ['identificador', 'célula', 'CSV', 'extraiu', 'contagem distinta', 'latência', 'vazão', 'janela', 'microlote', 'contrato de dados', 'requisito', 'API', 'JSON', 'XML', 'PostgreSQL', 'MySQL', 'metadado', 'esquema', 'schema-on-read', 'transaç', 'por coluna', 'governança', 'glossário', 'linhagem', 'acurado', 'lakehouse'],
   sql: ['DESC', 'LIMIT', 'HAVING', 'IS NULL', '<>', 'CROSS JOIN', 'RANK', 'DENSE_RANK', 'COALESCE', 'AVG', 'acumulado', 'DISTINCT', 'PARTITION BY'],
   engenharia: ['API', 'JSON', 'warehouse', 'mascar', 'chave substituta', 'chave natural', 'floco de neve', 'modelo estrela', 'binário', 'colunar', 'Avro', 'MERGE', 'data_ref', 'backfill', 'idempot'],
   bi: ['KPI', 'descritiva', 'diagnóstica', 'preditiva', 'prescritiva', 'pizza', 'ângulos', 'histograma', 'camada semântica'],
@@ -129,7 +163,7 @@ const TERMS: Record<string, string[]> = {
   ml: ['underfitting', 'logística', 'K-means', 'PCA', 'fit', 'predict', 'score', 'coeficientes', 'polinômio', 'falso positivo', 'verdadeiro negativo', 'F1', 'acurácia', 'sortear'],
 };
 /** Partes de um texto em que o plural ou a flexão muda a palavra explicada. */
-const SAME: Record<string, RegExp> = { 'if n >': /for \w+ in .{1,25} if \w+ >/, 'falsos positivos': /falsos? positivos?/i, ângulos: /ângulos?/i, DESC: /\bDESC\b/, RANK: /\bRANK\b/, AVG: /\bAVG\b/, fit: /\bfit\b/, F1: /\bF1\b/, API: /\bAPI\b/, PCA: /\bPCA\b/, XML: /\bXML\b/, DISTINCT: /\bDISTINCT\b/, fork: /\bfork\b/i };
+const SAME: Record<string, RegExp> = { extraiu: /extra(iu|ção|ir)/i, 'if n >': /for \w+ in .{1,25} if \w+ >/, 'falsos positivos': /falsos? positivos?/i, ângulos: /ângulos?/i, DESC: /\bDESC\b/, RANK: /\bRANK\b/, AVG: /\bAVG\b/, fit: /\bfit\b/, F1: /\bF1\b/, API: /\bAPI\b/, PCA: /\bPCA\b/, XML: /\bXML\b/, DISTINCT: /\bDISTINCT\b/, fork: /\bfork\b/i };
 /** Textos que os visuais prontos mostram e que não estão no YAML. */
 const SHOWN: Record<string, string> = { charts: 'histograma', overfit: 'polinômio' };
 
@@ -142,7 +176,7 @@ describe.each(trails)('$f: explicar antes de cobrar', ({ f, raw }) => {
     let asked = false;
     for (const l of raw.lessons) {
       taught += flat(l.steps) + l.steps.map((s: { widget?: { kind: string } }) => SHOWN[s.widget?.kind ?? ''] ?? '').join(' ');
-      for (const e of [...l.exercises, ...(variations[l.id] ?? [])]) {
+      for (const e of [...l.exercises, ...(variations[l.id] ?? []), ...questionsOf(f).filter((q) => q.lesson === l.id)]) {
         if (!has(flat(e), term)) continue;
         asked = true;
         expect(has(taught, term), `${l.id}/${e.id} usa "${term}" antes de explicar`).toBe(true);
