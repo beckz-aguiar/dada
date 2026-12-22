@@ -1,4 +1,3 @@
-import { Code2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { findExercise } from '../content';
 import { shuffle } from '../domain/exercise';
@@ -8,6 +7,7 @@ import { PageHead } from '../ui/bits';
 import { Mark } from '../ui/Brand';
 import { BaseList } from './Bases';
 import { dueKeys } from './Home';
+import { PythonList } from './Notebooks';
 import { PracticeList } from './Practice';
 import { Session } from './Session';
 import { GitList } from './GitMissions';
@@ -42,10 +42,7 @@ export function ReviewPage() {
       <SqlList />
       <ChartList />
       <GitList />
-      <section><h2>Praticar Python</h2>
-        <p className="muted">Escreva Python de verdade, com pandas e gráficos, sem instalar nada.</p>
-        <ul className="list lab-list py-list"><li><button className="list-main" onClick={() => go({ page: 'python' })}><Code2 size={26} aria-hidden /><span><b>Primeira célula</b><small>Prévia do notebook</small></span></button></li></ul>
-      </section>
+      <PythonList />
       <BaseList />
       <section className="panel row between"><div><h2>Cartões</h2><p>{cards === 0 ? 'Nenhum cartão vencido agora.' : `${cards} ${cards === 1 ? 'cartão espera' : 'cartões esperam'} por você.`}</p></div>
         <button className="btn ghost" onClick={() => go(cards ? { page: 'estudar', id: null } : { page: 'cartoes' })}>{cards ? 'Estudar cartões' : 'Abrir baralhos'}</button></section>

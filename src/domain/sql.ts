@@ -65,7 +65,7 @@ function unmatched(expected: Cell[][], got: Cell[][], decimals?: number): number
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
 const lines = (n: number) => plural(n, 'linha', 'linhas');
-const list = (names: string[]) => names.map((n) => `\`${n}\``).join(', ').replace(/, ([^,]*)$/, ' e $1');
+export const list = (names: string[]) => names.map((n) => `\`${n}\``).join(', ').replace(/, ([^,]*)$/, ' e $1');
 
 /** Compara com o resultado esperado. Devolve null se confere, ou a diferença em palavras, sem revelar a solução. */
 export function difference(expected: SqlResult, got: SqlResult, { order, decimals }: Pick<SqlChallenge, 'order' | 'decimals'> = {}): string | null {
@@ -154,7 +154,7 @@ function distance(a: string, b: string): number {
   return prev[b.length]!;
 }
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-function closest(name: string, options: string[]): string | undefined {
+export function closest(name: string, options: string[]): string | undefined {
   const [best] = options.map((o) => ({ o, d: distance(plain(name), plain(o)) })).sort((a, b) => a.d - b.d);
   return best && best.d <= Math.max(1, Math.floor(name.length / 3)) ? best.o : undefined;
 }

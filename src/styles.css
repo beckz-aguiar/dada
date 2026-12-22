@@ -733,12 +733,32 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 .patch .head { color: var(--muted); }
 
 /* Treino de Python */
-.py-try { display: grid; gap: 14px; }
-.py-try textarea { margin: 0; font: 450 .95rem/1.6 var(--mono); font-variant-ligatures: none; white-space: pre; overflow: auto; tab-size: 4; }
-.py-out { display: grid; gap: 12px; min-width: 0; }
-.py-out pre { margin: 0; padding: 12px 14px; border-radius: 11px; background: var(--inset); font: 450 .88rem/1.5 var(--mono); font-variant-ligatures: none; overflow-x: auto; }
-.py-out .py-error { background: var(--bad-soft); color: var(--bad-ink); white-space: pre-wrap; }
-.py-out img { max-width: 100%; padding: 10px; border-radius: 11px; background: #fff; }
+.nb-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; background: var(--bg); }
+.cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* `relative` prende os textos só para leitor de tela, que senão esticariam a página. */
+.cell, .lab-main { position: relative; }
+.cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-width: 0; }
+.cell:focus-within { border-color: var(--link); }
+.cell-bar { display: flex; align-items: center; gap: 10px; }
+.cell-bar .order { font: 500 .88rem var(--mono); color: var(--muted); }
+.cell-tools { margin-left: auto; display: flex; }
+.cell-tools .icon-btn { width: 36px; height: 36px; }
+.cell .editor .cm-editor .cm-scroller { max-height: none; }
+.cell .editor .cm-editor .cm-content, .cell .editor .cm-editor .cm-gutter { min-height: 0; }
+.cell .editor .cm-editor { background: var(--inset); }
+.cell-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.cell-out > pre { margin: 0; padding: 10px 14px; max-height: 420px; border-radius: 11px; background: var(--inset); font: 450 .9rem/1.5 var(--mono); font-variant-ligatures: none; overflow: auto; white-space: pre; tab-size: 4; }
+.cell-out > img { max-width: 100%; justify-self: start; padding: 12px; border-radius: 11px; background: #fff; border: 1px solid var(--line); }
+.cell-table { display: grid; gap: 6px; margin: 0; min-width: 0; }
+.cell-table table { font-size: .9rem; }
+.cell-table th, .cell-table td { white-space: nowrap; }
+.cell-table tbody th { color: var(--muted); font-weight: 500; }
+.cell-table .num { text-align: right; }
+.cell-table .none { color: var(--muted); font-style: italic; }
+.text-cell { display: grid; gap: 10px; }
+.text-cell > .btn { justify-self: start; }
+.text-cell textarea { margin: 0; }
+.note { display: grid; gap: 10px; }
 
 /* Barra compacta: com sete abas, o espaço normal só basta acima de 1240 px */
 @media (max-width: 1240px) {

@@ -36,13 +36,13 @@
 
 ## 5. Notebook
 
-- [ ] 5.1 Criar células de código e texto, verificando em e2e execução, ordem, mover, remover e desfazer pelo teclado
-- [ ] 5.2 Mostrar textos, tabelas e gráficos com limites, verificando em imagem os dois temas e em e2e a descrição para leitor de tela
-- [ ] 5.3 Criar as mensagens em português e verificar com testes os erros comuns e a biblioteca ausente
-- [ ] 5.4 Criar parada, limite de tempo e reinício, verificando em e2e que o texto fica e os CSV voltam ao original
-- [ ] 5.5 Guardar os notebooks e verificar em e2e reabertura, nome e exclusão com confirmação
-- [ ] 5.6 Contar o tempo em "Treino de Python" e verificar em e2e que não se mistura à trilha nem torna o dia ativo
-- [ ] 5.7 Descrever o notebook e as versões no guia do usuário, com imagem
+- [x] 5.1 Criar células de código e texto, verificando em e2e execução, ordem, mover, remover e desfazer pelo teclado
+- [x] 5.2 Mostrar textos, tabelas e gráficos com limites, verificando em imagem os dois temas e em e2e a descrição para leitor de tela
+- [x] 5.3 Criar as mensagens em português e verificar com testes os erros comuns e a biblioteca ausente
+- [x] 5.4 Criar parada, limite de tempo e reinício, verificando em e2e que o texto fica e os CSV voltam ao original
+- [x] 5.5 Guardar os notebooks e verificar em e2e reabertura, nome e exclusão com confirmação
+- [x] 5.6 Contar o tempo em "Treino de Python" e verificar em e2e que não se mistura à trilha nem torna o dia ativo
+- [x] 5.7 Descrever o notebook e as versões no guia do usuário, com imagem
 
 ## 6. Desafios de Python
 

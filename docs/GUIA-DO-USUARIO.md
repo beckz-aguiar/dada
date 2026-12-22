@@ -42,7 +42,7 @@ Mudou de ideia? Use **Mudar ponto de partida**, na página da trilha. O que voc�
 
 ## Treinar
 
-A aba **Treinos** reúne a revisão do dia, as variações das trilhas, os ambientes de SQL, de gráficos e de Git e as bases de dados fictícias.
+A aba **Treinos** reúne a revisão do dia, as variações das trilhas, os ambientes de SQL, de gráficos, de Python e de Git e as bases de dados fictícias.
 
 ### Revisar
 
@@ -91,6 +91,34 @@ Para montar um gráfico, escolha o tipo, por qual campo **dividir**, a **medida*
 
 O filtro do painel oferece só os campos que todos os gráficos dele têm.
 
+### Praticar Python
+
+![Notebook de Python](img/python.png)
+
+Em **Praticar Python**, escolha uma base e crie um notebook. É Python de verdade, com pandas, NumPy e matplotlib, sem instalar nada nem usar internet. O preparo leva alguns segundos, e você já pode escrever enquanto isso.
+
+O notebook é feito de **células**. As de código mostram o resultado logo abaixo. As de texto guardam suas anotações.
+
+- **Ler os dados**: cada tabela da base é um arquivo. `pd.read_csv("pedidos.csv")` abre os pedidos. O painel ao lado lista tabelas e colunas, e clicar em um nome o escreve na célula.
+- **Ordem**: uma célula usa o que as executadas antes criaram. O número entre colchetes mostra a ordem de execução. **Executar tudo** começa do zero, de cima para baixo.
+- **Erros**: o Dada aponta a linha, explica em português e mantém a mensagem original.
+- **Parar**: interrompe a célula. Depois de 30 segundos, isso acontece sozinho. O texto fica, mas as variáveis se perdem. Use **Executar as células anteriores** para refazê-las.
+- **Reiniciar**: apaga as variáveis e devolve os arquivos CSV ao original.
+- **Remover** uma célula pode ser desfeito enquanto o notebook está aberto.
+
+| Tecla | O que faz |
+|---|---|
+| **Ctrl+Enter** | Executa a célula |
+| **Shift+Enter** | Executa e vai para a próxima |
+| **Tab** e **Shift+Tab** | Aumenta e diminui o recuo |
+| **Esc** e depois **Tab** | Sai do editor |
+
+O código e os textos são salvos sozinhos. Os **resultados não ficam guardados**: ao reabrir, execute de novo.
+
+Tabelas mostram até 50 linhas e 30 colunas e informam o total. Textos muito longos são cortados, com aviso.
+
+As versões são Python 3.14, pandas 3.0, NumPy 2.4 e matplotlib 3.10. Em outras, o resultado e as mensagens podem mudar um pouco. Não dá para instalar outras bibliotecas, e o código não acessa a internet nem os arquivos do seu computador.
+
 ### Praticar Git e GitHub
 
 ![Treino de Git](img/git.png)
@@ -120,7 +148,7 @@ São três conjuntos de dados inventados, iguais para todo mundo:
 | **Streaming** | Assinaturas, sessões e notas de um serviço de vídeo |
 | **Hospital** | Um ano de pronto atendimento, com espera e exames |
 
-São as mesmas dos ambientes de SQL e de gráficos. Abra uma base para ver o contexto e o dicionário: o que é cada linha, o que significa cada coluna, como as tabelas se ligam e alguns exemplos.
+São as mesmas dos ambientes de SQL, de gráficos e de Python. Abra uma base para ver o contexto e o dicionário: o que é cada linha, o que significa cada coluna, como as tabelas se ligam e alguns exemplos.
 
 Os dados têm **problemas propositais**, como os do trabalho: repetição, valor ausente, formato inconsistente. Tente achá-los primeiro. A lista completa aparece em "Ver a lista de problemas", depois de uma confirmação, porque revela as respostas.
 
@@ -132,8 +160,8 @@ Em **Evolução**, escolha dia, semana ou mês e use as setas para voltar no tem
 
 | | |
 |---|---|
-| **Tempo de estudo** | Conta em lições, explicações, desafios, variações, revisões, cartões, mapas e nos ambientes de SQL, de gráficos e de Git, que aparecem como "Treino de SQL", "Treino de gráficos" e "Treino de Git". Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
-| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão, sessão de variações ou de cartões. Consulta, gráfico e Git livres somam tempo, mas não tornam o dia ativo. É o mesmo critério da sequência |
+| **Tempo de estudo** | Conta em lições, explicações, desafios, variações, revisões, cartões, mapas e nos ambientes de SQL, de gráficos, de Python e de Git, que aparecem como "Treino de SQL", "Treino de gráficos", "Treino de Python" e "Treino de Git". Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
+| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão, sessão de variações ou de cartões. Consulta, gráfico, notebook e Git livres somam tempo, mas não tornam o dia ativo. É o mesmo critério da sequência |
 | **Conceito aprendido** | Entra no dia em que você concluiu a lição dele pela primeira vez. Refazer não conta de novo |
 | **Sem registro** | Período anterior à versão 0.2, quando o tempo ainda não era contado |
 

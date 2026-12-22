@@ -33,7 +33,7 @@
 
 - O tipo de uma coluna de texto aparece como `str`, e não `object`.
 - Datas são guardadas em microssegundos (`datetime64[us]`), e não em nanossegundos.
-- Texto ocupa menos memória. A lição de desempenho diz 59 MB para 1 milhão de siglas no pandas 2.2; aqui são 27 MB.
+- Texto ocupa menos memória. Para 1 milhão de siglas são 27 MB, e não 59 MB. A lição de desempenho mostra os dois números.
 - O erro de `merge` com chave repetida também lista as repetidas.
 
 **Consequências.** O programa fica cerca de 20% maior. Parar uma célula encerra o worker, e as variáveis se perdem. Não dá para instalar outras bibliotecas. Atualizar o Pyodide muda a versão do pandas, e os exemplos precisam ser conferidos de novo.

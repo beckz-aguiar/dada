@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { boardSchema } from '../domain/chart';
 import { packedSchema } from '../domain/git/repo';
+import { notebookSchema } from '../domain/notebook';
 import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
 
@@ -110,13 +111,7 @@ export const dataSchema = z.object({
   /** Repositório do treino livre de Git. Nulo até a primeira mudança. */
   repo: packedSchema.nullable(),
   /** Notebooks de Python: só o que a pessoa escreveu, sem resultados. */
-  notebooks: z.array(z.object({
-    id: z.string(),
-    name: z.string(),
-    base: z.string(),
-    updatedAt: z.string(),
-    cells: z.array(z.object({ id: z.string(), kind: z.enum(['code', 'text']), text: z.string() })),
-  })),
+  notebooks: z.array(notebookSchema),
 });
 
 export type Data = z.infer<typeof dataSchema>;

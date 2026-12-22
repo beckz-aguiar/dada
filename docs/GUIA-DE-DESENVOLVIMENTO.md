@@ -20,6 +20,7 @@ O ciclo com specs está em [SDD.md](SDD.md): propor, validar, implementar, verif
 | Criar um desafio de gráficos | `src/content/desafios-graficos/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
 | Mudar a orientação sobre gráficos | `advice`, em `src/domain/chart.ts`, com um caso em `tests/chart.test.ts` |
 | Explicar um erro de SQL em português | `explainError`, em `src/domain/sql.ts`, com um caso em `tests/sql.test.ts` |
+| Explicar um erro de Python em português | `explainPython`, em `src/domain/python.ts`, com um caso em `tests/python-cell.test.ts` |
 | Criar um visual interativo | Componente em `src/widgets/`, nome em `WIDGETS` (`src/domain/content.ts`) e em `REGISTRY` (`src/widgets/index.tsx`). O TypeScript acusa se faltar um |
 | Criar um formato de exercício | Esquema em `content.ts`, correção em `exercise.ts`, entrada em `ExerciseInput.tsx`, caso no teste e em `tests/e2e.mjs` |
 | Mudar XP, energia ou conquista | `src/domain/gamification.ts` |

@@ -1,4 +1,4 @@
-# Exemplos das lições por nível executados com Python 3.11.9 e pandas 2.2.3.
+# Exemplos das lições por nível executados com Python 3.11.9 e pandas 2.2.3, e também com Python 3.14.2 e pandas 3.0.2, do notebook.
 id: python
 title: Python para dados
 area: Ferramentas
@@ -756,13 +756,13 @@ lessons:
           term: usecols e nrows
           definition: Opções do read_csv. usecols escolhe as colunas e nrows limita quantas linhas são lidas.
       - title: O mesmo dado em menos espaço
-        text: O tipo da coluna muda quanto ela ocupa. Estas medidas são de uma coluna com 1 milhão de linhas, no pandas 2.2.
+        text: O tipo da coluna muda quanto ela ocupa. Estas medidas são de uma coluna com 1 milhão de linhas. O pandas 3 guarda texto de um jeito mais econômico que o 2.2, e por isso há dois números para ele.
         widget:
           kind: compare
           options:
             - label: Texto repetido
               detail: Só cinco siglas de estado, repetidas. Como categoria, cada sigla é guardada uma vez, e as linhas apontam para ela.
-              points: ['Como texto: 59 MB', 'Como category: 1 MB', Vale quando há poucos valores diferentes]
+              points: ['Como texto: 59 MB no pandas 2.2 e 27 MB no pandas 3', 'Como category: 1 MB', Vale quando há poucos valores diferentes]
               code: |
                 df["uf"] = df["uf"].astype("category")
             - label: Número inteiro

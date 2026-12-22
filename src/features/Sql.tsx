@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, Lightbulb, Play, RotateCcw, Save, Square, Trash2, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { findBase, findSqlChallenge } from '../content';
-import { COLUMN_TYPES, type Base, type Cell } from '../domain/bases';
+import type { Base, Cell } from '../domain/bases';
 import { explainError, LEVELS, type SqlResult } from '../domain/sql';
 import type { CheckResult, RunResult } from '../sql/engine';
 import { Interrupted, SqlLab, TIMEOUT_MS } from '../sql/lab';
@@ -10,7 +10,9 @@ import { rememberQuery, removeQuery, saveQuery, seeSolution, type Outcome } from
 import { CodeBlock, Confirm, Dialog, PageHead, RichText, Segmented } from '../ui/bits';
 import { play } from '../ui/sound';
 import { SqlHead } from './SqlChallenges';
-import { SqlEditor, type EditorHandle } from './SqlEditor';
+import type { EditorHandle } from './editor';
+import { SideTables } from './SideTables';
+import { SqlEditor } from './SqlEditor';
 import { useStudyTime } from './useStudyTime';
 
 /** Texto não salvo de cada editor, enquanto o programa estiver aberto. */
@@ -121,25 +123,6 @@ function Workbench({ base, lab, draftKey, actions, primary }: { base: Base; lab:
   );
 }
 
-/** Dicionário resumido ao lado do editor. Clicar em um nome o escreve na consulta. */
-function Tables({ base, editor }: { base: Base; editor: RefObject<EditorHandle | null> }) {
-  const go = useStore((s) => s.go);
-  const insert = (name: string) => editor.current!.insert(name);
-  return (
-    <div className="side-tables">
-      {base.tables.map((t) => (
-        <details key={t.name}>
-          <summary><code>{t.name}</code></summary>
-          <p className="muted">{t.row}</p>
-          <button className="linkish" onClick={() => insert(t.name)}>Escrever {t.name}</button>
-          <ul>{t.columns.map((c) => <li key={c.name}><button title={c.text} aria-label={`Escrever ${c.name}`} onClick={() => insert(c.name)}><code>{c.name}</code></button><small>{COLUMN_TYPES[c.type]}{c.ref ? `, liga com ${c.ref}` : ''}</small></li>)}</ul>
-        </details>
-      ))}
-      <button className="linkish" onClick={() => go({ page: 'base', id: base.id })}>Dicionário completo</button>
-    </div>
-  );
-}
-
 function Dialect() {
   return (
     <details className="dialect">
@@ -177,7 +160,7 @@ export function SqlPage({ id }: { id: string }) {
         </div>
         <aside className="panel" aria-label="Apoio">
           <Segmented label="Apoio" value={tab} options={[{ value: 'tables', label: 'Tabelas' }, { value: 'saved', label: 'Salvas' }, { value: 'recent', label: 'Últimas' }]} onChange={setTab} />
-          {tab === 'tables' && <><Tables base={base} editor={lab.editor} /><Dialect /></>}
+          {tab === 'tables' && <><SideTables base={base} onWrite={(name) => lab.editor.current!.insert(name)} /><Dialect /></>}
           {tab === 'saved' && (saved.length === 0 ? <p className="muted">Salve uma consulta com nome para usar de novo.</p> : (
             <ul className="queries">{saved.map((q) => <li key={q.id}><button onClick={() => load(q.sql)}><b>{q.name}</b><code>{q.sql}</code></button><button className="icon-btn" aria-label={`Excluir ${q.name}`} title="Excluir" onClick={() => remove(q)}><Trash2 size={18} /></button></li>)}</ul>
           ))}
@@ -256,7 +239,7 @@ export function SqlChallengePage({ id }: { id: string }) {
           {!solution && <button className="btn ghost small" onClick={() => (state ? setSolution(true) : setAsking(true))}>Ver solução</button>}
           {solution && <div className="solution"><h3>Uma solução possível</h3><CodeBlock code={c.solution} /><RichText text={c.why} /></div>}
           <h2>Tabelas</h2>
-          <Tables base={base} editor={lab.editor} />
+          <SideTables base={base} onWrite={(name) => lab.editor.current!.insert(name)} />
           <Dialect />
         </aside>
       </div>

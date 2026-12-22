@@ -13,6 +13,7 @@ import { MapPage, MapsPage } from './features/Maps';
 import { PlacementPage } from './features/Placement';
 import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
+import { NotebooksPage } from './features/Notebooks';
 import { ReviewPage, ReviewSession } from './features/Review';
 import { SqlChallengesPage } from './features/SqlChallenges';
 import { Tour } from './features/Tour';
@@ -27,7 +28,7 @@ const ChartPage = lazy(() => import('./features/Charts').then((m) => ({ default:
 const ChartChallengePage = lazy(() => import('./features/Charts').then((m) => ({ default: m.ChartChallengePage })));
 const BoardPage = lazy(() => import('./features/Charts').then((m) => ({ default: m.BoardPage })));
 
-const PythonPage = lazy(() => import('./features/Python').then((m) => ({ default: m.PythonPage })));
+const NotebookPage = lazy(() => import('./features/Notebook').then((m) => ({ default: m.NotebookPage })));
 const GitPage = lazy(() => import('./features/Git').then((m) => ({ default: m.GitPage })));
 const GitMissionPage = lazy(() => import('./features/Git').then((m) => ({ default: m.GitMissionPage })));
 
@@ -35,7 +36,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'notebook'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -85,7 +86,8 @@ function Screen({ route }: { route: Route }) {
     case 'desafio-grafico': return <ChartChallengePage id={route.id} />;
     case 'paineis': return <BoardsPage id={route.id} />;
     case 'painel': return <BoardPage id={route.id} />;
-    case 'python': return <PythonPage />;
+    case 'python': return <NotebooksPage id={route.id} />;
+    case 'notebook': return <NotebookPage key={route.id} id={route.id} />;
     case 'git': return <GitPage />;
     case 'missoes-git': return <GitMissionsPage />;
     case 'missao-git': return <GitMissionPage id={route.id} />;

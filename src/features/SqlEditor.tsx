@@ -1,26 +1,12 @@
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { sql, SQLite } from '@codemirror/lang-sql';
-import { bracketMatching, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { bracketMatching, syntaxHighlighting } from '@codemirror/language';
 import { EditorState, Prec } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers, placeholder } from '@codemirror/view';
-import { tags as t } from '@lezer/highlight';
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import type { BaseTable } from '../domain/bases';
-
-export interface EditorHandle {
-  text: () => string;
-  /** Troca tudo; Ctrl+Z traz o texto anterior de volta. */
-  replace: (text: string) => void;
-  insert: (text: string) => void;
-}
-
-const colors = HighlightStyle.define([
-  { tag: [t.keyword, t.operatorKeyword, t.bool, t.null], color: 'var(--link)', fontWeight: '650' },
-  { tag: [t.string, t.special(t.string)], color: 'var(--good-ink)' },
-  { tag: t.number, color: 'var(--bad-ink)' },
-  { tag: t.comment, color: 'var(--muted)', fontStyle: 'italic' },
-]);
+import { colors, type EditorHandle } from './editor';
 
 /** Tab sai do editor, para que ninguém fique preso nele pelo teclado. */
 export function SqlEditor({ ref, tables, initial, onRun, onChange }: { ref: Ref<EditorHandle>; tables: BaseTable[]; initial: string; onRun: () => void; onChange: (text: string) => void }) {

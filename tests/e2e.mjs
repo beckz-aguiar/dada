@@ -1358,38 +1358,232 @@ async function gitLab() {
   assert.deepEqual(errors, []);
 }
 
-/** Python dentro do app: pandas, gráfico, isolamento, endereço interno, parada e laço sem fim. */
-async function python() {
+/** Todo texto das células tem contraste com o que está atrás dele, cabe na célula, e a página tem uma só rolagem. */
+const readable = async (page, where) => assert.deepEqual(await page.evaluate(() => {
+  const rgb = (c) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; };
+  const light = ([r, g, b]) => { const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const behind = (e) => { for (let x = e; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if (c[3] > 250) return c; } return [255, 255, 255, 255]; };
+  const bad = [];
+  for (const e of document.querySelectorAll('.cell-out *, .note *, .cell-bar *')) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || e.closest('.sr, :disabled')) continue;
+    const [a, b] = [light(rgb(getComputedStyle(e).color)), light(behind(e))].sort((p, q) => q - p);
+    if ((a + 0.05) / (b + 0.05) < 4.5) bad.push(`pouco contraste: ${e.textContent.slice(0, 30)}`);
+  }
+  for (const e of document.querySelectorAll('.cell')) if (e.scrollWidth > e.clientWidth + 1) bad.push(`${e.getAttribute('aria-label')} mais larga que a tela`);
+  const d = document.scrollingElement;
+  if (d.scrollHeight > d.clientHeight + 1) bad.push('segunda barra de rolagem');
+  return bad;
+}), [], `legível: ${where}`);
+
+/** Abre um notebook novo da Loja e devolve os atalhos para usá-lo. */
+async function openNotebook(dir, errors, name) {
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Treinos');
+  await page.locator('.py-list').getByText('Loja', { exact: true }).click();
+  if (name) await page.locator('.notebooks').getByText(name).click(); else await exact(page, 'Novo notebook').click();
+  const cell = (n) => page.locator('.cell').nth(n - 1);
+  const editor = (n) => page.getByLabel(`Código da célula ${n}`, { exact: true });
+  const ready = () => page.getByText('Python pronto').waitFor({ timeout: 30_000 });
+  /** Escreve na célula, executa e espera terminar. Devolve o que ela mostra. */
+  const run = async (n, code) => {
+    if (code !== undefined) await editor(n).fill(code);
+    await exact(page, `Executar célula ${n}`).click();
+    await page.waitForFunction((k) => ['done', 'stopped'].includes(document.querySelectorAll('.cell')[k - 1].dataset.state), n, { timeout: 30_000 });
+    return cell(n).locator('.cell-out').innerText();
+  };
+  const order = (n) => cell(n).locator('.order').innerText();
+  return { app, page, cell, editor, ready, run, order };
+}
+
+/** Notebook: teclado, ordem, mover, remover e desfazer, textos, tabelas, gráficos e erros. */
+async function notebook() {
   const errors = [];
   const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
   writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
-  const { app, page } = await open(dir, errors);
-  // O que chega a sair da página, inclusive do worker
-  await app.evaluate(({ session }) => { globalThis.asked = []; session.defaultSession.webRequest.onCompleted((d) => globalThis.asked.push(d.url)); });
-  await nav(page, 'Treinos');
-  await page.locator('.py-list .list-main').click();
-  const out = page.locator('.py-out');
-  const run = async (code, expected, timeout = 20_000) => {
-    await page.getByLabel('Código').fill(code);
-    await exact(page, 'Executar').click();
-    await out.getByText(expected).first().waitFor({ timeout });
-    return out.innerText();
-  };
-  // Pedida antes de o Python estar pronto, a célula espera e roda sem novo clique
-  await page.getByText('Preparando o Python').waitFor();
-  await run('import pandas as pd\npedidos = pd.read_csv("pedidos.csv")\nprint("linhas", len(pedidos))\nround(pedidos.groupby("status").size().sum() / len(pedidos), 2)', /linhas \d+/);
-  await run('len(pedidos.columns) > 3', 'True');
-  await run('pedidos["nada"]', /KeyError, linha 1/);
-  const drawn = await run('import matplotlib.pyplot as plt\npedidos.groupby("status").size().plot.bar(title="Pedidos por situação")\nplt.ylabel("Pedidos")\nplt.show()\nprint("desenhou")', 'desenhou');
-  const chart = page.getByRole('img', { name: /Pedidos por situação.*eixo vertical: Pedidos/ });
-  await chart.waitFor();
-  assert(!drawn.includes('Warning'), `plt.show() sem aviso: ${drawn}`);
-  assert(await chart.evaluate((e) => e.naturalWidth) > 200, 'gráfico desenhado');
-  await page.screenshot({ path: `${SHOTS}/60-python-previa.png` });
+  const { app, page, cell, editor, run, order } = await openNotebook(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent.trim());
 
+  // Antes de estar pronto: dá para escrever, e a célula roda sozinha depois
+  await page.getByText('Preparando o Python').waitFor();
+  await page.getByText('Os resultados não ficam guardados').waitFor();
+  await editor(1).focus();
+  await page.keyboard.press('Control+Enter');
+  await cell(1).getByText('assim que o Python estiver pronto').waitFor();
+  await cell(1).getByText(/^Primeiras|^5 linhas e/).waitFor({ timeout: 30_000 });
+  assert.match(await order(1), /1/);
+  // Shift+Enter cria a próxima e leva o foco. Só com o teclado, inclusive o recuo
+  await editor(1).focus();
+  await page.keyboard.press('Shift+Enter');
+  assert.equal(await focused(), 'Código da célula 2');
+  await page.keyboard.type('for i in range(2):\nprint("volta", i)');
+  await page.keyboard.press('Control+Enter');
+  await cell(2).getByText(/volta 0\s+volta 1/).waitFor().catch(async (e) => { throw new Error(`${await cell(2).innerText()}\n${e.message}`); });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  assert.notEqual(await focused(), 'Código da célula 2', 'Esc e Tab saem do editor');
+
+  // Uma célula usa a variável da outra, com o número da execução
+  await exact(page, 'Nova célula de código').click();
+  assert.equal(await focused(), 'Código da célula 3');
+  assert.match(await run(3, 'clientes = pd.read_csv("clientes.csv")\nlen(clientes) > 100'), /True/);
+  const third = await order(3);
+  await run(1);
+  assert(Number((await order(1)).match(/\d+/)[0]) > Number(third.match(/\d+/)[0]), 'a ordem mostra a execução mais recente');
+
+  // Tabela grande, texto longo e gráfico
+  assert.match(await run(3, 'import numpy as np\npd.DataFrame(np.arange(20_000).reshape(10_000, 2), columns=["a", "b"])'), /Primeiras 50 de 10\.000 linhas e 2 colunas/);
+  assert.match(await run(3, 'for i in range(5000): print("linha", i)'), /foram cortados/);
+  await overflow(page, 'notebook com texto longo');
+  await run(3, 'import matplotlib.pyplot as plt\npedidos = pd.read_csv("pedidos.csv")\npedidos.groupby("status").size().plot.barh(title="Pedidos por situação")\nplt.xlabel("Pedidos")\nplt.show()');
+  const chart = page.getByRole('img', { name: 'Gráfico. Pedidos por situação, eixo horizontal: Pedidos' });
+  await chart.waitFor();
+  assert(await chart.evaluate((e) => e.naturalWidth) > 200, 'gráfico desenhado');
+  assert(!(await cell(3).innerText()).includes('Warning'), 'plt.show() sem aviso');
+
+  // Texto
+  await exact(page, 'Nova célula de texto').click();
+  assert.equal(await focused(), 'Texto da célula 4');
+  await page.keyboard.type('# O que vi\nQuase tudo foi **concluído**.');
+  await page.keyboard.press('Control+Enter');
+  await cell(4).getByRole('heading', { name: 'O que vi' }).waitFor();
+  // Mover pelo teclado mantém o foco; remover pode ser desfeito
+  await exact(page, 'Subir célula 4').focus();
+  await page.keyboard.press('Enter');
+  await cell(3).getByRole('heading', { name: 'O que vi' }).waitFor();
+  assert.equal(await focused(), 'Subir célula 3');
+  await exact(page, 'Remover célula 2').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.cell').count(), 3);
+  await page.waitForTimeout(9500);
+  assert.equal(await page.locator('.toast').count(), 0);
+  assert.equal(await focused(), 'Desfazer remoção', 'continua à mão depois que o aviso some');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.cell').count(), 4);
+  assert.match(await editor(2).innerText(), /volta/);
+  await page.evaluate(() => document.querySelector('.content').scrollTo(0, 330));
+  await readable(page, 'resultados');
+  await shot('60-notebook');
+
+  // Erros: linha, explicação e mensagem original
+  assert.match(await run(2, 'x = 1\npedidos["statu"]'), /linha 2[\s\S]*quis dizer status[\s\S]*Mensagem original: KeyError/);
+  assert.match(await run(2, 'import sklearn'), /não acompanha o Dada[\s\S]*pandas, numpy e matplotlib/);
+  await readable(page, 'erro');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.cm-tooltip-autocomplete').count(), 0, 'sugestões por cima do resultado');
+  await shot('61-notebook-erro');
+  // Executar tudo para na primeira que falha e respeita a ordem da página
+  await exact(page, 'Executar tudo').click();
+  await cell(2).getByText('Mensagem original').waitFor({ timeout: 30_000 });
+  await page.getByText('Python pronto').waitFor();
+  assert.deepEqual([await order(1), await order(2)].map((t) => t.match(/\d+/)[0]), ['1', '2']);
+  assert.match(await order(4), /\[ \]/);
+
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
+/** Notebook guardado: parada, reinício, tema escuro, reabertura, tempo e exclusão. */
+async function notebookSaved() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const now = new Date().toISOString();
+  const cells = [['code', 'import pandas as pd\npedidos = pd.read_csv("pedidos.csv")\nlen(pedidos)'], ['code', '1 + 1'], ['text', '# O que vi\nQuase tudo foi **concluído**.'], ['code', '']].map(([kind, text], i) => ({ id: `c${i}`, kind, text }));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed('light'), version: 5, practice: {}, practiceXp: { day: key(new Date()), xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: [], completed: {}, repo: null, notebooks: [{ id: 'n1', name: 'Pedidos', base: 'loja', cells, updatedAt: now }] }));
+  let { app, page, cell, editor, ready, run } = await openNotebook(dir, errors, 'Pedidos');
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  await ready();
+  await run(1);
+
+  // Parar: avisa da perda e refaz as anteriores. O CSV alterado volta ao original
+  await run(2, 'open("pedidos.csv", "w").write("a\\n1")\nlen(pd.read_csv("pedidos.csv"))');
+  await editor(4).fill('while True:\n    pass');
+  await exact(page, 'Executar célula 4').click();
+  await cell(4).getByText('Executando…').waitFor();
+  await page.waitForTimeout(300);
+  await exact(page, 'Parar célula 4').click();
+  await cell(4).getByText('as variáveis se perderam').waitFor();
+  await cell(1).getByText('antes do reinício').waitFor();
+  assert.match(await editor(4).innerText(), /while True/);
+  await editor(2).fill('len(pd.read_csv("pedidos.csv")) > 1000');
+  await exact(cell(4), 'Executar as células anteriores').click();
+  await cell(2).getByText('True').waitFor({ timeout: 30_000 });
+  // Desistir durante o preparo só esvazia a fila
+  await exact(page, 'Reiniciar').click();
+  await exact(page, 'Executar célula 1').click();
+  await exact(page, 'Parar célula 1').click();
+  await ready();
+  assert.equal(await cell(1).getByText('assim que o Python').count(), 0);
+
+  // Dicionário escreve na célula em uso, e as versões aparecem
+  await exact(page, 'Nova célula de código').click();
+  await page.locator('.side-tables summary').filter({ hasText: 'produtos' }).click();
+  await page.getByRole('button', { name: 'Escrever pd.read_csv("produtos.csv")' }).click();
+  assert.match(await editor(5).innerText(), /pd\.read_csv\("produtos\.csv"\)/);
+  await page.locator('summary').filter({ hasText: 'Sobre este Python' }).click();
+  await page.getByText(/Python 3\.14\.\d+, com pandas 3\.\d/).waitFor();
+  await page.getByLabel('Nome do notebook').fill('Situação dos pedidos');
+
+  // Tema escuro e janela mínima
+  await run(4, 'import pandas as pd\npedidos = pd.read_csv("pedidos.csv")\ndisplay(pedidos.head(2))\nsituacao = pedidos.groupby("status").size()\nsituacao.plot.barh(title="Pedidos por situação", figsize=(6, 2.3))');
+  await cell(4).getByRole('img').waitFor();
+  await cell(4).evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => document.querySelector('.content').scrollBy(0, -70));
+  await page.waitForTimeout(500);
+  await shot('63-notebook-grafico');
+  await nav(page, 'Usar tema escuro');
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await page.waitForTimeout(400);
+  await overflow(page, 'notebook na janela mínima');
+  await cell(4).evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => document.querySelector('.content').scrollBy(0, -70));
+  await readable(page, 'tema escuro');
+  await cell(4).getByRole('img').waitFor();
+  await shot('62-notebook-escuro');
+  await page.waitForTimeout(500);
+  await app.close();
+
+  // Reabrir: mesma ordem, sem resultados, com o tempo separado e sem dia ativo
+  let data = saved(dir);
+  assert.deepEqual([data.xp, data.activity, data.streak.lastDay], [0, {}, null], 'notebook não dá XP nem dia ativo');
+  assert(data.study[key(new Date())]['treino-python'] >= 5, 'tempo separado da trilha');
+  assert.equal(data.study[key(new Date())].python, undefined);
+  assert.deepEqual(data.notebooks[0].cells.map((c) => c.kind), ['code', 'code', 'text', 'code', 'code']);
+  assert(!JSON.stringify(data.notebooks).includes('<svg'), 'resultados não são guardados');
+  ({ app, page } = await open(dir, errors));
+  await nav(page, 'Evolução');
+  await page.locator('.sources').getByText('Treino de Python').waitFor();
+  await nav(page, 'Treinos');
+  await page.locator('.py-list').getByText('1 notebook', { exact: true }).click();
+  await page.locator('.notebooks').getByText('Situação dos pedidos').click();
+  await page.getByText('Os resultados não ficam guardados').waitFor();
+  assert.equal(await page.locator('.cell').count(), 5);
+  await page.locator('.cell').nth(2).getByRole('heading', { name: 'O que vi' }).waitFor();
+  assert.match(await page.getByLabel('Código da célula 1', { exact: true }).innerText(), /read_csv/);
+  // Excluir pede confirmação
+  await exact(page, 'Excluir').click();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  assert.equal(await page.locator('.cell').count(), 5);
+  await exact(page, 'Excluir').click();
+  await exact(page.getByRole('dialog'), 'Excluir').click();
+  await exact(page, 'Novo notebook').waitFor();
+  assert.equal(await page.locator('.notebooks li').count(), 0);
+  await page.waitForTimeout(500);
+  await app.close();
+  assert.deepEqual(saved(dir).notebooks, []);
+  assert.deepEqual(errors, []);
+}
+
+/** O código da pessoa não alcança a rede, os arquivos do computador nem nomes fora da lista. */
+async function pythonIsolation() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page, run } = await openNotebook(dir, errors);
+  await app.evaluate(({ session }) => { globalThis.asked = []; session.defaultSession.webRequest.onCompleted((d) => globalThis.asked.push(d.url)); });
   // Rede, arquivos do computador e nomes fora da lista. Cada tentativa precisa dizer que não conseguiu
   const outside = join(dir, 'dada.json').replaceAll('\\', '/');
-  const text = await run(`import os
+  const text = await run(1, `import os
 from pyodide.http import pyfetch, open_url
 from js import XMLHttpRequest, WebSocket
 def tenta(nome, f):
@@ -1418,24 +1612,17 @@ tenta("fora-da-lista", lambda: pede("dada-python://app/package.json"))
 tenta("subir-pasta", lambda: pede("dada-python://app/..%2Fpackage.json"))
 tenta("da-lista", lambda: pede("dada-python://app/pyodide-lock.json"))
 print(sorted(os.listdir(".")))
-print("fim")`, 'fim');
+print("fim")`);
   assert.deepEqual([...text.matchAll(/^(\S+) (ABERTO|fechado)/gm)].map((m) => `${m[1]} ${m[2]}`), ['rede fechado', 'urllib fechado', 'disco fechado', 'windows fechado', 'disco-python fechado', 'fora-da-lista fechado', 'subir-pasta fechado', 'da-lista ABERTO'], text);
   assert.match(text, /'pedidos\.csv'/);
   assert(!text.includes('dada.json'), 'nenhum arquivo da pessoa');
-  await run('from js import WebSocket\ns = WebSocket.new("wss://example.com")\nprint("pediu")', 'pediu');
+  await run(1, 'from js import WebSocket\ns = WebSocket.new("wss://example.com")\nprint("pediu")');
   await page.waitForTimeout(500);
-  await run('s.readyState', '3');
+  assert.match(await run(1, 's.readyState'), /3/);
   assert.deepEqual((await app.evaluate(() => globalThis.asked)).filter((u) => !/^(file|data|blob|dada-python):/.test(u)), [], 'nada saiu do computador');
 
-  // Parar e tempo máximo: a tela segue viva, o texto fica e o Python volta
-  await page.getByLabel('Código').fill('while True:\n    pass');
-  await exact(page, 'Executar').click();
-  await page.waitForTimeout(500);
-  await exact(page, 'Parar').click();
-  await out.getByText('variáveis se perderam').waitFor();
-  await run('pedidos', /NameError/);
-  // Sair no meio do preparo não deixa erro
-  await exact(page, 'Treinos').first().click();
+  // Sair com o Python aberto não deixa erro
+  await nav(page, 'Treinos');
   await app.close();
   assert.deepEqual(errors.filter((e) => !/example\.com|ERR_BLOCKED_BY_CLIENT|dada-python|file:\/\/\//.test(e)), []);
 }
@@ -1445,20 +1632,15 @@ async function pythonLimit() {
   const errors = [];
   const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
   writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
-  const { app, page } = await open(dir, errors);
-  await nav(page, 'Treinos');
-  await page.locator('.py-list .list-main').click();
-  await page.getByText('Python pronto').waitFor({ timeout: 30_000 });
-  const endless = 'while True:\n    pass';
-  await page.getByLabel('Código').fill(endless);
+  const { app, page, cell, editor, ready, run } = await openNotebook(dir, errors);
+  await ready();
+  await editor(1).fill('while True:\n    pass');
   const from = Date.now();
-  await exact(page, 'Executar').click();
-  await page.locator('.py-out').getByText('passou de 30 segundos').waitFor({ timeout: 40_000 });
+  await exact(page, 'Executar célula 1').click();
+  await cell(1).getByText('passou de 30 segundos').waitFor({ timeout: 40_000 });
   assert(Date.now() - from >= 29_500, 'espera o limite inteiro');
-  assert.equal(await page.getByLabel('Código').inputValue(), endless);
-  await page.getByLabel('Código').fill('1 + 1');
-  await exact(page, 'Executar').click();
-  await page.locator('.py-out').getByText('2', { exact: true }).waitFor({ timeout: 30_000 });
+  assert.match(await editor(1).innerText(), /while True/);
+  assert.match(await run(1, '1 + 1'), /^2\s*$/);
   await app.close();
   assert.deepEqual(errors, []);
 }
@@ -1538,7 +1720,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, python, 'limite do python': pythonLimit,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
