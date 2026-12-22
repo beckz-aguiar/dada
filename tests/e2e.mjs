@@ -1899,6 +1899,8 @@ async function jobForm() {
   assert.equal(await topic('dbt').locator('[aria-pressed=true]').textContent(), 'Nunca vi');
   await exact(page, 'Salvar vaga').click();
   await page.getByText('Vaga salva.').waitFor();
+  await page.locator('.prep-step').first().waitFor();
+  await exact(page, 'Entrevistas').click();
   await page.getByText(/Mercado Fictício · entrevista em 12\/01\/2027 · \d+ assuntos/).waitFor();
 
   // Segunda vaga, só com o teclado
@@ -1914,6 +1916,7 @@ async function jobForm() {
   await page.keyboard.press('Space');
   assert.equal(await topic('SQL').locator('[aria-pressed=true]').textContent(), 'Nunca vi');
   await exact(page, 'Salvar vaga').click();
+  await exact(page, 'Entrevistas').click();
   assert.equal(await page.locator('.jobs li').count(), 2);
   await page.waitForTimeout(500);
   assert(!readFileSync(join(dir, 'dada.json'), 'utf8').includes(secret), 'a descrição não é gravada');
@@ -1932,6 +1935,7 @@ async function jobForm() {
   await page.locator('.job-list').getByText('2 vagas cadastradas').waitFor();
   await page.locator('.job-list .list-main').click();
   await page.locator('.jobs .list-main').filter({ hasText: 'Mercado Fictício' }).click();
+  await exact(page, 'Editar vaga').click();
   await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
   await page.waitForTimeout(400);
   await overflow(page, 'formulário da vaga na janela mínima');
@@ -1940,9 +1944,10 @@ async function jobForm() {
   await exact(page, 'Sair sem salvar').click();
   await page.waitForTimeout(200);
   assert.equal(await page.locator('.toast').count(), 0, 'sem mudança, sem aviso');
-  await page.locator('.jobs .list-main').filter({ hasText: 'Mercado Fictício' }).click();
+  await exact(page, 'Editar vaga').click();
   await page.getByLabel('Dia da entrevista').fill('');
   await exact(page, 'Salvar vaga').click();
+  await exact(page, 'Entrevistas').click();
   await exact(page, 'Excluir Vaga dos sonhos').click();
   await shot('85-vaga-excluir', false);
   await exact(page.getByRole('dialog'), 'Cancelar').click();
@@ -1953,6 +1958,125 @@ async function jobForm() {
   await page.waitForTimeout(500);
   await app.close();
   assert.deepEqual(saved(dir).jobs.map((j) => [j.company, j.date]), [['Mercado Fictício', null]]);
+  assert.deepEqual(errors, []);
+}
+
+/** Preparo: ordem, lição fechada, treino e resumo com volta, pular, refazer, data próxima e passada, arquivar. */
+async function prep() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const v6 = (jobs) => ({ ...seed('light'), settings: { ...seed('light').settings, unlockAll: false }, version: 6, practice: {}, practiceXp: { day: key(new Date()), xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: [], completed: {}, repo: null, notebooks: [], jobs, read: [] });
+  const job = { id: 'v1', role: 'engenharia-analytics', seniority: 'pleno', name: '', company: 'Mercado Fictício', date: null, updatedAt: new Date().toISOString(), topics: { sql: 2, modelagem: 1, dbt: 0, git: 3, indicadores: null, python: 0 } };
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(v6([job])));
+  let { app, page } = await open(dir, errors);
+  const shot = async (name) => { await page.waitForTimeout(250); await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+  const names = () => page.locator('.prep-step h3').evaluateAll((l) => l.map((e) => e.firstChild.textContent));
+  const step = (name) => page.locator('.prep-step').filter({ has: page.locator('h3', { hasText: name }) });
+  const expand = async (name) => { const d = step(name).locator('details'); if (!(await d.evaluate((e) => e.open))) await d.locator('summary').click(); };
+
+  // Hoje mostra o atalho sem trocar a sugestão principal
+  await page.locator('.prep-shortcut').getByText('0 de 6 etapas prontas').waitFor();
+  await page.getByRole('button', { name: /^Começar por/ }).waitFor();
+  await shot('86-hoje-preparo');
+  await page.locator('.prep-shortcut').click();
+  const order = await names();
+  assert(order.indexOf('SQL') < order.indexOf('Modelagem dimensional') && order.indexOf('Modelagem dimensional') < order.indexOf('dbt'), order.join());
+  assert.equal(order.at(-1), 'Git e revisão de código', 'o que já sabe fica por último, sem sumir');
+  await step('dbt').getByText('É central nesta vaga, e você nunca viu.').waitFor();
+  await step('dbt').getByText('ainda não tem lição sobre isso').waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'Se der tempo' }).count(), 0);
+  await shot('87-preparo');
+
+  // Lição ainda fechada na trilha abre pelo preparo e volta para ele, sem mexer na trilha
+  await expand('SQL');
+  await step('SQL').getByRole('button', { name: /A ordem que o banco lê/ }).click();
+  await page.locator('.explain').waitFor();
+  await exact(page, 'Sair').click();
+  await page.locator('.prep-step').first().waitFor();
+  await page.waitForTimeout(500);
+  assert.deepEqual([saved(dir).opened, saved(dir).lessons], [[], {}]);
+  await expand('Modelagem');
+  await step('Modelagem').getByRole('button', { name: /Fatos e dimensões/ }).click();
+  await exact(page, 'Ir para os exercícios').click();
+  for (let n = 0; n < 40 && (await page.locator('.exercise').count()); n++) {
+    await answer(page, true);
+    await page.locator('footer.ok .btn').click();
+    await page.waitForTimeout(60);
+  }
+  await exact(page, 'Continuar').click();
+  await expand('Modelagem');
+  await step('Modelagem').getByRole('button', { name: /Fatos e dimensões/ }).getByText('Concluída').waitFor();
+
+  // Treino volta ao preparo; pelo menu, esquece o caminho
+  await expand('SQL');
+  await step('SQL').getByRole('button', { name: /Desafios de SQL/ }).click();
+  await page.locator('.challenges .list-main').first().click();
+  await page.locator('.back').click();
+  await exact(page, 'Preparo').click();
+  await page.locator('.prep-step').first().waitFor();
+  await nav(page, 'Treinos');
+  await page.locator('.sql-list .list-main').first().click();
+  assert.equal((await page.locator('.back').textContent()).trim(), 'Treinos');
+  await nav(page, 'Hoje');
+  await page.locator('.prep-shortcut').click();
+
+  // Resumo: ler marca a etapa
+  await expand('dbt');
+  await step('dbt').getByRole('button', { name: /Resumo de dbt/ }).click();
+  await page.waitForTimeout(1300);
+  await shot('88-resumo-dbt');
+  await exact(page, 'Já li').click();
+  await page.locator('.prep-step.done h3').getByText('dbt').waitFor();
+  await page.getByText('1 de 6 etapas prontas').waitFor();
+
+  // Pular, desfazer, pular de novo e trazer de volta depois de mudar a avaliação
+  await exact(page, 'Pular Python').click();
+  await exact(page, 'Desfazer').click();
+  await step('Python').waitFor();
+  await exact(page, 'Pular Python').click();
+  await page.getByText('1 de 5 etapas prontas').waitFor();
+  await exact(page, 'Editar vaga').click();
+  await exact(page.getByRole('group', { name: 'Quanto você sabe de SQL' }), 'Uso com segurança').click();
+  const soon = new Date(); soon.setDate(soon.getDate() + 2);
+  await page.getByLabel('Dia da entrevista').fill(key(soon));
+  await exact(page, 'Salvar vaga').click();
+  await page.getByText('daqui a 2 dias').waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'O essencial' }).count(), 0, 'cabe no tempo, não divide');
+  await step('SQL').getByText('Uma revisão curta basta').waitFor();
+  assert(!(await names()).includes('Python'), 'a etapa pulada continua pulada');
+  assert.equal(await page.locator('.prep-step.done').count(), 1, 'o que foi feito continua feito');
+  await exact(page, 'Trazer Python de volta').click();
+  await step('Python').waitFor();
+  await page.getByRole('heading', { name: 'O essencial' }).waitFor();
+  await page.getByRole('heading', { name: 'Se der tempo' }).scrollIntoViewIfNeeded();
+  await shot('89-preparo-dividido');
+  await overflow(page, 'preparo');
+  assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'uma barra de rolagem só');
+  await page.waitForTimeout(500);
+  await app.close();
+  assert((Object.values(saved(dir).study)[0]?.entrevistas ?? 0) >= 1, 'ler o resumo conta tempo');
+
+  // Data passada: anotar e arquivar. Tema escuro, menor janela
+  const past = { ...job, date: key(daysAgo(3)) };
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...v6([past]), settings: { ...v6([]).settings, theme: 'dark' } }));
+  ({ app, page } = await open(dir, errors));
+  assert.equal(await page.locator('.prep-shortcut').count(), 0);
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await nav(page, 'Treinos');
+  await page.locator('.job-list .list-main').click();
+  await page.locator('.jobs .list-main').click();
+  await page.getByLabel('Como foi?').fill('Perguntaram de merge.');
+  await page.waitForTimeout(400);
+  await overflow(page, 'preparo na janela mínima');
+  await shot('90-preparo-passado-escuro');
+  await page.locator('.prep-list').evaluate((e) => e.scrollIntoView());
+  await shot('91-preparo-escuro-minima');
+  await exact(page, 'Arquivar vaga').click();
+  await exact(page, 'Entrevistas').click();
+  await page.getByRole('heading', { name: 'Arquivadas' }).waitFor();
+  await page.waitForTimeout(500);
+  await app.close();
+  assert.deepEqual(saved(dir).jobs.map((j) => [j.archived, j.note]), [[true, 'Perguntaram de merge.']]);
   assert.deepEqual(errors, []);
 }
 
@@ -2031,7 +2155,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

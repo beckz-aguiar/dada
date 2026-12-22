@@ -46,7 +46,7 @@ O sistema SHALL sugerir requisitos a partir de uma descrição colada, com recon
 - **THEN** a descrição colada não é guardada
 
 ### Requirement: Trilha de preparo
-O sistema SHALL montar, para cada vaga, uma sequência de etapas com lições, treinos e simulações, e SHALL mostrar o motivo de cada etapa.
+O sistema SHALL montar, para cada vaga, uma sequência de etapas com lições, treinos, resumos e simulações, e SHALL mostrar o motivo de cada etapa.
 
 #### Scenario: Prioridade
 - **WHEN** dois assuntos têm o mesmo peso na vaga e a pessoa declarou "Nunca vi" em um e "Uso com segurança" no outro

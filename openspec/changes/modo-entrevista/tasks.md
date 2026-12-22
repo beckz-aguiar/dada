@@ -12,9 +12,9 @@
 
 - [x] 2.1 Criar o formato 6 e a conversão dos anteriores, verificando com testes que tudo é preservado, que `dada.v5.json` é criado e que cópias da 0.1 à 0.5 podem ser restauradas
 - [x] 2.2 Criar o reconhecimento da descrição e verificar com testes acentos, limites de palavra, trechos e texto sem termos
-- [ ] 2.3 Criar a montagem do preparo e verificar com testes prioridade, base, lição feita, etapa pulada, data próxima, data passada e assunto sem lição
+- [x] 2.3 Criar a montagem do preparo e verificar com testes prioridade, base, lição feita, etapa pulada, data próxima, data passada e assunto sem lição
 - [x] 2.4 Criar o formulário e a lista de vagas, verificando em e2e cadastro, sugestão, edição, segunda vaga, exclusão e que a descrição não é gravada
-- [ ] 2.5 Criar a tela do preparo e verificar em e2e abrir lição fechada, abrir treino, pular e refazer, com imagem nos dois temas e em 940 px
+- [x] 2.5 Criar a tela do preparo e verificar em e2e abrir lição fechada, abrir treino, pular e refazer, com imagem nos dois temas e em 940 px
 - [ ] 2.6 Criar Minhas histórias e verificar em e2e criar, editar, excluir e consultar
 - [ ] 2.7 Atualizar arquitetura e guia do usuário e conferir com as telas
 

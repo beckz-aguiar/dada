@@ -32,24 +32,30 @@ export function JobList() {
 export function JobsPage() {
   const { data, go, removeJob } = useStore();
   const [removing, setRemoving] = useState<Job | null>(null);
+  const row = (j: Job) => {
+    const title = jobTitle(j, findRole(j.role)!);
+    return (
+      <li key={j.id}><button className="list-main" onClick={() => go({ page: 'preparo', id: j.id })}><BriefcaseBusiness size={24} aria-hidden /><span><b>{title}</b><small>{about(j)}</small></span></button>
+        <button className="icon-btn" aria-label={`Excluir ${title}`} title="Excluir" onClick={() => setRemoving(j)}><Trash2 size={18} /></button></li>
+    );
+  };
+  const active = data.jobs.filter((j) => !j.archived);
+  const archived = data.jobs.filter((j) => j.archived);
   return (
     <main className="page">
       <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
-      <PageHead title="Entrevistas" sub="Cadastre a vaga com os assuntos que ela pede. Tudo fica só neste computador.">
+      <PageHead title="Entrevistas" sub="Cadastre a vaga e receba uma ordem de estudo para ela. Tudo fica só neste computador.">
         {data.jobs.length > 0 && <button className="btn" onClick={() => go({ page: 'vaga' })}><Plus size={18} aria-hidden /> Nova vaga</button>}
       </PageHead>
       {data.jobs.length === 0 ? (
         <section className="panel empty"><BriefcaseBusiness size={40} aria-hidden /><h2>Nenhuma vaga ainda</h2><p>Escolha o cargo e a senioridade, confira os assuntos e diga quanto você já sabe de cada um.</p><button className="btn" onClick={() => go({ page: 'vaga' })}><Plus size={18} aria-hidden /> Cadastrar vaga</button></section>
       ) : (
-        <section aria-label="Vagas cadastradas"><ul className="list jobs">{data.jobs.map((j) => {
-          const title = jobTitle(j, findRole(j.role)!);
-          return (
-            <li key={j.id}><button className="list-main" onClick={() => go({ page: 'vaga', id: j.id })}><BriefcaseBusiness size={24} aria-hidden /><span><b>{title}</b><small>{about(j)}</small></span></button>
-              <button className="icon-btn" aria-label={`Excluir ${title}`} title="Excluir" onClick={() => setRemoving(j)}><Trash2 size={18} /></button></li>
-          );
-        })}</ul></section>
+        <>
+          {active.length > 0 && <section aria-label="Vagas cadastradas"><ul className="list jobs">{active.map(row)}</ul></section>}
+          {archived.length > 0 && <section><h2>Arquivadas</h2><ul className="list jobs">{archived.map(row)}</ul></section>}
+        </>
       )}
-      {removing && <Confirm title="Excluir esta vaga?" text={`"${jobTitle(removing, findRole(removing.role)!)}" será apagada com o que você informou nela. Lições, XP e tempo de estudo continuam. Isso não pode ser desfeito.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeJob(removing.id); setRemoving(null); }} />}
+      {removing && <Confirm title="Excluir esta vaga?" text={`"${jobTitle(removing, findRole(removing.role)!)}" será apagada com o preparo e as anotações dela. Lições, XP e tempo de estudo continuam. Isso não pode ser desfeito.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeJob(removing.id); setRemoving(null); }} />}
     </main>
   );
 }
@@ -106,7 +112,7 @@ function TopicRow({ topic, on, rating, onToggle, onRate }: { topic: Topic; on: b
   );
 }
 
-const blank = (): JobDraft => ({ id: uid(), role: null, seniority: null, name: '', company: '', date: null, topics: {}, updatedAt: '' });
+const blank = (): JobDraft => ({ id: uid(), role: null, seniority: null, name: '', company: '', date: null, topics: {}, skipped: [], note: '', archived: false, updatedAt: '' });
 
 export function JobPage({ id, draft }: { id?: string; draft?: JobDraft }) {
   const { go, notify, saveJob } = useStore.getState();
@@ -115,6 +121,7 @@ export function JobPage({ id, draft }: { id?: string; draft?: JobDraft }) {
   // Guarda a avaliação de um assunto desmarcado, para o caso de a pessoa marcar de novo.
   const [ratings, setRatings] = useState(start.topics);
   const isNew = !id;
+  const leave = () => go(id ? { page: 'preparo', id } : { page: 'entrevistas' });
 
   // Sair sem salvar não perde o que foi escrito: o aviso traz de volta.
   const pending = useRef<JobDraft | null>(null);
@@ -142,14 +149,14 @@ export function JobPage({ id, draft }: { id?: string; draft?: JobDraft }) {
     pending.current = null;
     saveJob({ ...job, role: job.role, seniority: job.seniority, updatedAt: new Date().toISOString() });
     notify('Vaga salva.');
-    go({ page: 'entrevistas' });
+    go({ page: 'preparo', id: job.id });
   };
   // A ordem da lista não muda enquanto a pessoa marca e desmarca.
   const row = (t: Topic) => <TopicRow key={t.id} topic={t} on={t.id in job.topics} rating={job.topics[t.id] ?? null} onToggle={() => setTopics(t.id in job.topics ? marked.filter((x) => x !== t.id) : [...marked, t.id])} onRate={(r) => rate(t.id, r)} />;
 
   return (
     <main className="page job-form">
-      <button className="back" onClick={() => go({ page: 'entrevistas' })}><ArrowLeft size={18} aria-hidden /> Entrevistas</button>
+      <button className="back" onClick={leave}><ArrowLeft size={18} aria-hidden /> {isNew ? 'Entrevistas' : 'Preparo'}</button>
       <PageHead title={isNew ? 'Nova vaga' : 'Editar vaga'} sub="Só cargo e senioridade são necessários. O resto ajuda a deixar o preparo mais parecido com a sua entrevista." />
       <section className="panel"><h2>A vaga</h2>
         <fieldset><legend>Cargo</legend>
@@ -175,7 +182,7 @@ export function JobPage({ id, draft }: { id?: string; draft?: JobDraft }) {
       ) : <p className="muted">Escolha o cargo e a senioridade para ver os assuntos.</p>}
       <div className="row wrap job-actions">
         <button className="btn" disabled={!role || !job.seniority || marked.length === 0} onClick={save}>Salvar vaga</button>
-        <button className="btn ghost" onClick={() => go({ page: 'entrevistas' })}>Sair sem salvar</button>
+        <button className="btn ghost" onClick={leave}>Sair sem salvar</button>
         {role && job.seniority && marked.length === 0 && <p className="muted">Marque ao menos um assunto.</p>}
       </div>
     </main>

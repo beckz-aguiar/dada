@@ -122,6 +122,8 @@ export const dataSchema = z.object({
   version: z.literal(6),
   /** Vagas para as quais a pessoa se prepara, da mais recente para a mais antiga. */
   jobs: z.array(jobSchema),
+  /** Resumos de entrevista já lidos, pelo assunto. */
+  read: z.array(z.string()).default([]),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -163,6 +165,7 @@ export function emptyData(now: Date): Data {
     repo: null,
     notebooks: [],
     jobs: [],
+    read: [],
   };
 }
 
@@ -215,7 +218,7 @@ function fromV3(old: V3): V4 {
 
 const fromV4 = (old: V4): V5 => ({ ...old, version: 5, repo: null, notebooks: [] });
 
-const fromV5 = (old: V5): Data => ({ ...old, version: 6, jobs: [] });
+const fromV5 = (old: V5): Data => ({ ...old, version: 6, jobs: [], read: [] });
 
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {

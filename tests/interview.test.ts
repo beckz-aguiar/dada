@@ -45,6 +45,9 @@ describe('assuntos e cargos', () => {
       for (const l of findTrail(id)!.lessons) expect(used, l.id).toContain(l.id);
     }
   });
+  it('os resumos só usam a marcação que a tela mostra', () => {
+    for (const t of topics) expect((t.summary ?? '').replaceAll('**', '').replace(/`[^`]*`/g, ''), t.id).not.toMatch(/[*`]/);
+  });
   it('não repetem um termo em dois assuntos', () => {
     const all = topics.flatMap((t) => t.terms.map((x) => x.toLowerCase()));
     expect(all.filter((t, i) => all.indexOf(t) !== i)).toEqual([]);
@@ -108,7 +111,7 @@ describe('descrição colada', () => {
 });
 
 describe('vaga guardada', () => {
-  const job: Job = { id: 'j', role: 'analista-bi', seniority: 'pleno', name: '', company: '', date: '2027-01-12', topics: { sql: 3, powerbi: null }, updatedAt: now.toISOString() };
+  const job: Job = { id: 'j', role: 'analista-bi', seniority: 'pleno', name: '', company: '', date: '2027-01-12', topics: { sql: 3, powerbi: null }, skipped: [], note: '', archived: false, updatedAt: now.toISOString() };
   it('volta igual do arquivo', () => {
     const data = { ...emptyData(now), jobs: [job] };
     expect(parseData(JSON.stringify(data), now)).toEqual(data);
@@ -119,9 +122,9 @@ describe('vaga guardada', () => {
     expect(bad({ date: '2027-02-31' })).toBeNull();
   });
   it('converte dados da 0.5 sem perder nada', () => {
-    const { jobs: _, ...rest } = emptyData(now);
+    const { jobs: _, read: _r, ...rest } = emptyData(now);
     const old = { ...rest, version: 5, xp: 40, notebooks: [{ id: 'n', name: 'N', base: 'loja', updatedAt: now.toISOString(), cells: [{ id: 'c', kind: 'code', text: '1' }] }] };
-    expect(parseData(JSON.stringify(old), now)).toEqual({ ...old, version: 6, jobs: [] });
+    expect(parseData(JSON.stringify(old), now)).toEqual({ ...old, version: 6, jobs: [], read: [] });
   });
   it('usa o nome da pessoa ou o cargo como título', () => {
     expect(jobTitle(job, bi)).toBe('Analista de BI, Pleno');

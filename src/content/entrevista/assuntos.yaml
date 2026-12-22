@@ -67,10 +67,11 @@
     - `table`: recria a tabela inteira a cada execução.
     - `incremental`: processa só o que é novo ou mudou. Fica mais rápido e barato, mas exige cuidado com registros atrasados e corrigidos.
     - `ephemeral`: vira um trecho dentro de quem o usa.
+    - `materialized_view`: o próprio banco guarda e atualiza o resultado, quando ele tem esse recurso.
 
     **Testes** verificam os dados. Os prontos são `unique`, `not_null`, `accepted_values` e `relationships`. Um teste seu é uma consulta que devolve as linhas com problema: se não voltar nenhuma, passou.
 
-    **Camadas** comuns são *staging* (limpar e renomear), *intermediate* (combinar) e *marts* (tabelas prontas para o negócio).
+    **Camadas** comuns são `staging` (limpar e renomear), `intermediate` (combinar) e `marts` (tabelas prontas para o negócio).
 
     **Snapshots** guardam o histórico de registros que mudam na origem.
 
@@ -136,7 +137,7 @@
 
     **Base organizada.** Uma linha por registro, uma coluna por informação, sem células mescladas nem totais no meio. Transformar o intervalo em **Tabela** faz as fórmulas acompanharem as linhas novas.
 
-    **Buscar em outra tabela.** O `PROCV` procura na primeira coluna do intervalo e devolve outra à direita. Use `FALSO` no fim para exigir valor exato. O `PROCX`, das versões mais novas, busca em qualquer direção e aceita uma resposta para quando não encontra.
+    **Buscar em outra tabela.** O `PROCV` procura na primeira coluna do intervalo e devolve outra à direita. Use `FALSO` no fim para exigir valor exato. O `PROCX`, que não existe no Excel 2016 nem no 2019, busca em qualquer direção e aceita uma resposta para quando não encontra.
 
     **Somar com condição.** `SOMASES` e `CONT.SES` somam e contam linhas que atendem a vários critérios.
 

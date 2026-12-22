@@ -45,6 +45,11 @@ export const jobSchema = z.object({
   date: z.iso.date().nullable(),
   /** Assuntos que a vaga pede e quanto a pessoa sabe de cada um; nulo quando ela não informou. */
   topics: z.record(z.string(), z.int().min(0).max(3).nullable()),
+  /** Assuntos que a pessoa tirou do preparo. */
+  skipped: z.array(z.string()).default([]),
+  /** Como foi a entrevista. */
+  note: z.string().default(''),
+  archived: z.boolean().default(false),
   updatedAt: z.string(),
 });
 export type Job = z.infer<typeof jobSchema>;

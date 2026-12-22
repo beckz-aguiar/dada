@@ -12,6 +12,7 @@ import { JobPage, JobsPage } from './features/Jobs';
 import { LibraryPage } from './features/Library';
 import { MapPage, MapsPage } from './features/Maps';
 import { PlacementPage } from './features/Placement';
+import { PrepPage, SummaryPage } from './features/Prep';
 import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
 import { NotebooksPage, PythonChallengesPage } from './features/Notebooks';
@@ -38,7 +39,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga', 'preparo', 'resumo'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -97,6 +98,8 @@ function Screen({ route }: { route: Route }) {
     case 'missao-git': return <GitMissionPage id={route.id} />;
     case 'entrevistas': return <JobsPage />;
     case 'vaga': return <JobPage id={route.id} draft={route.draft} />;
+    case 'preparo': return <PrepPage id={route.id} />;
+    case 'resumo': return <SummaryPage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;

@@ -801,6 +801,29 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 .found .excerpt { display: block; font-weight: 450; color: var(--muted); overflow-wrap: anywhere; }
 .found mark { background: var(--soft); color: var(--ink); font-weight: 650; border-radius: 4px; padding: 0 3px; }
 .list.jobs .icon-btn { margin-left: auto; }
+.prep-shortcut { display: flex; align-items: center; gap: 14px; padding: 16px 22px; text-align: left; }
+.prep-shortcut:hover { border-color: var(--link); }
+.prep-shortcut svg { color: var(--link); flex: none; }
+.prep-shortcut span { display: grid; }
+.prep-shortcut small { color: var(--muted); }
+.prep-shortcut .meter { max-width: 260px; margin-left: auto; }
+.prep-progress { display: grid; gap: 12px; }
+.prep-past { display: grid; gap: 14px; }
+.prep-list { display: grid; gap: 12px; }
+.prep-step { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 18px 20px; }
+.prep-step > div { display: grid; gap: 6px; }
+.prep-at { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--soft); color: var(--link); font-weight: 700; }
+.prep-step.done .prep-at { background: var(--good-soft); color: var(--good-ink); }
+.prep-step summary { cursor: pointer; font-weight: 650; color: var(--link); padding: 4px 0; }
+.prep-step ul { display: grid; gap: 8px; margin-top: 8px; }
+.prep-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 12px; background: var(--inset); text-align: left; }
+.prep-item:hover { background: var(--soft); }
+.prep-item > svg { color: var(--link); flex: none; }
+.prep-item span { display: grid; }
+.prep-item small { color: var(--muted); }
+.prep-skipped { flex: 1; padding: 14px 18px; font-weight: 650; }
+.summary-text { padding: 28px 32px; }
+.summary-text .rich { max-width: 72ch; }
 
 @media (max-width: 1240px) {
   nav { padding: 0 14px; }

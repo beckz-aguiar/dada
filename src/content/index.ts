@@ -69,6 +69,7 @@ export const freeStart: FreeStart = Object.values(freeFile)[0]!;
 const topicFile = import.meta.glob<Topic[]>('./entrevista/assuntos.yaml', { eager: true, import: 'default' });
 /** Assuntos que uma vaga pode pedir. */
 export const topics: Topic[] = Object.values(topicFile).flat();
+export const findTopic = (id: string) => topics.find((t) => t.id === id);
 const roleFile = import.meta.glob<Role[]>('./entrevista/cargos.yaml', { eager: true, import: 'default' });
 export const roles: Role[] = Object.values(roleFile).flat();
 export const findRole = (id: string) => roles.find((r) => r.id === id);

@@ -63,7 +63,20 @@ Vai fazer uma entrevista? Em **Minhas vagas**, cadastre a vaga:
 3. Diga **quanto já sabe** de cada assunto. Toque de novo na opção para voltar a deixar em branco.
 4. Nome, empresa e dia da entrevista são opcionais.
 
-Você pode ter várias vagas. Clique em uma para editar. Se sair sem salvar, o aviso no rodapé traz o formulário de volta por alguns segundos.
+Você pode ter várias vagas. Para mudar uma delas, abra-a e use **Editar vaga**. Se sair sem salvar, o aviso no rodapé traz o formulário de volta por alguns segundos.
+
+Ao salvar, você recebe a **trilha de preparo**:
+
+- O que mais pesa na vaga e você menos conhece vem primeiro, com a base sempre antes do que depende dela. Cada etapa diz o motivo.
+- As atividades são lições, treinos e resumos. A lição abre mesmo que ainda esteja fechada na trilha, e o que você já concluiu ou dispensou conta como feito. Um treino fica pronto com três desafios resolvidos.
+- O que você já usa com segurança aparece no fim, como revisão curta.
+- **Pular** tira uma etapa da lista. Ela fica no fim da página, caso queira trazê-la de volta.
+- Com o dia da entrevista perto, a lista se divide em **O essencial** e **Se der tempo**, contando cerca de uma hora por dia. Os tempos são estimativas.
+- Depois da data, você pode anotar como foi, mudar a data ou arquivar a vaga.
+
+dbt e Excel ainda não têm lição no Dada. Para eles há um resumo, que não substitui a prática com a ferramenta.
+
+O preparo da vaga mais recente também aparece em **Hoje**.
 
 ### Praticar SQL
 

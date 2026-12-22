@@ -22,6 +22,12 @@ export function LabList({ title, text, name, list, onOpen }: { title: string; te
   );
 }
 
+/** Volta para Treinos ou, se a pessoa veio de um preparo, para ele. */
+export function BackToPractice() {
+  const { go, fromPrep } = useStore();
+  return <button className="back" onClick={() => go(fromPrep ? { page: 'preparo', id: fromPrep } : { page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> {fromPrep ? 'Preparo' : 'Treinos'}</button>;
+}
+
 export function SqlList() {
   const go = useStore((s) => s.go);
   return <LabList title="Praticar SQL" text="Escreva consultas de verdade e resolva desafios corrigidos pelo resultado." name="sql" list={sqlChallenges} onOpen={(id) => go({ page: 'desafios-sql', id })} />;
@@ -32,7 +38,7 @@ export function SqlHead({ base, page }: { base: Base; page: 'sql' | 'desafios-sq
   const go = useStore((s) => s.go);
   return (
     <>
-      <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
+      <BackToPractice />
       <PageHead title={`SQL: ${base.title}`} sub={base.summary}>
         <Segmented label="Base" value={base.id} options={bases.map((b) => ({ value: b.id, label: b.title }))} onChange={(id) => go({ page, id })} />
         <Segmented label="Modo" value={page} options={[{ value: 'desafios-sql', label: 'Desafios' }, { value: 'sql', label: 'Consulta livre' }]} onChange={(p) => go({ page: p, id: base.id })} />

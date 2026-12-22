@@ -1,8 +1,8 @@
-import { ArrowLeft, GitBranch } from 'lucide-react';
+import { GitBranch } from 'lucide-react';
 import { missions } from '../content';
 import { useStore } from '../store';
 import { Meter, PageHead, Segmented } from '../ui/bits';
-import { ChallengeLevels } from './SqlChallenges';
+import { BackToPractice, ChallengeLevels } from './SqlChallenges';
 
 /** Entrada do treino de Git na aba Treinos. */
 export function GitList() {
@@ -20,7 +20,7 @@ export function GitHead({ page }: { page: 'git' | 'missoes-git' }) {
   const go = useStore((s) => s.go);
   return (
     <>
-      <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
+      <BackToPractice />
       <PageHead title="Git e GitHub" sub="É uma simulação: não usa internet, conta nem o Git do seu computador.">
         <Segmented label="Modo" value={page} options={[{ value: 'missoes-git', label: 'Missões' }, { value: 'git', label: 'Treino livre' }]} onChange={(p) => go({ page: p })} />
       </PageHead>
