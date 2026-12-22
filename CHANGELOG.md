@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## 0.2.0
+## 0.2.0 (2026-12-22)
 
 - Aba **Evolução**: tempo de estudo, dias ativos, lições e conceitos aprendidos por dia, semana ou mês, calendário de atividade e progresso por trilha.
 - O tempo de estudo passa a ser registrado, com pausa ao sair da janela ou após 3 minutos sem interação.

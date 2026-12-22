@@ -26,3 +26,19 @@ O sistema SHALL exportar todos os dados para um arquivo e SHALL validar um arqui
 #### Scenario: Importar arquivo inválido
 - **WHEN** a pessoa escolhe um arquivo que não é uma cópia do Dada
 - **THEN** o sistema explica o problema e mantém os dados atuais
+
+### Requirement: Atualização do formato dos dados
+O sistema SHALL converter dados válidos de uma versão anterior do Dada sem perder progresso, cartões, mapas ou ajustes, e SHALL guardar antes uma cópia do arquivo original.
+
+#### Scenario: Atualizar da 0.1
+- **WHEN** a pessoa abre a nova versão com dados da 0.1
+- **THEN** encontra XP, sequência, lições, revisões, cartões, mapas e ajustes como estavam
+- **AND** a pasta de dados contém uma cópia do arquivo da 0.1
+
+#### Scenario: Cópia não pode ser criada
+- **WHEN** não é possível gravar a cópia do arquivo original
+- **THEN** o sistema avisa e não substitui o arquivo original
+
+#### Scenario: Restaurar uma cópia antiga
+- **WHEN** a pessoa restaura uma cópia exportada na versão 0.1
+- **THEN** ela é aceita e convertida
