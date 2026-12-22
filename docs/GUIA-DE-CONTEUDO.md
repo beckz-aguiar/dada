@@ -361,6 +361,7 @@ Em `src/content/entrevista/perguntas/`. O esquema está em `src/domain/simulatio
 | `conversa.yaml` | perguntas sobre experiências, sem assunto |
 | `conceitos.yaml` | perguntas de um assunto, para qualquer cargo que o peça |
 | `conceitos-bi.yaml` | perguntas de conceito só para Analista de BI |
+| `conceitos-analytics.yaml` | perguntas de conceito só para Engenharia de Analytics |
 | `casos.yaml` | problemas em duas a quatro etapas |
 | `pratica.yaml` | perguntas feitas depois do desafio, ao menos três por ambiente. Acrescente sempre no fim |
 

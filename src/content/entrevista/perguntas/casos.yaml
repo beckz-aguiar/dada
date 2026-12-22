@@ -453,3 +453,346 @@
       slips:
         - Impor a mudança sem ouvir
         - Aceitar a exceção para sempre, sem registrar
+- id: caso-consulta-de-400-linhas
+  title: A consulta de 400 linhas
+  topics: [dbt, modelagem]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  context: Uma rede de academias calcula a frequência dos alunos com uma única consulta de 400 linhas, colada em um painel. Quem escreveu saiu da empresa. Pedem que você passe essa consulta para o dbt.
+  steps:
+    - ask: O que você faria antes de mexer na consulta?
+      hint: Quem usa o resultado, o que ele deveria mostrar e como saber depois que nada mudou?
+      minutes: 3
+      points:
+        - Perguntou quem usa o painel e que decisão ele apoia
+        - Guardou o resultado atual para comparar depois
+        - Leu a consulta em partes e anotou o que cada uma faz
+        - text: Procurou regras escondidas, como filtros sem explicação
+          from: pleno
+      example: |
+        Eu falaria com quem usa o painel, para saber o que o número deveria dizer. Guardaria o resultado de um mês fechado, que será a minha referência.
+
+        Depois leria a consulta em blocos, anotando o que cada um faz e o que não entendi. Um filtro solto, como `unidade <> 7`, vira uma pergunta.
+      slips:
+        - Reescrever tudo antes de entender
+        - Apagar um filtro porque ele parece estranho
+    - info: |
+        A consulta limpa três tabelas de origem (alunos, matrículas e entradas na catraca), junta tudo e calcula as visitas por aluno em cada mês. A limpeza da tabela de alunos aparece repetida em outras duas consultas da empresa.
+      ask: Como você dividiria isso em modelos?
+      hint: Separe limpar, combinar e entregar. O que cada linha do modelo final representa?
+      minutes: 4
+      points:
+        - Criou um modelo de limpeza para cada uma das três tabelas de origem
+        - Separou o cálculo das visitas da junção com alunos e matrículas
+        - Disse que o modelo final tem uma linha por aluno e mês
+        - Aproveitou a limpeza de alunos nas outras duas consultas
+        - text: Escolheu testes para o modelo final, como aluno e mês sem repetição
+          from: pleno
+      example: |
+        Faria três modelos de limpeza, um para cada origem. Um modelo do meio contaria as visitas por aluno e mês. O final juntaria essa contagem com alunos e matrículas, com uma linha por aluno e mês.
+
+        A limpeza de alunos passa a existir uma vez só, e as outras duas consultas podem ler dela. No modelo final, testo se o par aluno e mês não se repete.
+      slips:
+        - Colar as 400 linhas em um único modelo e parar aí
+        - Criar tantos modelos pequenos que fica difícil seguir o caminho
+    - info: |
+        Você comparou os resultados de setembro. O novo tem 2% menos visitas. A diferença vem de alunos com duas matrículas ativas, que eram contados duas vezes na consulta antiga.
+      ask: O número novo parece mais correto. O que você faz?
+      hint: Quem usa o painel já conhece o número antigo.
+      minutes: 3
+      points:
+        - Mostrou a diferença e a causa a quem usa o painel, com um exemplo
+        - Não trocou o número sem avisar
+        - Combinou com a área qual é a contagem certa
+        - text: Registrou a decisão e a data em que o número mudou
+          from: pleno
+      example: Eu levaria um caso concreto, como uma aluna com duas matrículas que foi 10 vezes à academia e aparecia com 20. Perguntaria se a contagem certa é por pessoa. Com o acordo, troco o número, aviso a data e deixo a explicação na descrição do modelo.
+      slips:
+        - Copiar o erro antigo só para os números baterem, sem contar a ninguém
+        - Publicar o número novo e esperar que alguém pergunte
+- id: caso-pedidos-que-sumiram
+  title: Os pedidos que sumiram
+  topics: [sql, qualidade]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  context: Você cuida das tabelas de uma livraria virtual. Quem atende os clientes avisa que alguns pedidos de ontem existem no sistema, mas não aparecem na tabela de análise.
+  steps:
+    - ask: Como você começaria a procurar esses pedidos?
+      hint: Pegue um pedido só e siga o caminho dele, etapa por etapa.
+      minutes: 3
+      points:
+        - Pediu exemplos com o número do pedido
+        - Verificou se o pedido chegou à tabela bruta
+        - Seguiu o pedido por cada etapa até achar onde ele some
+        - text: Comparou a quantidade de pedidos em cada etapa, para saber o tamanho do problema
+          from: pleno
+      example: |
+        Eu pediria dois ou três números de pedido. Procuro o primeiro na tabela bruta. Se não está lá, o problema é na carga. Se está, sigo para a etapa seguinte até ele sumir.
+
+        Depois conto os pedidos de ontem em cada etapa. Assim sei se faltam 3 ou 300.
+      slips:
+        - Rodar a carga de novo sem saber o que aconteceu
+        - Olhar só o total e concluir que está tudo bem
+    - info: |
+        Os pedidos estão na tabela bruta. Eles somem na etapa que usa `INNER JOIN` com a tabela de clientes. Dos 1.200 pedidos de ontem, 85 foram feitos como visitante, uma opção que a loja lançou nesta semana. Neles, o código do cliente é nulo.
+      ask: Por que eles somem e como você corrige a consulta?
+      hint: O que o `INNER JOIN` faz com uma linha que não encontra par?
+      minutes: 4
+      points:
+        - Explicou que o `INNER JOIN` descarta o pedido sem cliente correspondente
+        - Trocou por `LEFT JOIN`, partindo dos pedidos
+        - Mostrou esses pedidos com um nome claro, como "visitante", em vez de vazio
+        - Conferiu que voltaram os 1.200, sem repetir nenhum
+        - text: Verificou se outras tabelas têm a mesma junção
+          from: pleno
+      example: |
+        O código nulo não combina com nenhum cliente, e o `INNER JOIN` só mantém quem tem par. Por isso os 85 ficam de fora.
+
+        Eu partiria dos pedidos com `LEFT JOIN` em clientes e escreveria "visitante" quando não houver cliente. Depois confiro se são 1.200 linhas e se nenhum número de pedido se repete.
+      slips:
+        - Trocar a junção e não contar as linhas depois
+        - Filtrar uma coluna de clientes no `WHERE`, o que tira os visitantes de novo
+    - ask: Que verificação teria avisado você antes de quem atende os clientes?
+      hint: O que deveria ser igual na entrada e na saída dessa etapa?
+      minutes: 3
+      points:
+        - Propôs comparar a quantidade de pedidos antes e depois da junção
+        - Disse o que acontece quando a diferença aparece, como parar ou avisar
+        - Avisou quem usou os números da semana
+        - text: Combinou com a equipe da loja saber dos lançamentos que mudam os dados
+          from: pleno
+      example: Um teste que compara o número de pedidos na tabela bruta e na final. Se faltar algum, a carga avisa. Também contaria a quem usa a tabela que as vendas desta semana estavam menores do que o real e pediria à equipe da loja um aviso antes de novidades como essa.
+      slips:
+        - Responder só que vai prestar mais atenção
+        - Testar se o código do cliente nunca é nulo, quando agora ele pode ser
+- id: caso-dados-pessoais-na-tabela
+  title: Telefone e documento para todo mundo
+  topics: [qualidade]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno, senior]
+  context: Uma clínica tem uma tabela larga de atendimentos, usada por 60 pessoas. Você percebe que ela traz nome, documento, telefone e o motivo da consulta de cada paciente.
+  steps:
+    - ask: O que você precisa descobrir e com quem falaria primeiro?
+      hint: Quem tem acesso, quem precisa mesmo desses campos e quem responde por isso na empresa?
+      minutes: 3
+      points:
+        - Verificou quem tem acesso à tabela
+        - Perguntou quais usos precisam mesmo identificar a pessoa
+        - Avisou logo quem cuida de privacidade ou segurança, sem espalhar os dados
+        - text: Procurou cópias, como planilhas exportadas e outras tabelas
+          from: pleno
+        - text: Tratou o caso como urgente e definiu quem decide os próximos passos
+          from: senior
+      example: |
+        Eu avisaria no mesmo dia quem responde por privacidade na clínica, descrevendo o problema sem anexar exemplos reais. São dados de saúde, e isso pede mais cuidado.
+
+        Também levantaria quem tem acesso e quem abriu a tabela. E perguntaria às áreas o que fazem com ela, porque muita gente deve precisar só das contagens.
+      slips:
+        - Mandar uma captura de tela com dados de pacientes para mostrar o problema
+        - Resolver em silêncio, sem avisar quem responde por privacidade
+    - info: |
+        Das 60 pessoas, 52 só usam totais por especialidade e por mês. Outras 8, do agendamento, precisam do nome e do telefone para confirmar consultas. Ninguém precisa do documento na tabela.
+      ask: Como você reorganizaria a tabela e os acessos?
+      hint: Cada grupo recebe só o que o trabalho dele pede.
+      minutes: 4
+      points:
+        - Separou uma versão sem dados que identificam a pessoa para as 52
+        - Deixou nome e telefone em uma tabela à parte, só para o agendamento
+        - Tirou o documento, já que ninguém precisa dele
+        - text: Lembrou que grupos muito pequenos ainda podem revelar quem é a pessoa
+          from: pleno
+        - text: Planejou a troca para o agendamento não parar
+          from: senior
+      example: |
+        Para as 52, faria uma tabela com totais por especialidade e mês, sem nome, telefone nem documento. Para as 8 do agendamento, outra com nome, telefone e horário, sem o motivo da consulta. O documento sai das duas.
+
+        Também olharia os totais pequenos. Se uma especialidade teve um só atendimento no mês, pode ser fácil descobrir de quem é.
+      slips:
+        - Esconder as colunas só no painel e deixar a tabela aberta
+        - Trocar o nome por um código e considerar que ninguém mais pode ser identificado
+    - ask: Como você evita que isso aconteça em uma tabela nova?
+      hint: Em que momento alguém deveria fazer a pergunta "isto é dado pessoal"?
+      minutes: 3
+      points:
+        - Marcou quais colunas têm dados pessoais já na chegada
+        - Incluiu a pergunta sobre dados pessoais na revisão de cada mudança
+        - Deixou o acesso fechado por padrão, liberado conforme a necessidade
+        - text: Criou uma verificação automática, como procurar colunas marcadas em tabelas abertas
+          from: pleno
+        - text: Definiu quem aprova exceções e de quanto em quanto tempo os acessos são revistos
+          from: senior
+      example: Eu marcaria as colunas com dados pessoais logo na primeira camada. Uma verificação impediria que uma coluna marcada chegasse a uma tabela aberta sem aprovação. Na revisão de cada mudança, haveria a pergunta "quem precisa deste campo?". E, a cada seis meses, a lista de acessos seria revista.
+      slips:
+        - Confiar só em um comunicado pedindo cuidado
+        - Bloquear tudo sem um caminho para quem precisa
+- id: caso-relatorio-da-manha
+  title: O relatório que atrasa
+  topics: [pipelines, orquestracao]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Uma distribuidora de alimentos decide as rotas do dia às 7h, com base em um relatório. Nas últimas semanas, ele ficou pronto depois das 8h em vários dias. A gerente de operações pede que isso "se resolva de vez".
+  steps:
+    - ask: O que você perguntaria e olharia primeiro?
+      hint: Que parte do relatório é usada às 7h? E o que mudou desde que ele chegava na hora?
+      minutes: 3
+      points:
+        - Perguntou que informação é indispensável às 7h
+        - Perguntou o que a operação faz nos dias de atraso
+        - Olhou o tempo de cada etapa e quando ele começou a crescer
+        - text: Combinou um horário e uma tolerância, em vez de prometer que nunca atrasa
+          from: senior
+      example: |
+        Eu perguntaria quais números definem as rotas, porque talvez seja só uma parte do relatório. E como decidem quando ele atrasa, para saber o tamanho do prejuízo.
+
+        Depois olharia a duração de cada etapa nas últimas semanas. Um crescimento lento sugere volume. Um salto em um dia certo sugere uma mudança.
+      slips:
+        - Pedir uma máquina maior antes de saber onde o tempo é gasto
+        - Prometer uma data sem conhecer a causa
+    - info: |
+        A carga começa às 4h e roda 30 etapas, uma depois da outra. As rotas dependem de 6 delas. Uma etapa de histórico de preços, que não entra nas rotas, passou de 20 para 95 minutos desde o mês passado e roda no começo.
+      ask: O que você muda primeiro e o que deixa para depois?
+      hint: Dá para entregar as rotas na hora antes mesmo de consertar a etapa lenta?
+      minutes: 4
+      points:
+        - Colocou as 6 etapas das rotas na frente das outras
+        - Tirou a dependência entre as rotas e o histórico de preços
+        - Rodou em paralelo as etapas que não dependem umas das outras, com limite
+        - Investigou por que a etapa de preços cresceu
+        - text: Começou pela mudança mais simples de desfazer e mediu o efeito
+          from: senior
+      example: |
+        Primeiro, mudaria a ordem. As 6 etapas das rotas rodam antes, sem esperar o histórico de preços. Isso já deve devolver o horário das 7h.
+
+        Depois olharia a etapa de preços. Se ela recria anos de histórico a cada noite, talvez possa processar só os dias novos. Rodar tudo ao mesmo tempo não é a minha primeira opção, porque as etapas disputariam o mesmo banco.
+      slips:
+        - Só adiantar o início da carga para as 2h
+        - Otimizar a etapa lenta e deixar as rotas dependendo dela
+    - ask: Em algum dia a carga ainda vai falhar. Como a operação trabalha às 7h?
+      hint: O que mostrar quando os dados de hoje não chegaram, e quem avisa?
+      minutes: 3
+      points:
+        - Avisou a operação antes das 7h, sem esperar que ela descobrisse
+        - Mostrou no relatório a data e a hora dos dados
+        - Combinou um plano para esses dias, como usar os dados da véspera
+        - text: Definiu quem recebe o alerta de madrugada e se o caso justifica acordar alguém
+          from: senior
+      example: Às 6h, uma verificação olha se os dados das rotas estão prontos. Se não estiverem, a operação recebe uma mensagem com a previsão, e o relatório mostra os dados de ontem com um aviso bem visível. A própria gerente ajuda a decidir em que casos os dados da véspera servem.
+      slips:
+        - Mostrar os dados de ontem sem dizer que são de ontem
+        - Garantir que não vai mais falhar
+- id: caso-cliente-ativo-mudou
+  title: A definição que mudou no meio do ano
+  topics: [indicadores]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Um aplicativo de receitas sempre contou como ativo quem abria o aplicativo no mês. A diretoria decidiu que, a partir de julho, ativo é quem salva ou prepara ao menos uma receita. Pedem que você "atualize o indicador".
+  steps:
+    - ask: O que você precisa esclarecer antes de mudar a conta?
+      hint: Pense no passado, nas metas e em quem mais usa esse número.
+      minutes: 3
+      points:
+        - Perguntou se os meses anteriores também mudam
+        - Verificou desde quando existem dados para a regra nova
+        - Levantou onde o número antigo é usado, como metas e relatórios já enviados
+        - Pediu uma definição exata, com o que conta como preparar uma receita
+        - text: Perguntou que problema a definição nova quer resolver
+          from: senior
+      example: |
+        Eu perguntaria se querem ver o ano todo na regra nova ou só de julho em diante. Isso depende dos dados: o aplicativo registra receitas salvas desde quando?
+
+        Também veria quem usa o número. Se há uma meta anual na regra antiga, ela deixa de fazer sentido no meio do caminho.
+      slips:
+        - Trocar a fórmula no mesmo dia
+        - Supor que o histórico pode ser recalculado sem olhar os dados
+    - info: |
+        O registro de receitas salvas existe desde janeiro deste ano. Na regra antiga, junho teve 90 mil ativos. Na nova, teria 54 mil. A meta do ano, de 100 mil, foi definida na regra antiga e vale para o bônus de uma equipe.
+      ask: Como você faria a mudança e como mostraria o histórico?
+      hint: Um gráfico que cai de 90 para 54 mil de um mês para o outro conta que história?
+      minutes: 4
+      points:
+        - Recalculou de janeiro em diante e deixou claro que antes não há dados
+        - Manteve as duas versões por um tempo, com nomes diferentes
+        - Evitou uma única linha que mistura as duas regras
+        - Levou a questão da meta a quem decide, em vez de ajustá-la por conta própria
+        - text: Marcou a data de encerrar a versão antiga
+          from: senior
+      example: |
+        Eu criaria um indicador novo, com outro nome, calculado desde janeiro. O antigo continua até o fim do ano, porque a meta e o bônus dependem dele. No gráfico, são duas linhas, cada uma com a sua regra.
+
+        A meta não é decisão minha. Eu mostraria à diretoria que 100 mil na regra antiga não equivale a 100 mil na nova e pediria uma definição.
+      slips:
+        - Emendar as duas regras na mesma linha e parecer que o uso despencou
+        - Converter a meta com uma regra de três e publicar
+    - ask: Em uma reunião, alguém diz que o aplicativo "perdeu 36 mil pessoas". O que você responde?
+      hint: As pessoas saíram ou a pergunta mudou?
+      minutes: 2
+      points:
+        - Explicou que mudou a forma de contar, e não o número de pessoas
+        - Usou a comparação de junho nas duas regras
+        - Disse o que a diferença ensina, como quem abre e não usa receitas
+        - text: Corrigiu sem constranger a pessoa e deixou a explicação junto do gráfico
+          from: senior
+      example: '"Ninguém saiu. Em junho, 90 mil pessoas abriram o aplicativo, e 54 mil delas salvaram ou prepararam uma receita. As outras 36 mil abriram e não chegaram a isso. É esse grupo que a regra nova nos ajuda a enxergar."'
+      slips:
+        - Responder com a explicação técnica da consulta
+        - Dizer que o número antigo estava errado
+- id: caso-conta-do-projeto
+  title: A conta da nuvem pela metade
+  topics: [nuvem, dbt]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Uma empresa de cursos gasta 30 mil por mês com o data warehouse na nuvem, quase tudo com o projeto de dbt. A diretoria pede que o gasto caia pela metade em três meses, sem prejudicar as áreas.
+  steps:
+    - ask: Que informações você reuniria antes de cortar qualquer coisa?
+      hint: Quanto custa cada modelo, quem usa e de quanto em quanto tempo ele roda?
+      minutes: 3
+      points:
+        - Levantou o custo por modelo ou por consulta
+        - Verificou de quanto em quanto tempo cada modelo roda e quem usa o resultado
+        - Separou o custo das cargas do custo das consultas feitas pelas pessoas
+        - text: Perguntou o que motivou a meta e o que não pode ser afetado
+          from: senior
+      example: |
+        Eu montaria uma lista com o custo de cada modelo no mês, quantas vezes ele rodou e quando foi consultado pela última vez. Também separaria a carga das consultas dos painéis, porque a solução é diferente.
+
+        Com isso, consigo dizer se a metade é possível e o que ela exigiria.
+      slips:
+        - Cortar os modelos maiores sem saber quem usa
+        - Aceitar a meta sem saber se ela é possível
+    - info: |
+        A carga roda a cada hora, dia e noite. Um modelo de eventos das aulas é recriado inteiro a cada vez e responde por 14 mil. Outros 80 modelos, que somam 5 mil, não são consultados há seis meses. Só um painel, o de suporte, é aberto várias vezes ao dia. Os outros são vistos de manhã.
+      ask: O que você faz e em que ordem?
+      hint: Compare o quanto cada mudança economiza, o trabalho que dá e o risco.
+      minutes: 4
+      points:
+        - Reduziu a frequência do que só é visto de manhã
+        - Manteve a carga frequente para o que alimenta o painel de suporte
+        - Propôs processar só os eventos novos no modelo mais caro
+        - Desligou os 80 modelos com aviso e com um jeito de voltar
+        - text: Estimou a economia de cada passo e comparou com a meta de 15 mil
+          from: senior
+      example: |
+        Começo pela frequência, que é simples de mudar e de desfazer. O que é visto só de manhã roda uma vez por dia. O caminho do painel de suporte continua de hora em hora.
+
+        Depois desligo os 80 modelos sem uso, com aviso, o que vale até 5 mil. Por último, passo o modelo de eventos para incremental. É a mudança mais delicada, então comparo os resultados por alguns dias antes de trocar.
+      slips:
+        - Começar pela mudança mais difícil quando há outra simples
+        - Somar as economias duas vezes, quando uma mudança já reduz o efeito da outra
+    - ask: Você chegou a 16 mil por mês, e a meta era 15. Como apresenta isso e o que faz para o gasto não voltar?
+      hint: Quanto custaria, em trabalho ou em perda para as áreas, o último mil?
+      minutes: 3
+      points:
+        - Mostrou o antes e o depois, com o que mudou para cada área
+        - Disse com clareza que faltou mil e o que seria preciso para chegar lá
+        - Propôs acompanhar o gasto, com um aviso quando ele passa de um limite
+        - text: Recomendou um caminho, em vez de só entregar as opções
+          from: senior
+        - text: Definiu quem responde pelo gasto daqui para a frente
+          from: senior
+      example: |
+        "Saímos de 30 para 16 mil, e nenhuma área perdeu um painel que usava. Para tirar o último mil, o suporte passaria a ver dados de três em três horas. Eu não recomendo, porque atrasaria o atendimento.
+
+        Agora há um aviso quando o gasto do dia passa do esperado, e cada modelo novo mostra o custo estimado na revisão."
+      slips:
+        - Esconder que a meta não foi atingida por inteiro
+        - Encerrar o trabalho sem ninguém acompanhando o gasto

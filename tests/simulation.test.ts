@@ -83,10 +83,10 @@ describe('perguntas', () => {
 });
 
 describe('três simulações seguidas', () => {
-  // Engenharia de Analytics entra aqui quando o conjunto dela estiver completo.
-  it.each(SENIORITIES.map((s) => s.id))('Analista de BI, %s, não repete nenhuma pergunta', (level) => {
+  const roles = ['analista-bi', 'engenharia-analytics'];
+  it.each(roles.flatMap((r) => SENIORITIES.map((s) => [r, s.id] as const)))('%s, %s, não repete nenhuma pergunta', (role, level) => {
     for (let n = 1; n <= 30; n++) {
-      let j = job('analista-bi', level);
+      let j = job(role, level);
       const random = seeded(n);
       const asked: string[] = [];
       for (let k = 0; k < 3; k++) {
@@ -99,10 +99,10 @@ describe('três simulações seguidas', () => {
       expect(twice, `sorteio ${n}`).toEqual([]);
     }
   });
-  it('sobram perguntas para trocar de assunto na vaga de BI', () => {
+  it.each(roles)('sobram perguntas para trocar de assunto em %s', (role) => {
     for (const { id } of SENIORITIES) {
-      const fits = (q: { roles?: string[]; seniorities: Seniority[] }) => (!q.roles || q.roles.includes('analista-bi')) && q.seniorities.includes(id);
-      const usual = usualTopics(findRole('analista-bi')!, id);
+      const fits = (q: { roles?: string[]; seniorities: Seniority[] }) => (!q.roles || q.roles.includes(role)) && q.seniorities.includes(id);
+      const usual = usualTopics(findRole(role)!, id);
       expect(bank.questions.filter((q) => q.round === 'conversa' && fits(q)).length, id).toBeGreaterThanOrEqual(9);
       const concepts = bank.questions.filter((q) => q.topic && usual.includes(q.topic) && fits(q));
       expect(concepts.length, id).toBeGreaterThanOrEqual(12);

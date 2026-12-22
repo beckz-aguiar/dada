@@ -38,12 +38,12 @@
 
 ## 5. Perguntas de Engenharia de Analytics
 
-- [ ] 5.1 Escrever conceitos e casos para Júnior, Pleno e Sênior, incluindo dbt, conferindo cada resposta em fonte oficial e o mínimo por combinação em teste
-- [ ] 5.2 Fazer uma simulação completa por senioridade no app, corrigir o que não fizer sentido e apresentar à pessoa responsável pelo projeto
+- [x] 5.1 Escrever conceitos e casos para Júnior, Pleno e Sênior, incluindo dbt, conferindo cada resposta em fonte oficial e o mínimo por combinação em teste
+- [x] 5.2 Fazer uma simulação completa por senioridade no app, corrigir o que não fizer sentido e apresentar à pessoa responsável pelo projeto
 
 ## 6. Verificação integrada e entrega
 
-- [ ] 6.1 Verificar em teste que três simulações seguidas não repetem pergunta aberta em nenhuma combinação
+- [x] 6.1 Verificar em teste que três simulações seguidas não repetem pergunta aberta em nenhuma combinação
 - [ ] 6.2 Percorrer cadastro, preparo e simulação só com o teclado e verificar rótulos, foco e contraste
 - [ ] 6.3 Subir a versão e atualizar changelog, roadmap e README, conferindo os links
 - [ ] 6.4 Rodar `npm run check` e `npm run test:e2e` sem falhas
