@@ -7,6 +7,7 @@ import { EvolutionPage } from './features/Evolution';
 import { ChallengePage, ExplainPage, LessonPage } from './features/Lesson';
 import { LibraryPage } from './features/Library';
 import { MapPage, MapsPage } from './features/Maps';
+import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
 import { ReviewPage, ReviewSession } from './features/Review';
 import { Tour } from './features/Tour';
@@ -18,7 +19,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Exercícios', also: [] },
+  { page: 'revisar', label: 'Treinos', also: [] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -57,6 +58,7 @@ function Screen({ route }: { route: Route }) {
     case 'trilha': return <TrailPage id={route.id} />;
     case 'licao': return <LessonPage id={route.id} />;
     case 'explicacao': return <ExplainPage id={route.id} step={route.step} back={route.back} />;
+    case 'treino': return <PracticePage id={route.id} round={route.round} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;
@@ -71,7 +73,7 @@ function Screen({ route }: { route: Route }) {
 }
 
 /** Telas de foco escondem o menu. */
-const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'sessao-revisao', 'estudar']);
+const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'sessao-revisao', 'estudar']);
 
 export function App() {
   const { ready, data, route, go, toast, dismiss, saveError, tour } = useStore();

@@ -1,5 +1,5 @@
 // Transições de estado puras: recebem os dados e o momento, devolvem dados novos.
-import type { Goal, Trail } from '../domain/content';
+import type { Goal, Lesson, Trail } from '../domain/content';
 import * as g from '../domain/gamification';
 import { newMemory, review, type Grade } from '../domain/srs';
 import type { Data } from './schema';
@@ -9,6 +9,8 @@ export interface Outcome {
   achievements: string[];
   streak: number;
   streakGrew: boolean;
+  /** O teto diário de XP de treino segurou parte do ganho. */
+  capped?: boolean;
 }
 
 export function isUnlocked(d: Data, trail: Trail, index: number): boolean {
@@ -72,10 +74,41 @@ function gain(d: Data, xp: number, now: Date): Data {
 export type Finish =
   | { kind: 'lesson'; lessonId: string; first: Record<string, boolean> }
   | { kind: 'challenge'; trailId: string; first: Record<string, boolean> }
+  | { kind: 'practice'; first: Record<string, boolean> }
   | { kind: 'review'; first: Record<string, boolean> }
   | { kind: 'cards'; reviewed: number; due: number };
 
+const FADE = 0.9;
+/** Chave da variação: `lição#número`. A agenda de revisão não muda. */
+function finishPractice(d: Data, first: Record<string, boolean>, now: Date): { data: Data; xp: number; capped: boolean } {
+  const practice = { ...d.practice };
+  for (const [key, ok] of Object.entries(first)) {
+    const id = key.split('#')[0]!;
+    const old = practice[id] ?? { right: 0, wrong: 0 };
+    practice[id] = { right: old.right * FADE + (ok ? 1 : 0), wrong: old.wrong * FADE + (ok ? 0 : 1) };
+  }
+  const day = g.dayKey(now);
+  const today = d.practiceXp.day === day ? d.practiceXp.xp : 0;
+  const items = Object.keys(first).length;
+  const xp = g.practiceXp(items, today);
+  return { data: gain({ ...d, practice, practiceXp: { day, xp: today + xp } }, xp, now), xp, capped: xp < Math.min(items, g.PRACTICE_XP) };
+}
+
+/** Peso da lição no treino: cresce com os erros recentes e com a memória fraca na revisão. */
+export function practiceWeight(d: Data, lesson: Lesson): number {
+  const { right, wrong } = d.practice[lesson.id] ?? { right: 0, wrong: 0 };
+  const errors = (wrong + 0.5) / (right + wrong + 1);
+  const known = lesson.exercises.flatMap((e) => d.memory[`${lesson.id}/${e.id}`] ?? []);
+  const weak = known.length ? known.filter((m) => m.stability < 2).length / known.length : 0;
+  return 1 + 3 * errors + weak;
+}
+
 export function finish(before: Data, trails: Trail[], f: Finish, now: Date): { data: Data; outcome: Outcome } {
+  if (f.kind === 'practice') {
+    const p = finishPractice(before, f.first, now);
+    const { data, earned } = award(p.data, trails, now);
+    return { data, outcome: { xp: p.xp, capped: p.capped, achievements: earned, streak: g.currentStreak(data.streak, now), streakGrew: before.streak.lastDay !== data.streak.lastDay } };
+  }
   let d = before;
   let accuracy = 1;
   let items = 0;

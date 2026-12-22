@@ -1,4 +1,4 @@
-import type { Exercise, Goal, Lesson, Step, Trail } from '../domain/content';
+import type { Exercise, Goal, Lesson, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
 // O formato é garantido por tests/content.test.ts antes de empacotar.
 const modules = import.meta.glob<Trail>('./trilhas/*.yaml', { eager: true, import: 'default' });
@@ -14,6 +14,10 @@ export const lessons: { trail: Trail; lesson: Lesson; index: number }[] = trails
 const lessonById = new Map(lessons.map((l) => [l.lesson.id, l]));
 export const findLesson = (id: string) => lessonById.get(id);
 export const findTrail = (id: string) => trails.find((t) => t.id === id);
+
+const variationFiles = import.meta.glob<TrailVariations>('./variacoes/*.yaml', { eager: true, import: 'default' });
+const variationsByLesson = new Map<string, Variation[]>(Object.values(variationFiles).flatMap((f) => Object.entries(f)));
+export const variationsOf = (lessonId: string) => variationsByLesson.get(lessonId) ?? [];
 
 export interface KeyedExercise {
   key: string;

@@ -108,7 +108,7 @@ async function narrow() {
   assert.equal(await page.locator('.tour').count(), 0);
   await app.close();
   const data = saved(dir);
-  assert.equal(data.version, 2);
+  assert.equal(data.version, 3);
   assert.equal(data.streak.count, 365);
   assert.deepEqual(data.memory, memory);
   assert.equal(JSON.parse(readFileSync(join(dir, 'dada.v1.json'), 'utf8')).version, 1);
@@ -184,7 +184,7 @@ async function journey() {
   await exact(page, 'Pular').click();
   await shot('07-hoje-depois');
 
-  await nav(page, 'Exercícios');
+  await nav(page, 'Treinos');
   await exact(page, 'Treino livre').click();
   for (let i = 0; i < sql.lessons[0].exercises.length; i++) { await answer(page, true); await exact(page, 'Continuar').click(); }
   await page.getByText('Sem nenhum erro!').waitFor();
@@ -277,6 +277,88 @@ async function tools() {
   assert(data.maps[0].ideas.some((i) => i.label === 'Early stopping' && i.note), 'ideia restaurada e salva');
   assert.equal(data.maps[0].links.length, data.maps[0].ideas.length - 1);
   assert(data.cards.some((c) => c.front === 'Early stopping'));
+  assert.deepEqual(errors, []);
+}
+
+/** Responde a uma variação sem conhecê-la: erra se preciso, lê a resposta mostrada e acerta quando ela volta. */
+async function answerVariation(page, known) {
+  const box = page.locator('.exercise');
+  const id = await box.evaluate((e) => [e.querySelector('h1').textContent, ...[...e.querySelectorAll('pre, .spot code')].map((x) => x.textContent), ...[...e.querySelectorAll('.chip')].map((x) => x.textContent).sort()].join('|'));
+  const right = known.get(id);
+  const has = (q) => box.locator(q).count();
+  const pickText = (scope, text) => scope.locator('.option').filter({ has: page.locator(`span:text-is(${JSON.stringify(text)})`) }).first().click();
+  if (await has('.spot')) await box.locator('.spot button').nth(right ? Number(right.match(/^Linha (\d+)/)[1]) - 1 : 0).click();
+  else if (await has('.match')) {
+    const pairs = right?.split('; ').map((p) => p.split(' = '));
+    const [l, r] = [box.locator('.match > div').first(), box.locator('.match > div').last()];
+    for (let i = 0; i < await l.locator('.option').count(); i++) {
+      if (pairs) { await pickText(l, pairs[i][0]); await pickText(r, pairs[i][1]); } else { await l.locator('.option').nth(i).click(); await r.locator('.option').nth(i).click(); }
+    }
+  } else if (await has('.sequence')) {
+    const items = right?.split(' → ') ?? await box.locator('.bank .chip').allTextContents();
+    for (const t of items) await exact(box.locator('.bank'), t).click();
+  } else if (await has('.fill-text')) {
+    const words = right?.split(', ') ?? (await box.locator('.bank .chip').allTextContents()).slice(0, await has('.slot'));
+    for (const w of words) await exact(box.locator('.bank'), w).and(page.locator(':not(:disabled)')).first().click();
+  } else if (right) await pickText(box, right);
+  else await box.locator('.option').first().click();
+  await exact(page, 'Verificar').click();
+  await page.locator('footer.ok, footer.bad').waitFor();
+  const ok = await has('.right') > 0 && await page.locator('footer.ok').count() > 0;
+  if (right) assert(ok, `a resposta mostrada deve ser aceita: ${id}`);
+  if (!ok) known.set(id, (await page.locator('.feedback p').first().textContent()).replace(/^Resposta: /, ''));
+  await overflow(page, 'variação');
+  await exact(page, 'Continuar').click();
+  return id;
+}
+
+/** Continuar treinando: quando aparece, o que sorteia, e o que não altera. */
+async function practice() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const [sql, git] = ['sql', 'github'].map((id) => trails.find((t) => t.id === id));
+  const at = daysAgo(3).toISOString();
+  const memory = { 'sql-select/e1': { stability: 9, dueAt: '2099-01-01T00:00:00.000Z' } };
+  const lessons = Object.fromEntries(sql.lessons.slice(0, 2).map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed('light'), xp: 40, memory, lessons, energy: { value: 0, updatedAt: Date.now() } }));
+  const { app, page } = await open(dir, errors);
+  await nav(page, 'Treinos');
+  await page.screenshot({ path: `${SHOTS}/24-treinos.png` });
+  assert((await page.locator('main h2').first().textContent()).includes('Tudo em dia'), 'revisão no topo');
+  await nav(page, 'Minhas trilhas');
+  await page.locator('.trail-card').filter({ hasText: git.title }).click();
+  assert.equal(await exact(page, 'Continuar treinando').count(), 0, 'sem lição concluída, sem treino');
+  await nav(page, 'Treinos');
+  await page.locator('.list-main').filter({ hasText: 'SQL' }).click();
+
+  const known = new Map();
+  const round = async () => {
+    const seen = new Set();
+    while (await page.locator('.exercise').count()) {
+      const lesson = await page.locator('.exercise .eyebrow').textContent();
+      assert(lesson !== sql.lessons[2].title, 'só lições concluídas');
+      if (seen.size === 0) await page.screenshot({ path: `${SHOTS}/25-variacao-${known.size ? 2 : 1}.png` });
+      seen.add(await answerVariation(page, known));
+    }
+    assert.equal(seen.size, 10);
+    return seen;
+  };
+  const one = await round();
+  await page.getByText('+10').waitFor();
+  await page.screenshot({ path: `${SHOTS}/26-treino-fim.png` });
+  await page.getByRole('button', { name: 'Treinar de novo' }).click();
+  await page.locator('.exercise').waitFor();
+  const two = await round();
+  assert([...two].filter((x) => one.has(x)).length < 5, 'a segunda sessão muda');
+  await exact(page, 'Continuar').click();
+  await exact(page, 'Continuar treinando').waitFor();
+  await page.screenshot({ path: `${SHOTS}/27-trilha-treino.png` });
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, 60);
+  assert.deepEqual([data.memory, data.lessons, data.energy.value], [memory, lessons, 0], 'agenda, lições e energia intactas');
+  assert(data.study[key(new Date())].sql > 0, 'tempo vai para a trilha');
   assert.deepEqual(errors, []);
 }
 
@@ -388,7 +470,7 @@ async function evolution() {
   await filter('Concluídas (1)');
   assert.deepEqual(await page.locator('.trail-card b').allTextContents(), [sql.title]);
   await page.waitForTimeout(500);
-  for (const tab of ['Perfil', 'Cartões', 'Mapas', 'Biblioteca', 'Exercícios', 'Hoje', 'Evolução']) { await nav(page, tab); await page.waitForTimeout(250); }
+  for (const tab of ['Perfil', 'Cartões', 'Mapas', 'Biblioteca', 'Treinos', 'Hoje', 'Evolução']) { await nav(page, tab); await page.waitForTimeout(250); }
   await page.waitForTimeout(400);
   // A explicação aberta acima durou menos de meio segundo e arredonda para zero.
   assert.deepEqual(saved(dir).study, study, 'telas que não são de estudo não somam tempo');
@@ -409,6 +491,7 @@ async function evolution() {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.waitForTimeout(4000);
   await app.close();
+  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [3, 2], 'dados da 0.2 convertidos, com cópia');
   const total = saved(dir).study[today].sql - first;
   assert(total >= 2 && total <= 4, `fechar a janela sem foco: ${total} s`);
   ({ app, page } = await open(dir, errors));
@@ -419,12 +502,37 @@ async function evolution() {
   assert.deepEqual(errors, []);
 }
 
+/** Com a trilha inteira concluída, o treino continua disponível e sorteia de todas as lições. */
+async function finishedTrail() {
+  const errors = [];
+  const sql = trails.find((t) => t.id === 'sql');
+  const at = daysAgo(3).toISOString();
+  const whole = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const all = Object.fromEntries(sql.lessons.map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
+  writeFileSync(join(whole, 'dada.json'), JSON.stringify({ ...seed('light'), lessons: all }));
+  const again = await open(whole, errors);
+  await nav(again.page, 'Minhas trilhas');
+  await again.page.locator('.trail-card').filter({ hasText: sql.title }).first().click();
+  await exact(again.page, 'Continuar treinando').click();
+  const [drawn, seen] = [new Set(), new Map()];
+  let answered = 0;
+  while (await again.page.locator('.exercise').count()) {
+    const label = await again.page.locator('.exercise .eyebrow').textContent();
+    if (sql.lessons.some((l) => l.title === label)) drawn.add(label);
+    assert(++answered <= 20, 'cada variação volta no máximo uma vez');
+    await answerVariation(again.page, seen);
+  }
+  assert.equal(drawn.size, sql.lessons.length, 'todas as lições concluídas entram');
+  await again.app.close();
+  assert.deepEqual(errors, []);
+}
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, 'trilha concluída': finishedTrail,
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
 const only = process.argv.slice(2);

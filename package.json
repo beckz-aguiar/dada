@@ -40,6 +40,7 @@
     "test:e2e": "node tests/e2e.mjs",
     "spec": "openspec validate --all --strict",
     "check": "node scripts/check.mjs",
+    "variacoes": "node scripts/variacoes.mjs",
     "icon": "node scripts/icon.mjs",
     "dist": "npm run build && electron-builder --win --x64 --publish never"
   },

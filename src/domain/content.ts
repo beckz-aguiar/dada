@@ -59,11 +59,25 @@ export const trailSchema = z.strictObject({
   lessons: z.array(lessonSchema).min(1),
 });
 
+const scalar = z.union([z.string(), z.number()]);
+/** O que uma variação acrescenta ao exercício comum: sorteio, contas e condição do sorteio. */
+export const drawSchema = z.strictObject({
+  vars: z.record(text, z.union([
+    z.strictObject({ from: z.number(), to: z.number(), step: z.number().positive().optional() }),
+    z.array(z.union([scalar, z.record(text, scalar)])).min(2),
+  ])).optional(),
+  calc: z.record(text, text).optional(),
+  when: text.optional(),
+});
+
 /** Objetivo de estudo: sugere uma ordem de trilhas, sem restringir as outras. */
 export const goalSchema = z.strictObject({ id: text, title: text, description: text, trails: z.array(text) });
 
 export type Goal = z.infer<typeof goalSchema>;
 export type Exercise = z.infer<typeof exerciseSchema>;
+export type Variation = Exercise & z.infer<typeof drawSchema>;
+/** Variações de uma trilha, pelo id da lição. */
+export type TrailVariations = Record<string, Variation[]>;
 export type Step = z.infer<typeof stepSchema>;
 export type Widget = z.infer<typeof widgetSchema>;
 export type Lesson = z.infer<typeof lessonSchema>;

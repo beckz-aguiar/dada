@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { trailSchema, type Exercise } from '../src/domain/content';
+import { drawSchema, exerciseSchema, trailSchema, type Exercise, type TrailVariations } from '../src/domain/content';
 import { blanks } from '../src/domain/exercise';
+import { build } from '../src/domain/variation';
+import { seeded } from './seeded';
 
 const dir = new URL('../src/content/trilhas/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
@@ -50,6 +52,34 @@ describe.each(trails)('trilha $f', ({ raw }) => {
         if (ex.type === 'sort') expect(Object.keys(ex.groups).length, at).toBeGreaterThan(1);
       }
     }
+  });
+});
+
+const variations = new URL('../src/content/variacoes/', import.meta.url);
+describe.each(readdirSync(variations))('variações de %s', (f) => {
+  const file = parse(readFileSync(new URL(f, variations), 'utf8')) as TrailVariations;
+  const trail = trails.find((t) => t.f === f)!.raw;
+  it('cobrem todas as lições da trilha, com três ou mais cada', () => {
+    expect(Object.keys(file)).toEqual(trail.lessons.map((l: { id: string }) => l.id));
+    for (const [id, list] of Object.entries(file)) {
+      expect(list.length, id).toBeGreaterThanOrEqual(3);
+      expect(new Set(list.map((v) => v.id)).size, id).toBe(list.length);
+    }
+  });
+  it.each(Object.entries(file).flatMap(([id, list]) => list.map((v) => [`${id}/${v.id}`, v] as const)))('%s é clara em 200 sorteios', (_, v) => {
+    const { vars, calc, when, ...exercise } = v;
+    expect(drawSchema.safeParse({ vars, calc, when }).error?.issues ?? []).toEqual([]);
+    const random = seeded(7);
+    const texts = new Set<string>();
+    for (let i = 0; i < 200; i++) {
+      const ex = build(v, random);
+      expect(exerciseSchema.safeParse(ex).error?.issues ?? []).toEqual([]);
+      const text = JSON.stringify(ex);
+      expect(text).not.toMatch(/undefined|NaN|(?<!\{)\{[\p{L}_][\p{L}\d_.]*(:\w+)?\}(?!\})/u);
+      texts.add(text);
+    }
+    if (vars) expect(texts.size, 'o sorteio precisa variar').toBeGreaterThan(2);
+    expect(exercise.type).toBeTruthy();
   });
 });
 

@@ -77,6 +77,11 @@ export function xpFor(kind: Activity, accuracy: number, items: number): number {
   }
 }
 
+export const PRACTICE_XP = 10;
+export const PRACTICE_XP_DAY = 30;
+/** Um XP por exercício de variação, com teto por sessão e por dia. */
+export const practiceXp = (items: number, today: number) => Math.max(0, Math.min(PRACTICE_XP, items, PRACTICE_XP_DAY - today));
+
 /** XP total para chegar ao nível: 0, 50, 150, 300, 500... */
 export const xpToReach = (level: number) => 25 * level * (level - 1);
 

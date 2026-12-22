@@ -17,6 +17,8 @@ export type Route =
   | { page: 'evolucao'; kind?: PeriodKind; day?: string }
   | { page: 'explicacao'; id: string; step?: number; back?: Route }
   | { page: 'desafio'; id: string }
+  /** `round` recomeça com outro sorteio. */
+  | { page: 'treino'; id: string; round?: number }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }
