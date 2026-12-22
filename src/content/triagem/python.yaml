@@ -1,0 +1,88 @@
+# Triagem de Python: duas perguntas por lição, menos no último nível. "Não sei" é acrescentado pela tela.
+- id: t1
+  lesson: python-inicio
+  q: Que valor este programa mostra?
+  code: |
+    preco = 10
+    preco = preco * 2
+    print(preco)
+  correct: '20'
+  wrong: ['10', '102', preco * 2]
+  why: A conta da direita é feita primeiro, e o resultado fica guardado no mesmo nome.
+- id: t2
+  lesson: python-inicio
+  q: Por que "7" + 1 dá erro em Python?
+  correct: O primeiro valor é texto, e o segundo é número
+  wrong: [Falta dar um nome ao resultado, O sinal + só funciona com listas, Números precisam vir entre aspas]
+  why: As aspas fazem de "7" um texto. Converta com int("7") antes de somar.
+- id: t3
+  lesson: python-repetir
+  q: O que aparece na tela depois do laço?
+  code: |
+    total = 0
+    for n in [2, 5, 10]:
+        if n > 3:
+            total = total + n
+    print(total)
+  correct: '15'
+  wrong: ['17', '10', '0']
+  why: O 2 não passa no if. Somam-se 5 e 10.
+- id: t4
+  lesson: python-repetir
+  q: Como o Python sabe que linhas estão dentro de um for?
+  correct: Pelo recuo no começo de cada linha
+  wrong: [Pelas chaves em volta do trecho, Pela palavra end no final, Pelo ponto e vírgula no fim da linha]
+  why: A indentação, em geral de quatro espaços, define o que pertence ao laço.
+- id: t5
+  lesson: python-estruturas
+  q: O que acontece com a lista a?
+  code: |
+    a = [1, 2]
+    b = a
+    b.append(9)
+  correct: Também ganha o 9, porque é a mesma lista
+  wrong: ['Continua com 1 e 2, porque b é uma cópia', Fica vazia, Dá erro ao mudar b]
+  why: Atribuir não copia. Os dois nomes apontam para a mesma lista.
+- id: t6
+  lesson: python-estruturas
+  q: O dicionário precos não tem a chave "suco". O que precos.get("suco", 0) devolve?
+  correct: O valor 0
+  wrong: [Um erro KeyError, O primeiro preço guardado, O texto "suco"]
+  why: get devolve o valor indicado quando a chave não existe. Colchetes dariam KeyError.
+- id: t7
+  lesson: python-pandas
+  q: Como ficar só com as vendas acima de 100 em PE?
+  correct: 'df[(df["valor"] > 100) & (df["uf"] == "PE")]'
+  wrong: ['df[df["valor"] > 100 and df["uf"] == "PE"]', 'df.groupby("PE")["valor"] > 100', 'df.sort_values("valor")["PE"]']
+  why: As condições sobre colunas se combinam com &, cada uma entre parênteses. O and dá erro.
+- id: t8
+  lesson: python-pandas
+  q: O que este código do pandas devolve?
+  code: df.groupby("loja")["valor"].sum()
+  correct: A soma dos valores de cada loja
+  wrong: [A soma de todas as lojas juntas, As vendas em ordem de loja, A quantidade de lojas]
+  why: groupby separa por loja, e sum é aplicado a cada grupo.
+- id: t9
+  lesson: python-limpeza
+  q: Uma coluna tem o texto "a combinar". O que ele vira com pd.to_numeric e errors="coerce"?
+  correct: NaN, um valor ausente
+  wrong: [Zero, O mesmo texto de antes, 'Nada, porque a conversão para com erro']
+  why: Com coerce, o que não vira número vira ausente e pode ser contado depois.
+- id: t10
+  lesson: python-limpeza
+  q: Antes de remover linhas duplicadas, o que é preciso decidir?
+  correct: O que torna uma linha única
+  wrong: [Que média usar nos vazios, Qual é a maior linha da tabela, Em que ordem ficam as colunas]
+  why: Duas compras iguais no mesmo dia podem ser reais. Só a regra do negócio diz o que é repetição.
+- id: t11
+  lesson: python-remodelar
+  q: Uma planilha tem uma coluna para cada mês. Que método do pandas passa os meses para linhas?
+  correct: melt
+  wrong: [pivot_table, merge, sort_values]
+  why: melt vai do formato largo para o longo. pivot_table faz o caminho contrário.
+- id: t12
+  lesson: python-remodelar
+  q: As datas de um arquivo brasileiro estão em texto, como 03/04/2026. Qual é o cuidado ao converter?
+  correct: Dizer que o dia vem primeiro
+  wrong: [Trocar as barras por vírgulas, Remover o ano antes, Converter primeiro para número inteiro]
+  why: Sem indicação, o pandas lê o mês primeiro e transforma 3 de abril em 4 de março, sem avisar.

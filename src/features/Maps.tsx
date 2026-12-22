@@ -4,6 +4,8 @@ import { ArrowLeft, Layers, Network, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { trails } from '../content';
 import { MAP_COLORS, mapFromTrail, removeIdeas, type Idea, type MindMap } from '../domain/mindmap';
+import { LEVEL_NAMES } from '../domain/content';
+import { levelsOf } from '../domain/placement';
 import { uid, useStore } from '../store';
 import { Confirm, Dialog, PageHead } from '../ui/bits';
 import { Mark } from '../ui/Brand';
@@ -28,7 +30,10 @@ export function MapsPage() {
         </ul>
       )}
       {choosing && <Dialog title="Gerar de qual trilha?" onClose={() => setChoosing(false)}>
-        <div className="choose">{trails.map((t) => <button key={t.id} className="option" onClick={() => open(mapFromTrail(t, uid(), new Date()))}><span>{t.title}</span></button>)}</div>
+        <div className="choose">{trails.flatMap((t) => {
+          const levels = levelsOf(t).map((g) => g.level);
+          return (levels.length ? levels : [undefined]).map((level) => <button key={t.id + level} className="option" onClick={() => open(mapFromTrail(t, uid(), new Date(), level))}><span>{t.title}{level && `: ${LEVEL_NAMES[level]}`}</span></button>);
+        })}</div>
         <div className="row end"><button className="btn ghost" onClick={() => setChoosing(false)}>Cancelar</button></div>
       </Dialog>}
       {removing && <Confirm title="Excluir mapa?" text={`"${removing.title}" e suas ${removing.ideas.length} ideias serão apagados.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeMap(removing.id); setRemoving(null); }} />}

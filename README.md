@@ -6,7 +6,8 @@ Aplicativo para Windows que mantém seus conceitos de dados ativos. Cada lição
 
 ## O que tem
 
-- **10 trilhas, 31 lições, 159 exercícios**: fundamentos, SQL, engenharia de dados, BI, Power BI, Git e GitHub, Python, estatística, ciência de dados e machine learning.
+- **10 trilhas, 46 lições, 236 exercícios**: fundamentos, SQL, engenharia de dados, BI, Power BI, Git e GitHub, Python, estatística, ciência de dados e machine learning.
+- **Níveis e triagem** em fundamentos, SQL e Python: comece do zero ou descubra em poucas perguntas de onde partir.
 - **Visuais interativos**: mude o tipo de JOIN, ajuste uma regressão, mova o limiar de um classificador, faça commits e merges.
 - **Sete formatos de exercício**, XP, sequência de dias, energia opcional e conquistas.
 - **Revisão espaçada** com FSRS para exercícios e cartões.

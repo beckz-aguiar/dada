@@ -7,13 +7,15 @@ import type { MindMap } from '../domain/mindmap';
 import { newMemory, review, type Grade } from '../domain/srs';
 import { addStudy } from '../domain/study';
 import { platform } from './platform';
-import { award, finish, type Finish, type Outcome } from './progress';
+import { award, finish, place, type Finish, type Outcome } from './progress';
 import { emptyData, parseData, type Card, type Data, type Deck } from './schema';
 
 export type Route =
   | { page: 'hoje' | 'trilhas' | 'revisar' | 'cartoes' | 'mapas' | 'perfil' }
   | { page: 'biblioteca'; search?: boolean }
-  | { page: 'trilha'; id: string }
+  /** `start` leva o foco ao ponto de partida. */
+  | { page: 'trilha'; id: string; start?: boolean }
+  | { page: 'triagem'; id: string }
   | { page: 'licao'; id: string }
   | { page: 'evolucao'; kind?: PeriodKind; day?: string }
   | { page: 'explicacao'; id: string; step?: number; back?: Route }
@@ -54,6 +56,7 @@ interface State {
   loseEnergy: () => void;
   addStudy: (source: string, msByDay: Record<string, number>) => void;
   toggleFavorite: (trailId: string) => void;
+  place: (trailId: string, lesson: string, from: Data['placements'][string]['from']) => void;
   openTour: () => void;
   endTour: () => void;
   saveDeck: (deck: Deck) => void;
@@ -99,6 +102,7 @@ export const useStore = create<State>()((set, get) => {
     loseEnergy: () => update((d) => (d.settings.energy ? { ...d, energy: changeEnergy(d.energy, -1, new Date()) } : d)),
     addStudy: (source, msByDay) => update((d) => ({ ...d, study: addStudy(d.study, source, msByDay) })),
     toggleFavorite: (id) => update((d) => ({ ...d, favorites: d.favorites.includes(id) ? d.favorites.filter((x) => x !== id) : [...d.favorites, id] })),
+    place: (id, lesson, from) => updateAndAward((d) => place(d, trails.find((t) => t.id === id)!, lesson, from, new Date())),
     openTour: () => set({ tour: true, route: { page: 'hoje' } }),
     endTour: () => set((s) => ({ tour: false, data: { ...s.data, tourDone: true } })),
     saveDeck: (deck) =>

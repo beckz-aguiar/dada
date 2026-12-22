@@ -150,8 +150,8 @@ export function EvolutionPage({ kind: startKind = 'semana', day: startDay }: { k
         <ul className="list progress">{progress.map((t) => (
           <li key={t.trail.id} style={{ '--c': t.trail.color } as React.CSSProperties}><button className="list-main" onClick={() => go({ page: 'trilha', id: t.trail.id })}>
             <Icon name={t.trail.icon} size={26} />
-            <span className="grow"><b>{t.trail.title}</b><Meter value={t.done} max={t.trail.lessons.length} label={`${t.done} de ${t.trail.lessons.length} lições`} color="var(--ct)" /></span>
-            <span><small>Lições</small><b>{t.done} de {t.trail.lessons.length}</b></span>
+            <span className="grow"><b>{t.trail.title}</b><Meter value={t.done} max={t.trail.lessons.length - t.dismissed} label={`${t.done} de ${t.trail.lessons.length - t.dismissed} lições`} color="var(--ct)" /></span>
+            <span><small>Lições</small><b>{t.done} de {t.trail.lessons.length - t.dismissed}</b>{t.dismissed > 0 && <small>{count(t.dismissed, 'dispensada', 'dispensadas')}</small>}</span>
             <span><small>Tempo</small><b>{known(t.seconds)}</b></span>
             <span><small>Desafio</small><b>{t.challenge === null ? 'ainda não' : `${Math.round(t.challenge * 100)}%`}</b></span>
             <span><small>Última conclusão</small><b>{t.last ? new Date(t.last).toLocaleDateString('pt-BR') : 'nenhuma'}</b></span>

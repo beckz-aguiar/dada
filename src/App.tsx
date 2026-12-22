@@ -9,6 +9,7 @@ import { EvolutionPage } from './features/Evolution';
 import { ChallengePage, ExplainPage, LessonPage } from './features/Lesson';
 import { LibraryPage } from './features/Library';
 import { MapPage, MapsPage } from './features/Maps';
+import { PlacementPage } from './features/Placement';
 import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
 import { ReviewPage, ReviewSession } from './features/Review';
@@ -65,7 +66,8 @@ function Screen({ route }: { route: Route }) {
     case 'hoje': return <HomePage />;
     case 'trilhas': return <TrailsPage />;
     case 'evolucao': return <EvolutionPage kind={route.kind} day={route.day} />;
-    case 'trilha': return <TrailPage id={route.id} />;
+    case 'trilha': return <TrailPage id={route.id} start={route.start} />;
+    case 'triagem': return <PlacementPage id={route.id} />;
     case 'licao': return <LessonPage id={route.id} />;
     case 'explicacao': return <ExplainPage id={route.id} step={route.step} back={route.back} />;
     case 'treino': return <PracticePage id={route.id} round={route.round} />;
@@ -92,7 +94,7 @@ function Screen({ route }: { route: Route }) {
 }
 
 /** Telas de foco escondem o menu. */
-const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'sessao-revisao', 'estudar']);
+const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'triagem', 'sessao-revisao', 'estudar']);
 
 export function App() {
   const { ready, data, route, go, toast, dismiss, saveError, tour } = useStore();

@@ -2,9 +2,9 @@
 
 ## Abrir o Dada
 
-**Instalador.** Execute `Dada-Instalador-0.3.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
+**Instalador.** Execute `Dada-Instalador-0.4.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
 
-**Portátil.** Copie `Dada-Portatil-0.3.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
+**Portátil.** Copie `Dada-Portatil-0.4.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
 
 **Aviso azul do Windows.** O programa ainda não tem assinatura digital, então o SmartScreen pode dizer que protegeu o computador. Se você recebeu o arquivo de quem confia, clique em "Mais informações" e em "Executar assim mesmo".
 
@@ -20,9 +20,25 @@
 4. Errou? O exercício volta no fim da lição, até você acertar.
 5. Terminou todas as lições? O **desafio** mistura a trilha inteira.
 
-Para se organizar, marque com a **estrela** as trilhas que interessam e use os filtros: Todas, Em andamento, Favoritas e Concluídas. Uma trilha conta como concluída quando todas as lições estão prontas, mesmo sem o desafio.
+Para se organizar, marque com a **estrela** as trilhas que interessam e use os filtros: Todas, Em andamento, Favoritas e Concluídas. Uma trilha conta como concluída quando todas as lições estão prontas, mesmo sem o desafio. Se ela ganhar lições depois disso, continua concluída e mostra quantas são novas.
 
 Quer escolher a ordem? No perfil, o círculo à direita na barra, ative "Liberar todas as lições".
+
+### Níveis e triagem
+
+![Níveis da trilha](img/niveis.png)
+
+As trilhas **Fundamentos de dados**, **SQL** e **Python para dados** são divididas em Iniciante, Básico, Intermediário e Avançado. Ao abrir uma delas pela primeira vez, você escolhe:
+
+- **Descobrir meu nível**: até 12 perguntas rápidas. A triagem termina no primeiro nível em que aparecer uma dúvida e sugere a lição por onde começar, com o motivo. Na dúvida, use "Não sei": um chute certo pode levar você longe demais.
+- **Nunca vi isso**: começa da primeira lição.
+- **Escolher um nível**: você decide, sem responder nada.
+
+A triagem não gasta energia, não dá XP e não entra nas revisões. Se sair no meio, nada é guardado.
+
+As lições antes do seu ponto de partida ficam **dispensadas**: continuam abertas, mas não contam como estudadas em Evolução. Conclua uma delas quando quiser, e ela passa a contar. A trilha termina quando cada lição foi concluída ou dispensada.
+
+Mudou de ideia? Use **Mudar ponto de partida**, na página da trilha. O que você concluiu ou abriu continua como está.
 
 ## Treinar
 
@@ -120,7 +136,7 @@ Teclado: espaço vira, 1 a 4 avaliam. Nos exercícios de escolha única, os núm
 
 ![Mapa mental](img/mapa.png)
 
-Comece em branco ou gere de uma trilha. Clique numa ideia para editar, arraste para mover e puxe da bolinha lateral até outra ideia para ligar. Delete apaga, e dá para desfazer logo em seguida. Tudo é salvo sozinho.
+Comece em branco ou gere de uma trilha. Quando ela tem níveis, cada nível gera um mapa. Clique numa ideia para editar, arraste para mover e puxe da bolinha lateral até outra ideia para ligar. Delete apaga, e dá para desfazer logo em seguida. Tudo é salvo sozinho.
 
 ## Tema claro ou escuro
 
@@ -143,13 +159,13 @@ Nada sai do seu computador. Em **Perfil**:
 - **Restaurar cópia** troca o que está aberto pelo conteúdo do arquivo.
 - **Abrir pasta** mostra onde os dados ficam.
 
-**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v2.json` se você usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
+**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v3.json` se você usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
 
 **Quer voltar à versão anterior?** Ela não abre dados já convertidos. Antes de abri-la:
 
 1. Feche o Dada.
 2. Na pasta de dados, mova o `dada.json` para outro lugar e guarde-o.
-3. Renomeie `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
+3. Renomeie `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
 4. Abra a versão antiga. O que você estudou depois da conversão não aparece nela.
 
 Desinstalar não apaga seus dados. Para apagar de vez, use "Começar do zero" ou remova a pasta de dados.

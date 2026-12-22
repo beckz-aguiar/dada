@@ -1,32 +1,306 @@
+# Exemplos das lições por nível executados com Python 3.11.9 e pandas 2.2.3.
 id: python
 title: Python para dados
 area: Ferramentas
 order: 7
 color: '#4F4A93'
 icon: Code
-description: Estruturas, pandas e limpeza de dados com código que dá para reler.
+description: 'Do primeiro programa ao pandas, com código que dá para reler.'
 reviewedAt: '2026-12-22'
 lessons:
+  - id: python-inicio
+    level: iniciante
+    title: Primeiras linhas
+    summary: Variáveis, tipos de valor e funções prontas.
+    steps:
+      - title: Uma instrução depois da outra
+        text: |
+          **Python** é uma linguagem de programação. Um **programa** é uma lista de instruções num arquivo de texto, e o computador as executa **de cima para baixo**, uma por linha.
+
+          `print` mostra na tela o que está entre parênteses. O que vem depois de `#` é **comentário**: serve para quem lê, e o Python ignora.
+        code: |
+          print("Bom dia")   # aparece primeiro
+          print(2 + 3)       # aparece depois: 5
+        concept:
+          term: Programa
+          definition: Lista de instruções que o computador executa em ordem, de cima para baixo.
+      - title: Dar nome a um valor
+        text: |
+          Uma **variável** é um nome dado a um valor, com o sinal de igual. Depois, basta usar o nome.
+
+          O igual aqui não compara: ele **guarda** o que está à direita no nome da esquerda. Por isso `preco = preco + 5` faz sentido. O Python calcula a conta da direita e guarda o resultado no mesmo nome.
+        code: |
+          preco = 20
+          preco = preco + 5
+          print(preco)   # 25
+        concept:
+          term: Variável
+          definition: Nome dado a um valor, para usá-lo depois. Em Python, cria-se com o sinal de igual.
+      - title: Cada valor tem um tipo
+        text: O **tipo** diz o que dá para fazer com o valor. Estes quatro aparecem em quase todo programa.
+        widget:
+          kind: compare
+          options:
+            - label: int
+              detail: Número inteiro, sem casas decimais.
+              points: [Serve para contar, Aceita contas]
+              code: |
+                pedidos = 12
+                print(pedidos + 1)   # 13
+            - label: float
+              detail: Número com casas decimais. Em Python, a separação é com ponto.
+              points: [Serve para medidas e médias, A divisão com / sempre dá float]
+              code: |
+                nota = 7.5
+                print(10 / 4)   # 2.5
+            - label: str
+              detail: Texto, sempre entre aspas.
+              points: [Serve para nomes e códigos, 'O sinal + junta textos']
+              code: |
+                nome = "Ana"
+                print(nome + " Lima")   # Ana Lima
+            - label: bool
+              detail: Só tem dois valores, True (verdadeiro) e False (falso).
+              points: [É a resposta de uma comparação, Serve para tomar decisões]
+              code: |
+                print(7 > 5)   # True
+                print(7 > 9)   # False
+        concept:
+          term: int, float, str e bool
+          definition: 'Os tipos básicos do Python: número inteiro, número com casas decimais, texto e verdadeiro ou falso.'
+      - title: "O texto \"5\" não é o número 5"
+        text: |
+          Com aspas, o valor é texto, mesmo que só tenha números. Isso muda o resultado:
+
+          - número com número: `5 + 5` dá `10`
+          - texto com texto: `"5" + "5"` dá `"55"`
+          - texto com número: `"5" + 5` para o programa com o erro `TypeError`
+
+          `int` transforma em número inteiro, `float` em número com casas decimais e `str` em texto. Essa conversão é comum ao ler arquivos, porque os números podem chegar como texto.
+        code: |
+          idade = "30"
+          print(int(idade) + 1)   # 31
+        concept:
+          term: TypeError
+          definition: Erro de misturar tipos que não combinam, como somar texto com número. Converta antes com int, float ou str.
+      - title: Usar o que já vem pronto
+        text: |
+          Uma **função** faz um trabalho com o que está entre parênteses e devolve um resultado. `len` conta o tamanho, `max` acha o maior valor e `round` arredonda.
+
+          Um **método** é uma função que pertence ao valor e vem depois de um ponto. Todo texto, por exemplo, tem o método `upper`, que o devolve em maiúsculas.
+        code: |
+          print(len("Recife"))      # 6 letras
+          print(round(3.14159, 2))  # 3.14
+          print("Recife".upper())   # RECIFE
+        concept:
+          term: Função e método
+          definition: Função faz um trabalho com o que está entre parênteses, como len(x). Método é uma função do próprio valor, escrita depois de um ponto, como x.upper().
+    exercises:
+      - id: e1
+        type: choice
+        q: O que aparece na tela no fim deste programa?
+        code: |
+          pontos = 10
+          pontos = pontos + 5
+          print(pontos)
+        correct: '15'
+        wrong: ['10', '105', pontos + 5]
+        why: A segunda linha soma 5 ao valor guardado e guarda o resultado no mesmo nome.
+      - id: e2
+        type: match
+        q: Qual é o tipo de cada valor?
+        pairs:
+          - ['12', int]
+          - ['12.5', float]
+          - ['"12"', str]
+          - ['12 > 5', bool]
+        why: Sem casas decimais é int, com ponto é float, entre aspas é str e a comparação responde com True ou False.
+      - id: e3
+        type: choice
+        q: As aspas fazem diferença. O que este código mostra?
+        code: print("20" + "5")
+        correct: '205'
+        wrong: ['25', Um erro]
+        why: São dois textos, e o sinal + junta textos. Sem as aspas, a soma daria 25.
+      - id: e4
+        type: spot
+        q: Qual linha para o programa com TypeError?
+        lines:
+          - ano = "2026"
+          - print(ano)
+          - print(ano + 1)
+          - print("fim")
+        errorLine: 3
+        why: A variável ano guarda um texto, e não dá para somar texto com número. Use int(ano) + 1.
+      - id: e5
+        type: fill
+        q: Mostre o nome em maiúsculas e depois quantas letras ele tem.
+        text: |
+          nome = "olinda"
+          print(nome.{{upper}}())
+          print({{len}}(nome))
+        extra: [round, max]
+        why: upper é um método do texto e vem depois do ponto. len é uma função e recebe o texto entre parênteses.
+  - id: python-repetir
+    level: iniciante
+    title: Decidir e repetir
+    summary: Listas, if e for.
+    steps:
+      - title: Vários valores num nome só
+        text: |
+          Uma **lista** guarda vários valores em ordem, entre colchetes. Cada um tem uma posição, e a contagem começa em **zero**: o primeiro é o `[0]`.
+
+          O método `append` acrescenta um item no fim, e `len` conta quantos há.
+        code: |
+          notas = [7, 9]
+          print(notas[0])     # 7, o primeiro
+          notas.append(10)
+          print(len(notas))   # 3
+        concept:
+          term: Lista em Python
+          definition: Vários valores em ordem, entre colchetes. As posições começam em zero.
+      - title: Escolher um caminho
+        text: |
+          `if` executa um trecho **só se** a condição for verdadeira. `elif` testa outra condição quando a anterior falhou, e `else` fica com o que sobrou. O Python para no **primeiro** que servir.
+
+          Para perguntar se dois valores são iguais, use **dois** sinais, `==`. Um só guarda um valor.
+        code: |
+          nota = 7
+          if nota >= 9:
+              print("ótimo")
+          elif nota >= 6:
+              print("bom")      # aparece este
+          else:
+              print("estudar mais")
+        concept:
+          term: if, elif e else
+          definition: Escolhem que trecho executar. O Python testa as condições em ordem e entra só na primeira verdadeira.
+      - title: Fazer o mesmo com cada item
+        text: |
+          O **laço** `for` repete um trecho para cada item da lista. A cada volta, o nome `preco` recebe o próximo valor. Acompanhe volta a volta.
+        code: |
+          total = 0
+          for preco in [5, 20, 30]:
+              total = total + preco
+          print(total)
+        widget:
+          kind: flow
+          nodes:
+            - {label: Antes, detail: 'total vale 0. É o ponto de partida da soma.'}
+            - {label: 1ª volta, detail: 'preco vale 5. total passa a ser 0 + 5 = 5.'}
+            - {label: 2ª volta, detail: 'preco vale 20. total passa a ser 5 + 20 = 25.'}
+            - {label: 3ª volta, detail: 'preco vale 30. total passa a ser 25 + 30 = 55.'}
+            - {label: Depois, detail: 'A lista acabou. O programa segue para a linha do print e mostra 55.'}
+        concept:
+          term: Laço for
+          definition: Repete um trecho para cada item de uma lista. A cada volta, a variável recebe o próximo item.
+      - title: O recuo mostra quem está dentro
+        text: |
+          Quatro espaços no começo da linha dizem que ela **pertence** ao `if` ou ao `for` de cima, que termina com dois-pontos. Isso se chama **indentação** e, em Python, é obrigatório.
+
+          Mudar o recuo muda o programa. No exemplo, a primeira linha com `print` roda três vezes, e a segunda, uma só.
+        code: |
+          for nome in ["Ana", "Rui", "Bia"]:
+              print(nome)    # dentro: roda 3 vezes
+          print("fim")       # fora: roda 1 vez
+        concept:
+          term: Indentação
+          definition: Recuo no começo da linha, em geral de quatro espaços. Em Python, define que linhas pertencem ao if, ao for ou à função.
+      - title: Decidir dentro da repetição
+        text: |
+          Juntando os dois, o programa passa por todos os itens e age só em alguns. Este guarda numa lista nova os preços acima de 10.
+
+          O caminho é sempre parecido: começar com algo vazio, percorrer, testar e guardar.
+        code: |
+          caros = []
+          for preco in [5, 20, 30]:
+              if preco > 10:
+                  caros.append(preco)
+          print(caros)   # [20, 30]
+        concept:
+          term: Percorrer e guardar
+          definition: Comece com uma lista vazia ou um total em zero, percorra os itens com for, teste com if e guarde o que interessa.
+    exercises:
+      - id: e1
+        type: choice
+        q: Que cor aparece na tela?
+        code: |
+          cores = ["azul", "verde", "rosa"]
+          print(cores[1])
+        correct: verde
+        wrong: [azul, rosa]
+        why: A contagem começa em zero. A posição 0 é azul, e a 1 é verde.
+      - id: e2
+        type: choice
+        q: Que mensagem este programa mostra?
+        code: |
+          temperatura = 31
+          if temperatura > 35:
+              print("muito quente")
+          elif temperatura > 28:
+              print("quente")
+          elif temperatura > 20:
+              print("agradável")
+          else:
+              print("frio")
+        correct: quente
+        wrong: [muito quente, agradável, quente e agradável]
+        why: 31 não passa de 35, mas passa de 28. O Python para no primeiro que serve e nem testa o seguinte.
+      - id: e3
+        type: order
+        q: Ordene o que acontece quando este laço roda.
+        code: |
+          total = 0
+          for n in [4, 6]:
+              total = total + n
+          print(total)
+        items: [total recebe 0, total passa a valer 4, total passa a valer 10, 10 aparece na tela]
+        why: O laço soma um item por volta. O print está fora dele, então roda uma vez, no fim.
+      - id: e4
+        type: fill
+        q: Some todos os valores da lista gastos.
+        text: |
+          total = 0
+          {{for}} g {{in}} gastos:
+              total = total + {{g}}
+        extra: [if, gastos]
+        why: A cada volta, g recebe o próximo item de gastos, e é g que entra na soma.
+      - id: e5
+        type: spot
+        q: Qual linha o Python não aceita?
+        lines:
+          - cidade = "Recife"
+          - total = 3
+          - 'if cidade = "Recife": print(total)'
+          - print("fim")
+        errorLine: 3
+        why: 'Para comparar são dois sinais: cidade == "Recife". Um só serve para guardar um valor.'
+      - id: e6
+        type: choice
+        q: Quantas vezes a palavra pronto aparece na tela?
+        code: |
+          for n in [1, 2, 3]:
+              print(n)
+          print("pronto")
+        correct: Uma vez
+        wrong: [Três vezes, Nenhuma vez]
+        why: Essa linha não tem recuo, então está fora do laço e só roda quando ele termina.
   - id: python-estruturas
+    level: basico
     title: Guardando valores
     summary: Lista, dicionário, conjunto e DataFrame.
     steps:
-      - title: Nome, valor e função
+      - title: Relembrando nomes e listas
         text: |
-          **Python** é uma linguagem de programação. Uma **variável** é um nome dado a um valor, com `=`.
+          Uma **variável** é um nome dado a um valor, com `=`. Uma **lista** guarda vários valores em ordem, e as posições começam em **zero**.
 
-          Uma **função** faz um trabalho com o que está entre parênteses: `print` mostra na tela e `len` conta os itens. Um **método** é uma função que pertence ao valor e vem depois de um ponto, como `append`, que acrescenta um item à lista.
-
-          A contagem de posições começa em **zero**. O que vem depois de `#` é comentário.
+          Uma **função** recebe o valor entre parênteses, como `len(notas)`. Um **método** vem depois de um ponto, como `notas.append(10)`.
         code: |
           cidade = "Recife"
           notas = [7, 9]
           notas.append(10)
           print(len(notas))   # 3
           print(notas[0])     # 7
-        concept:
-          term: Variável
-          definition: Nome dado a um valor, para usá-lo depois. Em Python, cria-se com o sinal de igual.
       - title: Escolha pela pergunta
         text: Cada estrutura responde bem a um tipo de pergunta. Compare.
         widget:
@@ -147,6 +421,7 @@ lessons:
         errorLine: 3
         why: A chave não existe e gera KeyError. Use precos.get("suco") para receber None.
   - id: python-pandas
+    level: basico
     title: Perguntas ao DataFrame
     summary: Filtrar, agrupar e juntar com pandas.
     steps:
@@ -245,6 +520,7 @@ lessons:
         wrong: [Usar how="outer", Ordenar antes de juntar]
         why: Com validate, o pandas gera erro se a chave se repetir no lado de produtos.
   - id: python-limpeza
+    level: intermediario
     title: Limpeza sem mágica
     summary: Tipos, ausentes e duplicados.
     steps:
@@ -265,7 +541,7 @@ lessons:
         text: |
           Um "R$ 10" ou "a combinar" numa coluna de valores impede a conversão. O parâmetro `errors` de `pd.to_numeric` diz o que fazer:
 
-          - sem ele, a conversão **para com erro**
+          - sem ele, ou com `errors="raise"`, a conversão **para com erro**
           - com `errors="coerce"`, o que não vira número vira `NaN`, a marca de **valor ausente** do pandas
 
           Depois, `isna()` marca os ausentes, e `isna().sum()` conta quantos há em cada coluna. O mesmo vale para `pd.to_datetime`, com datas.
@@ -319,3 +595,404 @@ lessons:
         correct: [Contar linhas antes e depois, Guardar as regras no código]
         wrong: [Editar a planilha original à mão, Apagar toda linha com algum vazio]
         why: Edição manual não se repete nem se explica, e apagar tudo pode enviesar a base.
+  - id: python-remodelar
+    level: intermediario
+    title: Remodelar tabelas e datas
+    summary: melt, pivot_table e contas com datas.
+    steps:
+      - title: A mesma informação, dois formatos
+        text: Vendas por loja e por mês cabem em duas tabelas bem diferentes. Compare e veja para que cada uma serve.
+        widget:
+          kind: compare
+          options:
+            - label: Largo
+              detail: Uma coluna para cada mês. É como costuma vir uma planilha feita para leitura.
+              points: [Fácil de comparar com os olhos, Um mês novo pede uma coluna nova]
+              code: |
+                loja | jan | fev
+                A    | 10  | 20
+                B    | 30  | 40
+            - label: Longo
+              detail: Uma linha para cada loja e mês. O nome do mês virou um valor, e não um título.
+              points: [Pronto para groupby e gráficos, Um mês novo só acrescenta linhas]
+              code: |
+                loja | mes | valor
+                A    | jan | 10
+                B    | jan | 30
+                A    | fev | 20
+                B    | fev | 40
+        concept:
+          term: Formato largo e longo
+          definition: No largo, cada período ou categoria é uma coluna. No longo, vira um valor na linha, o que facilita filtrar e agrupar.
+      - title: Do largo para o longo
+        text: |
+          `melt` empilha as colunas em linhas. Você diz o que fica parado e como chamar o resto:
+
+          - `id_vars`: a coluna que **identifica** a linha e continua como está
+          - `var_name`: o nome da coluna que guarda os **títulos** antigos
+          - `value_name`: o nome da coluna que guarda os **valores**
+
+          Duas lojas com dois meses viram quatro linhas.
+        code: |
+          longo = largo.melt(
+              id_vars="loja",
+              var_name="mes",
+              value_name="valor",
+          )
+        concept:
+          term: melt
+          definition: Método do pandas que transforma colunas em linhas, do formato largo para o longo.
+      - title: Do longo para o largo
+        text: |
+          `pivot_table` faz o caminho de volta, como a tabela dinâmica das planilhas: uma coluna vira as linhas, outra vira os títulos e a terceira preenche o meio.
+
+          Se houver duas vendas da mesma loja no mesmo mês, elas precisam ser resumidas. Quem decide como é o `aggfunc`, e sem ele o pandas calcula a **média**. Para somar, peça `"sum"`.
+        code: |
+          # loja A em janeiro: vendas de 10 e de 5
+          longo.pivot_table(
+              index="loja",
+              columns="mes",
+              values="valor",
+              aggfunc="sum",   # 15; sem isto, 7.5
+          )
+        concept:
+          term: pivot_table
+          definition: Transforma valores de uma coluna em títulos e resume os repetidos com aggfunc. Sem aggfunc, o pandas usa a média.
+      - title: Dia ou mês primeiro?
+        text: |
+          Uma data em texto não se deixa ordenar nem somar. `pd.to_datetime` a transforma em data de verdade, mas há uma armadilha: `03/04/2026` é 3 de abril no Brasil, e o pandas, por padrão, lê **4 de março**, sem avisar.
+
+          Diga sempre o formato. `%d` é o dia, `%m` é o mês e `%Y` é o ano com quatro dígitos. A opção `dayfirst=True` também resolve.
+        code: |
+          pd.to_datetime("03/04/2026")
+          # 2026-03-04, 4 de março
+          pd.to_datetime("03/04/2026", format="%d/%m/%Y")
+          # 2026-04-03, 3 de abril
+        concept:
+          term: Formato da data
+          definition: Em to_datetime, format="%d/%m/%Y" diz que o dia vem primeiro. Sem isso, o pandas pode trocar dia e mês.
+      - title: Tirar partes de uma data
+        text: |
+          Com a coluna já em data, `.dt` dá acesso às partes: `.dt.year` é o ano, `.dt.month` é o número do mês e `.dt.day_name()` é o dia da semana, em inglês.
+
+          Para resumir por mês, use `.dt.to_period("M")`, que guarda **ano e mês** juntos. Com `.dt.month`, janeiro de 2025 e janeiro de 2026 cairiam no mesmo grupo.
+
+          Subtrair duas datas dá uma duração, e `.dt.days` mostra quantos dias são.
+        code: |
+          mes = df["data"].dt.to_period("M")
+          df.groupby(mes)["valor"].sum()
+
+          espera = df["entrega"] - df["compra"]
+          espera.dt.days
+        concept:
+          term: Acessor .dt
+          definition: Dá acesso às partes de uma coluna de datas, como .dt.year e .dt.month. to_period("M") guarda ano e mês juntos.
+    exercises:
+      - id: e1
+        type: sort
+        q: Que formato combina com cada descrição?
+        groups:
+          Largo: [Uma coluna para cada mês, Um mês novo pede uma coluna nova]
+          Longo: [Uma linha para cada loja e mês, Pronto para agrupar por mês]
+        why: No longo, o mês é um valor da linha, e por isso dá para filtrar e agrupar por ele.
+      - id: e2
+        type: choice
+        q: Uma tabela larga tem 3 lojas e uma coluna para cada um de 4 meses. Quantas linhas ela terá depois do melt?
+        correct: 12 linhas
+        wrong: [7 linhas, 3 linhas, 4 linhas]
+        why: Cada loja ganha uma linha por mês, 3 × 4 = 12.
+      - id: e3
+        type: fill
+        q: Passe os meses, que são colunas, para linhas.
+        text: 'notas.{{melt}}({{id_vars}}="aluno", var_name="mes", value_name="nota")'
+        extra: [pivot_table, columns]
+        why: melt empilha as colunas, e id_vars diz qual delas identifica a linha e fica parada.
+      - id: e4
+        type: choice
+        q: Um arquivo brasileiro traz a data 05/08/2026. O que este código devolve?
+        code: pd.to_datetime("05/08/2026")
+        correct: 8 de maio de 2026
+        wrong: [5 de agosto de 2026, Um erro de conversão]
+        why: Sem indicação, o pandas lê o mês primeiro. Use format="%d/%m/%Y" para obter 5 de agosto.
+      - id: e5
+        type: match
+        q: Ligue o código ao que ele devolve.
+        pairs:
+          - [.dt.year, O ano]
+          - [.dt.month, O número do mês]
+          - ['.dt.to_period("M")', Ano e mês juntos]
+          - [.dt.day_name(), O dia da semana]
+        why: Para resumir vários anos por mês, prefira to_period, que não mistura janeiros de anos diferentes.
+  - id: python-memoria
+    level: avancado
+    title: Dados que não cabem na memória
+    summary: Ler menos, escolher tipos e trabalhar em blocos.
+    steps:
+      - title: O pandas carrega tudo
+        text: |
+          Ao abrir um arquivo, o pandas põe a tabela **inteira** na memória do computador. Muitas operações ainda criam cópias, então é bom sobrar espaço. Se a memória acaba, o programa para com `MemoryError` ou a máquina fica muito lenta.
+
+          Antes de procurar solução, **meça**. `memory_usage(deep=True)` diz quantos bytes cada coluna ocupa, contando os textos.
+        code: |
+          uso = df.memory_usage(deep=True)
+          uso.sum() / 1_000_000   # em megabytes
+        concept:
+          term: memory_usage
+          definition: Método do pandas que mostra quantos bytes cada coluna ocupa. Com deep=True, conta também o conteúdo dos textos.
+      - title: Ler só o que vai usar
+        text: |
+          O jeito mais simples de economizar é não carregar o que sobra. O `read_csv` aceita:
+
+          - `usecols`: a lista de **colunas** que interessam
+          - `nrows`: quantas **linhas** ler, bom para conhecer o arquivo
+          - `dtype`: o **tipo** de cada coluna, já na leitura
+        code: |
+          # espiar antes de abrir tudo
+          pd.read_csv("vendas.csv", nrows=1000)
+
+          # só duas das trinta colunas
+          pd.read_csv("vendas.csv", usecols=["loja", "valor"])
+        concept:
+          term: usecols e nrows
+          definition: Opções do read_csv. usecols escolhe as colunas e nrows limita quantas linhas são lidas.
+      - title: O mesmo dado em menos espaço
+        text: O tipo da coluna muda quanto ela ocupa. Estas medidas são de uma coluna com 1 milhão de linhas, no pandas 2.2.
+        widget:
+          kind: compare
+          options:
+            - label: Texto repetido
+              detail: Só cinco siglas de estado, repetidas. Como categoria, cada sigla é guardada uma vez, e as linhas apontam para ela.
+              points: ['Como texto: 59 MB', 'Como category: 1 MB', Vale quando há poucos valores diferentes]
+              code: |
+                df["uf"] = df["uf"].astype("category")
+            - label: Número inteiro
+              detail: Quantidades de 1 a 99. O padrão reserva espaço para números enormes.
+              points: ['Como int64, o padrão: 8 MB', 'Como int16: 2 MB', int16 só vai até 32.767]
+              code: |
+                df["qtd"] = df["qtd"].astype("int16")
+            - label: Número decimal
+              detail: O float32 ocupa metade do padrão, mas guarda cerca de 7 dígitos.
+              points: ['Como float64, o padrão: 8 MB', 'Como float32: 4 MB', Evite em dinheiro e em somas longas]
+              code: |
+                df["peso"] = df["peso"].astype("float32")
+        concept:
+          term: category
+          definition: Tipo do pandas que guarda cada valor diferente uma vez só. Economiza muito em textos que se repetem.
+      - title: Um bloco de cada vez
+        text: |
+          Se nem assim couber, leia em **blocos**. Com `chunksize`, o `read_csv` entrega um pedaço por vez, e o laço resume cada um. Só os resumos ficam na memória.
+        code: |
+          partes = []
+          blocos = pd.read_csv("vendas.csv", chunksize=100_000)
+          for bloco in blocos:
+              partes.append(bloco.groupby("loja")["valor"].sum())
+
+          total = pd.concat(partes).groupby("loja").sum()
+        widget:
+          kind: flow
+          nodes:
+            - {label: Abrir, detail: 'chunksize=100_000 prepara a leitura de 100 mil linhas por vez. Nada foi carregado ainda.'}
+            - {label: Ler um bloco, detail: 'O laço recebe um DataFrame comum, só que menor.'}
+            - {label: Resumir, detail: 'As 100 mil linhas viram uma por loja, e o bloco pode sair da memória.'}
+            - {label: Repetir, detail: 'O mesmo acontece até o arquivo acabar. A lista partes guarda só os resumos.'}
+            - {label: Juntar, detail: 'pd.concat empilha os resumos. A mesma loja aparece em vários, então é preciso somar de novo.'}
+        concept:
+          term: Leitura em blocos
+          definition: Com chunksize, o read_csv entrega o arquivo em pedaços. Resume-se cada um e, no fim, juntam-se os resumos.
+      - title: Nem todo resumo se junta igual
+        text: |
+          A soma das somas é a soma total. Já a **média das médias** costuma estar errada, porque os blocos podem ter tamanhos diferentes.
+
+          Um bloco com 100 vendas e média 10 e outro com 300 vendas e média 20 não dão 15. O certo é guardar a **soma** e a **quantidade** de cada bloco e dividir só no fim: (1.000 + 6.000) ÷ 400 = 17,5.
+        concept:
+          term: Média em partes
+          definition: Para calcular a média de dados divididos, guarde a soma e a quantidade de cada parte e divida só no fim.
+      - title: Quando trocar de ferramenta
+        text: |
+          Blocos resolvem somas e contagens. Se a conta precisa de todas as linhas juntas, como uma ordenação, outra ferramenta ajuda mais:
+
+          - **Parquet**: um formato de arquivo que guarda os tipos e permite ler só algumas colunas
+          - **DuckDB**: roda SQL direto no arquivo, sem carregar tudo
+          - **Polars**: tabelas como as do pandas, que sabem trabalhar em partes
+          - **Spark**: divide o trabalho entre vários computadores
+
+          Comece pela mais simples que resolva.
+        concept:
+          term: DuckDB
+          definition: Banco de dados que roda dentro do seu programa e consulta arquivos com SQL, sem carregar tudo na memória.
+    exercises:
+      - id: e1
+        type: match
+        q: Ligue a opção do read_csv ao que ela controla.
+        pairs:
+          - [usecols, Que colunas ler]
+          - [nrows, Quantas linhas ler ao todo]
+          - [dtype, O tipo de cada coluna]
+          - [chunksize, Quantas linhas vêm em cada bloco]
+        why: nrows para depois daquela quantidade. chunksize continua até o fim do arquivo, um bloco por vez.
+      - id: e2
+        type: choice
+        q: Que coluna ganha mais ao virar category?
+        correct: Estado do cliente, com 27 siglas em 5 milhões de linhas
+        wrong: ['CPF do cliente, diferente em cada linha', 'Valor da venda, com casas decimais']
+        why: A economia vem da repetição. Com um valor diferente por linha, não há o que reaproveitar.
+      - id: e3
+        type: choice
+        q: O bloco 1 tem 100 linhas e média 40. O bloco 2 tem 400 linhas e média 10. Qual é a média de tudo?
+        correct: '16'
+        wrong: ['25', '50']
+        why: As somas são 4.000 e 4.000. Juntas, 8.000 divididos por 500 linhas dão 16. A média das médias daria 25.
+      - id: e4
+        type: order
+        q: Ordene a soma por loja de um arquivo que não cabe na memória.
+        items: [Abrir o arquivo com chunksize, Receber um bloco, Somar por loja dentro do bloco, Juntar os resumos dos blocos, Somar de novo por loja]
+        why: A mesma loja aparece em vários blocos, então os resumos precisam de uma última soma.
+      - id: e5
+        type: fill
+        q: Leia só as colunas uf e valor, em blocos de 50 mil linhas.
+        text: |
+          pd.read_csv("vendas.csv",
+                      {{usecols}}=["uf", "valor"],
+                      {{chunksize}}=50_000)
+        extra: [nrows, dtype]
+        why: usecols escolhe colunas, e chunksize define o tamanho do bloco. nrows pararia depois das primeiras linhas.
+  - id: python-confianca
+    level: avancado
+    title: Código em que se confia
+    summary: Funções, erros previstos, testes e ambiente.
+    steps:
+      - title: Um nome para cada trabalho
+        text: |
+          Quando o mesmo trecho aparece duas vezes, transforme-o numa função sua, com `def`. O que ela recebe são os **parâmetros**, e `return` diz o que ela devolve.
+
+          Uma função sem `return` devolve `None`, "nenhum valor", mesmo que mostre algo na tela com `print`. Prefira devolver: assim o resultado pode ser usado e testado.
+        code: |
+          def com_desconto(preco, taxa):
+              return preco * (1 - taxa)
+
+          final = com_desconto(200, 0.25)
+          print(final)   # 150.0
+        concept:
+          term: def e return
+          definition: def cria uma função e return diz o que ela devolve. Sem return, ela devolve None.
+      - title: Falhar cedo e com clareza
+        text: |
+          Um erro em Python se chama **exceção**. `try` tenta executar, e `except` diz o que fazer se der errado. Compare três jeitos de tratar um valor que não é número.
+        widget:
+          kind: compare
+          options:
+            - label: Esconder
+              detail: Sem dizer qual erro espera, o except aceita todos, até um nome digitado errado.
+              points: [O programa segue com dado faltando, Ninguém fica sabendo]
+              code: |
+                try:
+                    total = total + float(texto)
+                except:
+                    pass
+            - label: Tratar o previsto
+              detail: Só o erro esperado é tratado. Qualquer outro continua aparecendo.
+              points: [Conta o que foi descartado, Um erro inesperado ainda para o programa]
+              code: |
+                try:
+                    total = total + float(texto)
+                except ValueError:
+                    invalidos += 1
+            - label: Recusar
+              detail: raise provoca um erro de propósito, com uma mensagem útil.
+              points: [Para antes de gravar algo errado, Quem lê entende a causa]
+              code: |
+                if taxa > 1:
+                    raise ValueError("taxa vai de 0 a 1")
+        concept:
+          term: Exceção
+          definition: Erro durante a execução. try e except tratam um erro previsto, e raise provoca um de propósito, com uma mensagem clara.
+      - title: Conferir sem depender da memória
+        text: |
+          `assert` confere se algo é verdadeiro. Se for, nada acontece. Se não for, o programa para com `AssertionError`.
+
+          Um **teste automatizado** é uma função que chama o seu código e confere o resultado com `assert`. O **pytest**, uma ferramenta que se instala à parte, encontra as funções com nome `test_` e roda todas de uma vez.
+
+          Achou um erro? Escreva antes um teste que falha por causa dele. Depois corrija e veja o teste passar. Se o erro voltar um dia, o teste avisa.
+        code: |
+          def test_com_desconto():
+              assert com_desconto(200, 0.25) == 150
+              assert com_desconto(80, 0) == 80
+        concept:
+          term: Teste automatizado
+          definition: Código que chama outro código e confere o resultado, em geral com assert. Pode ser repetido a cada mudança.
+      - title: Os casos que quebram
+        text: |
+          O exemplo comum quase sempre funciona. Os problemas moram nas pontas, os **casos de borda**: lista vazia, zero, valor ausente, texto no lugar de número, um item só.
+
+          Esta média funciona até alguém passar uma lista vazia, quando a divisão por zero gera `ZeroDivisionError`. Decida o que deve acontecer e deixe escrito.
+        code: |
+          def media(valores):
+              if len(valores) == 0:
+                  raise ValueError("lista vazia")
+              return sum(valores) / len(valores)
+        concept:
+          term: Caso de borda
+          definition: Situação no limite do esperado, como lista vazia, zero ou valor ausente. É onde os erros costumam aparecer.
+      - title: Funcionar também em outro computador
+        text: |
+          Uma versão diferente do pandas pode mudar o resultado. O **ambiente virtual** separa as bibliotecas de cada projeto, e o arquivo `requirements.txt` anota quais versões instalar.
+
+          Senhas e chaves de acesso ficam **fora do código**. Quem recebe o projeto recebe também tudo o que está escrito nele.
+        code: |
+          # no terminal: criar o ambiente
+          python -m venv .venv
+          # depois de ativar, instalar o que está anotado
+          python -m pip install -r requirements.txt
+
+          # dentro de requirements.txt
+          pandas==2.2.3
+        concept:
+          term: Ambiente virtual
+          definition: Pasta com as bibliotecas de um só projeto, criada com python -m venv. O requirements.txt anota as versões.
+    exercises:
+      - id: e1
+        type: choice
+        q: O que a última linha mostra?
+        code: |
+          def dobro(n):
+              n * 2
+
+          resultado = dobro(5)
+          print(resultado)
+        correct: None
+        wrong: ['10', '5']
+        why: A conta foi feita, mas falta o return. Sem ele, a função devolve None.
+      - id: e2
+        type: fill
+        q: Recuse a quantidade zero e devolva o preço por unidade.
+        text: |
+          def unitario(total, qtd):
+              if qtd == 0:
+                  {{raise}} ValueError("quantidade zero")
+              {{return}} total / qtd
+        extra: [print, except]
+        why: raise para com uma mensagem clara, e return entrega o resultado a quem chamou.
+      - id: e3
+        type: spot
+        q: A função triplo(n) devolve n * 3. Que conferência falha?
+        lines:
+          - assert triplo(2) == 6
+          - assert triplo(0) == 0
+          - assert triplo(-1) == 3
+          - assert triplo(10) == 30
+        errorLine: 3
+        why: Três vezes −1 é −3. O assert compara com 3 e para com AssertionError. Aqui, o errado é o teste.
+      - id: e4
+        type: match
+        q: Ligue cada recurso ao problema que ele resolve.
+        pairs:
+          - [try e except, Tratar um erro previsto]
+          - [assert, Conferir um resultado]
+          - [Ambiente virtual, Separar as bibliotecas do projeto]
+          - [requirements.txt, Anotar as versões usadas]
+        why: Os dois primeiros cuidam do código, e os outros dois, do lugar em que ele roda.
+      - id: e5
+        type: order
+        q: Você descobriu um erro numa função. Ordene a correção mais segura.
+        items: [Escrever um teste que mostra o erro, Ver o teste falhar, Corrigir a função, Ver todos os testes passarem]
+        why: Ver o teste falhar prova que ele detecta o erro. Rodar todos no fim mostra que nada mais quebrou.

@@ -70,9 +70,8 @@ const v2 = {
 /** Formato da versão 0.2 do programa. */
 const v2Schema = z.object({ ...v2, version: z.literal(2) });
 
-export const dataSchema = z.object({
+const v3 = {
   ...v2,
-  version: z.literal(3),
   /** Desempenho nas variações por lição; o recente pesa mais. */
   practice: z.record(z.string(), z.object({ right: z.number(), wrong: z.number() })),
   /** XP de variações já recebido no dia. */
@@ -86,6 +85,20 @@ export const dataSchema = z.object({
   })).default({}),
   /** Painéis do ambiente de gráficos, do mais recente para o mais antigo. */
   boards: z.array(boardSchema).default([]),
+};
+
+/** Formato da versão 0.3 do programa. */
+const v3Schema = z.object({ ...v3, version: z.literal(3) });
+
+export const dataSchema = z.object({
+  ...v3,
+  version: z.literal(4),
+  /** Ponto de partida por trilha. As lições antes dele que não foram feitas estão dispensadas. */
+  placements: z.record(z.string(), z.object({ lesson: z.string(), at: z.string(), from: z.enum(['triagem', 'escolha', 'inicio']) })),
+  /** Lições que já foram liberadas. Só cresce, para que uma lição nova no meio da trilha não feche outra. */
+  opened: z.array(z.string()),
+  /** Primeira vez em que cada trilha foi concluída. Continua valendo quando ela ganha lições. */
+  completed: z.record(z.string(), z.string()),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -95,7 +108,7 @@ export type Deck = z.infer<typeof deckSchema>;
 export function emptyData(now: Date): Data {
   return {
     app: 'dada',
-    version: 3,
+    version: 4,
     name: '',
     xp: 0,
     streak: { count: 0, best: 0, lastDay: null, freezes: 1 },
@@ -121,10 +134,14 @@ export function emptyData(now: Date): Data {
     solved: {},
     queries: {},
     boards: [],
+    placements: {},
+    opened: [],
+    completed: {},
   };
 }
 
 type V2 = z.infer<typeof v2Schema>;
+type V3 = z.infer<typeof v3Schema>;
 
 function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   const used = old.xp > 0 || [old.lessons, old.memory, old.activity, old.decks, old.cards, old.maps].some((x) => Object.keys(x).length > 0);
@@ -141,7 +158,32 @@ function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   };
 }
 
-const fromV2 = (old: V2, now: Date): Data => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 }, solved: {}, queries: {}, boards: [] });
+const fromV2 = (old: V2, now: Date): V3 => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 }, solved: {}, queries: {}, boards: [] });
+
+/** Lições da 0.3, na ordem em que ela as liberava. Não atualize: serve só para ler dados antigos. */
+const LESSONS_V3: Record<string, string[]> = {
+  bi: ['bi-indicadores', 'bi-graficos', 'bi-painel'],
+  ciencia: ['ciencia-processo', 'ciencia-exploracao', 'ciencia-experimentos'],
+  engenharia: ['engenharia-etl', 'engenharia-modelagem', 'engenharia-armazenamento', 'engenharia-orquestracao'],
+  estatistica: ['estatistica-resumo', 'estatistica-normal', 'estatistica-testes'],
+  fundamentos: ['fundamentos-formatos', 'fundamentos-oltp-olap', 'fundamentos-qualidade'],
+  github: ['github-commits', 'github-branches', 'github-colaborar'],
+  ml: ['ml-aprender', 'ml-overfitting', 'ml-avaliacao'],
+  powerbi: ['powerbi-fluxo', 'powerbi-modelo', 'powerbi-contexto'],
+  python: ['python-estruturas', 'python-pandas', 'python-limpeza'],
+  sql: ['sql-select', 'sql-joins', 'sql-agrupar'],
+};
+
+function fromV3(old: V3): Data {
+  const opened: string[] = [];
+  const completed: Record<string, string> = {};
+  for (const [trail, ids] of Object.entries(LESSONS_V3)) {
+    if (!ids.some((id) => id in old.lessons)) continue;
+    opened.push(...ids.filter((id, i) => i === 0 || id in old.lessons || ids[i - 1]! in old.lessons));
+    if (ids.every((id) => id in old.lessons)) completed[trail] = ids.map((id) => old.lessons[id]!.firstAt).sort().at(-1)!;
+  }
+  return { ...old, version: 4, placements: {}, opened, completed };
+}
 
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {
@@ -149,7 +191,8 @@ export function parseData(text: string, now: Date): Data | null {
     const raw: unknown = JSON.parse(text);
     const v1 = v1Schema.safeParse(raw);
     const v2 = v2Schema.safeParse(v1.success ? fromV1(v1.data, now) : raw);
-    const result = dataSchema.safeParse(v2.success ? fromV2(v2.data, now) : raw);
+    const v3 = v3Schema.safeParse(v2.success ? fromV2(v2.data, now) : raw);
+    const result = dataSchema.safeParse(v3.success ? fromV3(v3.data) : raw);
     return result.success ? result.data : null;
   } catch {
     return null;

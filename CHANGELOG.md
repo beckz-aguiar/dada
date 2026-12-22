@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.4.0 (2026-12-22)
+
+- **Níveis** em Fundamentos de dados, SQL e Python para dados: Iniciante, Básico, Intermediário e Avançado, com um mapa para cada nível.
+- **Triagem opcional** nessas três trilhas: até 12 perguntas sugerem por onde começar, e a decisão é sua. Não gasta energia nem dá XP.
+- **15 lições novas**, das primeiras consultas em SQL e das primeiras linhas em Python até desempenho de consultas, dados que não cabem na memória e testes de código.
+- **Explicar antes de cobrar**: as dez trilhas foram revistas para apresentar cada termo antes de perguntar sobre ele.
+- Quem já estudava continua de onde parou. As lições que já estavam abertas continuam abertas.
+- Os dados das versões anteriores são convertidos automaticamente, e o arquivo original fica guardado, como `dada.v3.json` para quem vem da 0.3. As versões anteriores não abrem dados já convertidos.
+
 ## 0.3.0 (2026-12-22)
 
 - Aba **Treinos**, no lugar de Exercícios, com a revisão e os ambientes de prática.

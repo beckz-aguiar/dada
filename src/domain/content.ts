@@ -37,8 +37,13 @@ export const stepSchema = z.strictObject({
   concept: z.strictObject({ term: text, definition: text }).optional(),
 });
 
+export const LEVELS = ['iniciante', 'basico', 'intermediario', 'avancado'] as const;
+export const LEVEL_NAMES: Record<Level, string> = { iniciante: 'Iniciante', basico: 'Básico', intermediario: 'Intermediário', avancado: 'Avançado' };
+
 export const lessonSchema = z.strictObject({
   id: text,
+  /** Todas as lições da trilha têm nível, ou nenhuma. */
+  level: z.enum(LEVELS).optional(),
   title: text,
   summary: text,
   steps: z.array(stepSchema).min(2),
@@ -59,6 +64,9 @@ export const trailSchema = z.strictObject({
   lessons: z.array(lessonSchema).min(1),
 });
 
+/** Pergunta da triagem. "Não sei" é acrescentado pela tela. */
+export const placementSchema = z.strictObject({ id: text, lesson: text, q: text, code: z.string().optional(), correct: text, wrong: z.array(text).length(3), why: text });
+
 const scalar = z.union([z.string(), z.number()]);
 /** O que uma variação acrescenta ao exercício comum: sorteio, contas e condição do sorteio. */
 export const drawSchema = z.strictObject({
@@ -73,6 +81,8 @@ export const drawSchema = z.strictObject({
 /** Objetivo de estudo: sugere uma ordem de trilhas, sem restringir as outras. */
 export const goalSchema = z.strictObject({ id: text, title: text, description: text, trails: z.array(text) });
 
+export type Level = (typeof LEVELS)[number];
+export type PlacementQuestion = z.infer<typeof placementSchema>;
 export type Goal = z.infer<typeof goalSchema>;
 export type Exercise = z.infer<typeof exerciseSchema>;
 export type Variation = Exercise & z.infer<typeof drawSchema>;

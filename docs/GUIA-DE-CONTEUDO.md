@@ -15,11 +15,34 @@ description: Uma frase sobre o que a pessoa vai saber fazer.
 reviewedAt: '2026-12-22'   # quando alguém conferiu o conteúdo
 lessons:
   - id: airflow-dags
+    level: iniciante       # opcional, veja "Níveis e triagem"
     title: O desenho do pipeline
     summary: DAG, tarefa e dependência.
     steps: []              # dois ou mais
     exercises: []          # cinco ou mais, com três formatos ou mais
 ```
+
+## Níveis e triagem
+
+Ponha `level` em **todas** as lições da trilha ou em nenhuma, na ordem `iniciante`, `basico`, `intermediario` e `avancado`. Só divida em níveis uma trilha que tenha lições de verdade em cada um.
+
+Trilha com níveis precisa de uma triagem em `src/content/triagem/`, com o mesmo nome do arquivo da trilha. São **duas perguntas por lição**, na ordem das lições, menos no último nível, e no máximo 12:
+
+```yaml
+- id: t1
+  lesson: fundamentos-dado
+  q: Numa tabela de clientes, o que uma linha representa?
+  correct: Um cliente
+  wrong: [Uma característica dos clientes, O total de clientes, O tipo de um valor]
+  why: Cada linha é um registro. As características ficam nas colunas.
+```
+
+- São sempre três erradas. A tela acrescenta "Não sei", então não escreva essa opção. `code` é opcional.
+- Pergunte o essencial da lição, não um detalhe. Quem acerta as duas deve poder dispensá-la sem prejuízo.
+- Não repita pergunta de exercício ou de variação. O teste confere.
+- Se a resposta for um número pequeno, escreva a unidade, como "2 pedidos". Sozinho, ele se confunde com o atalho de teclado da opção.
+
+**Lição nova em trilha publicada** pode entrar em qualquer posição: quem já estudou não perde nada. Só não mude a ordem das lições antigas entre si.
 
 ## Objetivos de estudo
 
@@ -203,7 +226,7 @@ Em `facts`, `dados` é o assunto do desafio. O teste executa cada consulta, comp
 
 ## Explicar antes de cobrar
 
-Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas e para as variações. Não conte com outra trilha: cada uma pode ser a primeira.
+Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas, para as variações e para a triagem. Não conte com outra trilha: cada uma pode ser a primeira.
 
 A lista `TERMS`, em `tests/content.test.ts`, guarda os termos de cada trilha, e o teste falha se um deles aparecer numa pergunta sem ter aparecido na explicação. Ao criar uma lição, acrescente os dela. O teste vê se o termo **apareceu**, não se ficou claro: peça para alguém de fora ler.
 

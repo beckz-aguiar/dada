@@ -1,5 +1,6 @@
 // Transições de estado puras: recebem os dados e o momento, devolvem dados novos.
 import type { Goal, Lesson, Trail } from '../domain/content';
+import { skipped } from '../domain/placement';
 import * as g from '../domain/gamification';
 import { newMemory, review, type Grade } from '../domain/srs';
 import type { Data } from './schema';
@@ -14,15 +15,51 @@ export interface Outcome {
 }
 
 export function isUnlocked(d: Data, trail: Trail, index: number): boolean {
-  if (index === 0 || d.settings.unlockAll) return true;
-  return trail.lessons[index]!.id in d.lessons || trail.lessons[index - 1]!.id in d.lessons;
+  if (index === 0 || d.settings.unlockAll || trail.id in d.completed) return true;
+  const { id } = trail.lessons[index]!;
+  // Lição antes de outra já feita também abre: ela pode ter entrado na trilha depois.
+  return d.opened.includes(id) || trail.lessons.slice(index - 1).some((l) => l.id in d.lessons) || trail.lessons[index - 1]!.id in dismissed(d, trail);
 }
 
+/** Lições dispensadas pelo ponto de partida, por id. */
+export const dismissed = (d: Data, trail: Trail): Record<string, Lesson> =>
+  Object.fromEntries(skipped(trail, d.placements[trail.id]?.lesson, d.lessons).map((l) => [l.id, l]));
+
+/** Lições que faltam: nem concluídas nem dispensadas. */
+export const pending = (d: Data, trail: Trail): Lesson[] => {
+  const out = dismissed(d, trail);
+  return trail.lessons.filter((l) => !(l.id in d.lessons) && !(l.id in out));
+};
+
 export const doneIn = (d: Data, trail: Trail) => trail.lessons.filter((l) => l.id in d.lessons).length;
-export const trailDone = (d: Data, trail: Trail) => doneIn(d, trail) === trail.lessons.length;
+/** Total sem as dispensadas. */
+export const countIn = (d: Data, trail: Trail) => doneIn(d, trail) + pending(d, trail).length;
+export const trailDone = (d: Data, trail: Trail) => trail.id in d.completed || pending(d, trail).length === 0;
 
 export type TrailStatus = 'nova' | 'andamento' | 'concluida';
 export const trailStatus = (d: Data, trail: Trail): TrailStatus => (trailDone(d, trail) ? 'concluida' : doneIn(d, trail) > 0 ? 'andamento' : 'nova');
+
+/** Onde a pessoa está: na lição nova mais recente ou, se escolheu depois disso, no ponto de partida. */
+export function nextLesson(d: Data, trail: Trail): Lesson | undefined {
+  const left = pending(d, trail);
+  const last = trail.lessons.filter((l) => l.id in d.lessons).sort((a, b) => d.lessons[a.id]!.firstAt.localeCompare(d.lessons[b.id]!.firstAt)).at(-1);
+  const start = d.placements[trail.id];
+  const chosen = start && (!last || start.at > d.lessons[last.id]!.firstAt);
+  const from = trail.lessons.findIndex((l) => l.id === (chosen ? start.lesson : last?.id));
+  return left.find((l) => trail.lessons.indexOf(l) >= from) ?? left[0];
+}
+
+function markCompleted(d: Data, trail: Trail, now: Date): Data {
+  return trail.id in d.completed || pending(d, trail).length > 0 ? d : { ...d, completed: { ...d.completed, [trail.id]: now.toISOString() } };
+}
+const open = (d: Data, ids: string[]): Data => ({ ...d, opened: [...new Set([...d.opened, ...ids])] });
+
+/** Define por onde começar. O que vem antes fica aberto e dispensado; nada que estava aberto se fecha. */
+export function place(d: Data, trail: Trail, lesson: string, from: Data['placements'][string]['from'], now: Date): Data {
+  const ids = trail.lessons.map((l) => l.id);
+  const placed = { ...d, placements: { ...d.placements, [trail.id]: { lesson, at: now.toISOString(), from } } };
+  return markCompleted(open(placed, ids.slice(0, ids.indexOf(lesson) + 1)), trail, now);
+}
 
 /** Última conclusão na trilha, ou vazio. */
 const lastIn = (d: Data, trail: Trail) => trail.lessons.map((l) => d.lessons[l.id]?.at ?? '').sort().at(-1)!;
@@ -168,6 +205,11 @@ export function finish(before: Data, trails: Trail[], f: Finish, now: Date): { d
       perfects: d.perfects + (accuracy === 1 ? 1 : 0),
       lessons: { ...d.lessons, [f.lessonId]: { times: (old?.times ?? 0) + 1, best: Math.max(old?.best ?? 0, accuracy), at: now.toISOString(), firstAt: old?.firstAt ?? now.toISOString() } },
     };
+    const trail = trails.find((t) => t.lessons.some((l) => l.id === f.lessonId));
+    if (trail) {
+      const at = trail.lessons.findIndex((l) => l.id === f.lessonId);
+      d = markCompleted(open(d, trail.lessons.slice(at, at + 2).map((l) => l.id)), trail, now);
+    }
   }
   if (f.kind === 'challenge') d = { ...d, challenges: { ...d.challenges, [f.trailId]: Math.max(d.challenges[f.trailId] ?? 0, accuracy) } };
 

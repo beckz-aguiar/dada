@@ -1,6 +1,6 @@
 # Proposal
 
-> Adiada para a versão 0.5, depois dos treinos (0.3 e 0.4). Antes de implementar, revisar: treinos como item da semana, número do esquema e das versões citadas, nome da aba Treinos e a parte de `dados-locais` e `tour-inicial`, que terá mudado.
+> Adiada para a versão 0.6, depois dos treinos (0.3 e 0.5) e dos níveis (0.4). Antes de implementar, revisar: níveis e lições dispensadas, treinos como item da semana, número do esquema e das versões citadas, nome da aba Treinos e a parte de `dados-locais` e `tour-inicial`, que terá mudado.
 
 ## Why
 
