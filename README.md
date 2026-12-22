@@ -13,6 +13,8 @@ Aplicativo para Windows que mantém seus conceitos de dados ativos. Cada lição
 - **Revisão espaçada** com FSRS para exercícios e cartões.
 - **Treinos** com exercícios que mudam a cada vez, em todas as trilhas.
 - **SQL de verdade** sobre bases fictícias, com 30 desafios, e **gráficos e painéis**, com 15 desafios de análise.
+- **Python com pandas** em notebooks, sem instalar nada, com 15 desafios.
+- **Git e GitHub simulados**, com 12 missões: commits, conflitos e pull requests sem risco.
 - **Evolução**: tempo de estudo, dias ativos e conceitos aprendidos por dia, semana ou mês.
 - **Trilhas organizadas** por situação, com favoritas, e um tour no primeiro uso.
 - **Cartões** com cor, símbolo e dica.
@@ -20,7 +22,9 @@ Aplicativo para Windows que mantém seus conceitos de dados ativos. Cada lição
 - **Tema claro ou escuro**, com troca na barra.
 - Funciona **sem internet e sem conta**. Seus dados ficam no seu computador.
 
-![Painel de gráficos](docs/img/graficos.png)
+![Notebook de Python](docs/img/python.png)
+
+![Treino de Git](docs/img/git.png)
 
 ## Baixar
 

@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.5.0 (2026-12-22)
+
+- **Praticar Git e GitHub**: um projeto simulado para gravar commits, criar branches, enviar, resolver conflitos e abrir pull requests, pelo terminal ou por botões. São 12 missões e um treino livre. Nada sai do Dada nem usa contas reais.
+- **Praticar Python**: notebooks com pandas, NumPy e matplotlib sobre as bases fictícias, sem instalar nada e sem internet. Os erros são explicados em português.
+- **15 desafios de Python**, cinco por base, corrigidos pelo resultado: qualquer caminho certo vale.
+- O tempo nos dois ambientes aparece em Evolução, separado das trilhas.
+- A lição sobre dados que não cabem na memória mostra também os números do pandas 3.
+- O programa ficou maior, porque agora traz o Python junto.
+- Os dados das versões anteriores são convertidos automaticamente, e o arquivo original fica guardado, como `dada.v4.json` para quem vem da 0.4. As versões anteriores não abrem dados já convertidos.
+- Correção: a tela podia ficar em branco quando o programa era aberto por um caminho com a letra do disco em minúscula.
+
 ## 0.4.0 (2026-12-22)
 
 - **Níveis** em Fundamentos de dados, SQL e Python para dados: Iniciante, Básico, Intermediário e Avançado, com um mapa para cada nível.

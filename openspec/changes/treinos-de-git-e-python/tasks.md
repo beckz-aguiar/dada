@@ -53,11 +53,11 @@
 
 ## 7. Verificação integrada e entrega
 
-- [ ] 7.1 Subir a versão para 0.5.0 e atualizar changelog, roadmap, README e imagens, conferindo os links
-- [ ] 7.2 Rodar `npm run check` e `npm run test:e2e` sem falhas, com os testes do Python em parte separada
-- [ ] 7.3 Gerar os executáveis finais e repetir o e2e no app empacotado
-- [ ] 7.4 Abrir o portátil 0.5.0 com dados das versões 0.1 a 0.4 e verificar que tudo foi preservado
-- [ ] 7.5 Instalar a 0.5.0 sobre a 0.4.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
+- [x] 7.1 Subir a versão para 0.5.0 e atualizar changelog, roadmap, README e imagens, conferindo os links
+- [x] 7.2 Rodar `npm run check` e `npm run test:e2e` sem falhas, com os testes do Python em parte separada
+- [x] 7.3 Gerar os executáveis finais e repetir o e2e no app empacotado
+- [x] 7.4 Abrir o portátil 0.5.0 com dados das versões 0.1 a 0.4 e verificar que tudo foi preservado
+- [x] 7.5 Instalar a 0.5.0 sobre a 0.4.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
 
 ## Workflow follow-up
 
