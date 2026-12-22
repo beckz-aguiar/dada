@@ -2,7 +2,7 @@
 // DADA_EXE=caminho.exe testa um executável empacotado em vez do código local.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { _electron } from 'playwright-core';
 import { parse } from 'yaml';
@@ -2117,6 +2117,312 @@ async function stories() {
   assert.deepEqual(errors, []);
 }
 
+const interviewJob = (patch) => ({ id: 'v1', role: 'analista-bi', seniority: 'pleno', name: '', company: 'Mercado Fictício', date: null, updatedAt: new Date().toISOString(), topics: { sql: 3, indicadores: 1, powerbi: 1, comunicacao: 1, visualizacao: 1, qualidade: 1 }, ...patch });
+const seedV6 = (theme, jobs, more = {}) => ({ ...seed(theme), version: 6, practice: {}, practiceXp: { day: key(new Date()), xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: [], completed: {}, repo: null, notebooks: [], jobs, ...more });
+const interviewFiles = (name) => parse(readFileSync(`src/content/entrevista/perguntas/${name}.yaml`, 'utf8'));
+const challengeById = (kind, id) => bases.flatMap((b) => parse(readFileSync(`src/content/desafios-${kind}/${b.id}.yaml`, 'utf8'))).find((c) => c.id === id);
+const openSims = async (page) => { await nav(page, 'Treinos'); await page.locator('.job-list .list-main').click(); await page.locator('.jobs .list-main').first().click(); await page.getByRole('button', { name: /Simular a entrevista/ }).click(); };
+const focused = (page) => page.evaluate(() => document.activeElement?.className);
+
+/** Simulação completa com orientação: fala, escrita, "Não sei", continuação, SQL, caso, retomada e relatório. */
+async function simulationGuided() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const story = { id: 'h1', title: 'O prazo que mudou', situation: 'A', task: 'B', action: 'C', result: 'D', updatedAt: '' };
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seedV6('light', [interviewJob({ topics: { sql: 3, indicadores: 1, powerbi: 1, comunicacao: 1, qualidade: 1 } })], { stories: [story], energy: { value: 0, updatedAt: Date.now() } })));
+  let { app, page } = await open(dir, errors);
+  const shot = async (name) => { await page.waitForTimeout(250); await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+  const sim = async () => { await page.waitForTimeout(450); return saved(dir).jobs[0].simulations[0]; };
+  await openSims(page);
+  await page.getByText('Elas não vêm de nenhuma empresa').waitFor();
+  assert.equal(await page.getByText('Mercado Fictício').count(), 0, 'as perguntas não são ligadas à empresa');
+  await shot('94-simulacao-inicio');
+  await exact(page, 'Começar').click();
+  await page.locator('.sim-title').waitFor();
+  assert.equal(await focused(page), 'sim-title', 'o foco vai para a pergunta');
+  await page.locator('.sim-title').getByText('Conversa, pergunta 1 de 3').waitFor();
+  assert.equal(await page.locator('.sim-clock').count(), 0, 'com orientação não há tempo');
+  await page.getByText('Nada é gravado').waitFor();
+  await page.getByText('Consultar minhas histórias').click();
+  await page.locator('.story-notes').getByText('O prazo que mudou').click();
+  await exact(page, 'Ver dica').click();
+  await shot('95-simulacao-pergunta');
+  await exact(page, 'Terminei de falar').click();
+  await page.getByText('O Dada não corrige texto', { exact: false }).or(page.getByText('o Dada não corrige texto')).first().waitFor();
+  await page.getByText('em voz alta, sem anotações').waitFor();
+  for (const c of await page.locator('.sim-points input').all()) await c.check();
+  await shot('96-simulacao-roteiro');
+  await overflow(page, 'roteiro');
+  await exact(page, 'Continuar').click();
+
+  // Por escrito; fechar o programa no meio não perde o texto
+  await exact(page, 'Por escrito').click();
+  assert(await exact(page, 'Responder').isDisabled());
+  await page.getByLabel('Sua resposta').fill('Perguntei qual decisão dependia de cada pedido.');
+  await page.waitForTimeout(450);
+  await app.close();
+  ({ app, page } = await open(dir, errors));
+  await page.locator('.prep-shortcut').click();
+  await page.getByText('Há uma simulação em andamento').click();
+  await exact(page, 'Continuar').click();
+  assert.equal(await page.getByLabel('Sua resposta').inputValue(), 'Perguntei qual decisão dependia de cada pedido.');
+  await exact(page, 'Responder').click();
+  await page.locator('.sim-text').getByText('Perguntei qual decisão').waitFor();
+  await exact(page, 'Continuar').click();
+
+  let unknown = false;
+  let follow = false;
+  for (let n = 0; n < 60 && (await page.locator('.sim-title').count()); n++) {
+    const at = await page.locator('.sim-title > span').first().textContent();
+    if (at.includes('continuação')) follow = true;
+    if (at === 'Prática') await page.locator('.cm-content').waitFor();
+    if (await page.locator('.cm-content').count()) {
+      const item = (await sim()).items.find((i) => i.round === 'pratica');
+      assert.equal(item.kind, 'sql');
+      const c = challengeById('sql', item.id);
+      const write = async (text) => { await page.locator('.cm-content').click(); await page.keyboard.press('Control+a'); await page.keyboard.insertText(text); };
+      await write('SELECT 1');
+      await exact(page, 'Conferir').click();
+      await page.locator('.verdict.bad').waitFor();
+      await write(c.solution);
+      await exact(page, 'Conferir').click();
+      await page.locator('.verdict.ok').waitFor();
+      await shot('97-simulacao-sql');
+      await overflow(page, 'desafio na simulação');
+      await exact(page, 'Explicar a solução').click();
+      await page.getByText('Ver o que você entregou').click();
+      await page.locator('.sim-context pre').waitFor();
+      await page.waitForTimeout(450);
+      assert.deepEqual([saved(dir).solved, saved(dir).queries], [{}, {}], 'o treino não muda');
+      await exact(page, 'Terminei de falar').or(exact(page, 'Responder')).waitFor();
+      await exact(page, 'Em voz alta').click();
+      await exact(page, 'Terminei de falar').click();
+    } else if (at.startsWith('Retorno')) {
+      if (at.includes('Caso') && at.includes('etapa 2')) await shot('98-simulacao-caso');
+      if (await page.getByText('Como dizer isso na entrevista').count()) { assert.equal(await page.locator('.sim-points input').count(), 0); }
+      else if (at.includes('Conversa') || at.includes('Caso')) for (const c of await page.locator('.sim-points input').all()) await c.check();
+      await exact(page, 'Continuar').click();
+    } else if (at.includes('Conceitos') && !unknown) {
+      unknown = true;
+      await exact(page, 'Não sei').click();
+      await page.getByText('Como dizer isso na entrevista').waitFor();
+    } else {
+      if (await exact(page, 'Em voz alta').getAttribute('aria-pressed') !== 'true') await exact(page, 'Em voz alta').click();
+      await exact(page, 'Terminei de falar').click();
+    }
+    await page.waitForTimeout(40);
+  }
+  assert(unknown && follow, 'passou por "Não sei" e por uma continuação');
+  await page.getByText('Simulação concluída! +30 XP').waitFor();
+  await page.getByRole('heading', { name: 'Para reforçar' }).waitFor();
+  await page.getByText('É cedo para concluir').first().waitFor();
+  await page.getByText('nem diz a chance de você passar').waitFor();
+  await shot('99-relatorio');
+  await overflow(page, 'relatório');
+  // Reler uma resposta
+  await page.locator('.sim-reread > li > details > summary').nth(1).click();
+  await page.locator('.sim-reread .sim-text').getByText('Perguntei qual decisão').waitFor();
+  // Ação sugerida leva ao estudo, e a volta passa pelo preparo
+  await page.locator('.sim-topics .btn').filter({ hasText: 'Desafios de SQL' }).click();
+  await exact(page, 'Preparo').click();
+  await page.locator('.prep-step').first().waitFor();
+  await page.waitForTimeout(450);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, 30);
+  assert.deepEqual([data.solved, data.streak.count, data.energy.value], [{}, 1, 0]);
+  assert(data.study[key(new Date())].entrevistas > 0, 'o tempo vai para entrevistas');
+  assert(data.jobs[0].simulations[0].endedAt);
+  assert.deepEqual(errors, []);
+}
+
+/** Como na entrevista: tempo, prática sem retorno na hora, encerrar antes, comparação, preparo e cópia. */
+async function simulationReal() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seedV6('dark', [interviewJob({ topics: { sql: 3, indicadores: 1, visualizacao: 1, comunicacao: 1 } })])));
+  const { app, page } = await open(dir, errors);
+  const shot = async (name) => { await page.waitForTimeout(250); await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+  const sims = async () => { await page.waitForTimeout(450); return saved(dir).jobs[0].simulations; };
+  await openSims(page);
+  await page.getByLabel('Só conversa').check();
+  await page.getByLabel('Como na entrevista').check();
+  await exact(page, 'Começar').click();
+  // Tempo: anda, pausa, oculta
+  const clock = page.locator('.sim-clock');
+  await clock.getByText('0:02').waitFor();
+  assert.equal(await clock.locator('[role=status]').textContent(), '', 'nada é anunciado a cada segundo');
+  assert.equal(await exact(page, 'Ver dica').count(), 0);
+  await exact(page, 'Pausar tempo').click();
+  const paused = await clock.locator('.sim-time').textContent();
+  await page.waitForTimeout(1300);
+  assert.equal(await clock.locator('.sim-time').textContent(), paused);
+  await exact(page, 'Retomar tempo').click();
+  await exact(page, 'Ocultar tempo').click();
+  assert.equal(await clock.locator('.sim-time').count(), 0);
+  await exact(page, 'Mostrar tempo').click();
+  // Sair guarda o tempo; com ele esgotado, a resposta continua aberta
+  await page.getByLabel(/Pontos que você disse/).fill('Falei do meu projeto.');
+  await exact(page, 'Sair').click();
+  await sims();
+  const used = (await sims())[0].items[0].answers[0].seconds;
+  assert(used >= 2, `tempo guardado: ${used}`);
+  await exact(page, 'Continuar').click();
+  await page.clock.install();
+  await exact(page, 'Desligar tempo').waitFor();
+  await exact(page, 'Pausar tempo').click();
+  await exact(page, 'Retomar tempo').click();
+  await page.clock.runFor(125_000);
+  await clock.getByText('O tempo de referência acabou').waitFor();
+  assert.equal(await page.getByLabel(/Pontos que você disse/).inputValue(), 'Falei do meu projeto.');
+  await shot('100-simulacao-tempo');
+  await exact(page, 'Terminei de falar').click();
+  await page.locator('.sim-title').getByText('Conversa, pergunta 2 de 3').waitFor();
+  await exact(page, 'Desligar tempo').click();
+  assert.equal(await clock.count(), 0);
+  await page.clock.resume();
+  // Encerrar antes: só o que foi respondido tem retorno, e o dia não conta
+  await exact(page, 'Sair').click();
+  await exact(page, 'Encerrar com o que respondi').click();
+  await page.locator('.sim-title').getByText('Retorno: Conversa, pergunta 1 de 3').waitFor();
+  await exact(page, 'Continuar').click();
+  await page.getByText('Encerrada antes do fim').waitFor();
+  await page.locator('.sim-reread summary').first().click();
+  await page.getByText(/Tempo usado: 2:\d\d, com referência de 2:00/).waitFor();
+  await page.waitForTimeout(450);
+  assert.deepEqual([saved(dir).activity, saved(dir).xp], [{}, 0]);
+
+  // Prática: entregar não diz se acertou; depois a pessoa vê a correção e pode atualizar o preparo
+  await exact(page, 'Simulações').click();
+  await page.getByLabel('Só prática').check();
+  await page.getByLabel('Como na entrevista').check();
+  await exact(page, 'Começar').click();
+  for (let n = 0; n < 2; n++) {
+    await page.locator('.lab').waitFor();
+    const item = (await sims())[0].items[n];
+    if (item.kind === 'sql') {
+      await page.locator('.cm-content').click();
+      await page.keyboard.insertText('SELEC 1');
+      await exact(page, 'Entregar').click();
+      await page.locator('.output .notice.bad').waitFor();
+      await page.locator('.cm-content').click();
+      await page.keyboard.press('Control+a');
+      await page.keyboard.insertText('SELECT 1');
+      await exact(page, 'Entregar').click();
+    } else {
+      const right = challengeById('graficos', item.id).options.find((o) => o.correct);
+      await page.locator('.pick').filter({ hasText: right.text }).click();
+      await shot('101-simulacao-grafico');
+      await exact(page, 'Entregar').click();
+    }
+    await page.locator('.sim-title').getByText(/explicação/).waitFor();
+    assert.equal(await page.locator('.verdict').count(), 0, 'não diz se acertou');
+    await exact(page, 'Terminei de falar').click();
+  }
+  let graded = 0;
+  while (await page.locator('.sim-title').count()) {
+    if (await page.locator('.sim-graded').count()) { graded++; if (graded === 1) await shot('102-simulacao-correcao'); }
+    await exact(page, 'Continuar').click();
+    await page.waitForTimeout(60);
+  }
+  assert.equal(graded, 2);
+  await page.getByText('Simulação concluída!').waitFor();
+  await exact(page, 'Incluir SQL no preparo').click();
+  await exact(page, 'Incluir SQL no preparo').waitFor({ state: 'detached' });
+  await exact(page, 'Simulações').click();
+  await page.getByRole('heading', { name: 'Evolução por assunto' }).waitFor();
+  await shot('103-simulacoes');
+  await overflow(page, 'simulações');
+  await page.waitForTimeout(450);
+  assert.equal(saved(dir).jobs[0].topics.sql, 2);
+  assert.deepEqual([saved(dir).solved, saved(dir).xp, saved(dir).streak.count], [{}, 0, 1]);
+
+  // Cópia com e sem entrevistas
+  const file = join(dir, 'copia.json');
+  await app.evaluate(({ dialog }, path) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: path }); dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] }); }, file);
+  await exact(page, 'Perfil').click();
+  assert.equal((await page.locator('.toggle input').first().boundingBox()).width, 52, 'botão de ligar e desligar inteiro');
+  await exact(page, 'Salvar cópia').click();
+  await shot('104-copia');
+  await exact(page.getByRole('dialog'), 'Salvar').click();
+  await page.getByText('Cópia salva.').waitFor();
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).jobs[0].simulations.length, 2);
+  await exact(page, 'Salvar cópia').click();
+  await page.getByRole('dialog').getByRole('switch').uncheck();
+  await exact(page.getByRole('dialog'), 'Salvar').click();
+  await page.waitForTimeout(400);
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).jobs, []);
+  await exact(page, 'Restaurar cópia').click();
+  await page.getByText('as suas serão apagadas').waitFor();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  assert.equal((await sims()).length, 2);
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
+/** Vaga com o máximo de simulações: a mais antiga só sai com aceite. Pergunta retirada não quebra o relatório. */
+async function simulationLimit() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  const answer = { text: 'Minha resposta antiga', spoken: false, unknown: false, answered: true, reviewed: true, points: [0], covered: 1, total: 4, seconds: 0 };
+  const old = (n) => ({ id: `s${n}`, at: daysAgo(n + 1).toISOString(), endedAt: daysAgo(n + 1).toISOString(), seniority: 'pleno', scope: 'conceitos', guided: true, clock: false, cut: false, items: [{ kind: 'pergunta', round: 'conceitos', id: 'pergunta-retirada', topic: 'sql', solved: null, work: [], seen: false, seconds: 0, answers: [answer] }] });
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seedV6('light', [interviewJob({ simulations: Array.from({ length: 20 }, (_, n) => old(n)) })])));
+  const { app, page } = await open(dir, errors);
+  const ids = async () => { await page.waitForTimeout(450); return saved(dir).jobs[0].simulations.map((s) => s.id); };
+  await openSims(page);
+  await exact(page, 'Começar').click();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  await page.locator('.sims .list-main').first().click();
+  await page.getByText('Pergunta que não faz mais parte do Dada').click();
+  await page.getByText('Minha resposta antiga').waitFor();
+  await exact(page, 'Simulações').click();
+  await exact(page, 'Começar').click();
+  await exact(page.getByRole('dialog'), 'Apagar e começar').click();
+  await page.locator('.sim-title').waitFor();
+  const left = await ids();
+  assert.deepEqual([left.length, left.includes('s0'), left.includes('s19')], [20, true, false]);
+  await exact(page, 'Sair').click();
+  await exact(page, 'Descartar').click();
+  assert.equal((await ids()).length, 19);
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
+/** O notebook dentro da simulação, com o Python de verdade. */
+async function simulationPython() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seedV6('light', [interviewJob({ topics: { python: 1 } })])));
+  const { app, page } = await open(dir, errors);
+  await openSims(page);
+  await page.getByLabel('Só prática').check();
+  await exact(page, 'Começar').click();
+  await page.locator('.cm-content').first().waitFor();
+  await page.waitForTimeout(450);
+  const c = challengeById('python', saved(dir).jobs[0].simulations[0].items[0].id);
+  await page.locator('.cm-content').last().click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.insertText(c.solution);
+  await exact(page, 'Conferir').click();
+  await page.locator('.verdict.ok').waitFor({ timeout: 60_000 });
+  await page.screenshot({ path: `${SHOTS}/105-simulacao-python.png` });
+  await exact(page, 'Explicar a solução').click();
+  await exact(page, 'Não sei').click();
+  await exact(page, 'Continuar').click();
+  // Seguir sem resolver mostra a solução e não pede explicação
+  await page.locator('.cm-content').first().waitFor();
+  await exact(page, 'Seguir sem resolver').click();
+  await exact(page.getByRole('dialog'), 'Seguir').click();
+  await page.getByText('Não resolvido desta vez.').waitFor();
+  await exact(page, 'Continuar').click();
+  await page.getByText('Simulação concluída!').waitFor();
+  await page.getByText('1 de 2 desafios resolvidos').waitFor();
+  await page.waitForTimeout(450);
+  await app.close();
+  assert.deepEqual([saved(dir).solved, saved(dir).notebooks], [{}, []]);
+  assert.deepEqual(errors, []);
+}
+
 /** As 12 missões pela tela, seguindo cada solução. */
 async function gitMissions() {
   const errors = [];
@@ -2192,7 +2498,7 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, histórias: stories, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, histórias: stories, 'simulação com orientação': simulationGuided, 'simulação como na entrevista': simulationReal, 'simulação com python': simulationPython, 'limite de simulações': simulationLimit, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
@@ -2200,7 +2506,11 @@ const only = process.argv.slice(2);
 const chosen = Object.entries(jobs).filter(([name]) => only.length === 0 || only.includes(name));
 if (chosen.length === 0) throw new Error(`Partes disponíveis: ${Object.keys(jobs).join(', ')}`);
 let failed = false;
-await Promise.all(chosen.map(async ([name, job]) => {
+// As mais longas primeiro, com limite: muitas cópias do programa ao mesmo tempo estouram os tempos de espera.
+const LONG = ['varredura', 'treino', 'triagem', 'notebook', 'desafio', 'limite do python'];
+const rank = ([name]) => { const i = LONG.findIndex((x) => name.startsWith(x)); return i < 0 ? LONG.length : i; };
+const queue = chosen.sort((a, b) => rank(a) - rank(b));
+const run = async ([name, job]) => {
   const start = Date.now();
   const took = () => `${((Date.now() - start) / 1000).toFixed(0)} s`;
   try {
@@ -2210,5 +2520,6 @@ await Promise.all(chosen.map(async ([name, job]) => {
     failed = true;
     console.log(`FALHOU  ${name} (${took()})\n${e.stack}`);
   }
-}));
+};
+await Promise.all(Array.from({ length: Math.max(4, Math.min(14, availableParallelism())) }, async () => { while (queue.length) await run(queue.shift()); }));
 process.exit(failed ? 1 : 0);

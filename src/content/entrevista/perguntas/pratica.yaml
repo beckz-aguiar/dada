@@ -1,0 +1,58 @@
+# Pergunta feita depois do desafio prático, por ambiente.
+sql:
+  ask: Explique a sua consulta como se estivesse mostrando a tela para quem entrevista. Por que você resolveu assim?
+  hint: Siga a ordem em que o banco lê, e não a ordem em que você escreveu.
+  minutes: 2
+  points:
+    - Explicou de onde vêm os dados e o que cada junção ou filtro faz
+    - Disse o que cada linha do resultado representa
+    - Contou como conferiu ou conferiria o resultado
+    - text: Comentou outra forma de resolver e por que não a escolheu
+      from: pleno
+    - text: Falou do que mudaria com uma tabela muito maior
+      from: senior
+  example: |
+    "Parto dos pedidos, porque a pergunta é sobre eles. Junto os clientes só para trazer o nome e filtro o período antes de agrupar. O resultado tem uma linha por cliente.
+
+    Para conferir, somei o total de um cliente à mão. Também daria para usar uma subconsulta, mas a junção ficou mais fácil de ler."
+  slips:
+    - Ler o código em voz alta, palavra por palavra
+    - Ficar em silêncio enquanto resolve, sem dizer o que está pensando
+python:
+  ask: Explique o seu código como se estivesse mostrando a tela para quem entrevista. Por que você resolveu assim?
+  hint: Conte o que entra, o que muda em cada passo e o que sai.
+  minutes: 2
+  points:
+    - Explicou os passos na ordem, do arquivo à resposta
+    - Disse como tratou ou trataria valores vazios ou repetidos
+    - Contou como conferiu ou conferiria o resultado
+    - text: Comentou outra forma de resolver e por que não a escolheu
+      from: pleno
+    - text: Falou do que mudaria se os dados não coubessem na memória
+      from: senior
+  example: |
+    "Leio o arquivo, tiro as linhas sem valor e agrupo por categoria. No fim, ordeno e fico com as cinco maiores.
+
+    Conferi a contagem antes e depois de tirar os vazios, para saber quantas linhas perdi. Eu poderia usar um laço, mas o agrupamento é mais curto e mais rápido."
+  slips:
+    - Ler o código em voz alta, linha por linha
+    - Não dizer nada sobre os dados que ficaram de fora
+graficos:
+  ask: Explique como você chegou a essa conclusão e o que diria a quem vai decidir com base nela.
+  hint: Diga o que o gráfico mostra, o que ele não mostra e o que você sugere.
+  minutes: 2
+  points:
+    - Disse qual comparação no gráfico sustenta a conclusão
+    - Citou um limite, como um período curto ou um grupo pequeno
+    - Sugeriu um próximo passo ou uma decisão
+    - text: Explicou por que a leitura mais apressada estaria errada
+      from: pleno
+    - text: Disse que outra informação mudaria a recomendação
+      from: senior
+  example: |
+    "O total da filial cresceu, mas o gráfico por pedido mostra que o valor médio caiu. Ou seja, vendemos mais vezes e por menos.
+
+    São só três meses, então eu não mudaria o preço ainda. Sugiro olhar se a queda vem de uma promoção antes de decidir."
+  slips:
+    - Descrever o gráfico inteiro sem dizer a conclusão
+    - Tratar duas coisas que mudaram juntas como causa e efeito

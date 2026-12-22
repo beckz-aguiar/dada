@@ -9,7 +9,7 @@ import { uid, useStore } from '../store';
 import { rememberQuery, removeQuery, saveQuery, type Outcome } from '../store/progress';
 import { Dialog, PageHead, RichText, Segmented } from '../ui/bits';
 import { play } from '../ui/sound';
-import { Help, situation, Solution, Verdict } from './ChallengeParts';
+import { Help, Hints, situation, Solution, TaskActions, TaskVerdict, Verdict, type TaskProps } from './ChallengeParts';
 import { SqlHead } from './SqlChallenges';
 import type { EditorHandle } from './editor';
 import { SideTables } from './SideTables';
@@ -27,13 +27,13 @@ type Shown =
 const LOST = 'O texto da consulta continua no editor, mas a cópia de treino voltou ao estado original.';
 
 /** Editor ligado à cópia de treino da base. */
-function useLab(base: Base, draft: string) {
+function useLab(base: Base, draft: string, interview = false) {
   const { update } = useStore.getState();
   const editor = useRef<EditorHandle>(null);
   const lab = useRef<SqlLab | null>(null);
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
-  useStudyTime('treino-sql');
+  useStudyTime(interview ? 'entrevistas' : 'treino-sql');
   useEffect(() => {
     const l = new SqlLab(base);
     lab.current = l;
@@ -45,7 +45,7 @@ function useLab(base: Base, draft: string) {
     if (busy || !sql.trim()) return null;
     const l = lab.current!;
     setBusy(true);
-    update((d) => rememberQuery(d, base.id, sql, new Date()));
+    if (!interview) update((d) => rememberQuery(d, base.id, sql, new Date()));
     try {
       const value = await job(l, sql);
       if (l === lab.current) setShown({ kind: 'result', value });
@@ -109,10 +109,10 @@ function Output({ shown, busy }: { shown: Shown | null; busy: boolean }) {
   );
 }
 
-function Workbench({ base, lab, draftKey, actions, primary }: { base: Base; lab: Lab; draftKey: string; actions?: ReactNode; primary?: ReactNode }) {
+function Workbench({ base, lab, onText, actions, primary }: { base: Base; lab: Lab; onText: (text: string) => void; actions?: ReactNode; primary?: ReactNode }) {
   return (
     <>
-      <SqlEditor ref={lab.editor} tables={base.tables} initial={lab.draft} onRun={lab.run} onChange={(text) => drafts.set(draftKey, text)} />
+      <SqlEditor ref={lab.editor} tables={base.tables} initial={lab.draft} onRun={lab.run} onChange={onText} />
       <div className="row wrap">
         {lab.busy ? <button className="btn danger" onClick={lab.cancel}><Square size={16} aria-hidden /> Cancelar</button>
           : <button className={primary ? 'btn ghost' : 'btn'} onClick={lab.run}><Play size={17} aria-hidden /> Executar</button>}
@@ -155,7 +155,7 @@ export function SqlPage({ id }: { id: string }) {
       <SqlHead base={base} page="sql" />
       <div className="lab">
         <div className="lab-main">
-          <Workbench base={base} lab={lab} draftKey={key}
+          <Workbench base={base} lab={lab} onText={(text) => drafts.set(key, text)}
             actions={<button className="btn ghost" onClick={() => { const text = lab.editor.current!.text().trim(); if (text) { setName(''); setNaming(text); } else notify('Escreva uma consulta antes de salvar.'); }}><Save size={17} aria-hidden /> Salvar consulta</button>} />
           <Output shown={lab.shown} busy={lab.busy} />
         </div>
@@ -212,7 +212,7 @@ export function SqlChallengePage({ id }: { id: string }) {
             <RichText text={c.ask} />
             <p className="muted">Colunas do resultado, nesta ordem: {c.columns.map((x, i) => <span key={x}>{i > 0 && ', '}<code>{x}</code></span>)}. Os nomes podem ser outros.</p>
           </section>
-          <Workbench base={base} lab={{ ...lab, run }} draftKey={key} primary={<button className="btn" disabled={lab.busy} onClick={check}><Check size={18} aria-hidden /> Conferir</button>} />
+          <Workbench base={base} lab={{ ...lab, run }} onText={(text) => drafts.set(key, text)} primary={<button className="btn" disabled={lab.busy} onClick={check}><Check size={18} aria-hidden /> Conferir</button>} />
           {verdict && <Verdict text={verdict.difference ?? c.why} outcome={verdict.outcome} seen={state?.seen} next={Boolean(next)} onNext={() => go(next ? { page: 'desafio-sql', id: next.id } : { page: 'desafios-sql', id: base.id })} />}
           <Output shown={lab.shown} busy={lab.busy} />
         </div>
@@ -224,5 +224,40 @@ export function SqlChallengePage({ id }: { id: string }) {
         </aside>
       </div>
     </main>
+  );
+}
+
+/** Desafio dentro de uma simulação: não mexe nos treinos. */
+export function SqlTask({ id, guided, work, onWork, onDone }: TaskProps) {
+  const { base, challenge: c } = findSqlChallenge(id)!;
+  const lab = useLab(base, work[0]?.text ?? '', true);
+  const [verdict, setVerdict] = useState<{ difference: string | null } | null>(null);
+  const check = async () => {
+    setVerdict(null);
+    const got: CheckResult | null = await lab.work((l, sql) => l.check(c, sql));
+    // Consulta com erro não é entregue: a mensagem aparece no resultado, como em qualquer banco.
+    if (!got) return;
+    if (guided) setVerdict({ difference: got.difference }); else onDone(got.difference === null);
+  };
+  const run = () => { setVerdict(null); return lab.run(); };
+  return (
+    <div className="lab">
+      <div className="lab-main">
+        <section className="panel ask">
+          <RichText text={c.ask} />
+          <p className="muted">Colunas do resultado, nesta ordem: {c.columns.map((x, i) => <span key={x}>{i > 0 && ', '}<code>{x}</code></span>)}. Os nomes podem ser outros.</p>
+        </section>
+        <Workbench base={base} lab={{ ...lab, run }} onText={(text) => onWork([{ kind: 'code', text }])}
+          primary={<TaskActions guided={guided} busy={lab.busy} solved={verdict?.difference === null} onCheck={check} onSkip={() => onDone(false)} />} />
+        {verdict && <TaskVerdict ok={verdict.difference === null} text={verdict.difference ?? c.why} onNext={() => onDone(true)} />}
+        <Output shown={lab.shown} busy={lab.busy} />
+      </div>
+      <aside className="panel" aria-label="Apoio">
+        {guided && <Hints hints={c.hints} />}
+        <h2>Tabelas</h2>
+        <SideTables base={base} onWrite={(name) => lab.editor.current!.insert(name)} />
+        <Dialect />
+      </aside>
+    </div>
   );
 }

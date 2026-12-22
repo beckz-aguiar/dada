@@ -113,6 +113,8 @@ export type Finish =
   | { kind: 'challenge'; trailId: string; first: Record<string, boolean> }
   /** Desafio de treino resolvido; `xp` é o do nível. */
   | { kind: 'solve'; id: string; xp: number }
+  /** Simulação de entrevista que chegou ao fim; `full` se passou por todas as rodadas. */
+  | { kind: 'interview'; full: boolean }
   | { kind: 'practice'; first: Record<string, boolean> }
   | { kind: 'review'; first: Record<string, boolean> }
   | { kind: 'cards'; reviewed: number; due: number };
@@ -150,6 +152,13 @@ function finishSolve(d: Data, id: string, reward: number, now: Date): { data: Da
   return { data: gain({ ...d, solved }, xp, now), xp };
 }
 
+/** O valor não depende do resultado: a avaliação é da própria pessoa. */
+function finishInterview(d: Data, full: boolean, now: Date): { data: Data; xp: number; capped?: boolean } {
+  const day = g.dayKey(now);
+  const xp = full && d.interviewDay !== day ? g.INTERVIEW_XP : 0;
+  return { data: gain(xp ? { ...d, interviewDay: day } : d, xp, now), xp };
+}
+
 /** Registra que a solução foi vista. Depois de resolver, não muda nada. */
 export const seeSolution = (d: Data, id: string): Data => (d.solved[id] ? d : { ...d, solved: { ...d.solved, [id]: { at: null, seen: true } } });
 
@@ -178,8 +187,8 @@ export function removeQuery(d: Data, baseId: string, id: string): Data {
 }
 
 export function finish(before: Data, trails: Trail[], f: Finish, now: Date): { data: Data; outcome: Outcome } {
-  if (f.kind === 'practice' || f.kind === 'solve') {
-    const p = f.kind === 'solve' ? finishSolve(before, f.id, f.xp, now) : finishPractice(before, f.first, now);
+  if (f.kind === 'practice' || f.kind === 'solve' || f.kind === 'interview') {
+    const p = f.kind === 'solve' ? finishSolve(before, f.id, f.xp, now) : f.kind === 'interview' ? finishInterview(before, f.full, now) : finishPractice(before, f.first, now);
     const { data, earned } = award(p.data, trails, now);
     return { data, outcome: { xp: p.xp, capped: p.capped, achievements: earned, streak: g.currentStreak(data.streak, now), streakGrew: before.streak.lastDay !== data.streak.lastDay } };
   }

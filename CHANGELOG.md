@@ -3,6 +3,9 @@
 ## Ainda não publicado
 
 - **Entrevistas**, na aba Treinos: cadastre uma vaga com cargo, senioridade e assuntos, e diga quanto já sabe de cada um. O Dada reconhece os assuntos em uma descrição colada, sem guardar o texto. Cada vaga recebe uma **trilha de preparo**: a ordem de estudo com o motivo de cada etapa, usando lições, treinos e resumos. Se o tempo for curto, ela separa o essencial. Em **Minhas histórias**, você escreve experiências para usar nas respostas. Por enquanto, para Analista de BI e Engenharia de Analytics.
+- **Simulação de entrevista**: conversa, conceitos, prática e caso, com orientação ou como na entrevista. Responda em voz alta ou por escrito, compare com o roteiro e receba um relatório com o que está firme e o que reforçar. Nada é gravado pelo microfone.
+- Ao salvar uma cópia dos dados, dá para deixar de fora vagas, respostas e histórias.
+- Correção: os botões de ligar e desligar, nos Ajustes, apareciam deformados.
 - O visual de branches, na trilha Git e GitHub, ganhou passo a passo, cenários prontos e etiquetas que mostram para qual commit cada branch aponta. O que não está disponível agora explica por quê.
 
 ## 0.5.0 (2026-12-22)

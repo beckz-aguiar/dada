@@ -8,6 +8,8 @@ function inline(text: string): ReactNode[] {
     return <Fragment key={i}>{p}</Fragment>;
   });
 }
+/** Texto de uma linha só, para títulos e rótulos. */
+export const Inline = ({ text }: { text: string }) => <>{inline(text)}</>;
 export function RichText({ text }: { text: string }) {
   return (
     <div className="rich">

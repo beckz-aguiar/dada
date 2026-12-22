@@ -53,7 +53,7 @@ describe('assuntos e cargos', () => {
     expect(all.filter((t, i) => all.indexOf(t) !== i)).toEqual([]);
   });
   it('só existem os arquivos conhecidos', () => {
-    expect(readdirSync(new URL('../src/content/entrevista/', import.meta.url)).sort()).toEqual(['assuntos.yaml', 'cargos.yaml']);
+    expect(readdirSync(new URL('../src/content/entrevista/', import.meta.url)).sort()).toEqual(['assuntos.yaml', 'cargos.yaml', 'perguntas']);
   });
   it('dão um caminho a cada cargo e senioridade', () => {
     for (const r of roles) for (const s of SENIORITIES) expect(usualTopics(r, s.id).length, `${r.id} ${s.id}`).toBeGreaterThanOrEqual(5);
@@ -111,7 +111,7 @@ describe('descrição colada', () => {
 });
 
 describe('vaga guardada', () => {
-  const job: Job = { id: 'j', role: 'analista-bi', seniority: 'pleno', name: '', company: '', date: '2027-01-12', topics: { sql: 3, powerbi: null }, skipped: [], note: '', archived: false, updatedAt: now.toISOString() };
+  const job: Job = { id: 'j', role: 'analista-bi', seniority: 'pleno', name: '', company: '', date: '2027-01-12', topics: { sql: 3, powerbi: null }, skipped: [], note: '', archived: false, simulations: [], updatedAt: now.toISOString() };
   it('volta igual do arquivo', () => {
     const data = { ...emptyData(now), jobs: [job] };
     expect(parseData(JSON.stringify(data), now)).toEqual(data);
@@ -122,9 +122,9 @@ describe('vaga guardada', () => {
     expect(bad({ date: '2027-02-31' })).toBeNull();
   });
   it('converte dados da 0.5 sem perder nada', () => {
-    const { jobs: _, read: _r, stories: _s, ...rest } = emptyData(now);
+    const { jobs: _, read: _r, stories: _s, interviewDay: _i, ...rest } = emptyData(now);
     const old = { ...rest, version: 5, xp: 40, notebooks: [{ id: 'n', name: 'N', base: 'loja', updatedAt: now.toISOString(), cells: [{ id: 'c', kind: 'code', text: '1' }] }] };
-    expect(parseData(JSON.stringify(old), now)).toEqual({ ...old, version: 6, jobs: [], read: [], stories: [] });
+    expect(parseData(JSON.stringify(old), now)).toEqual({ ...old, version: 6, jobs: [], read: [], stories: [], interviewDay: '' });
   });
   it('história incompleta é aceita e contada', () => {
     const story = { id: 's', title: ' ', situation: 'a', task: '', action: ' ', result: 'b', updatedAt: '' };

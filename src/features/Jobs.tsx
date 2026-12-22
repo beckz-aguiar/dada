@@ -57,7 +57,7 @@ export function JobsPage() {
       )}
       <section><h2>Para qualquer entrevista</h2>
         <ul className="list"><li><button className="list-main" onClick={() => go({ page: 'historias' })}><BookHeart size={24} aria-hidden /><span><b>Minhas histórias</b><small>{data.stories.length === 0 ? 'Suas experiências, prontas para perguntas de comportamento' : data.stories.length === 1 ? '1 história escrita' : `${data.stories.length} histórias escritas`}</small></span></button></li></ul></section>
-      {removing && <Confirm title="Excluir esta vaga?" text={`"${jobTitle(removing, findRole(removing.role)!)}" será apagada com o preparo e as anotações dela. Suas histórias continuam. Lições, XP e tempo de estudo continuam. Isso não pode ser desfeito.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeJob(removing.id); setRemoving(null); }} />}
+      {removing && <Confirm title="Excluir esta vaga?" text={`"${jobTitle(removing, findRole(removing.role)!)}" será apagada com o preparo, as simulações e as anotações dela. Suas histórias continuam. Lições, XP e tempo de estudo continuam. Isso não pode ser desfeito.`} action="Excluir" onNo={() => setRemoving(null)} onYes={() => { removeJob(removing.id); setRemoving(null); }} />}
     </main>
   );
 }
@@ -114,7 +114,7 @@ function TopicRow({ topic, on, rating, onToggle, onRate }: { topic: Topic; on: b
   );
 }
 
-const blank = (): JobDraft => ({ id: uid(), role: null, seniority: null, name: '', company: '', date: null, topics: {}, skipped: [], note: '', archived: false, updatedAt: '' });
+const blank = (): JobDraft => ({ id: uid(), role: null, seniority: null, name: '', company: '', date: null, topics: {}, skipped: [], note: '', archived: false, simulations: [], updatedAt: '' });
 
 export function JobPage({ id, draft }: { id?: string; draft?: JobDraft }) {
   const { go, notify, saveJob } = useStore.getState();

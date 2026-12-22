@@ -80,6 +80,36 @@ O preparo da vaga mais recente também aparece em **Hoje**.
 
 **Minhas histórias** guarda experiências suas para perguntas como "conte uma vez em que...". Cada uma tem situação, tarefa, ação e resultado, e o texto é salvo sozinho. Se você está começando na área, valem estudos, projetos pessoais e outros empregos. A página traz um exemplo.
 
+#### Simular a entrevista
+
+No preparo da vaga, abra **Simular a entrevista**. A simulação completa tem quatro rodadas e leva cerca de 45 minutos. Também dá para treinar uma rodada só.
+
+| Rodada | O que acontece |
+|---|---|
+| Conversa | perguntas sobre você e situações que viveu |
+| Conceitos | perguntas sobre os assuntos da vaga, algumas com continuação |
+| Prática | um desafio de SQL, Python ou gráficos, e depois você explica a sua escolha |
+| Caso | um problema de negócio em etapas, em que perguntar bem também conta |
+
+Escolha o ritmo:
+
+- **Com orientação**: tem dicas, e você compara cada resposta com o roteiro antes de seguir.
+- **Como na entrevista**: uma pergunta depois da outra, sem dicas, e os retornos no final. O tempo é só uma referência. Você pode pausar, ocultar ou desligar.
+
+Responda **em voz alta** ou **por escrito**. O Dada não usa o microfone, e nada é gravado. Se não souber, use **Não sei**: o retorno explica e mostra um jeito honesto de dizer isso.
+
+![Retorno de uma etapa do caso](img/simulacao.png)
+
+Nas perguntas abertas, quem avalia é você, marcando o que a sua resposta teve. O Dada corrige apenas os desafios práticos. O relatório separa as duas coisas, mostra o que está firme e o que reforçar e indica o próximo passo. Ele não é uma nota nem diz a chance de você passar.
+
+- Pode sair e continuar depois, ou encerrar com o que já respondeu.
+- A primeira simulação completa do dia vale 30 XP, qualquer que seja o resultado. Nenhuma simulação gasta energia.
+- Os desafios usados aqui continuam como estavam em Treinos.
+- Com duas ou mais simulações, você vê a evolução por assunto.
+- As perguntas foram escritas para treino e não vêm de nenhuma empresa.
+
+Ao salvar uma cópia dos seus dados, o Dada pergunta se vagas, respostas e histórias devem ir junto. Deixe-as de fora se for enviar a cópia a alguém.
+
 ### Praticar SQL
 
 ![Ambiente de SQL](img/sql.png)

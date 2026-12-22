@@ -42,11 +42,12 @@ const importance = (job: Job, role: Role, topic: string) => weightOf(role, job.s
 const WEIGHT_TEXT = ['', 'Complementa o que a vaga pede', 'É importante nesta vaga', 'É central nesta vaga'];
 const RATING_TEXT = ['você nunca viu', 'você conhece a ideia', 'você já usou com ajuda'];
 
-function lessonsFor(topic: Topic, job: Job, known: Known): string[] {
+/** Lições que servem à senioridade e ao que a pessoa já sabe. */
+export function lessonsFor(topic: Topic, job: Job, known: Pick<Known, 'level'>): string[] {
   const rating = ratingOf(job, topic.id);
   const fit = topic.lessons.filter((id) => {
     const level = known.level(id);
-    return !(level === 'avancado' && job.seniority === 'junior') && !(level === 'iniciante' && rating === 2);
+    return !(level === 'avancado' && job.seniority === 'junior') && !(level === 'iniciante' && rating >= 2);
   });
   return fit.length ? fit : topic.lessons;
 }

@@ -1,5 +1,6 @@
 // Preparo para entrevista: a vaga que a pessoa informa e os assuntos que ela pede.
 import { z } from 'zod';
+import { simulationSchema } from './simulation-data';
 
 const text = z.string().min(1);
 
@@ -50,6 +51,8 @@ export const jobSchema = z.object({
   /** Como foi a entrevista. */
   note: z.string().default(''),
   archived: z.boolean().default(false),
+  /** Da mais nova para a mais antiga. */
+  simulations: z.array(simulationSchema).default([]),
   updatedAt: z.string(),
 });
 export type Job = z.infer<typeof jobSchema>;

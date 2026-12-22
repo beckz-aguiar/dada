@@ -4,7 +4,7 @@ import { RATINGS, SENIORITIES, usualTopics, type Job, type Seniority } from '../
 import { buildPrep, daysBetween, isActive, MINUTES_A_DAY, splitByTime, type Known } from '../src/domain/prep';
 
 const none: Known = { level: (id) => findLesson(id)!.lesson.level, lesson: () => null, solved: () => 0, read: [] };
-const job = (role: string, seniority: Seniority, topics: Job['topics']): Job => ({ id: 'j', role, seniority, name: '', company: '', date: null, topics, skipped: [], note: '', archived: false, updatedAt: '' });
+const job = (role: string, seniority: Seniority, topics: Job['topics']): Job => ({ id: 'j', role, seniority, name: '', company: '', date: null, topics, skipped: [], note: '', archived: false, simulations: [], updatedAt: '' });
 const prep = (j: Job, known: Partial<Known> = {}) => buildPrep(j, findRole(j.role)!, topics, { ...none, ...known });
 const ids = (j: Job) => prep(j).map((s) => s.topic.id);
 const step = (j: Job, id: string, known: Partial<Known> = {}) => prep(j, known).find((s) => s.topic.id === id)!;

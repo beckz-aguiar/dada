@@ -20,15 +20,15 @@
 
 ## 3. Simulação
 
-- [ ] 3.1 Criar o esquema de perguntas e casos, verificando com teste ids, assuntos existentes e ausência de dados pessoais, e a montagem da simulação e verificar com testes cargo, senioridade, requisitos, repetição, esgotamento e rodada única
-- [ ] 3.2 Criar o andamento e o relatório no domínio e verificar com testes os dois ritmos, tempo, "Não sei", continuação, pouca amostra e pergunta removida
-- [ ] 3.3 Criar as rodadas de conversa, conceitos e caso, verificando em e2e resposta falada, escrita, aprofundamento e autoavaliação
-- [ ] 3.4 Ligar a prática aos ambientes existentes e verificar em e2e SQL, Python e gráfico, e que a lista de treinos não muda
-- [ ] 3.5 Criar o tempo e verificar em e2e ocultar, pausar, desligar e esgotar, sem anúncio repetido no leitor de tela
-- [ ] 3.6 Criar o relatório e a comparação e verificar em e2e as ações sugeridas, a retomada e a releitura
-- [ ] 3.7 Integrar tempo, dia ativo e XP e verificar com testes a primeira e a segunda simulação do dia e a energia zerada
-- [ ] 3.8 Avisar na exportação e na importação e verificar em e2e a cópia com e sem entrevistas
-- [ ] 3.9 Registrar a exceção em `docs/PRINCIPIOS.md` e descrever a simulação no guia do usuário, com imagem
+- [x] 3.1 Criar o esquema de perguntas e casos, verificando com teste ids, assuntos existentes e ausência de dados pessoais, e a montagem da simulação e verificar com testes cargo, senioridade, requisitos, repetição, esgotamento e rodada única
+- [x] 3.2 Criar o andamento e o relatório no domínio e verificar com testes os dois ritmos, tempo, "Não sei", continuação, pouca amostra e pergunta removida
+- [x] 3.3 Criar as rodadas de conversa, conceitos e caso, verificando em e2e resposta falada, escrita, aprofundamento e autoavaliação
+- [x] 3.4 Ligar a prática aos ambientes existentes e verificar em e2e SQL, Python e gráfico, e que a lista de treinos não muda
+- [x] 3.5 Criar o tempo e verificar em e2e ocultar, pausar, desligar e esgotar, sem anúncio repetido no leitor de tela
+- [x] 3.6 Criar o relatório e a comparação e verificar em e2e as ações sugeridas, a retomada e a releitura
+- [x] 3.7 Integrar tempo, dia ativo e XP e verificar com testes a primeira e a segunda simulação do dia e a energia zerada
+- [x] 3.8 Avisar na exportação e na importação e verificar em e2e a cópia com e sem entrevistas
+- [x] 3.9 Registrar a exceção em `docs/PRINCIPIOS.md` e descrever a simulação no guia do usuário, com imagem
 
 ## 4. Perguntas de Analista de BI
 

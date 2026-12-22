@@ -617,7 +617,8 @@ fieldset { position: relative; display: grid; gap: 10px; min-width: 0; margin: 0
 legend { padding: 0 6px; font-weight: 650; color: var(--muted); font-size: .92rem; }
 select, input[type='date'] { display: block; width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 11px; border: 2px solid var(--line); background: var(--inset); color: var(--ink); font: inherit; font-weight: 450; }
 select:focus-visible, input[type='date']:focus-visible { outline: 0; border-color: var(--link); }
-input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width: 18px; height: 18px; flex: none; margin: 0; }
+/* Sem peso extra, para não desfazer os botões de ligar e desligar. */
+:where(input[type='checkbox'], input[type='radio']) { accent-color: var(--violet); width: 18px; height: 18px; flex: none; margin: 0; }
 .filters { display: grid; gap: 12px; }
 .filters .remove { position: absolute; top: -16px; right: 6px; width: 32px; height: 32px; background: var(--surface); }
 .dates { display: grid; gap: 8px; }
@@ -858,3 +859,52 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--violet); width
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Simulação de entrevista */
+.sim-setup, .sim-open, .sim-answer, .sim-context, .sim-solution, .sim-example, .sim-one, .sim-review .panel { display: grid; gap: 16px; align-content: start; }
+.sim-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sim-choice legend { font-weight: 650; padding: 0; margin-bottom: 8px; }
+.sim-choice .off { opacity: .65; cursor: default; }
+.sim-plan { display: grid; gap: 8px; padding: 16px 18px; border-radius: 14px; background: var(--inset); }
+.sim-plan ol { display: grid; gap: 4px; }
+.session.sim { grid-template-rows: auto 1fr; background: var(--bg); }
+.sim .session-body { padding: 0; }
+.sim .page { padding-top: 12px; gap: 20px; }
+.sim-title { font-size: 1.5rem; line-height: 1.35; outline-offset: 6px; text-wrap: pretty; }
+.sim-title > span { display: block; font: 650 .95rem/1.4 var(--body); letter-spacing: 0; color: var(--link); margin-bottom: 6px; }
+.sim-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sim-time { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.sim-time small { color: var(--muted); font-weight: 450; }
+.sim-clock p { flex-basis: 100%; color: var(--muted); }
+.sim-clock p:empty { display: none; }
+.sim-mic { display: flex; align-items: center; gap: 10px; }
+.sim-mic svg { color: var(--link); flex: none; }
+.sim-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.sim-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sim-points { display: grid; gap: 8px; }
+.sim-points label, .sim-points li > div { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--inset); font-weight: 450; }
+.sim-points label { cursor: pointer; }
+.sim-points label:hover { background: var(--soft); }
+.sim-points input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--violet); }
+.sim-points svg { flex: none; margin-top: 3px; color: var(--good-ink); }
+.sim-points small { display: block; }
+.sim-dot { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; border: 2px dashed var(--muted); }
+.sim-graded { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--soft); font-weight: 650; }
+.sim-graded.ok { background: var(--good-soft); color: var(--good-ink); }
+.sim-graded small { margin-left: auto; font-weight: 450; }
+.sim-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.sim-topics .panel { display: grid; gap: 10px; align-content: start; }
+.sim-topics dl { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+.sim-topics dt { color: var(--muted); font-size: .86rem; }
+.sim-topics dd { font-weight: 700; }
+.sim-topics .btn { text-align: left; white-space: normal; }
+.sim-offer { display: grid; gap: 12px; }
+.sim-offer ul { display: grid; gap: 8px; }
+.sim-offer li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.sim-reread { display: grid; gap: 10px; }
+.sim-reread summary, .sim-context summary { cursor: pointer; font-weight: 650; padding: 2px 0; }
+.sim-reread summary .muted { font-weight: 450; margin-right: 6px; }
+.sim-one { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.sim-one:last-child { border: 0; padding-bottom: 0; }
+.sim-table th[scope='row'] { text-align: left; }
+@media (max-width: 1000px) { .sim-review, .sim-topics { grid-template-columns: minmax(0, 1fr); } }

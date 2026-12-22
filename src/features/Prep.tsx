@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, BriefcaseBusiness, Check, Dumbbell, FileText, Pencil, SkipForward, Undo2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, BriefcaseBusiness, Check, Dumbbell, FileText, MessagesSquare, Pencil, SkipForward, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { findLesson, findRole, findTopic, missions, bases, chartChallenges, pythonChallenges, sqlChallenges, topics } from '../content';
 import { dayKey } from '../domain/gamification';
@@ -12,7 +12,7 @@ import { Meter, PageHead, RichText } from '../ui/bits';
 import { openLesson } from './Trails';
 import { useStudyTime } from './useStudyTime';
 
-const PRACTICE: Record<Practice, { title: string; ids: () => string[]; route: Route }> = {
+export const PRACTICE: Record<Practice, { title: string; ids: () => string[]; route: Route }> = {
   sql: { title: 'Desafios de SQL', ids: () => bases.flatMap((b) => sqlChallenges(b.id)).map((c) => c.id), route: { page: 'desafios-sql', id: bases[0]!.id } },
   python: { title: 'Desafios de Python', ids: () => bases.flatMap((b) => pythonChallenges(b.id)).map((c) => c.id), route: { page: 'desafios-python', id: bases[0]!.id } },
   graficos: { title: 'Desafios de gráficos', ids: () => bases.flatMap((b) => chartChallenges(b.id)).map((c) => c.id), route: { page: 'desafios-graficos', id: bases[0]!.id } },
@@ -115,6 +115,7 @@ export function PrepPage({ id }: { id: string }) {
         <section><h2>O essencial</h2><p className="muted">Contando cerca de uma hora por dia, comece por aqui.</p>{list(essential, 0)}</section>
         <section><h2>Se der tempo</h2>{list(later, essential.length)}</section>
       </>}
+      <section><h2>Simulação</h2><ul className="list"><li><button className="list-main" onClick={() => go({ page: 'simulacoes', id })}><MessagesSquare size={24} aria-hidden /><span><b>Simular a entrevista</b><small>{job.simulations.some((s) => !s.endedAt) ? 'Há uma simulação em andamento' : job.simulations.length ? `${job.simulations.length === 1 ? '1 simulação feita' : `${job.simulations.length} simulações feitas`}. Veja a evolução ou faça outra.` : 'Mostra o que já está firme e o que reforçar. Dá para fazer antes de terminar as etapas.'}</small></span></button></li></ul></section>
       {skipped.length > 0 && <section><h2>Etapas puladas</h2><ul className="list">{skipped.map((s) => <li key={s.topic.id}><span className="prep-skipped">{s.topic.title}</span><button className="btn ghost small" aria-label={`Trazer ${s.topic.title} de volta`} onClick={() => patch({ skipped: job.skipped.filter((x) => x !== s.topic.id) })}><Undo2 size={16} aria-hidden /> Trazer de volta</button></li>)}</ul></section>}
     </main>
   );

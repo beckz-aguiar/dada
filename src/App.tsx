@@ -17,6 +17,7 @@ import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
 import { NotebooksPage, PythonChallengesPage } from './features/Notebooks';
 import { ReviewPage, ReviewSession } from './features/Review';
+import { ReportPage, SimulationPage, SimulationsPage } from './features/Simulation';
 import { SqlChallengesPage } from './features/SqlChallenges';
 import { StoriesPage, StoryPage } from './features/Stories';
 import { Tour } from './features/Tour';
@@ -40,7 +41,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga', 'preparo', 'resumo', 'historias', 'historia'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga', 'preparo', 'resumo', 'historias', 'historia', 'simulacoes', 'relatorio'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -101,6 +102,9 @@ function Screen({ route }: { route: Route }) {
     case 'vaga': return <JobPage id={route.id} draft={route.draft} />;
     case 'historias': return <StoriesPage />;
     case 'historia': return <StoryPage id={route.id} />;
+    case 'simulacoes': return <SimulationsPage id={route.id} />;
+    case 'simulacao': return <SimulationPage job={route.job} id={route.id} />;
+    case 'relatorio': return <ReportPage job={route.job} id={route.id} outcome={route.outcome} />;
     case 'preparo': return <PrepPage id={route.id} />;
     case 'resumo': return <SummaryPage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
@@ -117,7 +121,7 @@ function Screen({ route }: { route: Route }) {
 }
 
 /** Telas de foco escondem o menu. */
-const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'triagem', 'sessao-revisao', 'estudar']);
+const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'triagem', 'sessao-revisao', 'estudar', 'simulacao']);
 
 export function App() {
   const { ready, data, route, go, toast, dismiss, saveError, tour } = useStore();

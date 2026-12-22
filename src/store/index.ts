@@ -4,6 +4,7 @@ import { changeEnergy } from '../domain/gamification';
 import type { PeriodKind } from '../domain/evolution';
 import type { Board } from '../domain/chart';
 import type { Job, JobDraft } from '../domain/interview';
+import type { Simulation } from '../domain/simulation-data';
 import type { MindMap } from '../domain/mindmap';
 import { newMemory, review, type Grade } from '../domain/srs';
 import { addStudy } from '../domain/study';
@@ -43,6 +44,10 @@ export type Route =
   | { page: 'vaga'; id?: string; draft?: JobDraft }
   /** Trilha de preparo de uma vaga e resumo de um assunto. */
   | { page: 'preparo' | 'resumo'; id: string }
+  /** Simulações de uma vaga, uma simulação em andamento e o relatório de uma terminada. */
+  | { page: 'simulacoes'; id: string }
+  | { page: 'simulacao'; job: string; id: string }
+  | { page: 'relatorio'; job: string; id: string; outcome?: Outcome }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }
@@ -87,6 +92,8 @@ interface State {
   removeBoard: (id: string) => void;
   saveJob: (job: Job) => void;
   removeJob: (id: string) => void;
+  /** Nulo descarta a simulação. */
+  changeSimulation: (job: string, id: string, fn: (s: Simulation) => Simulation | null) => void;
   replaceAll: (data: Data) => void;
 }
 
@@ -111,7 +118,7 @@ export const useStore = create<State>()((set, get) => {
     saveError: false,
     tour: false,
     fromPrep: null,
-    go: (route) => set((s) => ({ route, fromPrep: route.page === 'preparo' ? route.id : FROM_PREP.has(route.page) ? s.fromPrep : null })),
+    go: (route) => set((s) => ({ route, fromPrep: route.page === 'preparo' ? route.id : route.page === 'relatorio' ? route.job : FROM_PREP.has(route.page) ? s.fromPrep : null })),
     notify: (text, action) => set({ toast: { id: Date.now(), text, action } }),
     dismiss: () => set({ toast: null }),
     update,
@@ -158,6 +165,7 @@ export const useStore = create<State>()((set, get) => {
     removeBoard: (id) => update((d) => ({ ...d, boards: d.boards.filter((b) => b.id !== id) })),
     saveJob: (job) => update((d) => ({ ...d, jobs: d.jobs.some((j) => j.id === job.id) ? d.jobs.map((j) => (j.id === job.id ? job : j)) : [job, ...d.jobs] })),
     removeJob: (id) => update((d) => ({ ...d, jobs: d.jobs.filter((j) => j.id !== id) })),
+    changeSimulation: (job, id, fn) => update((d) => ({ ...d, jobs: d.jobs.map((j) => (j.id === job ? { ...j, simulations: j.simulations.flatMap((s) => (s.id === id ? (fn(s) ?? []) : s)) } : j)) })),
     replaceAll: (data) => set(data.tourDone ? { data } : { data, tour: true, route: { page: 'hoje' } }),
   };
 });

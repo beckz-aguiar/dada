@@ -352,6 +352,43 @@ Em `src/content/entrevista/`. Um cargo novo não exige mudar nenhuma tela.
 
 Baseie os pesos em descrições reais de vagas e registre as fontes. Os ids de cargo e de assunto são definitivos, porque as vagas salvas apontam para eles.
 
+## Perguntas de entrevista
+
+Em `src/content/entrevista/perguntas/`. O esquema está em `src/domain/simulation.ts`.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `conversa.yaml` | perguntas sobre experiências, sem assunto |
+| `conceitos.yaml` | perguntas de um assunto |
+| `casos.yaml` | problemas em duas a quatro etapas |
+| `pratica.yaml` | a pergunta feita depois do desafio, uma por ambiente |
+
+```yaml
+- id: sql-exemplo-de-pergunta
+  round: conceitos
+  topic: sql
+  seniorities: [pleno, senior]
+  ask: Uma pergunta como quem entrevista faria.
+  hint: Um caminho para pensar, sem a resposta.
+  minutes: 2
+  points:
+    - Disse algo que a própria pessoa consegue verificar
+    - Citou um exemplo
+    - text: Comentou o custo da escolha
+      from: senior
+  example: Uma resposta possível, falada em primeira pessoa.
+  slips:
+    - Um erro comum e por que ele atrapalha
+```
+
+- Sem `roles`, a pergunta serve a todos os cargos.
+- Cada ponto começa com um verbo no passado e descreve algo observável. Nada de "demonstrou domínio".
+- `from` marca o ponto esperado só a partir daquela senioridade. Para as outras, ele aparece como extra.
+- `then` é a continuação, com os mesmos campos.
+- Em caso, `info` traz um fato novo na etapa. A primeira etapa pede o que a pessoa perguntaria.
+- O exemplo usa pessoas, empresas e números fictícios. Nunca atribua a pergunta a uma empresa real.
+- Confira o que depende de uma ferramenta na documentação oficial e anote a fonte e a data no início do arquivo.
+
 ## Explicar antes de cobrar
 
 Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas, para as variações e para a triagem. Não conte com outra trilha: cada uma pode ser a primeira.
