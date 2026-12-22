@@ -152,18 +152,18 @@ it('não repete id de trilha nem de lição', () => {
 /** Termo que uma pergunta só pode usar depois de explicado na própria trilha. Ao criar lição, acrescente os dela. */
 const TERMS: Record<string, string[]> = {
   fundamentos: ['identificador', 'célula', 'CSV', 'extraiu', 'contagem distinta', 'latência', 'vazão', 'janela', 'microlote', 'contrato de dados', 'requisito', 'API', 'JSON', 'XML', 'PostgreSQL', 'MySQL', 'metadado', 'esquema', 'schema-on-read', 'transaç', 'por coluna', 'governança', 'glossário', 'linhagem', 'acurado', 'lakehouse'],
-  sql: ['DESC', 'LIMIT', 'HAVING', 'IS NULL', '<>', 'CROSS JOIN', 'RANK', 'DENSE_RANK', 'COALESCE', 'AVG', 'acumulado', 'DISTINCT', 'PARTITION BY'],
+  sql: ['DESC', 'LIMIT', 'HAVING', 'IS NULL', '<>', 'CROSS JOIN', 'RANK', 'DENSE_RANK', 'COALESCE', 'AVG', 'acumulado', 'DISTINCT', 'PARTITION BY', 'BETWEEN', 'LIKE', 'WITH', 'ROW_NUMBER', 'LAG', 'LEAD', 'PRECEDING', '100.0', 'EXPLAIN', 'Seq Scan', 'Rows Removed', 'índice'],
   engenharia: ['API', 'JSON', 'warehouse', 'mascar', 'chave substituta', 'chave natural', 'floco de neve', 'modelo estrela', 'binário', 'colunar', 'Avro', 'MERGE', 'data_ref', 'backfill', 'idempot'],
   bi: ['KPI', 'descritiva', 'diagnóstica', 'preditiva', 'prescritiva', 'pizza', 'ângulos', 'histograma', 'camada semântica'],
   powerbi: ['DAX', 'segmentador', 'matriz', 'bidirecional', 'CALCULATE', 'SAMEPERIODLASTYEAR', 'DIVIDE', 'SUMX', 'DirectQuery'],
   github: ['git status', 'git diff', 'git log', 'git clone', 'README', 'switch', '-c ', 'pytest', 'gatilho', 'fork', 'rebase', '.gitignore'],
-  python: ['KeyError', '.get(', 'if n >', 'sort_values', 'read_csv', 'iloc', 'coerce', 'NaN', 'isna', 'validate', 'len('],
+  python: ['KeyError', '.get(', 'if n >', 'sort_values', 'read_csv', 'iloc', 'coerce', 'NaN', 'isna', 'validate', 'len(', 'TypeError', 'float', 'upper', 'elif', 'append', 'melt', 'pivot_table', 'aggfunc', 'dayfirst', '%d', 'to_period', 'day_name', 'usecols', 'nrows', 'dtype', 'chunksize', 'category', 'return', 'raise', 'except', 'assert', 'AssertionError', 'ZeroDivisionError', 'ValueError', 'requirements.txt', 'ambiente virtual'],
   estatistica: ['Q1', 'Q3', 'IQR', 'cauda', 'viés', 'população', 'erro padrão', 'estatisticamente significativ', 'tamanho do efeito', 'valor-p', 'tipo II'],
   ciencia: ['regressão', 'classificação', 'agrupamento', 'variância', 'correlação', 'Anscombe', 'normaliz', 'valor-p', 'métrica de proteção', 'falsos positivos', 'treino'],
   ml: ['underfitting', 'logística', 'K-means', 'PCA', 'fit', 'predict', 'score', 'coeficientes', 'polinômio', 'falso positivo', 'verdadeiro negativo', 'F1', 'acurácia', 'sortear'],
 };
 /** Partes de um texto em que o plural ou a flexão muda a palavra explicada. */
-const SAME: Record<string, RegExp> = { extraiu: /extra(iu|ção|ir)/i, 'if n >': /for \w+ in .{1,25} if \w+ >/, 'falsos positivos': /falsos? positivos?/i, ângulos: /ângulos?/i, DESC: /\bDESC\b/, RANK: /\bRANK\b/, AVG: /\bAVG\b/, fit: /\bfit\b/, F1: /\bF1\b/, API: /\bAPI\b/, PCA: /\bPCA\b/, XML: /\bXML\b/, DISTINCT: /\bDISTINCT\b/, fork: /\bfork\b/i };
+const SAME: Record<string, RegExp> = { extraiu: /extra(iu|ção|ir)/i, 'if n >': /for \w+ in .{1,25} if \w+ >/, 'falsos positivos': /falsos? positivos?/i, ângulos: /ângulos?/i, DESC: /\bDESC\b/, RANK: /\bRANK\b/, AVG: /\bAVG\b/, fit: /\bfit\b/, F1: /\bF1\b/, API: /\bAPI\b/, PCA: /\bPCA\b/, XML: /\bXML\b/, DISTINCT: /\bDISTINCT\b/, WITH: /\bWITH\b/, LIKE: /\bLIKE\b/, LAG: /\bLAG\b/, LEAD: /\bLEAD\b/, índice: /índices?\b(?! d)/i, fork: /\bfork\b/i };
 /** Textos que os visuais prontos mostram e que não estão no YAML. */
 const SHOWN: Record<string, string> = { charts: 'histograma', overfit: 'polinômio' };
 

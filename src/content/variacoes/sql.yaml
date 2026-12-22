@@ -1,4 +1,115 @@
 # Variações da trilha de SQL. A cada sessão, os valores entre chaves são sorteados.
+sql-consulta:
+  - id: v1
+    type: fill
+    vars:
+      c: [{q: o título e a duração dos filmes, a: titulo, b: duracao, t: filmes, x: preco}, {q: o nome e a cidade dos clientes, a: nome, b: cidade, t: clientes, x: pedidos}, {q: a data e o valor das vendas, a: data, b: valor, t: vendas, x: clientes}]
+    q: 'Mostre {c.q}.'
+    text: '{{SELECT}} {c.a}, {{{c.b}}} {{FROM}} {{{c.t}}};'
+    extra: [DISTINCT, '{c.x}']
+    why: 'As colunas {c.a} e {c.b} vêm depois do SELECT, e a tabela {c.t} vem depois do FROM.'
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {t: pedidos, col: cidade, a: Belém, b: Belém, d: Natal, e: Olinda, r: 3, x: 4, y: 2}
+        - {t: pedidos, col: status, a: pago, b: aberto, d: pago, e: pago, r: 2, x: 4, y: 3}
+        - {t: chamados, col: setor, a: Suporte, b: Vendas, d: Dados, e: Vendas, r: 3, x: 4, y: 2}
+        - {t: produtos, col: cor, a: azul, b: azul, d: verde, e: verde, r: 2, x: 4, y: 3}
+      n: {from: 11, to: 90}
+    calc: {n2: n + 1, n3: n + 2, n4: n + 3}
+    q: 'Quantas linhas esta consulta devolve com os dados de {c.t}?'
+    code: |
+      id | {c.col}
+      {n} | {c.a}
+      {n2} | {c.b}
+      {n3} | {c.d}
+      {n4} | {c.e}
+
+      SELECT DISTINCT {c.col} FROM {c.t};
+    correct: '{c.r} linhas'
+    wrong: ['{c.x} linhas', '{c.y} linhas', 1 linha]
+    why: 'DISTINCT mostra cada valor de {c.col} uma vez. Entre {c.a}, {c.b}, {c.d} e {c.e}, há {c.r} diferentes.'
+  - id: v3
+    type: choice
+    vars:
+      c: [{t: clientes, a: nome, b: cidade}, {t: produtos, a: nome, b: preco}, {t: consultas, a: data, b: medico}]
+      n: {from: 30, to: 200, step: 5}
+      k: {from: 5, to: 12}
+    q: 'A tabela {c.t} tem {n} linhas e {k} colunas. Que tamanho tem o resultado desta consulta?'
+    code: 'SELECT {c.a}, {c.b} FROM {c.t};'
+    correct: '{n} linhas e 2 colunas'
+    wrong: ['2 linhas e {k} colunas', '{n} linhas e {k} colunas', '2 linhas e 2 colunas']
+    why: 'O SELECT escolheu 2 colunas. Como nada filtra as linhas, vêm todas as {n}.'
+  - id: v4
+    type: choice
+    vars:
+      c: [{p: caneca, t: itens}, {p: caderno, t: itens}, {p: camiseta, t: itens}]
+      a: {from: 12, to: 40}
+      b: {from: 3, to: 9}
+    calc: {r: a * b, soma: a + b}
+    q: 'O item {c.p} tem preco {a} e quantidade {b}. Que valor aparece em total?'
+    code: |
+      SELECT produto, preco * quantidade AS total
+      FROM {c.t};
+    correct: 'R$ {r}'
+    wrong: ['R$ {soma}', 'R$ {a}']
+    why: 'A conta é feita em cada linha: {a} × {b} = {r}. AS só dá o nome total ao resultado.'
+sql-filtrar:
+  - id: v1
+    type: choice
+    vars:
+      f: [{op: '>', eq: 0, m: 'O sinal > deixa de fora o valor igual ao limite.'}, {op: '>=', eq: 1, m: 'O sinal >= aceita também o valor igual ao limite.'}]
+      a: {from: 10, to: 40, step: 5}
+      b: {from: 50, to: 80, step: 5}
+      c: {from: 90, to: 120, step: 5}
+      d: {from: 130, to: 160, step: 5}
+    calc: {r: 2 + f.eq, e: 3 - f.eq}
+    q: 'Os pedidos valem {a}, {b}, {c} e {d}. Quantos esta consulta traz?'
+    code: 'SELECT * FROM pedidos WHERE valor {f.op} {b};'
+    correct: '{r} pedidos'
+    wrong: ['{e} pedidos', 4 pedidos, 1 pedido]
+    why: '{f.m} Passam {r} dos quatro.'
+  - id: v2
+    type: fill
+    vars:
+      c:
+        - {q: 'os produtos de 10 a 50 reais, com as pontas', t: produtos, col: preco, op: BETWEEN, resto: 10 AND 50, x: IN, y: LIKE, m: 'BETWEEN testa a faixa e inclui o 10 e o 50.'}
+        - {q: 'os clientes de Recife, Natal ou Belém', t: clientes, col: cidade, op: IN, resto: "('Recife', 'Natal', 'Belém')", x: BETWEEN, y: LIKE, m: 'IN compara com cada valor da lista.'}
+        - {q: 'os filmes cujo título começa com Amor', t: filmes, col: titulo, op: LIKE, resto: "'Amor%'", x: IN, y: BETWEEN, m: 'LIKE procura um pedaço de texto, e % vale por qualquer continuação.'}
+        - {q: 'os chamados sem responsável definido', t: chamados, col: responsavel, op: IS, resto: 'NULL', x: LIKE, y: IN, m: 'IS NULL encontra os campos sem valor.'}
+    q: 'Traga {c.q}.'
+    text: 'SELECT * FROM {c.t} {{WHERE}} {c.col} {{{c.op}}} {c.resto};'
+    extra: ['{c.x}', '{c.y}', ORDER BY]
+    why: 'WHERE filtra linhas. {c.m}'
+  - id: v3
+    type: choice
+    vars:
+      f: [{op: AND, e: 1, m: 'O AND só aceita quem passa nas duas condições.'}, {op: OR, e: 0, m: 'O OR aceita quem passa em qualquer uma. Quem passa nas duas é contado uma vez só.'}]
+      a: {from: 30, to: 60}
+      b: {from: 30, to: 60}
+      k: {from: 11, to: 25}
+    calc: {ou: a + b - k, r: f.e * k + (1 - f.e) * (a + b - k), x: f.e * (a + b - k) + (1 - f.e) * k, soma: a + b}
+    when: a != b
+    q: 'Há {a} pedidos de Natal e {b} pedidos acima de R$ 100. Desses, {k} são as duas coisas ao mesmo tempo. Quantos esta consulta traz?'
+    code: |
+      SELECT * FROM pedidos
+      WHERE cidade = 'Natal' {f.op} valor > 100;
+    correct: '{r} pedidos'
+    wrong: ['{x} pedidos', '{soma} pedidos']
+    why: '{f.m} São {r}.'
+  - id: v4
+    type: choice
+    vars:
+      f: [{dir: DESC, r: Jarra, x: Copo, m: 'DESC vai do maior para o menor, então o primeiro é o mais caro.'}, {dir: ASC, r: Copo, x: Jarra, m: 'ASC vai do menor para o maior, então o primeiro é o mais barato.'}]
+      a: {from: 5, to: 19}
+      b: {from: 25, to: 49}
+      c: {from: 60, to: 99}
+    q: 'Prato custa R$ {b}, Copo custa R$ {a} e Jarra custa R$ {c}. Que produto esta consulta mostra?'
+    code: 'SELECT nome FROM produtos ORDER BY preco {f.dir} LIMIT 1;'
+    correct: '{f.r}'
+    wrong: ['{f.x}', Prato]
+    why: '{f.m} LIMIT 1 mostra só essa linha.'
 sql-select:
   - id: v1
     type: choice
@@ -243,3 +354,167 @@ sql-agrupar:
     correct: '{r}'
     wrong: ['{b}', '{tudo}', '{a}']
     why: 'Com ORDER BY na janela, a soma vai do começo até a linha atual: {a} + {b} = {r}. Sem ele, todas as linhas mostrariam o total de {tudo}.'
+sql-etapas:
+  - id: v1
+    type: choice
+    vars:
+      a: {from: 10, to: 60, step: 5}
+      b: {from: 65, to: 120, step: 5}
+      c: {from: 125, to: 300, step: 5}
+    calc: {media: (a + b + c) / 3, r: 1 + (b > media), e: 2 - (b > media)}
+    when: (a + b + c) % 3 == 0 && b != media
+    q: 'Os pedidos valem {a}, {b} e {c}. Quantos deles esta consulta traz?'
+    code: |
+      SELECT * FROM pedidos
+      WHERE valor > (SELECT AVG(valor) FROM pedidos);
+    correct: '{r} de 3'
+    wrong: ['{e} de 3', 3 de 3, 0 de 3]
+    why: 'A subconsulta calcula a média, {media}. Comparando cada valor com ela, {r} de 3 passam.'
+  - id: v2
+    type: fill
+    vars:
+      c: [{etapa: por_setor, g: setor, f: COUNT(*), a: total, t: funcionarios, n: 10, x: salarios}, {etapa: por_filme, g: filme, f: AVG(nota), a: media, t: avaliacoes, n: 4, x: notas}, {etapa: por_medico, g: medico, f: COUNT(*), a: total, t: consultas, n: 30, x: exames}]
+    q: 'Complete a etapa e use-a para achar cada {c.g} com {c.a} acima de {c.n}.'
+    text: |
+      {{WITH}} {c.etapa} {{AS}} (
+        SELECT {c.g}, {c.f} AS {c.a}
+        FROM {c.t} GROUP BY {c.g}
+      )
+      SELECT {c.g} FROM {{{c.etapa}}}
+      WHERE {c.a} > {c.n};
+    extra: [HAVING, '{c.x}', IN]
+    why: 'WITH dá o nome {c.etapa} à etapa. A consulta final lê {c.etapa}, onde a coluna {c.a} já existe.'
+  - id: v3
+    type: choice
+    vars:
+      n: {from: 200, to: 900, step: 20}
+      g: {from: 5, to: 30}
+    calc: {soma: n + g}
+    q: 'A tabela vendas tem {n} linhas de {g} lojas. Quantas linhas a etapa por_loja entrega à consulta final?'
+    code: |
+      WITH por_loja AS (
+        SELECT loja, SUM(valor) AS total
+        FROM vendas
+        GROUP BY loja
+      )
+      SELECT * FROM por_loja;
+    correct: '{g} linhas'
+    wrong: ['{n} linhas', '{soma} linhas', 1 linha]
+    why: 'O GROUP BY da etapa devolve uma linha por loja, então são {g}. A consulta final só enxerga esse resumo.'
+  - id: v4
+    type: order
+    vars:
+      c: [{q: a venda mais alta de cada loja, n: produto, g: loja, o: valor DESC, t: vendas}, {q: o pedido mais recente de cada cliente, n: id, g: cliente_id, o: data DESC, t: pedidos}, {q: o produto mais barato de cada categoria, n: nome, g: categoria, o: preco, t: produtos}]
+    q: 'Monte a consulta que traz {c.q}.'
+    items:
+      - WITH numeradas AS (
+      - 'SELECT {c.n}, ROW_NUMBER() OVER (PARTITION BY {c.g} ORDER BY {c.o}) AS posicao'
+      - 'FROM {c.t} )'
+      - 'SELECT {c.n} FROM numeradas'
+      - WHERE posicao = 1;
+    why: 'A primeira etapa numera as linhas dentro de cada {c.g}. O filtro da posição 1 fica na consulta seguinte, porque o WHERE não enxerga a janela da própria consulta.'
+sql-comparar:
+  - id: v1
+    type: choice
+    vars:
+      f: [{nome: LAG, e: 1, m: 'LAG olha para a linha anterior.'}, {nome: LEAD, e: 0, m: 'LEAD olha para a linha seguinte.'}]
+      a: {from: 100, to: 290, step: 10}
+      b: {from: 300, to: 490, step: 10}
+      c: {from: 500, to: 690, step: 10}
+    calc: {r: f.e * a + (1 - f.e) * c, x: f.e * c + (1 - f.e) * a}
+    q: 'A receita foi {a} em janeiro, {b} em fevereiro e {c} em março. Que valor aparece na linha de fevereiro?'
+    code: '{f.nome}(receita) OVER (ORDER BY mes)'
+    correct: '{r}'
+    wrong: ['{x}', '{b}', 'NULL']
+    why: '{f.m} Para fevereiro, o valor é {r}.'
+  - id: v2
+    type: choice
+    vars:
+      a: {from: 200, to: 900, step: 100}
+      p: [10, 15, 20, 25, 30, 40]
+    calc: {dif: a * p / 100, b: a + dif, x: 100 + p}
+    q: 'A receita passou de {a} para {b}. Que crescimento esta conta mostra?'
+    code: '100.0 * (receita - anterior) / anterior'
+    correct: '{p}%'
+    wrong: ['{dif}%', '{x}%']
+    why: 'A diferença é {dif}. Dividida pelo valor anterior, {a}, dá {p}%.'
+  - id: v3
+    type: choice
+    vars:
+      a: {from: 12, to: 120, step: 12}
+      b: {from: 12, to: 120, step: 12}
+      c: {from: 12, to: 120, step: 12}
+      d: {from: 12, to: 120, step: 12}
+    calc: {r: (b + c + d) / 3, todos: (a + b + c + d) / 4, dois: (c + d) / 2}
+    when: r != todos && r != dois && todos != dois
+    q: 'As vendas de quatro dias seguidos foram {a}, {b}, {c} e {d}. Que média aparece no quarto dia?'
+    code: |
+      AVG(valor) OVER (
+        ORDER BY dia
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+      )
+    correct: '{r}'
+    wrong: ['{todos}', '{dois}']
+    why: 'Entram a linha atual e as duas anteriores: ({b} + {c} + {d}) ÷ 3 = {r}.'
+  - id: v4
+    type: fill
+    vars:
+      c: [{q: quanto cada produto representa na própria loja, n: produto, g: loja, v: valor, t: vendas}, {q: quanto cada gasto representa no próprio mês, n: gasto, g: mes, v: valor, t: despesas}, {q: quanto cada curso representa na própria área, n: curso, g: area, v: alunos, t: cursos}]
+    q: 'Mostre, em porcentagem, {c.q}.'
+    text: |
+      SELECT {c.g}, {c.n},
+             100.0 * {c.v} / SUM({c.v}) {{OVER}} (
+               {{PARTITION BY}} {c.g}
+             ) AS parte
+      FROM {c.t};
+    extra: [GROUP BY, ORDER BY]
+    why: 'O PARTITION BY faz a soma recomeçar a cada valor de {c.g}. Com OVER vazio, a comparação seria com o total de tudo.'
+sql-desempenho:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {t: pedidos, col: data, ruim: EXTRACT(YEAR FROM data) = 2026, r: "data >= '2026-01-01' AND data < '2027-01-01'", x: "CAST(data AS TEXT) LIKE '2026%'", y: EXTRACT(YEAR FROM data) IN (2026)}
+        - {t: produtos, col: preco, ruim: preco * 2 > 100, r: preco > 50, x: preco + preco > 100, y: preco * 4 > 200}
+        - {t: contas, col: saldo, ruim: saldo - 10 > 90, r: saldo > 100, x: saldo - 100 > 0, y: 90 < saldo - 10}
+    q: 'A coluna {c.col} tem um índice. Que filtro traz as mesmas linhas e permite usá-lo?'
+    code: |
+      SELECT * FROM {c.t}
+      WHERE {c.ruim};
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: 'O índice guarda os valores de {c.col} sem nenhuma conta. Com a coluna sozinha de um lado, o banco vai direto às linhas. Nas outras opções, ela ainda passa por uma função ou conta.'
+  - id: v2
+    type: choice
+    vars:
+      c: [{t: pedidos, col: cliente_id}, {t: chamados, col: tecnico_id}, {t: exames, col: paciente_id}]
+      v: {from: 11, to: 99}
+      n: {from: 200000, to: 900000, step: 50000}
+      k: {from: 5, to: 40}
+    q: 'A consulta trouxe {k} linhas. O que este plano de execução conta?'
+    code: |
+      Seq Scan on {c.t}
+        Filter: ({c.col} = {v})
+        Rows Removed by Filter: {n:cru}
+    correct: 'O banco leu a tabela inteira e descartou {n} linhas'
+    wrong: ['O banco usou um índice para achar {k} linhas', 'O banco apagou {n} linhas da tabela']
+    why: 'Seq Scan quer dizer que a tabela foi lida inteira. Para ficar com {k} linhas, {n} foram lidas à toa. Um índice em {c.col} pode ajudar.'
+  - id: v3
+    type: fill
+    vars:
+      c: [{q: os pedidos de um cliente, t: pedidos, col: cliente_id, x: valor}, {q: os exames de um paciente, t: exames, col: paciente_id, x: resultado}, {q: as sessões de um filme, t: sessoes, col: filme_id, x: duracao}]
+    q: 'O sistema busca toda hora {c.q}. Crie o índice que ajuda.'
+    text: 'CREATE {{INDEX}} idx_{c.t} {{ON}} {c.t} ({{{c.col}}});'
+    extra: [TABLE, '{c.x}']
+    why: 'O índice deve ficar na coluna usada no filtro, {c.col}.'
+  - id: v4
+    type: sort
+    vars:
+      n: {from: 2, to: 9}
+      a: {from: 10, to: 40, step: 5}
+      b: {from: 20, to: 60, step: 10}
+    q: 'Uma tabela tem {n} milhões de linhas. Um índice tende a ajudar em cada caso?'
+    groups:
+      Tende a ajudar: ['Trazer {a} linhas de um cliente', Buscar uma nota fiscal pelo número]
+      Tende a não ajudar: [Calcular a média de todas as linhas, 'Trazer {b} em cada 100 linhas']
+    why: 'O índice poupa trabalho quando poucas linhas interessam. Se boa parte dos {n} milhões será lida, o banco costuma preferir ler tudo.'

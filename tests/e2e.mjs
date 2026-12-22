@@ -153,7 +153,7 @@ async function journey() {
   await exact(page, sql.lessons[0].title).click();
   for (const s of sql.lessons[0].steps.slice(0, -1)) {
     await page.getByRole('heading', { name: s.title, exact: true }).waitFor();
-    if (s.widget) await exact(page, 'GROUP BY').click();
+    if (s.widget) await exact(page, s.widget.options[1].label).click();
     await exact(page, 'Avançar').click();
   }
   await page.getByRole('heading', { name: sql.lessons[0].steps.at(-1).title, exact: true }).waitFor();
@@ -177,7 +177,7 @@ async function journey() {
   assert.equal(data.name, 'Teste');
   assert.equal(data.energy.value, 4);
   assert.equal(Object.keys(data.memory).length, sql.lessons[0].exercises.length);
-  assert(data.lessons['sql-select'].best < 1);
+  assert(data.lessons[sql.lessons[0].id].best < 1);
   assert.equal(data.tourDone, true);
   assert(data.study[key(new Date())].sql > 0, 'tempo da lição gravado');
   ({ app, page } = await open(dir, errors));
@@ -481,7 +481,7 @@ async function practice() {
   const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
   const [sql, git] = ['sql', 'github'].map((id) => trails.find((t) => t.id === id));
   const at = daysAgo(3).toISOString();
-  const memory = { 'sql-select/e1': { stability: 9, dueAt: '2099-01-01T00:00:00.000Z' } };
+  const memory = { [`${sql.lessons[0].id}/e1`]: { stability: 9, dueAt: '2099-01-01T00:00:00.000Z' } };
   const lessons = Object.fromEntries(sql.lessons.slice(0, 2).map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
   writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed('light'), xp: 40, memory, lessons, energy: { value: 0, updatedAt: Date.now() } }));
   const { app, page } = await open(dir, errors);

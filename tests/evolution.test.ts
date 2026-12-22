@@ -43,7 +43,7 @@ describe('conversão dos dados da 0.1', () => {
     expect(parseData(JSON.stringify({ ...emptyData(now), version: 5 }), now)).toBeNull();
   });
   it('converte a 0.2 sem perder o que ela trouxe', () => {
-    const { practice: _p, practiceXp: _x, solved: _s, queries: _q, boards: _b, placements: _l, opened: _o, completed: _c, ...v2 } = { ...finishLesson(emptyData(now), sql.lessons[0]!.id, now), study: { '2026-12-22': { sql: 60 } }, favorites: ['bi'], goal: 'analise', tourDone: true };
+    const { practice: _p, practiceXp: _x, solved: _s, queries: _q, boards: _b, placements: _l, opened: _o, completed: _c, ...v2 } = { ...finishLesson(emptyData(now), 'sql-select', now), study: { '2026-12-22': { sql: 60 } }, favorites: ['bi'], goal: 'analise', tourDone: true };
     const d = parseData(JSON.stringify({ ...v2, version: 2 }), now)!;
     expect(d).toEqual({ ...v2, version: 4, practice: {}, practiceXp: { day: '2026-12-22', xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: ['sql-select', 'sql-joins'], completed: {} });
   });

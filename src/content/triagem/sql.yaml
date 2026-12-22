@@ -1,0 +1,85 @@
+# Triagem de SQL: duas perguntas por lição, menos no último nível. "Não sei" é acrescentado pela tela.
+- id: t1
+  lesson: sql-consulta
+  q: O que esta consulta faz?
+  code: SELECT nome, cidade FROM clientes;
+  correct: Mostra duas colunas de todos os clientes
+  wrong: [Mostra só os dois primeiros clientes, Cria uma tabela com nome e cidade, Altera o nome e a cidade dos clientes]
+  why: SELECT escolhe as colunas e FROM diz a tabela. Sem filtro, vêm todas as linhas.
+- id: t2
+  lesson: sql-consulta
+  q: Como ver cada categoria de produtos uma vez só?
+  correct: SELECT DISTINCT categoria FROM produtos;
+  wrong: [SELECT categoria FROM produtos;, SELECT * FROM produtos;, SELECT categoria AS unica FROM produtos;]
+  why: DISTINCT tira as linhas repetidas. AS só muda o nome da coluna no resultado.
+- id: t3
+  lesson: sql-filtrar
+  q: Que condição aceita valores de 100 a 200, com o 100 e o 200 incluídos?
+  correct: valor BETWEEN 100 AND 200
+  wrong: ['valor IN (100, 200)', valor > 100 AND valor < 200, valor >= 100 OR valor <= 200]
+  why: BETWEEN inclui as duas pontas. IN aceitaria só os dois valores, e o OR aceitaria qualquer número.
+- id: t4
+  lesson: sql-filtrar
+  q: No PostgreSQL, que final de consulta mostra os 5 pedidos de maior valor?
+  correct: ORDER BY valor DESC LIMIT 5
+  wrong: [ORDER BY valor ASC LIMIT 5, WHERE valor = 5, LIMIT 5 ORDER BY valor DESC]
+  why: DESC coloca o maior primeiro, e LIMIT, no fim, corta depois da quinta linha.
+- id: t5
+  lesson: sql-select
+  q: Por que esta consulta falha?
+  code: |
+    SELECT loja, COUNT(*)
+    FROM vendas
+    WHERE COUNT(*) > 10
+    GROUP BY loja;
+  correct: O WHERE filtra antes de os grupos existirem
+  wrong: [O COUNT só funciona sem GROUP BY, Falta um ORDER BY no fim, A coluna loja não pode aparecer no SELECT]
+  why: A contagem de cada loja só existe depois de agrupar. O filtro de grupos é o HAVING.
+- id: t6
+  lesson: sql-select
+  q: "Oito pedidos têm cupom NULL e dois têm cupom 'DEZ'. Quantos vêm com WHERE cupom <> 'DEZ'?"
+  correct: Nenhum pedido
+  wrong: [8 pedidos, 10 pedidos, 2 pedidos]
+  why: Comparar NULL com qualquer valor dá desconhecido, e o WHERE só aceita verdadeiro.
+- id: t7
+  lesson: sql-joins
+  q: A tabela produtos está à esquerda. Que JOIN com vendas mantém também os produtos nunca vendidos?
+  correct: LEFT JOIN
+  wrong: [INNER JOIN, RIGHT JOIN, CROSS JOIN]
+  why: O LEFT mantém todas as linhas da esquerda, com NULL onde não há venda.
+- id: t8
+  lesson: sql-joins
+  q: Depois de juntar pedidos com itens, a soma do valor dos pedidos ficou maior. Qual é a causa mais provável?
+  correct: Cada pedido se repetiu, uma vez por item
+  wrong: [Os pedidos sem item foram descartados, O banco somou também os identificadores, Faltou ordenar antes de somar]
+  why: Um pedido com três itens vira três linhas, e o valor dele é somado três vezes.
+- id: t9
+  lesson: sql-agrupar
+  q: Que função dá a mesma posição a quem empata e não pula a posição seguinte?
+  correct: DENSE_RANK
+  wrong: [RANK, ROW_NUMBER, COUNT]
+  why: Com um empate no segundo lugar, DENSE_RANK dá 1, 2, 2, 3. RANK daria 1, 2, 2, 4.
+- id: t10
+  lesson: sql-agrupar
+  q: Qual é a diferença entre agrupar com GROUP BY e somar com OVER?
+  correct: OVER mantém todas as linhas, e GROUP BY devolve uma por grupo
+  wrong: ['GROUP BY mantém todas as linhas, e OVER devolve uma por grupo', 'OVER soma datas, e GROUP BY soma números', 'OVER altera a tabela, e GROUP BY só lê']
+  why: A função de janela acrescenta o resultado a cada linha, sem juntá-las.
+- id: t11
+  lesson: sql-etapas
+  q: O que o WITH faz aqui?
+  code: |
+    WITH por_loja AS (
+      SELECT loja, SUM(valor) AS total
+      FROM vendas GROUP BY loja
+    )
+    SELECT AVG(total) FROM por_loja;
+  correct: Dá nome a um resultado para a consulta usar logo abaixo
+  wrong: [Cria uma tabela permanente chamada por_loja, Junta as tabelas vendas e por_loja, Filtra as lojas antes de somar]
+  why: A etapa por_loja existe só durante a consulta, que a lê como uma tabela.
+- id: t12
+  lesson: sql-etapas
+  q: Você numerou as vendas de cada loja com ROW_NUMBER. Como ficar só com a primeira de cada uma?
+  correct: Numerar numa etapa e filtrar a posição 1 na seguinte
+  wrong: [Escrever ROW_NUMBER() = 1 no WHERE da mesma consulta, Acrescentar LIMIT 1 no fim, Trocar o PARTITION BY por ORDER BY]
+  why: O WHERE roda antes da janela, então o filtro fica na etapa seguinte. LIMIT 1 deixaria uma venda só no total.

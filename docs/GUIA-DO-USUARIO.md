@@ -28,7 +28,7 @@ Quer escolher a ordem? No perfil, o círculo à direita na barra, ative "Liberar
 
 ![Níveis da trilha](img/niveis.png)
 
-**Fundamentos de dados** é dividida em Iniciante, Básico, Intermediário e Avançado. Ao abri-la pela primeira vez, você escolhe:
+As trilhas **Fundamentos de dados**, **SQL** e **Python para dados** são divididas em Iniciante, Básico, Intermediário e Avançado. Ao abrir uma delas pela primeira vez, você escolhe:
 
 - **Descobrir meu nível**: até 12 perguntas rápidas. A triagem termina no primeiro nível em que aparecer uma dúvida e sugere a lição por onde começar, com o motivo. Na dúvida, use "Não sei": um chute certo pode levar você longe demais.
 - **Nunca vi isso**: começa da primeira lição.

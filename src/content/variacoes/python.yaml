@@ -1,5 +1,130 @@
 # Variações da trilha de Python. A cada sessão, os valores entre chaves são sorteados.
 # Dicionário literal fica dentro de um valor sorteado: chaves soltas no texto seriam lidas como sorteio.
+python-inicio:
+  - id: v1
+    type: choice
+    vars:
+      f: [{op: '+', s: 1, p: 0}, {op: '*', s: 0, p: 1}]
+      c: [estoque, pontos, saldo]
+      a: {from: 11, to: 40}
+      b: {from: 2, to: 9}
+    calc: {r: f.s * (a + b) + f.p * a * b, x: f.p * (a + b) + f.s * a * b}
+    q: 'Que valor {c} tem no fim?'
+    code: |
+      {c} = {a}
+      {c} = {c} {f.op} {b}
+      print({c})
+    correct: '{r}'
+    wrong: ['{x}', '{a}', '{b}']
+    why: 'A conta da direita, {a} {f.op} {b}, é feita primeiro. O resultado, {r}, fica guardado no mesmo nome.'
+  - id: v2
+    type: choice
+    vars:
+      f: [{l: '"', d: 1, m: 'Entre aspas são textos, e o sinal + junta um ao outro.'}, {l: '', d: 0, m: 'Sem aspas são números, e o sinal + faz a soma.'}]
+      a: {from: 11, to: 49}
+      b: {from: 11, to: 49}
+    calc: {junto: a * 100 + b, soma: a + b, r: f.d * (a * 100 + b) + (1 - f.d) * (a + b), x: (1 - f.d) * (a * 100 + b) + f.d * (a + b)}
+    q: Repare se há aspas. O que aparece na tela?
+    code: 'print({f.l}{a}{f.l} + {f.l}{b}{f.l})'
+    correct: '{r:cru}'
+    wrong: ['{x:cru}', TypeError]
+    why: '{f.m} O resultado é {r:cru}.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {v: '"2026"', r: str, x: int, y: float, z: bool, m: 'As aspas fazem dele um texto.'}
+        - {v: '2026', r: int, x: str, y: float, z: bool, m: 'É um número sem casas decimais.'}
+        - {v: '19.90', r: float, x: int, y: str, z: bool, m: 'É um número com ponto e casas decimais.'}
+        - {v: '8 > 3', r: bool, x: int, y: str, z: float, m: 'Uma comparação responde com True ou False.'}
+        - {v: '"True"', r: str, x: bool, y: int, z: float, m: 'As aspas fazem dele um texto, mesmo com a palavra True.'}
+        - {v: '9 / 3', r: float, x: int, y: str, z: bool, m: 'A divisão com / sempre dá float, aqui 3.0.'}
+    q: 'Qual é o tipo de {c.v}?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v4
+    type: fill
+    vars:
+      c:
+        - {q: 'Some 1 à idade, que chegou como texto', a: idade, v: '"41"', f: int, x: str, resto: ' + 1', m: 'int transforma o texto em número inteiro, e aí a soma funciona.'}
+        - {q: 'Dobre o preço, que chegou como texto com casas decimais', a: preco, v: '"9.50"', f: float, x: len, resto: ' * 2', m: 'float transforma o texto em número com casas decimais.'}
+        - {q: 'Junte a palavra pontos ao total, que é um número', a: total, v: '15', f: str, x: int, resto: ' + " pontos"', m: 'str transforma o número em texto, e aí os dois podem ser juntados.'}
+    q: '{c.q}.'
+    text: |
+      {c.a} = {c.v}
+      {{print}}({{{c.f}}}({c.a}){c.resto})
+    extra: ['{c.x}', round]
+    why: '{c.m}'
+python-repetir:
+  - id: v1
+    type: choice
+    vars:
+      a: {from: 11, to: 40}
+      b: {from: 11, to: 40}
+      c: {from: 11, to: 40}
+      k: [15, 20, 25, 30]
+    calc: {r: (a > k) * a + (b > k) * b + (c > k) * c, tudo: a + b + c, fora: a + b + c - r}
+    when: r > 0 && fora > 0 && r != fora && a != k && b != k && c != k
+    q: Que total este programa mostra?
+    code: |
+      total = 0
+      for n in [{a}, {b}, {c}]:
+          if n > {k}:
+              total = total + n
+      print(total)
+    correct: '{r}'
+    wrong: ['{tudo}', '{fora}']
+    why: 'Só entram na soma os números maiores que {k}. A soma deles é {r}.'
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {v: 9, r: alto, x: médio, y: baixo, m: '9 passa no primeiro teste, e os outros nem são feitos.'}
+        - {v: 8, r: alto, x: médio, y: baixo, m: '8 é maior ou igual a 8, então o primeiro teste já serve.'}
+        - {v: 6, r: médio, x: alto, y: baixo, m: '6 não chega a 8, mas passa no teste do elif.'}
+        - {v: 5, r: médio, x: baixo, y: alto, m: '5 é maior ou igual a 5, então o elif serve.'}
+        - {v: 3, r: baixo, x: médio, y: alto, m: '3 falha nos dois testes, e sobra o else.'}
+      n: [nivel, risco, volume]
+    q: 'Com {n} igual a {c.v}, que palavra aparece?'
+    code: |
+      if {n} >= 8:
+          print("alto")
+      elif {n} >= 5:
+          print("médio")
+      else:
+          print("baixo")
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {l: '"Natal", "Belém", "Olinda"', i: 0, r: Natal, x: Belém, y: Olinda, o: primeiro}
+        - {l: '"Natal", "Belém", "Olinda"', i: 1, r: Belém, x: Natal, y: Olinda, o: segundo}
+        - {l: '"maçã", "uva", "pera"', i: 2, r: pera, x: uva, y: maçã, o: terceiro}
+        - {l: '"maçã", "uva", "pera"', i: 1, r: uva, x: maçã, y: pera, o: segundo}
+        - {l: '"Ana", "Rui", "Bia"', i: 0, r: Ana, x: Rui, y: Bia, o: primeiro}
+        - {l: '"Ana", "Rui", "Bia"', i: 2, r: Bia, x: Rui, y: Ana, o: terceiro}
+      n: [itens, valores, lista]
+    q: 'Que item {n}[{c.i}] mostra?'
+    code: '{n} = [{c.l}]'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: 'A contagem começa em zero, então a posição {c.i} é o {c.o} item, {c.r}.'
+  - id: v4
+    type: fill
+    vars:
+      c: [{q: as notas a partir de 7, novo: boas, v: nota, l: notas, op: '>=', k: 7}, {q: os preços abaixo de 50, novo: baratos, v: preco, l: precos, op: '<', k: 50}, {q: as idades acima de 60, novo: idosos, v: idade, l: idades, op: '>', k: 60}]
+    q: 'Guarde numa lista nova só {c.q}.'
+    text: |
+      {c.novo} = []
+      {{for}} {c.v} in {c.l}:
+          {{if}} {c.v} {c.op} {c.k}:
+              {c.novo}.{{append}}({c.v})
+    extra: [else, len]
+    why: 'for percorre a lista {c.l}, if testa cada valor e append guarda os que passam em {c.novo}.'
 python-estruturas:
   - id: v1
     type: choice
@@ -224,3 +349,165 @@ python-limpeza:
     correct: '{c.r}'
     wrong: ['{c.x}', 'Nenhum, a média corrige a falta']
     why: '{c.m} A ausência já é informação, então vale marcar o que foi preenchido.'
+python-remodelar:
+  - id: v1
+    type: choice
+    vars:
+      c: [{cols: meses, id: loja}, {cols: provas, id: aluno}, {cols: dias, id: sensor}]
+      n: {from: 5, to: 30}
+      m: {from: 3, to: 12}
+    calc: {r: n * m, soma: n + m}
+    when: n != m
+    q: 'Uma tabela tem {n} linhas, uma para cada {c.id}, e {m} colunas de {c.cols}. Quantas linhas o resultado tem?'
+    code: 'df.melt(id_vars="{c.id}")'
+    correct: '{r} linhas'
+    wrong: ['{soma} linhas', '{n} linhas', '{m} linhas']
+    why: 'Cada linha vira {m}, uma por coluna empilhada: {n} × {m} = {r}.'
+  - id: v2
+    type: choice
+    vars:
+      f: [{arg: ', aggfunc="sum"', s: 1, m: 'aggfunc="sum" soma as duas vendas.'}, {arg: '', s: 0, m: 'Sem aggfunc, o pandas calcula a média das duas vendas.'}]
+      a: {from: 10, to: 90, step: 4}
+      b: {from: 12, to: 92, step: 4}
+    calc: {soma: a + b, r: f.s * (a + b) + (1 - f.s) * (a + b) / 2, x: (1 - f.s) * (a + b) + f.s * (a + b) / 2}
+    when: a != b
+    q: 'A loja A teve duas vendas em janeiro, de {a} e {b}. Que valor aparece para ela na coluna jan?'
+    code: |
+      df.pivot_table(index="loja", columns="mes",
+                     values="valor"{f.arg})
+    correct: '{r}'
+    wrong: ['{x}', '{a}']
+    why: '{f.m} O resultado é {r}.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {d: 03/05/2026, arg: '', r: 5 de março, x: 3 de maio, m: 'Sem indicação, o pandas lê o mês primeiro.'}
+        - {d: 04/09/2026, arg: '', r: 9 de abril, x: 4 de setembro, m: 'Sem indicação, o pandas lê o mês primeiro.'}
+        - {d: 02/08/2026, arg: ', dayfirst=True', r: 2 de agosto, x: 8 de fevereiro, m: 'dayfirst=True diz que o dia vem primeiro.'}
+        - {d: 06/10/2026, arg: ', dayfirst=True', r: 6 de outubro, x: 10 de junho, m: 'dayfirst=True diz que o dia vem primeiro.'}
+        - {d: 07/01/2026, arg: ', format="%d/%m/%Y"', r: 7 de janeiro, x: 1 de julho, m: 'No formato, %d vem antes de %m, então o dia é lido primeiro.'}
+    q: Que data este código lê?
+    code: 'pd.to_datetime("{c.d}"{c.arg})'
+    correct: '{c.r}'
+    wrong: ['{c.x}', Nenhuma. Dá erro]
+    why: '{c.m}'
+  - id: v4
+    type: fill
+    vars:
+      c:
+        - {q: 'Some as vendas por mês, sem misturar anos', col: data, f: 'to_period("M")', x: month, m: 'to_period("M") guarda ano e mês. Com month, janeiros de anos diferentes se somariam.'}
+        - {q: 'Some as vendas por ano', col: data, f: year, x: month, m: 'year pega só o ano de cada data.'}
+        - {q: 'Some as vendas por dia da semana', col: data, f: day_name(), x: days, m: 'day_name() devolve o nome do dia da semana de cada data.'}
+    q: '{c.q}.'
+    text: |
+      parte = df["data"].{{dt}}.{{{c.f}}}
+      df.{{groupby}}(parte)["valor"].sum()
+    extra: ['{c.x}', melt]
+    why: 'O acessor .dt abre as partes da data. {c.m}'
+python-memoria:
+  - id: v1
+    type: choice
+    vars:
+      a: {from: 100, to: 400, step: 100}
+      b: {from: 100, to: 900, step: 100}
+      x: {from: 10, to: 40, step: 2}
+      y: {from: 10, to: 40, step: 2}
+    calc: {s1: a * x, s2: b * y, n: a + b, r: (a * x + b * y) / (a + b), simples: (x + y) / 2, soma: x + y}
+    when: a != b && x != y && (a * x + b * y) % (a + b) == 0
+    q: 'Um bloco tem {a} linhas e média {x}. O outro tem {b} linhas e média {y}. Qual é a média das {n} linhas?'
+    correct: '{r}'
+    wrong: ['{simples}', '{soma}']
+    why: 'Volte às somas: {s1} e {s2}. Somadas e divididas por {n}, dão {r}. A média simples das duas ignora o tamanho dos blocos.'
+  - id: v2
+    type: choice
+    vars:
+      m: {from: 3, to: 12}
+      k: [50, 100, 200, 250]
+    calc: {r: m * 1000 / k, y: r + k}
+    q: 'Um arquivo tem {m} milhões de linhas. Quantos blocos o laço recebe?'
+    code: 'pd.read_csv("vendas.csv", chunksize={k}_000)'
+    correct: '{r} blocos'
+    wrong: ['{y} blocos', '{k} blocos', '{m} blocos']
+    why: 'São {m} milhões divididos em pedaços de {k} mil: {r} blocos.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {r: 'Forma de pagamento, com 4 opções', x: 'Número do pedido, um por linha', y: 'Valor pago, com centavos'}
+        - {r: 'Convênio do paciente, com 12 opções', x: 'Nome completo do paciente', y: 'Peso medido em cada consulta'}
+        - {r: 'Gênero do filme, com 15 opções', x: 'Comentário escrito por quem assistiu', y: 'Código único da sessão'}
+      n: {from: 2, to: 9}
+    q: 'Uma tabela tem {n} milhões de linhas. Que coluna economiza mais memória como category?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: 'category guarda cada valor diferente uma vez só. O ganho vem de poucos valores que se repetem em {n} milhões de linhas.'
+  - id: v4
+    type: fill
+    vars:
+      c:
+        - {q: 'Leia só as primeiras linhas, para conhecer o arquivo', o: nrows, v: '500', x: chunksize, m: 'nrows para depois de 500 linhas. chunksize seguiria até o fim, em blocos.'}
+        - {q: 'Leia só duas colunas', o: usecols, v: '["uf", "valor"]', x: nrows, m: 'usecols recebe a lista das colunas que interessam.'}
+        - {q: 'Leia o arquivo inteiro, um bloco de cada vez', o: chunksize, v: '100_000', x: nrows, m: 'chunksize entrega o arquivo em blocos desse tamanho.'}
+        - {q: 'Leia a coluna uf já como categoria', o: dtype, v: 'dict(uf="category")', x: usecols, m: 'dtype define o tipo de cada coluna já na leitura.'}
+    q: '{c.q}.'
+    text: 'pd.{{read_csv}}("vendas.csv", {{{c.o}}}={c.v})'
+    extra: ['{c.x}', memory_usage]
+    why: '{c.m}'
+python-confianca:
+  - id: v1
+    type: choice
+    vars:
+      f: [{n: com_frete, p: frete, op: '+', s: 1}, {n: com_desconto, p: desconto, op: '-', s: -1}]
+      a: {from: 50, to: 200, step: 10}
+      b: {from: 5, to: 30, step: 5}
+    calc: {r: a + f.s * b, x: a - f.s * b}
+    q: 'Esta função recebe {a} e {b}. O que aparece na tela?'
+    code: |
+      def {f.n}(total, {f.p}):
+          return total {f.op} {f.p}
+
+      print({f.n}({a}, {b}))
+    correct: '{r}'
+    wrong: ['{x}', None]
+    why: 'total recebe {a} e {f.p} recebe {b}. O return entrega {a} {f.op} {b} = {r}. Sem ele, apareceria None.'
+  - id: v2
+    type: spot
+    vars:
+      k: [2, 3, 4, 5]
+      a: {from: 3, to: 9}
+      b: {from: 11, to: 20}
+      n: {from: 2, to: 8}
+    calc: {ra: a * k, rb: b * k, rn: n * k}
+    q: 'A função vezes(n) devolve n * {k}. Que conferência para com AssertionError?'
+    lines:
+      - 'assert vezes({a}) == {ra}'
+      - 'assert vezes({b}) == {rb}'
+      - 'assert vezes(-{n}) == {rn}'
+      - assert vezes(0) == 0
+    errorLine: 3
+    why: 'A chamada vezes(-{n}) devolve -{rn}, com sinal negativo, e o assert esperava {rn}.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {f: 'sum(valores) / len(valores)', r: Uma lista vazia, x: Uma lista com um item só, y: Uma lista com números repetidos, m: 'Sem itens, len dá zero, e a divisão por zero gera ZeroDivisionError.'}
+        - {f: 'lucro / receita', r: Receita igual a zero, x: Lucro igual a zero, y: Receita com casas decimais, m: 'Dividir por zero gera ZeroDivisionError. Zero em cima não é problema: o resultado é 0.'}
+        - {f: 'float(texto)', r: 'O texto "a combinar"', x: 'O texto "10"', y: 'O texto "9.5"', m: 'float só converte texto que parece número. O resto gera ValueError.'}
+        - {f: 'valores[0]', r: Uma lista vazia, x: Uma lista com um item só, y: Uma lista em ordem decrescente, m: 'Uma lista vazia não tem posição 0, e o Python gera IndexError.'}
+    q: 'Que entrada faz {c.f} parar com erro?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m} É um caso de borda que merece um teste.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {q: 'Um colega roda o seu projeto e o resultado muda, por causa de outra versão do pandas.', m: 'O requirements.txt faz todos instalarem as mesmas versões.', r: Anotar as versões em requirements.txt, x: Pôr um except vazio em volta do código, y: Trocar print por return}
+        - {q: 'Um texto inválido some da soma sem ninguém perceber.', m: 'Tratar o erro previsto e contar os casos deixa a perda visível. O pass a esconde.', r: Tratar só ValueError e contar os inválidos, x: Usar except com pass, y: Anotar as versões em requirements.txt}
+        - {q: 'Um erro corrigido no mês passado voltou.', m: 'O teste roda a cada mudança e avisa se o erro reaparecer.', r: Escrever um teste que falha quando ele aparece, x: Criar outro ambiente virtual, y: Pôr um except vazio em volta do código}
+        - {q: 'Atualizar uma biblioteca em um projeto quebrou outro.', m: 'Com um ambiente por projeto, atualizar uma biblioteca em um não mexe no outro.', r: Criar um ambiente virtual para cada projeto, x: Escrever tudo em uma função só, y: Usar except com pass}
+    q: '{c.q} O que ajuda mais?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'

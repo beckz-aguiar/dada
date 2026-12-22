@@ -28,14 +28,14 @@
 - [x] 4.5 Indicar lições novas em trilha concluída e verificar em e2e com dados da 0.3
 - [x] 4.6 Conferir em imagem o mapa gerado de uma trilha com oito lições e, se não estiver legível, gerar por nível
 - [x] 4.7 Descrever níveis e triagem no guia do usuário, com imagem
-- [ ] 4.8 Apresentar Fundamentos completa à pessoa responsável antes de escrever as outras duas trilhas
+- [x] 4.8 Apresentar Fundamentos completa à pessoa responsável antes de escrever as outras duas trilhas
 
 ## 5. SQL e Python
 
-- [ ] 5.1 Escrever as cinco lições novas de SQL, com exercícios e variações, executando as consultas dos exemplos no motor de SQL do projeto quando ele aceitar a sintaxe
-- [ ] 5.2 Escrever as cinco lições novas de Python, com exercícios e variações, executando os exemplos de código e registrando as versões usadas
-- [ ] 5.3 Escrever as 24 perguntas de triagem das duas trilhas, verificadas pelos testes de conteúdo e por uma leitura contra as lições
-- [ ] 5.4 Ver todos os passos e perguntas novos em imagem, conferindo texto cortado e marcação crua
+- [x] 5.1 Escrever as cinco lições novas de SQL, com exercícios e variações, executando as consultas dos exemplos no motor de SQL do projeto quando ele aceitar a sintaxe
+- [x] 5.2 Escrever as cinco lições novas de Python, com exercícios e variações, executando os exemplos de código e registrando as versões usadas
+- [x] 5.3 Escrever as 24 perguntas de triagem das duas trilhas, verificadas pelos testes de conteúdo e por uma leitura contra as lições
+- [x] 5.4 Ver todos os passos e perguntas novos em imagem, conferindo texto cortado e marcação crua
 
 ## 6. Verificação integrada e entrega
 

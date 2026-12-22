@@ -1,3 +1,4 @@
+# Consultas das lições por nível executadas no SQLite. EXPLAIN e EXTRACT seguem a sintaxe do PostgreSQL e não foram executados.
 id: sql
 title: SQL
 area: Base
@@ -7,29 +8,329 @@ icon: Database
 description: Consultar, juntar e resumir tabelas, entendendo o que o banco faz em cada passo.
 reviewedAt: '2026-12-22'
 lessons:
-  - id: sql-select
-    title: A ordem que o banco lê
-    summary: SELECT, WHERE e a ordem lógica de execução.
+  - id: sql-consulta
+    level: iniciante
+    title: A primeira consulta
+    summary: SELECT, FROM, colunas calculadas e valores sem repetir.
     steps:
-      - title: Uma pergunta para a tabela
+      - title: Uma pergunta para o banco
         text: |
-          **SQL** é a linguagem para fazer perguntas a um banco de dados. Uma tabela tem linhas, como cada cliente, e colunas, como nome e cidade.
+          Um **banco de dados** guarda tabelas. Cada tabela tem linhas, como cada cliente, e colunas, como nome e cidade.
 
-          Cada parte da pergunta se chama **cláusula**:
+          **SQL** é a linguagem para conversar com o banco. Você escreve um pedido, chamado **consulta**, e o banco responde com outra tabela, só com o que foi pedido. Em inglês, consulta é **query**.
 
-          - `SELECT` diz quais colunas você quer ver. `*` quer dizer todas.
-          - `FROM` diz de qual tabela.
-          - `WHERE` diz quais linhas ficam. Aceita `=`, `>`, `<` e `<>`, que significa diferente.
-
-          Texto vai entre aspas simples. O que vem depois de `--` é só comentário.
+          Nesta lição, os exemplos usam a tabela `clientes`:
         code: |
-          -- nome dos clientes de Recife
+          id | nome  | cidade
+          1  | Ana   | Recife
+          2  | Bruno | Natal
+          3  | Carla | Recife
+        concept:
+          term: Consulta (query)
+          definition: Pedido escrito em SQL. O banco responde com uma tabela que tem só o que foi pedido.
+      - title: O que mostrar e de onde tirar
+        text: |
+          A consulta mais simples tem duas partes:
+
+          - `SELECT` diz **quais colunas** mostrar, separadas por vírgula.
+          - `FROM` diz **de qual tabela**.
+
+          O ponto e vírgula encerra a consulta. O que vem depois de `--` é comentário: o banco ignora.
+        code: |
+          SELECT nome, cidade
+          FROM clientes;
+
+          -- resultado
+          -- Ana   | Recife
+          -- Bruno | Natal
+          -- Carla | Recife
+        concept:
+          term: SELECT e FROM
+          definition: SELECT escolhe as colunas que aparecem no resultado. FROM diz de qual tabela elas vêm.
+      - title: Três jeitos de pedir colunas
+        text: O SELECT aceita mais do que nomes de colunas. Compare as opções numa tabela `itens`, com `produto`, `preco` e `quantidade`.
+        widget:
+          kind: compare
+          options:
+            - label: Todas
+              detail: O asterisco traz todas as colunas da tabela.
+              points: [Bom para conhecer uma tabela nova, Traz mais do que o necessário no dia a dia]
+              code: |
+                SELECT *
+                FROM itens;
+                -- caneca | 20 | 3
+                -- caderno | 15 | 2
+            - label: Algumas
+              detail: Os nomes separados por vírgula trazem só aquelas colunas, na ordem escrita.
+              points: [Resultado mais fácil de ler, O banco entrega menos dados]
+              code: |
+                SELECT produto, preco
+                FROM itens;
+                -- caneca | 20
+                -- caderno | 15
+            - label: Calculada
+              detail: Uma conta cria uma coluna que não existe na tabela. AS dá um nome a ela.
+              points: [A conta é feita em cada linha, A tabela original não muda]
+              code: |
+                SELECT produto,
+                       preco * quantidade AS total
+                FROM itens;
+                -- caneca | 60
+                -- caderno | 30
+        concept:
+          term: Apelido com AS
+          definition: AS dá um nome a uma coluna do resultado, como em preco * quantidade AS total.
+      - title: Cada valor uma vez só
+        text: |
+          `SELECT cidade FROM clientes` traz **uma linha por cliente**. Com dois clientes de Recife, Recife aparece duas vezes.
+
+          Para saber quais cidades existem, use `DISTINCT`. Ele tira as linhas repetidas do resultado.
+        code: |
+          SELECT DISTINCT cidade
+          FROM clientes;
+
+          -- resultado
+          -- Recife
+          -- Natal
+        concept:
+          term: DISTINCT
+          definition: Tira do resultado as linhas repetidas. SELECT DISTINCT cidade mostra cada cidade uma vez.
+      - title: Perguntar não muda nada
+        text: |
+          O `SELECT` só **lê**. Pode testar à vontade: a tabela continua igual depois da consulta.
+
+          Quem muda os dados são outros comandos: `INSERT` acrescenta linhas, `UPDATE` altera e `DELETE` apaga. Esses pedem cuidado.
+        concept:
+          term: Ler e alterar em SQL
+          definition: SELECT só lê os dados. INSERT acrescenta linhas, UPDATE altera e DELETE apaga.
+    exercises:
+      - id: e1
+        type: fill
+        q: Mostre o nome e o preço de todos os produtos.
+        text: '{{SELECT}} nome, preco {{FROM}} produtos;'
+        extra: [AS, DISTINCT]
+        why: SELECT lista as colunas e FROM diz a tabela.
+      - id: e2
+        type: match
+        q: O que cada SELECT mostra?
+        pairs:
+          - ['SELECT *', Todas as colunas]
+          - ['SELECT nome, cidade', Só duas colunas]
+          - ['SELECT DISTINCT cidade', Cada cidade uma vez]
+          - ['SELECT preco * 2 AS dobro', Uma coluna calculada]
+        why: O asterisco traz tudo, os nomes escolhem, DISTINCT tira repetições e uma conta cria uma coluna no resultado.
+      - id: e3
+        type: choice
+        q: Quantas linhas esta consulta sobre pedidos devolve?
+        code: |
+          pedido | cidade
+          1      | Belém
+          2      | Olinda
+          3      | Belém
+          4      | Belém
+
+          SELECT DISTINCT cidade FROM pedidos;
+        correct: 2 linhas
+        wrong: [4 linhas, 3 linhas, 1 linha]
+        why: São quatro pedidos, mas só duas cidades diferentes, Belém e Olinda.
+      - id: e4
+        type: spot
+        q: A tabela clientes tem as colunas id, nome e cidade. Que linha faz a consulta falhar?
+        lines:
+          - SELECT nome,
+          - cidade,
+          - telefone
+          - FROM clientes;
+        errorLine: 3
+        why: A coluna telefone não existe nessa tabela. O banco para e avisa que não a encontrou.
+      - id: e5
+        type: choice
+        q: Depois desta consulta, o que mudou na tabela produtos?
+        code: |
+          SELECT nome, preco * 2 AS dobro
+          FROM produtos;
+        correct: Nada
+        wrong: [Os preços dobraram, Ela ganhou a coluna dobro]
+        why: SELECT só lê. A coluna dobro existe apenas no resultado da consulta.
+  - id: sql-filtrar
+    level: iniciante
+    title: Filtrar e ordenar
+    summary: WHERE, AND, OR, ORDER BY e LIMIT.
+    steps:
+      - title: Só as linhas que interessam
+        text: |
+          `WHERE` fica depois do `FROM` e diz **quais linhas** entram no resultado. O banco testa a condição em cada linha e guarda as que passam.
+
+          - `=` igual e `<>` diferente
+          - `>` maior e `<` menor
+          - `>=` maior ou igual e `<=` menor ou igual
+
+          Texto vai entre **aspas simples**. Número vai sem aspas.
+        code: |
           SELECT nome
           FROM clientes
           WHERE cidade = 'Recife';
         concept:
-          term: SELECT, FROM e WHERE
-          definition: SELECT escolhe as colunas, FROM diz a tabela e WHERE filtra as linhas.
+          term: WHERE
+          definition: Filtra linhas. Só entram no resultado as que passam na condição.
+      - title: Mais de uma condição
+        text: |
+          `AND` e `OR` combinam condições. Veja o efeito de cada um nestes três pedidos:
+
+          - pedido 1: Recife, R$ 50
+          - pedido 2: Natal, R$ 300
+          - pedido 3: Belém, R$ 300
+        widget:
+          kind: compare
+          options:
+            - label: AND
+              detail: A linha precisa passar nas duas condições.
+              points: [Traz só o pedido 2, Cada AND deixa o filtro mais apertado]
+              code: |
+                WHERE cidade = 'Natal'
+                  AND valor > 100
+            - label: OR
+              detail: Basta passar em uma das condições.
+              points: [Traz os pedidos 1 e 2, Cada OR deixa entrar mais linhas]
+              code: |
+                WHERE cidade = 'Recife'
+                   OR cidade = 'Natal'
+            - label: Sem parênteses
+              detail: O banco resolve o AND antes do OR. Aqui, o valor só é cobrado de Natal.
+              points: [Traz os pedidos 1 e 2, O pedido 1 entrou mesmo valendo 50]
+              code: |
+                WHERE cidade = 'Recife'
+                   OR cidade = 'Natal'
+                  AND valor > 100
+            - label: Com parênteses
+              detail: Os parênteses são resolvidos primeiro. O valor é cobrado das duas cidades.
+              points: [Traz só o pedido 2, Use sempre que misturar AND e OR]
+              code: |
+                WHERE (cidade = 'Recife'
+                   OR cidade = 'Natal')
+                  AND valor > 100
+        concept:
+          term: AND e OR
+          definition: AND exige todas as condições e OR aceita qualquer uma. O AND é resolvido primeiro, então use parênteses ao misturar os dois.
+      - title: Listas, faixas e pedaços de texto
+        text: |
+          Três atalhos deixam o filtro mais curto:
+
+          - `IN` compara com uma **lista** de valores
+          - `BETWEEN` testa uma **faixa** e inclui as duas pontas
+          - `LIKE` procura um **pedaço de texto**, em que `%` vale por qualquer coisa
+
+          Com datas que têm hora, prefira `>=` e `<`: a ponta final do `BETWEEN` para na meia-noite.
+        code: |
+          -- Recife ou Natal
+          WHERE cidade IN ('Recife', 'Natal')
+          -- de 10 a 20, com o 10 e o 20
+          WHERE preco BETWEEN 10 AND 20
+          -- começa com Ana: Ana, Anabela
+          WHERE nome LIKE 'Ana%'
+        concept:
+          term: IN, BETWEEN e LIKE
+          definition: IN compara com uma lista, BETWEEN testa uma faixa com as duas pontas e LIKE procura um pedaço de texto.
+      - title: Quando falta o valor
+        text: |
+          Se um cliente não informou o telefone, o campo fica marcado como `NULL`, que quer dizer **sem valor conhecido**. Não é zero nem texto vazio.
+
+          Para achar esses campos existe um teste próprio: `IS NULL`. Para achar os preenchidos, `IS NOT NULL`. O sinal de igual não funciona aqui, e a próxima lição mostra por quê.
+        code: |
+          -- clientes sem telefone
+          SELECT nome
+          FROM clientes
+          WHERE telefone IS NULL;
+        concept:
+          term: IS NULL
+          definition: Teste que encontra campos sem valor. IS NOT NULL encontra os preenchidos.
+      - title: Ordenar e cortar
+        text: |
+          Sem pedir uma ordem, as linhas podem vir de qualquer jeito. `ORDER BY` ordena o resultado: o padrão é `ASC`, do menor para o maior, e `DESC` inverte.
+
+          Para ver só as primeiras linhas, o PostgreSQL usa `LIMIT`, sempre no fim. O SQL Server faz o mesmo com `TOP`.
+        code: |
+          -- as 5 vendas de maior valor
+          SELECT id, valor
+          FROM vendas
+          ORDER BY valor DESC
+          LIMIT 5;
+        concept:
+          term: ORDER BY e LIMIT
+          definition: ORDER BY ordena o resultado, com DESC do maior para o menor. LIMIT mostra só as primeiras linhas.
+    exercises:
+      - id: e1
+        type: choice
+        q: Que pedidos esta consulta traz?
+        code: |
+          pedido | valor
+          1      | 30
+          2      | 50
+          3      | 80
+
+          SELECT * FROM pedidos WHERE valor >= 50;
+        correct: Os pedidos 2 e 3
+        wrong: [Só o pedido 3, Só o pedido 2, Os pedidos 1 e 2]
+        why: O sinal >= aceita o próprio 50 e tudo o que é maior. Com >, só o 3 entraria.
+      - id: e2
+        type: fill
+        q: Traga os pedidos de Recife e de Natal, do maior valor para o menor.
+        text: |
+          SELECT * FROM pedidos
+          WHERE cidade {{IN}} ('Recife', 'Natal')
+          ORDER BY valor {{DESC}};
+        extra: [BETWEEN, ASC, LIKE]
+        why: IN compara com a lista de cidades, e DESC coloca o maior valor primeiro.
+      - id: e3
+        type: match
+        q: Ligue a condição às linhas que ela aceita.
+        pairs:
+          - ["nome LIKE 'Ana%'", Nomes que começam com Ana]
+          - [valor BETWEEN 10 AND 20, 'De 10 a 20, com as pontas']
+          - ["cidade <> 'Natal'", Cidades diferentes de Natal]
+          - [telefone IS NULL, Telefone não informado]
+        why: LIKE procura pedaços de texto, BETWEEN inclui as pontas, <> é diferente e IS NULL acha o que não tem valor.
+      - id: e4
+        type: spot
+        q: O filtro deveria comparar com o texto Recife. Que linha está errada?
+        lines:
+          - SELECT nome
+          - FROM clientes
+          - WHERE cidade = Recife
+          - ORDER BY nome;
+        errorLine: 3
+        why: "Sem aspas simples, o banco procura uma coluna chamada Recife. O certo é cidade = 'Recife'."
+      - id: e5
+        type: order
+        q: Ordene os pedaços da consulta como ela é escrita.
+        items: ['SELECT nome, valor', FROM pedidos, WHERE valor > 100, ORDER BY valor DESC, LIMIT 3]
+        why: Primeiro as colunas, depois a tabela, o filtro, a ordem e, por último, o corte.
+      - id: e6
+        type: choice
+        q: Um pedido de Olinda vale R$ 20. Ele aparece com qual destes filtros?
+        correct: "cidade = 'Olinda' OR valor > 100"
+        wrong: ["cidade = 'Olinda' AND valor > 100", "cidade <> 'Olinda' OR valor > 100"]
+        why: O pedido passa na cidade, mas não no valor. O OR aceita uma condição só, e o AND exige as duas.
+  - id: sql-select
+    level: basico
+    title: A ordem que o banco lê
+    summary: SELECT, WHERE e a ordem lógica de execução.
+    steps:
+      - title: Relembrando a consulta
+        text: |
+          `SELECT` escolhe as colunas, `FROM` diz a tabela e `WHERE` filtra as linhas. `ORDER BY` ordena, com `DESC` do maior para o menor, e `LIMIT` mostra só as primeiras.
+
+          Cada uma dessas partes se chama **cláusula**.
+        code: |
+          -- os 3 clientes de Recife que mais gastaram
+          SELECT nome, gasto
+          FROM clientes
+          WHERE cidade = 'Recife'
+          ORDER BY gasto DESC
+          LIMIT 3;
+        concept:
+          term: Cláusula
+          definition: Cada parte de uma consulta SQL, como SELECT, FROM, WHERE ou ORDER BY.
       - title: Contar por grupo
         text: |
           `COUNT(*)` conta linhas. Com `GROUP BY cidade`, o banco separa os clientes em montes, um por cidade, e conta cada monte.
@@ -64,25 +365,11 @@ lessons:
         concept:
           term: Ordem lógica do SQL
           definition: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Por isso o WHERE não enxerga apelidos do SELECT no SQL padrão.
-      - title: Ordenar e cortar
-        text: |
-          `ORDER BY` ordena o resultado. O padrão é `ASC`, do menor para o maior. `DESC` inverte, do maior para o menor.
-
-          Para ver só os primeiros, o PostgreSQL usa `LIMIT`. O SQL Server faz o mesmo com `TOP`.
-        code: |
-          -- as 5 vendas de maior valor
-          SELECT id, valor
-          FROM vendas
-          ORDER BY valor DESC
-          LIMIT 5;
-        concept:
-          term: ORDER BY e LIMIT
-          definition: ORDER BY ordena o resultado, com DESC do maior para o menor. LIMIT mostra só as primeiras linhas.
       - title: NULL não é zero nem vazio
         text: |
           `NULL` quer dizer **desconhecido**. Comparar com desconhecido dá desconhecido, e o `WHERE` só deixa passar o que é verdadeiro.
 
-          Por isso `= NULL` nunca traz linhas. Use `IS NULL`.
+          Por isso `= NULL` nunca traz linhas, e `<> 'Recife'` também deixa de fora quem está sem cidade. Para testar a ausência, use `IS NULL`.
         code: |
           -- não traz nada
           WHERE telefone = NULL
@@ -135,6 +422,7 @@ lessons:
         extra: [ASC, HAVING]
         why: DESC coloca o maior primeiro e LIMIT corta o resultado. No SQL Server, o equivalente é TOP.
   - id: sql-joins
+    level: basico
     title: Juntando tabelas
     summary: INNER, LEFT, RIGHT e FULL JOIN na prática.
     steps:
@@ -241,6 +529,7 @@ lessons:
         wrong: [A cor do relatório, Se o SELECT está em maiúsculas]
         why: Total inflado quase sempre é chave duplicada. Comparar contagens revela na hora.
   - id: sql-agrupar
+    level: intermediario
     title: Resumir e ranquear
     summary: GROUP BY, agregações e funções de janela.
     steps:
@@ -340,3 +629,428 @@ lessons:
           Uma por grupo: [GROUP BY vendedor]
           Todas as originais: [SUM() OVER (), ROW_NUMBER() OVER ()]
         why: Agrupar reduz linhas. Janela acrescenta uma coluna sem reduzir.
+  - id: sql-etapas
+    level: intermediario
+    title: Consultas em etapas
+    summary: Subconsulta e WITH para resolver uma parte de cada vez.
+    steps:
+      - title: Uma consulta dentro da outra
+        text: |
+          Quais pedidos passam da média? Antes de comparar, é preciso **calcular** a média.
+
+          Uma **subconsulta** é uma consulta entre parênteses dentro de outra. Aqui, a de dentro calcula a média, e a de fora usa o resultado como se fosse um número digitado.
+        code: |
+          -- pedidos de 10, 20 e 60: a média é 30
+          SELECT id, valor
+          FROM pedidos
+          WHERE valor > (
+            SELECT AVG(valor) FROM pedidos
+          );
+          -- só o pedido de 60
+        concept:
+          term: Subconsulta
+          definition: Consulta entre parênteses dentro de outra. A consulta de fora usa o resultado dela.
+      - title: Um valor, uma lista ou uma tabela
+        text: O lugar da subconsulta depende do formato do que ela devolve. Compare.
+        widget:
+          kind: compare
+          options:
+            - label: Um valor
+              detail: Uma linha e uma coluna. Serve onde caberia um número.
+              points: ['Vai com =, > ou <', 'Se devolver várias linhas, o PostgreSQL dá erro']
+              code: |
+                SELECT * FROM pedidos
+                WHERE valor = (
+                  SELECT MAX(valor) FROM pedidos
+                );
+            - label: Uma lista
+              detail: Uma coluna com várias linhas. Serve para testar se um valor está nela.
+              points: [Vai com IN, Aqui traz clientes que já compraram]
+              code: |
+                SELECT nome FROM clientes
+                WHERE id IN (
+                  SELECT cliente_id FROM pedidos
+                );
+            - label: Uma tabela
+              detail: Várias linhas e colunas. Entra no FROM, com um apelido.
+              points: [Vai no FROM ou no JOIN, Aqui resume um resumo]
+              code: |
+                SELECT AVG(t.total)
+                FROM (
+                  SELECT loja, SUM(valor) AS total
+                  FROM vendas
+                  GROUP BY loja
+                ) AS t;
+        concept:
+          term: Formatos da subconsulta
+          definition: Ela pode devolver um valor, para comparar; uma lista, para usar com IN; ou uma tabela, para usar no FROM.
+      - title: Dar nome a cada etapa
+        text: |
+          Com várias subconsultas, a leitura vai de dentro para fora e cansa. O `WITH` resolve: você escreve a etapa **antes**, dá um nome a ela e depois usa esse nome como uma tabela.
+
+          Essa etapa com nome se chama **CTE**, sigla em inglês para expressão de tabela comum. Ela só existe enquanto a consulta roda.
+        code: |
+          WITH por_loja AS (
+            SELECT loja, SUM(valor) AS total
+            FROM vendas
+            GROUP BY loja
+          )
+          SELECT loja, total
+          FROM por_loja
+          WHERE total > 1000;
+        concept:
+          term: CTE (WITH)
+          definition: Etapa com nome, escrita antes da consulta principal e usada como uma tabela. Só existe durante a consulta.
+      - title: Uma etapa usa a anterior
+        text: |
+          Quais lojas vendem mais que a média das lojas? São duas contas em sequência: primeiro o total de cada loja, depois a média desses totais. Percorra as etapas.
+        code: |
+          WITH por_loja AS (
+            SELECT loja, SUM(valor) AS total
+            FROM vendas GROUP BY loja
+          ),
+          media AS (
+            SELECT AVG(total) AS valor FROM por_loja
+          )
+          SELECT p.loja, p.total
+          FROM por_loja p
+          CROSS JOIN media m
+          WHERE p.total > m.valor;
+        widget:
+          kind: flow
+          nodes:
+            - {label: vendas, detail: 'A tabela original, com uma linha por venda.'}
+            - {label: por_loja, detail: 'Soma as vendas. Resultado: A com 300, B com 500 e C com 1.000. Uma linha por loja.'}
+            - {label: media, detail: 'Lê por_loja, e não vendas. A média de 300, 500 e 1.000 é 600. Uma linha só.'}
+            - {label: consulta final, detail: 'O CROSS JOIN põe a média ao lado de cada loja, e o WHERE compara. Só a loja C passa.'}
+        concept:
+          term: Etapas encadeadas
+          definition: Depois do WITH, separe as etapas por vírgula. Cada uma pode usar as que vieram antes.
+      - title: Filtrar o que a janela calculou
+        text: |
+          Qual é a maior venda de cada loja? O `ROW_NUMBER` numera as vendas, mas o `WHERE` não pode usá-lo: ele roda **antes** de as funções de janela serem calculadas.
+
+          A saída são duas etapas: numerar na primeira e filtrar na segunda.
+        code: |
+          WITH numeradas AS (
+            SELECT loja, valor,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY loja ORDER BY valor DESC
+                   ) AS posicao
+            FROM vendas
+          )
+          SELECT loja, valor
+          FROM numeradas
+          WHERE posicao = 1;
+        concept:
+          term: Primeiro de cada grupo
+          definition: Numere as linhas com ROW_NUMBER e PARTITION BY numa etapa e filtre a posição 1 na etapa seguinte.
+    exercises:
+      - id: e1
+        type: choice
+        q: Os pedidos valem 10, 40 e 40. Quais esta consulta traz?
+        code: |
+          SELECT valor FROM pedidos
+          WHERE valor > (SELECT AVG(valor) FROM pedidos);
+        correct: Os dois de 40
+        wrong: [Só o de 10, Os três pedidos, Nenhum pedido]
+        why: A média é 90 dividido por 3, ou 30. Os dois pedidos de 40 passam dela.
+      - id: e2
+        type: fill
+        q: Dê nome à etapa e use-a na consulta final.
+        text: |
+          {{WITH}} por_cidade AS (
+            SELECT cidade, COUNT(*) AS total
+            FROM clientes GROUP BY cidade
+          )
+          SELECT cidade FROM {{por_cidade}}
+          WHERE total > 10;
+        extra: [HAVING, clientes]
+        why: WITH abre a etapa. A consulta final lê por_cidade, porque a coluna total só existe nela.
+      - id: e3
+        type: match
+        q: O que a subconsulta devolve em cada caso?
+        pairs:
+          - ['valor > (SELECT AVG(valor) …)', Um valor]
+          - ['id IN (SELECT cliente_id …)', Uma lista]
+          - ['FROM (SELECT loja, SUM(valor) …) AS t', Uma tabela]
+        why: Comparações pedem um valor, IN pede uma lista e FROM pede uma tabela.
+      - id: e4
+        type: spot
+        q: A ideia era trazer a venda mais alta. Que linha o banco recusa?
+        lines:
+          - SELECT produto, valor
+          - FROM vendas
+          - WHERE ROW_NUMBER() OVER (ORDER BY valor DESC) = 1
+          - ORDER BY produto;
+        errorLine: 3
+        why: O WHERE roda antes das funções de janela. Numere numa etapa com WITH e filtre na seguinte.
+      - id: e5
+        type: order
+        q: Você quer os clientes que gastaram mais que a média dos clientes. Ordene as etapas.
+        items: [Somar os pedidos de cada cliente, Calcular a média dessas somas, Comparar cada soma com a média, Mostrar os clientes que passaram]
+        why: A média dos clientes sai das somas, então as somas vêm primeiro. Só depois dá para comparar.
+  - id: sql-comparar
+    level: avancado
+    title: Janelas que comparam
+    summary: Linha anterior, média móvel e participação no total.
+    steps:
+      - title: Olhar para a linha anterior
+        text: |
+          A receita subiu ou caiu em relação ao mês passado? O mês passado está em **outra linha**. `LAG` busca um valor na linha anterior, na ordem definida dentro do `OVER`.
+
+          `LEAD` faz o contrário e olha para a linha seguinte. Quando não existe linha para olhar, o resultado é `NULL`.
+        code: |
+          SELECT mes, receita,
+                 LAG(receita) OVER (ORDER BY mes) AS anterior
+          FROM receitas;
+
+          -- mes     | receita | anterior
+          -- 2026-01 | 100     | NULL
+          -- 2026-02 | 130     | 100
+          -- 2026-03 | 90      | 130
+        concept:
+          term: LAG e LEAD
+          definition: LAG traz o valor da linha anterior e LEAD o da seguinte, na ordem do OVER. Sem linha para olhar, devolvem NULL.
+      - title: Quanto cresceu
+        text: |
+          O crescimento é a diferença dividida pelo **valor anterior**. De 100 para 130, são 30 ÷ 100, ou 30%.
+
+          Dois cuidados na conta:
+
+          - no PostgreSQL, dividir inteiro por inteiro **corta as casas decimais**, e 30 / 100 dá 0. Começar com `100.0 *` evita isso.
+          - `NULLIF(anterior, 0)` troca o zero por `NULL`, porque dividir por zero interrompe a consulta.
+        code: |
+          WITH meses AS (
+            SELECT mes, receita,
+                   LAG(receita) OVER (ORDER BY mes) AS anterior
+            FROM receitas
+          )
+          SELECT mes,
+                 100.0 * (receita - anterior)
+                   / NULLIF(anterior, 0) AS crescimento
+          FROM meses;
+          -- fevereiro: 30
+        concept:
+          term: Divisão inteira
+          definition: Em bancos como o PostgreSQL, dividir inteiro por inteiro corta as casas decimais. Multiplicar antes por 100.0 evita isso.
+      - title: Quais linhas entram na conta
+        text: |
+          Dentro do `OVER`, o **quadro** diz quais linhas entram em cada conta. `PRECEDING` são as linhas de antes, `CURRENT ROW` é a atual e `UNBOUNDED` quer dizer sem limite.
+
+          Compare com vendas de 10, 20, 30 e 40 em quatro dias seguidos.
+        widget:
+          kind: compare
+          options:
+            - label: Acumulado
+              detail: Da primeira linha até a atual.
+              points: ['Resultado: 10, 30, 60, 100', Mostra quanto já foi somado]
+              code: |
+                SUM(valor) OVER (
+                  ORDER BY dia
+                  ROWS BETWEEN UNBOUNDED PRECEDING
+                           AND CURRENT ROW
+                )
+            - label: Média móvel
+              detail: A linha atual e as duas anteriores. O quadro anda junto com a linha.
+              points: ['Resultado: 10, 15, 20, 30', Suaviza altos e baixos, 'Nos dois primeiros dias, usa menos linhas']
+              code: |
+                AVG(valor) OVER (
+                  ORDER BY dia
+                  ROWS BETWEEN 2 PRECEDING
+                           AND CURRENT ROW
+                )
+            - label: Tudo
+              detail: Com os parênteses vazios, todas as linhas entram.
+              points: ['Resultado: 100 em todas', Serve para comparar com o total]
+              code: |
+                SUM(valor) OVER ()
+        concept:
+          term: Quadro da janela
+          definition: As linhas que entram na conta de cada linha. ROWS BETWEEN 2 PRECEDING AND CURRENT ROW usa a atual e as duas anteriores.
+      - title: A fatia de cada um
+        text: |
+          Quanto cada produto representa no total? Divida o valor da linha pelo total da janela.
+
+          - `OVER ()` usa o total de **tudo**
+          - `OVER (PARTITION BY loja)` usa o total da **loja** daquela linha
+        code: |
+          SELECT loja, produto, valor,
+                 100.0 * valor
+                   / SUM(valor) OVER (PARTITION BY loja) AS parte
+          FROM vendas;
+
+          -- loja | produto | valor | parte
+          -- A    | café    | 30    | 75
+          -- A    | chá     | 10    | 25
+          -- B    | café    | 60    | 100
+        concept:
+          term: Participação no total
+          definition: O valor da linha dividido por uma soma de janela. OVER () compara com tudo, e PARTITION BY compara com o próprio grupo.
+      - title: Linha anterior não é mês anterior
+        text: |
+          `LAG` olha a **linha** anterior, sem conferir a data. Se não houve venda em março e a tabela não tem essa linha, abril será comparado com **fevereiro**, sem aviso.
+
+          Antes de comparar períodos, garanta uma linha para cada um. O costume é partir de uma tabela com todas as datas, a **tabela de calendário**, e juntar as vendas com `LEFT JOIN`.
+        concept:
+          term: Tabela de calendário
+          definition: Tabela com uma linha para cada data ou mês. Com LEFT JOIN, garante que períodos sem venda também apareçam.
+    exercises:
+      - id: e1
+        type: choice
+        q: Que valor LAG traz na linha de 2026-03?
+        code: |
+          mes     | receita
+          2026-01 | 80
+          2026-02 | 120
+          2026-03 | 95
+
+          LAG(receita) OVER (ORDER BY mes)
+        correct: '120'
+        wrong: ['95', '80', 'NULL']
+        why: Na ordem dos meses, a linha anterior a março é a de fevereiro, com 120.
+      - id: e2
+        type: fill
+        q: Mostre, ao lado de cada receita, a do mês seguinte.
+        text: |
+          SELECT mes, receita,
+                 {{LEAD}}(receita) {{OVER}} (ORDER BY mes) AS seguinte
+          FROM receitas;
+        extra: [LAG, GROUP BY]
+        why: LEAD olha para a linha seguinte e LAG, para a anterior. OVER define a ordem.
+      - id: e3
+        type: match
+        q: Ligue a janela ao que ela calcula.
+        pairs:
+          - ['SUM com UNBOUNDED PRECEDING até CURRENT ROW', O acumulado]
+          - ['AVG com 2 PRECEDING até CURRENT ROW', A média de até três linhas]
+          - ['SUM com OVER ()', O total de todas as linhas]
+        why: 'O quadro escolhe as linhas da conta: desde a primeira, só as duas anteriores e a atual, ou todas.'
+      - id: e4
+        type: choice
+        q: A tabela tem linhas de janeiro, fevereiro e abril. Com LAG na ordem dos meses, abril é comparado com qual?
+        correct: Com fevereiro
+        wrong: ['Com março, que vale zero', Com nenhum. O resultado é NULL]
+        why: LAG pega a linha anterior que existe. Para comparar com março, a tabela precisa ter uma linha para ele.
+      - id: e5
+        type: spot
+        q: No PostgreSQL, receita e anterior são números inteiros. Que linha faz o crescimento perder as casas decimais?
+        lines:
+          - SELECT mes,
+          - (receita - anterior) / anterior AS crescimento
+          - FROM meses
+          - ORDER BY mes;
+        errorLine: 2
+        why: Inteiro dividido por inteiro corta as casas decimais, e 30 / 100 vira 0. Comece a conta com 100.0 *.
+  - id: sql-desempenho
+    level: avancado
+    title: Por que a consulta demora
+    summary: Índice, plano de execução e leitura desnecessária.
+    steps:
+      - title: Ler tudo ou ir direto
+        text: |
+          Para achar um assunto num livro, você folheia tudo ou usa o índice do final. O banco tem a mesma escolha.
+
+          Sem ajuda, ele lê a tabela inteira para achar as linhas de um cliente. Um **índice** guarda os valores de uma coluna já em ordem, com o endereço de cada linha, e permite ir direto.
+
+          A chave primária já ganha um índice sozinha. Nas outras colunas, quem decide é você.
+        code: |
+          CREATE INDEX idx_pedidos_cliente
+          ON pedidos (cliente_id);
+        concept:
+          term: Índice do banco
+          definition: Estrutura que guarda os valores de uma coluna em ordem, com o endereço das linhas, para achá-las sem ler a tabela inteira.
+      - title: Perguntar ao banco o que ele fez
+        text: |
+          O banco escolhe sozinho o caminho de cada consulta. Esse caminho é o **plano de execução**.
+
+          No PostgreSQL, `EXPLAIN` mostra o plano **sem rodar** a consulta. `EXPLAIN ANALYZE` **roda de verdade** e mostra também o que aconteceu. Procure estes nomes:
+
+          - **Seq Scan**: leu a tabela inteira
+          - **Index Scan**: usou um índice
+
+          Outros bancos têm o mesmo recurso, com outros nomes.
+        code: |
+          EXPLAIN ANALYZE
+          SELECT * FROM pedidos WHERE cliente_id = 42;
+
+          -- parte da resposta, sem o índice
+          -- Seq Scan on pedidos
+          --   Filter: (cliente_id = 42)
+          --   Rows Removed by Filter: 999980
+        concept:
+          term: Plano de execução
+          definition: O caminho que o banco escolhe para responder à consulta. No PostgreSQL, EXPLAIN mostra o plano e EXPLAIN ANALYZE também roda a consulta.
+      - title: Investigar com método
+        text: Criar índices no palpite costuma dar trabalho e pouco resultado. Percorra um caminho mais seguro.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Medir, detail: 'Anote quanto a consulta demora hoje. Sem esse número, não dá para saber se melhorou.'}
+            - {label: Ver o plano, detail: 'Use EXPLAIN e ache o passo mais caro, como ler um milhão de linhas para ficar com vinte.'}
+            - {label: Supor a causa, detail: 'Falta índice? O filtro impede o uso dele? A consulta pede colunas demais?'}
+            - {label: Mudar uma coisa, detail: 'Uma só por vez. Com duas mudanças juntas, você não sabe qual ajudou.'}
+            - {label: Medir de novo, detail: 'Compare com o primeiro número. Se não melhorou, desfaça e tente outra causa.'}
+        concept:
+          term: Investigar uma consulta lenta
+          definition: Medir, ver o plano, supor a causa, mudar uma coisa e medir de novo.
+      - title: O filtro que esconde o índice
+        text: |
+          O índice guarda a coluna **como ela é**. Se o filtro passa a coluna por uma função ou conta, os valores calculados não estão no índice, e o banco volta a ler tudo.
+
+          A saída é deixar a coluna sozinha de um lado e levar a conta para o outro. As duas condições abaixo trazem os mesmos pedidos.
+        code: |
+          -- calcula o ano de cada linha
+          WHERE EXTRACT(YEAR FROM data) = 2026
+
+          -- usa o índice de data
+          WHERE data >= '2026-01-01'
+            AND data <  '2027-01-01'
+        concept:
+          term: Filtro que aproveita o índice
+          definition: Deixe a coluna sozinha na comparação. Uma função ou conta sobre ela costuma impedir o uso do índice.
+      - title: Todo índice tem um preço
+        text: |
+          O índice acelera a leitura e **cobra na escrita**: cada linha nova também precisa entrar nele. Ele também ocupa espaço.
+
+          Costuma não valer a pena em tabela pequena ou quando a consulta usa boa parte das linhas. Para somar todas as vendas, ler tudo é o caminho certo.
+
+          Muitas vezes, basta **pedir menos**: só as colunas necessárias, em vez de `SELECT *`, e só o período que interessa.
+        concept:
+          term: Custo do índice
+          definition: Cada gravação também atualiza os índices, que ocupam espaço. Eles valem a pena quando a busca traz poucas linhas de uma tabela grande.
+    exercises:
+      - id: e1
+        type: choice
+        q: O que o EXPLAIN, sozinho, faz no PostgreSQL?
+        correct: Mostra o caminho que o banco pretende usar
+        wrong: [Cria um índice na coluna do filtro, Roda a consulta e guarda o resultado, Corrige a consulta lenta]
+        why: EXPLAIN só mostra o plano. Para rodar a consulta e ver o que aconteceu, use EXPLAIN ANALYZE.
+      - id: e2
+        type: spot
+        q: A coluna data tem um índice. Que linha impede o banco de usá-lo na busca?
+        lines:
+          - SELECT id, valor
+          - FROM pedidos
+          - WHERE EXTRACT(YEAR FROM data) = 2026
+          - ORDER BY id;
+        errorLine: 3
+        why: O índice guarda datas, e não anos. Compare a própria coluna com o primeiro dia de 2026 e o de 2027.
+      - id: e3
+        type: sort
+        q: O índice costuma ajudar em cada caso?
+        groups:
+          Costuma ajudar: [Achar um cliente entre milhões, Trazer os 20 pedidos de uma pessoa]
+          Costuma não ajudar: [Somar todas as linhas da tabela, Consultar uma tabela de 50 linhas]
+        why: O ganho vem de ler poucas linhas de uma tabela grande. Se quase tudo será lido, ir direto não poupa trabalho.
+      - id: e4
+        type: order
+        q: Uma consulta está lenta. Ordene a investigação.
+        items: [Medir o tempo atual, Ver o plano de execução, Supor a causa, Fazer uma mudança, Medir de novo]
+        why: Sem a primeira medida não há com o que comparar, e sem o plano a mudança seria um palpite.
+      - id: e5
+        type: choice
+        q: Uma tabela recebe milhares de linhas por minuto e ganhou seis índices. O que tende a piorar?
+        correct: O tempo para gravar cada linha
+        wrong: [O tempo para buscar pela chave, O número de colunas da tabela]
+        why: Cada linha nova precisa entrar também nos seis índices.
