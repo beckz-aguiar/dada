@@ -1,0 +1,193 @@
+# Variações da trilha de Ciência de dados. A cada sessão, os valores entre chaves são sorteados.
+ciencia-processo:
+  - id: v1
+    type: order
+    vars:
+      c:
+        - {a: Combinar que a loja quer reduzir trocas, b: Ver que registros de troca existem, d: Limpar e juntar pedidos e trocas, e: Treinar um modelo de risco de troca, f: Conferir se ele reduz trocas de verdade, g: Colocar o alerta em uso e monitorar}
+        - {a: Combinar que a escola quer evitar evasão, b: Ver que dados de presença existem, d: Limpar e juntar presença e notas, e: Treinar um modelo de risco de evasão, f: Conferir se a lista ajuda a coordenação, g: Colocar a lista em uso e monitorar}
+        - {a: Combinar que a usina quer menos paradas, b: Ver que leituras de sensores existem, d: Limpar e juntar leituras e falhas, e: Treinar um modelo de risco de falha, f: Conferir se o aviso evita paradas, g: Colocar o aviso em uso e monitorar}
+    q: Ordene este projeto pelas fases do CRISP-DM.
+    items: ['{c.a}', '{c.b}', '{c.d}', '{c.e}', '{c.f}', '{c.g}']
+    why: 'As fases são negócio, dados, preparação, modelagem, avaliação e implantação. É comum voltar, mas o começo é sempre o problema.'
+  - id: v2
+    type: choice
+    vars:
+      c: [{q: as vendas da semana, b: repetir a semana anterior}, {q: a demanda de energia, b: repetir o valor de ontem}, {q: o tempo de entrega, b: usar a média histórica}]
+      f: [{s: 1, r: 'O modelo ainda não justifica o uso', x: 'O modelo já vale a pena', m: 'Ele erra mais do que a alternativa simples.'}, {s: -1, r: 'O modelo ganha da referência, e resta ver se a diferença compensa', x: 'O modelo perde da referência e deve ser descartado', m: 'Ele erra menos do que a alternativa simples. Falta pesar o custo de manter o modelo.'}]
+      b: {from: 10, to: 18}
+      d: {from: 2, to: 5}
+    calc: {m: b + f.s * d}
+    q: 'Um modelo prevê {c.q} com erro de {m}%. Só {c.b} dá erro de {b}%. O que concluir?'
+    correct: '{f.r}'
+    wrong: ['{f.x}', 'Não dá para comparar os dois erros']
+    why: '{f.m} A linha de base existe para essa comparação.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {q: Estimar quantos litros um carro vai gastar, r: Regressão, x: Classificação, y: Agrupamento, m: 'A resposta é um número.'}
+        - {q: Dizer se uma transação é fraude ou não, r: Classificação, x: Regressão, y: Agrupamento, m: 'A resposta é uma categoria já conhecida.'}
+        - {q: 'Achar perfis de leitores, sem saber quais existem', r: Agrupamento, x: Classificação, y: Regressão, m: 'Não há rótulo pronto. Os grupos saem dos dados.'}
+        - {q: Prever quantos minutos um ônibus vai atrasar, r: Regressão, x: Classificação, y: Agrupamento, m: 'A resposta é um número.'}
+        - {q: 'Dizer se a foto mostra gato, cachorro ou ave', r: Classificação, x: Agrupamento, y: Regressão, m: 'As categorias são conhecidas antes.'}
+    q: '{c.q} é que tipo de problema?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {caso: 'A equipe pergunta que decisão vai mudar com a resposta.', r: Negócio, x: Modelagem, y: Implantação, m: 'Entender a decisão é a primeira fase.'}
+        - {caso: 'A equipe junta tabelas e cria a variável "dias sem comprar".', r: Preparação, x: Avaliação, y: Negócio, m: 'Limpar, juntar e criar variáveis é preparação.'}
+        - {caso: 'O modelo já roda todo dia, e a equipe acompanha se ele piora.', r: Implantação, x: Modelagem, y: Preparação, m: 'Usar e monitorar faz parte da implantação.'}
+        - {caso: 'A métrica técnica é boa, e a equipe confere se isso resolve o problema da loja.', r: Avaliação, x: Preparação, y: Implantação, m: 'Avaliar é comparar o resultado com o objetivo do negócio, antes de pôr em uso.'}
+    q: '{c.caso} Em que fase do CRISP-DM ela está?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: choice
+    vars:
+      f: [{q: prever a média dos três dias, media: 1, m: 'A média dos três dias'}, {q: repetir o último dia, media: 0, m: 'O valor do último dia'}]
+      a: {from: 100, to: 190, step: 10}
+      b: {from: 100, to: 190, step: 10}
+      d: {from: 100, to: 190, step: 10}
+    calc: {t: a + b + d, mm: (a + b + d) / 3, r: f.media * (a + b + d) / 3 + (1 - f.media) * d, x: (1 - f.media) * (a + b + d) / 3 + f.media * d}
+    when: t % 3 == 0 && a != b && b != d && a != d && mm != a && mm != b
+    q: 'As vendas foram {a}, {b} e {d}. A linha de base é {f.q}. Quanto ela prevê para amanhã?'
+    correct: '{r}'
+    wrong: ['{x}', '{a}']
+    why: '{f.m} é {r}. Um modelo só vale a pena se errar menos que essa previsão simples.'
+  - id: v6
+    type: choice
+    vars:
+      r: ['Quais alunos têm risco de desistir neste semestre, para a coordenação chamar antes?', 'Que lojas vão ficar sem estoque na próxima semana, para adiantar a entrega?', 'Quais máquinas podem falhar neste mês, para agendar a manutenção?']
+      x: ['O que dá para descobrir com os dados de clientes que já temos guardados há anos?', 'Será que existe algum padrão interessante nas planilhas de todas as áreas?']
+      y: ['Como usar redes neurais para deixar a empresa mais moderna neste ano?', 'Qual é o melhor algoritmo que existe, para usar em todos os projetos?']
+    q: Qual pergunta está pronta para virar projeto?
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: Ela diz o que prever, em que prazo e que ação será tomada com a resposta.
+ciencia-exploracao:
+  - id: v1
+    type: spot
+    vars:
+      c:
+        - {q: quais entregas vão atrasar, a: distancia_do_trajeto, b: hora_real_da_chegada, d: tipo_de_veiculo, e: dia_da_semana, m: 'A hora real da chegada só existe depois da entrega.'}
+        - {q: quem vai pagar o empréstimo, a: renda_declarada, b: total_de_parcelas_pagas, d: tempo_de_emprego, e: valor_solicitado, m: 'As parcelas pagas só existem depois de conceder o empréstimo.'}
+        - {q: 'quais pacientes serão internados, na chegada', a: idade, b: dias_de_internacao, d: temperatura_na_triagem, e: queixa_principal, m: 'Os dias de internação só existem depois de internar.'}
+    q: 'Você quer prever {c.q}. Qual coluna causa vazamento?'
+    lines: ['{c.a}', '{c.b}', '{c.d}', '{c.e}']
+    errorLine: 2
+    why: '{c.m} Pergunte sempre: eu teria isso no momento da previsão?'
+  - id: v2
+    type: choice
+    vars:
+      n: ['99,8%', '99,9%', '100%']
+      c: [prever quem vai cancelar o plano, prever a queda de uma ação, detectar uma doença rara no início]
+    q: 'Na primeira tentativa, o modelo acertou {n} ao {c}, um problema difícil. O que fazer primeiro?'
+    correct: Procurar uma coluna que entrega a resposta
+    wrong: [Colocar em uso antes que os dados mudem, Trocar por um modelo ainda mais complexo]
+    why: Resultado quase perfeito em problema difícil costuma ser vazamento. Alguma entrada pode conter a resposta.
+  - id: v3
+    type: match
+    vars:
+      a: [{d: Data de nascimento, r: Idade}, {d: Data de cadastro, r: Meses como cliente}, {d: Data da última visita, r: Dias sem visitar}]
+      b: [{d: Preço e área do imóvel, r: Preço por metro quadrado}, {d: Receita e número de pedidos, r: Ticket médio}]
+      e: [{d: Hora do acesso, r: Turno do dia}, {d: Data do pedido, r: É fim de semana?}]
+    q: Ligue o dado bruto ao atributo que pode sair dele.
+    pairs:
+      - ['{a.d}', '{a.r}']
+      - ['{b.d}', '{b.r}']
+      - ['{e.d}', '{e.r}']
+    why: O atributo derivado expressa melhor o problema do que o valor bruto. Isso é engenharia de atributos.
+  - id: v4
+    type: order
+    vars:
+      c: [{x: a mediana da renda, y: Preencher os vazios do teste com essa mesma mediana}, {x: a média e o desvio, y: Normalizar o teste com esses mesmos valores}, {x: o mínimo e o máximo, y: Ajustar a escala do teste com esses mesmos valores}]
+    q: Ordene para não deixar o teste influenciar o treino.
+    items: [Separar treino e teste, 'Calcular {c.x} só no treino', '{c.y}', Avaliar o modelo no teste]
+    why: 'Separar vem antes de qualquer cálculo. Fazer essa conta com a base toda deixaria o treino saber algo do teste.'
+  - id: v5
+    type: choice
+    vars:
+      m: {from: 40, to: 80, step: 10}
+      s: [5, 10]
+      k: {from: 2, to: 4}
+      j: {from: 1, to: 3}
+    calc: {v: m + k * s, mt: m + j * s, x: k - j, y: k * s}
+    when: k != j
+    q: 'No treino, a média é {m} e o desvio é {s}. No teste, a média é {mt}. Normalizando sem vazamento, que valor recebe um {v} do teste?'
+    code: normalizado = (valor - media) / desvio
+    correct: '{k}'
+    wrong: ['{x}', '{y}']
+    why: 'O teste usa os valores do treino: ({v} − {m}) ÷ {s} = {k}. Usar a média do teste, {mt}, seria olhar para dados que ainda não existiriam.'
+  - id: v6
+    type: choice
+    vars:
+      c:
+        - {caso: 'Duas turmas têm a mesma média de nota.', r: Ver a distribuição das notas em cada turma, x: Concluir que as turmas são iguais, y: Somar as duas médias, m: 'Uma turma pode ter todos no 6 e a outra, metade no 2 e metade no 10.'}
+        - {caso: 'A correlação entre preço e procura deu perto de zero.', r: Desenhar a dispersão dos pontos, x: Concluir que não há relação alguma, y: Descartar a coluna de preço, m: 'A relação pode existir em forma de curva, que a correlação não capta.'}
+        - {caso: 'A idade média dos clientes é 40 anos.', r: Ver o histograma das idades, x: Fazer a campanha só para quem tem 40, y: Trocar as idades pela média, m: 'Pode haver um grupo de 20 e outro de 60, e quase ninguém com 40.'}
+    q: '{c.caso} Qual é o melhor próximo passo na exploração?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m} Resumos iguais podem esconder formas diferentes.'
+ciencia-experimentos:
+  - id: v1
+    type: choice
+    vars:
+      t: [14, 21, 28]
+      d: {from: 3, to: 9}
+      p: ['0,03', '0,04', '0,02']
+    q: 'O teste foi planejado para {t} dias. No dia {d}, o valor-p deu {p}. O que fazer?'
+    correct: 'Seguir até o dia {t}'
+    wrong: ['Encerrar no dia {d} e lançar', 'Repetir a conta todo dia até confirmar']
+    why: Quem olha várias vezes e para no primeiro resultado bom acaba aceitando muito alarme falso. O prazo foi combinado para evitar isso.
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {caso: 'Quem quis testar a versão B se inscreveu por conta própria.', r: 'Não houve sorteio, e os grupos são diferentes', x: Mudaram várias coisas de uma vez, y: Pararam o teste antes do prazo, m: 'Quem se inscreve costuma ser mais interessado. A diferença pode vir daí.'}
+        - {caso: 'A versão B trouxe novo preço, novo título e nova foto.', r: Mudaram várias coisas de uma vez, x: 'Não houve sorteio, e os grupos são diferentes', y: A mesma pessoa viu as duas versões, m: 'Se o resultado mudar, não dá para saber qual delas causou.'}
+        - {caso: 'A cada visita, a pessoa era sorteada de novo.', r: A mesma pessoa viu as duas versões, x: Mudaram várias coisas de uma vez, y: Pararam o teste antes do prazo, m: 'Os grupos se misturam. Cada pessoa deve cair sempre no mesmo.'}
+        - {caso: 'A equipe olhava todo dia e encerrou quando deu significativo.', r: Pararam o teste antes do prazo, x: 'Não houve sorteio, e os grupos são diferentes', y: A mesma pessoa viu as duas versões, m: 'Espiar e parar no resultado bom aumenta os falsos positivos.'}
+    q: '{c.caso} Qual é o problema desse teste A/B?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v3
+    type: order
+    vars:
+      c:
+        - {a: 'Escrever "um botão maior aumenta as compras"', b: Escolher a taxa de compra como métrica principal}
+        - {a: 'Escrever "lembrete por mensagem reduz faltas"', b: Escolher a taxa de faltas como métrica principal}
+        - {a: 'Escrever "um texto curto aumenta os cadastros"', b: Escolher a taxa de cadastro como métrica principal}
+    q: Ordene este teste A/B.
+    items: ['{c.a}', '{c.b}', Calcular quantas pessoas são necessárias, Sortear os grupos e rodar, Analisar no fim do prazo]
+    why: As decisões vêm antes dos dados, para que o resultado não influencie a regra do jogo.
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {h: 'Frete grátis aumenta as compras', q: a margem por pedido, r: Métrica de proteção, x: Métrica principal, y: Linha de base, m: 'Ela avisa se o ganho em compras veio com prejuízo.'}
+        - {h: 'Frete grátis aumenta as compras', q: a taxa de compra, r: Métrica principal, x: Métrica de proteção, y: Linha de base, m: 'É ela que a hipótese promete mudar.'}
+        - {h: 'Atendimento automático reduz a espera', q: o número de reclamações, r: Métrica de proteção, x: Métrica principal, y: Linha de base, m: 'Ela mostra se a espera caiu à custa da satisfação.'}
+        - {h: 'Atendimento automático reduz a espera', q: o tempo de espera, r: Métrica principal, x: Métrica de proteção, y: Linha de base, m: 'É ela que a hipótese promete mudar.'}
+    q: 'A hipótese é "{c.h}". Que papel tem {c.q}?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: multi
+    vars:
+      a: [Sortear quem vê cada versão, Manter cada pessoa sempre no mesmo grupo]
+      b: [Definir o prazo antes de começar, Mudar uma coisa por vez]
+      x: [Parar assim que der significativo, Trocar a métrica se o resultado não agradar]
+      y: [Mostrar a versão B só para quem pedir, Mostrar a versão A só nos fins de semana]
+    q: O que torna o resultado de um teste A/B confiável?
+    correct: ['{a}', '{b}']
+    wrong: ['{x}', '{y}']
+    why: Sorteio e regras combinadas antes deixam os grupos comparáveis. O resto cria diferenças que não vêm da mudança testada.

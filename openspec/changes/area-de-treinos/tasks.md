@@ -10,8 +10,8 @@
 
 - [x] 2.1 Criar o leitor de contas e o sorteio com semente, verificando com testes precedência, funções, casas decimais, divisão por zero e rejeição de texto que não seja conta
 - [x] 2.2 Criar o esquema de variações e o teste que monta 200 versões de cada uma e recusa ambiguidade
-- [ ] 2.3 Escrever as variações da trilha de SQL e apresentá-las à pessoa responsável antes de seguir com as demais
-- [ ] 2.4 Escrever as variações das outras nove trilhas, com no mínimo três por lição, verificadas pelo teste de conteúdo
+- [x] 2.3 Escrever as variações da trilha de SQL e apresentá-las à pessoa responsável antes de seguir com as demais
+- [x] 2.4 Escrever as variações das outras nove trilhas, com no mínimo três por lição, verificadas pelo teste de conteúdo
 - [x] 2.5 Criar a escolha por dificuldade e verificar com testes a presença de todas as lições concluídas, o peso dos erros e a agenda de revisão intacta
 - [x] 2.6 Criar "Continuar treinando" na trilha e em Treinos e verificar em e2e trilha concluída, em andamento e não iniciada
 - [ ] 2.7 Explicar variações no guia de conteúdo e no do usuário, validando os exemplos com o esquema

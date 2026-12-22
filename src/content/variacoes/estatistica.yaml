@@ -1,0 +1,195 @@
+# Variações da trilha de Estatística. A cada sessão, os valores entre chaves são sorteados.
+estatistica-resumo:
+  - id: v1
+    type: choice
+    vars:
+      c: [{q: Os tempos de entrega, u: min}, {q: As idades, u: anos}, {q: As distâncias, u: km}]
+      a: {from: 21, to: 29}
+      b: {from: 31, to: 39}
+      d: {from: 11, to: 19}
+      e: {from: 80, to: 120, step: 5}
+      f: {from: 41, to: 49}
+    calc: {media: (a + b + d + e + f) / 5}
+    q: '{c.q} são {a}, {e}, {d}, {f} e {b} {c.u}. Qual é a mediana?'
+    correct: '{b} {c.u}'
+    wrong: ['{d} {c.u}', '{media} {c.u}', '{f} {c.u}']
+    why: 'Ordene primeiro: {d}, {a}, {b}, {f}, {e}. O valor do meio é {b}. O {d} só está no meio da lista desordenada, e {media} é a média.'
+  - id: v2
+    type: choice
+    vars:
+      x: {from: 2, to: 6}
+      y: {from: 32, to: 97, step: 5}
+    calc: {m: (4 * x + y) / 5}
+    q: 'Quatro pessoas ganham {x} mil cada uma. Entra uma quinta, que ganha {y} mil. O que acontece?'
+    correct: 'A média vai a {m} mil e a mediana fica em {x} mil'
+    wrong: ['A média e a mediana vão a {m} mil', 'A mediana vai a {m} mil e a média fica em {x} mil']
+    why: 'A média soma tudo: (4 × {x} + {y}) ÷ 5 = {m}. A mediana olha só o valor do meio, que continua sendo {x}.'
+  - id: v3
+    type: choice
+    vars:
+      q: {from: 20, to: 60, step: 5}
+      i: {from: 10, to: 40, step: 10}
+    calc: {s: q + i, r: q + i + 1.5 * i, x: q + i + i, y: 1.5 * i}
+    q: 'Q1 é {q} e Q3 é {s}. Pela regra de 1,5 × IQR, a partir de que valor alto um dado é sinalizado?'
+    correct: 'Acima de {r}'
+    wrong: ['Acima de {s}', 'Acima de {x}', 'Acima de {y}']
+    why: 'IQR = {s} − {q} = {i}. O limite de cima é Q3 + 1,5 × IQR: {s} + {y} = {r}. Passar dele pede investigação, não remoção automática.'
+  - id: v4
+    type: choice
+    vars:
+      m: {from: 30, to: 50, step: 5}
+      p: {from: 1, to: 4}
+      g: {from: 12, to: 25}
+      c: [entregas, consultas, viagens]
+    calc: {a1: m - p, a3: m + p, b1: m - g, b3: m + g}
+    q: 'As {c} da equipe A levaram {a1}, {m} e {a3} min. As da equipe B, {b1}, {m} e {b3} min. O que comparar?'
+    correct: 'A média é igual, e B tem desvio padrão maior'
+    wrong: ['A média de B é maior, e o desvio é igual', 'Média e desvio são iguais', 'A média é igual, e A tem desvio padrão maior']
+    why: 'As duas têm média {m}. Em B, os valores ficam a {g} min da média, contra {p} em A. Quem depende de B não sabe bem o que esperar.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'Um cliente aparece com 210 anos.', r: 'Corrigir na origem, porque é um valor impossível', x: 'Manter, porque todo extremo é real', y: Trocar todas as idades pela média, m: 'Ninguém tem 210 anos. É erro de registro, e a origem pode dizer o valor certo.'}
+        - {caso: 'Uma empresa comprou 40 vezes mais que as outras, e o contrato confirma.', r: 'Manter e registrar, porque é um caso real', x: 'Remover, porque atrapalha a média', y: Trocar pela mediana sem avisar, m: 'O valor foi investigado e é verdadeiro. Talvez seja o cliente mais importante.'}
+        - {caso: 'Um cartão fez 60 compras em uma hora, e ninguém sabe por quê.', r: Investigar antes de decidir, x: Remover antes de analisar, y: Trocar pela média, m: 'Pode ser erro ou fraude. Remover sem olhar esconderia o problema.'}
+    q: '{c.caso} O que fazer?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v6
+    type: match
+    vars:
+      a: [Salário típico quando poucos ganham muito, Preço típico de imóveis com algumas mansões]
+      b: [Distância típica até a média, Quanto os valores se afastam da média]
+      d: [Largura da metade central dos dados, Distância entre o primeiro e o terceiro quartil]
+    q: Que medida responde a cada necessidade?
+    pairs:
+      - ['{a}', Mediana]
+      - ['{b}', Desvio padrão]
+      - ['{d}', Intervalo interquartil]
+    why: Mediana e intervalo interquartil dependem da posição e resistem a extremos. O desvio padrão usa todos os valores e sente cada um.
+estatistica-normal:
+  - id: v1
+    type: choice
+    vars:
+      c: [{q: O peso das embalagens, u: g}, {q: A nota da prova, u: pontos}, {q: A duração da bateria, u: horas}]
+      k: [{n: 1, p: '68%', d: 1 desvio}, {n: 2, p: '95%', d: 2 desvios}, {n: 3, p: '99,7%', d: 3 desvios}]
+      m: {from: 200, to: 600, step: 50}
+      s: {from: 5, to: 30, step: 5}
+    calc: {d: k.n * s, lo: m - k.n * s, hi: m + k.n * s, xlo: m - (k.n % 3 + 1) * s, xhi: m + (k.n % 3 + 1) * s, ylo: m - ((k.n + 1) % 3 + 1) * s, yhi: m + ((k.n + 1) % 3 + 1) * s}
+    q: '{c.q} segue a normal, com média {m} e desvio padrão {s} {c.u}. Entre que valores estão cerca de {k.p} dos casos?'
+    correct: '{lo} e {hi} {c.u}'
+    wrong: ['{xlo} e {xhi} {c.u}', '{ylo} e {yhi} {c.u}']
+    why: '{k.p} corresponde a {k.d} para cada lado: {m} ± {d}.'
+  - id: v2
+    type: choice
+    vars:
+      n: {from: 100, to: 900, step: 100}
+      f: [{n: 2, t: à metade}, {n: 3, t: a um terço}, {n: 4, t: a um quarto}]
+    calc: {q: f.n * f.n, r: n * f.n * f.n, x: n * f.n, y: n * (f.n + 1)}
+    q: 'A amostra tem {n} pessoas. Quantas são necessárias para reduzir o erro padrão {f.t}?'
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: 'O erro cai com a raiz de n. Para dividi-lo por {f.n}, a amostra precisa ser {q} vezes maior: {n} × {q} = {r}.'
+  - id: v3
+    type: choice
+    vars:
+      n: [{t: 25, z: 5}, {t: 64, z: 8}, {t: 100, z: 10}, {t: 400, z: 20}]
+      e: {from: 2, to: 9}
+    calc: {s: e * n.z, x: e * n.z / n.t}
+    q: 'O desvio padrão é {s}, e a amostra tem {n.t} pessoas. Qual é o erro padrão da média?'
+    code: erro_padrao = desvio_padrao / raiz(n)
+    correct: '{e}'
+    wrong: ['{x}', '{s}', '{n.z}']
+    why: 'A raiz de {n.t} é {n.z}, e {s} ÷ {n.z} = {e}. Dividir direto por {n.t} é o engano mais comum.'
+  - id: v4
+    type: choice
+    vars:
+      c: [{q: a altura média das mudas, u: cm}, {q: o gasto médio, u: reais}, {q: o tempo médio de espera, u: minutos}]
+      m: {from: 100, to: 180, step: 5}
+      d: {from: 2, to: 9}
+    calc: {lo: m - d, hi: m + d}
+    q: 'O intervalo de confiança de 95% para {c.q} foi de {lo} a {hi} {c.u}. O que os 95% dizem?'
+    correct: 'Repetindo o método em muitas amostras, cerca de 95% dos intervalos conteriam a média real'
+    wrong: ['95% dos casos da população têm valores individuais entre {lo} e {hi} {c.u}', 'A pesquisa cobriu 95% da população, e só 5% ficaram de fora da conta']
+    why: 'Os 95% falam do método, e não dos casos. O intervalo é sobre a média da população, e os valores individuais variam bem mais.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'Uma pesquisa sobre transporte ouviu 50 mil pessoas, todas em estacionamentos.', r: 'Viés, porque a amostra deixa grupos de fora', x: 'Acaso, porque a amostra é pequena', m: 'Quem anda de ônibus quase não aparece. Ouvir mais gente no mesmo lugar não corrige.'}
+        - {caso: 'Uma pesquisa sorteou 12 clientes entre todos os 80 mil.', r: 'Acaso, porque a amostra é pequena', x: 'Viés, porque a amostra deixa grupos de fora', m: 'O sorteio foi justo, mas com 12 pessoas o resultado varia muito de uma amostra para outra.'}
+        - {caso: 'A nota do aplicativo vem de 2 milhões de avaliações de quem continuou usando.', r: 'Viés, porque a amostra deixa grupos de fora', x: 'Acaso, porque a amostra é pequena', m: 'Quem desistiu não avaliou. A estimativa pode ser precisa e errada.'}
+    q: '{c.caso} Qual é o principal problema?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', 'Nenhum, o resultado é confiável']
+    why: '{c.m}'
+estatistica-testes:
+  - id: v1
+    type: choice
+    vars:
+      p: {from: 1, to: 9}
+      c: [o novo botão, o novo remédio, o novo treinamento]
+    calc: {v: p / 100, inv: 100 - p}
+    q: 'O teste sobre {c} deu valor-p de {v:2}. O que isso significa?'
+    correct: 'Se não houvesse efeito, um resultado assim ou mais extremo apareceria em {p}% das vezes'
+    wrong: ['Há {inv}% de chance de ser verdadeira a hipótese de que {c} funciona', 'O efeito medido foi de {p}%, abaixo do que se esperava']
+    why: O valor-p parte da ideia de que não há efeito. Ele não diz a chance de haver efeito nem o tamanho dele.
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {caso: 'O teste indicou que o novo preço vende mais, mas na verdade não muda nada.', r: Erro tipo I, x: Erro tipo II, y: Nenhum erro, m: 'Viu efeito onde não há: alarme falso.'}
+        - {caso: 'A vacina funciona, mas o estudo concluiu que faltava evidência.', r: Erro tipo II, x: Erro tipo I, y: Nenhum erro, m: 'O efeito existe e não foi detectado.'}
+        - {caso: 'O detector apitou, e a mala não tinha nada.', r: Erro tipo I, x: Erro tipo II, y: Nenhum erro, m: 'O alerta veio sem motivo: alarme falso.'}
+        - {caso: 'O sistema deixou passar uma peça com defeito.', r: Erro tipo II, x: Erro tipo I, y: Nenhum erro, m: 'O problema existia e não foi visto.'}
+        - {caso: 'O curso melhora as notas, e o teste detectou essa melhora.', r: Nenhum erro, x: Erro tipo I, y: Erro tipo II, m: 'O efeito existe e foi encontrado.'}
+    q: '{c.caso} O que aconteceu?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {caso: 'Nos meses em que se vende mais ventilador, há mais picadas de mosquito.', r: O calor aumenta os dois, x: Ventilador atrai mosquito, y: Mosquito faz comprar ventilador, m: 'O calor é a causa comum.'}
+        - {caso: 'Crianças com pés maiores leem melhor.', r: A idade aumenta os dois, x: Pés grandes ajudam a ler, y: Ler faz o pé crescer, m: 'Crianças mais velhas têm pés maiores e mais tempo de escola.'}
+        - {caso: 'Cidades com mais escolas têm mais roubos.', r: O tamanho da cidade aumenta os dois, x: Escolas causam roubos, y: Roubos fazem abrir escolas, m: 'Cidade grande tem mais de tudo.'}
+        - {caso: 'Quem leva guarda-chuva chega mais atrasado.', r: A chuva explica os dois, x: Guarda-chuva causa atraso, y: Atraso faz levar guarda-chuva, m: 'Em dia de chuva há mais guarda-chuvas e mais trânsito.'}
+    q: '{c.caso} Qual é a explicação mais provável?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m} Ela é a variável de confusão: cria a associação sem que uma coisa cause a outra.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {p: '0,02', r: 'Rejeitar a hipótese nula', x: 'Não rejeitar, faltou evidência', y: 'Está provado que o efeito é grande', m: '0,02 fica abaixo do limite. Isso indica efeito, mas não diz o tamanho.'}
+        - {p: '0,004', r: 'Rejeitar a hipótese nula', x: 'Não rejeitar, faltou evidência', y: 'Está provado que o efeito é grande', m: '0,004 fica abaixo do limite. O tamanho do efeito precisa ser olhado à parte.'}
+        - {p: '0,31', r: 'Não rejeitar, faltou evidência', x: 'Rejeitar a hipótese nula', y: 'Está provado que as versões são iguais', m: '0,31 fica acima do limite. Faltar evidência de diferença não prova igualdade.'}
+        - {p: '0,12', r: 'Não rejeitar, faltou evidência', x: 'Rejeitar a hipótese nula', y: 'Está provado que as versões são iguais', m: '0,12 fica acima do limite. Pode haver um efeito que esta amostra não conseguiu ver.'}
+    q: 'O limite combinado antes do teste era 0,05, e o valor-p deu {c.p}. O que concluir?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: order
+    vars:
+      c:
+        - {a: Supor que o novo título não muda os cliques, b: Definir quantas pessoas verão cada título, d: Registrar os cliques, m: cliques}
+        - {a: Supor que o novo adubo não muda a colheita, b: Definir quantos canteiros usar, d: Pesar a colheita, m: colheita}
+        - {a: Supor que o novo método não muda as notas, b: Definir quantos alunos participam, d: Aplicar a prova, m: nota}
+    q: Ordene este teste.
+    items: ['{c.a}', '{c.b}', '{c.d}', Calcular o valor-p, 'Avaliar se a diferença de {c.m} importa na prática']
+    why: Hipótese e amostra vêm antes dos dados. Decidir a amostra olhando o resultado aumenta o alarme falso.
+  - id: v6
+    type: choice
+    vars:
+      n: [3, 5, 8, 12]
+      d: ['0,01', '0,02', '0,03']
+      c: [{q: na conversão, u: pontos percentuais}, {q: no tempo de visita, u: segundos}]
+    q: 'Com {n} milhões de pessoas, o teste achou diferença de {d} {c.u} {c.q}, com valor-p de 0,001. O que concluir?'
+    correct: É significativa na estatística, mas pode não importar na prática
+    wrong: ['É uma diferença grande, porque o valor-p é pequeno', 'É erro de cálculo, porque a diferença é pequena']
+    why: 'Uma amostra enorme detecta até diferenças minúsculas. O valor-p não mede tamanho: decida se {d} {c.u} vale o custo da mudança.'

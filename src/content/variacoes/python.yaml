@@ -1,0 +1,226 @@
+# Variações da trilha de Python. A cada sessão, os valores entre chaves são sorteados.
+# Dicionário literal fica dentro de um valor sorteado: chaves soltas no texto seriam lidas como sorteio.
+python-estruturas:
+  - id: v1
+    type: choice
+    vars:
+      f: [{sql: b = a, mesma: 1, m: 'a e b são dois nomes para a mesma lista, então o append aparece nos dois.'}, {sql: b = a.copy(), mesma: 0, m: 'copy() cria outra lista, então a não muda.'}]
+      x: {from: 1, to: 9}
+      y: {from: 10, to: 19}
+      z: {from: 20, to: 29}
+    calc: {r: 2 + f.mesma, e: 3 - f.mesma}
+    q: O que é impresso?
+    code: |
+      a = [{x}, {y}]
+      {f.sql}
+      b.append({z})
+      print(len(a))
+    correct: '{r}'
+    wrong: ['{e}', '1']
+    why: '{f.m} O tamanho de a é {r}.'
+  - id: v2
+    type: choice
+    vars:
+      a: {from: 1, to: 4}
+      b: {from: 5, to: 8}
+      c: {from: 9, to: 12}
+      m: [2, 3, 10]
+    calc: {ra: a * m, rb: b * m, rc: c * m}
+    q: O que esta compreensão de lista devolve?
+    code: '[n * {m} for n in [{a}, {b}, {c}] if n > {a}]'
+    correct: '[{rb}, {rc}]'
+    wrong: ['[{ra}, {rb}, {rc}]', '[{b}, {c}]']
+    why: 'O if deixa passar só {b} e {c}, que são maiores que {a}. Cada um é multiplicado por {m}.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {lista: '["Natal", "Recife", "Natal", "Belém"]', r: 3, t: 4, rep: 1}
+        - {lista: '["SP", "RJ", "SP", "SP", "BA"]', r: 3, t: 5, rep: 2}
+        - {lista: '["azul", "azul", "azul", "verde"]', r: 2, t: 4, rep: 1}
+        - {lista: '[7, 9, 9, 7, 8, 10]', r: 4, t: 6, rep: 2}
+    q: O que é impresso?
+    code: |
+      valores = {c.lista}
+      print(len(set(valores)))
+    correct: '{c.r}'
+    wrong: ['{c.t}', '{c.rep}']
+    why: 'O conjunto guarda cada valor uma vez. Dos {c.t} itens da lista, sobram {c.r} diferentes.'
+  - id: v4
+    type: spot
+    vars:
+      c:
+        - {a: 'estoque = {"caneca": 5, "copo": 8}', b: 'print(estoque["prato"])', d: 'estoque["jarra"] = 2', e: print(len(estoque)), k: prato, g: 'estoque.get("prato")'}
+        - {a: 'notas = {"Ana": 9, "Rui": 7}', b: 'print(notas["Bia"])', d: 'notas["Leo"] = 8', e: 'print(notas["Leo"])', k: Bia, g: 'notas.get("Bia")'}
+        - {a: 'ufs = {"PE": "Recife", "RN": "Natal"}', b: 'print(ufs["CE"])', d: 'ufs["BA"] = "Salvador"', e: print(len(ufs)), k: CE, g: 'ufs.get("CE")'}
+    q: Qual linha causa erro?
+    lines: ['{c.a}', '{c.b}', '{c.d}', '{c.e}']
+    errorLine: 2
+    why: 'A chave "{c.k}" não existe, e ler com colchetes gera KeyError. Atribuir uma chave nova funciona. Para ler sem erro, use {c.g}.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {q: 'achar o telefone de alguém pelo nome', r: Dicionário, x: Lista, y: Conjunto, z: DataFrame, m: 'Consulta por chave pede dicionário.'}
+        - {q: 'guardar os passos de uma receita na sequência', r: Lista, x: Conjunto, y: Dicionário, z: DataFrame, m: 'A lista mantém a ordem e aceita repetição.'}
+        - {q: 'saber quais códigos diferentes apareceram, sem repetir', r: Conjunto, x: Lista, y: Dicionário, z: DataFrame, m: 'O conjunto guarda valores únicos.'}
+        - {q: 'calcular uma coluna nova em uma tabela de vendas', r: DataFrame, x: Lista, y: Conjunto, z: Dicionário, m: 'O DataFrame opera na coluna inteira de uma vez.'}
+    q: 'Você precisa {c.q}. Que estrutura é a mais direta?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v6
+    type: fill
+    vars:
+      c: [{novo: lucro, a: receita, op: '-', b: custo, x: '+'}, {novo: total, a: qtd, op: '*', b: preco, x: '-'}, {novo: imc, a: peso, op: '/', b: altura2, x: '*'}]
+    q: 'Crie a coluna {c.novo} a partir de {c.a} e {c.b}, sem laço.'
+    text: 'df["{c.novo}"] = df["{c.a}"] {{{c.op}}} df["{{{c.b}}}"]'
+    extra: ['{c.x}', '{c.novo}']
+    why: 'A operação vale para a coluna inteira, linha com linha. É a vetorização.'
+python-pandas:
+  - id: v1
+    type: fill
+    vars:
+      c: [{q: a média de nota por turma, g: turma, v: nota, f: mean}, {q: a soma de valor por loja, g: loja, v: valor, f: sum}, {q: o maior tempo por equipe, g: equipe, v: tempo, f: max}, {q: a menor temperatura por cidade, g: cidade, v: temperatura, f: min}]
+    q: 'Calcule {c.q}.'
+    text: 'df.{{groupby}}("{c.g}")["{c.v}"].{{{c.f}}}()'
+    extra: [merge, count]
+    why: 'Primeiro separa por {c.g}, depois escolhe a coluna {c.v} e aplica {c.f} a cada grupo.'
+  - id: v2
+    type: spot
+    vars:
+      c:
+        - {arq: vendas, x: 'df["valor"] > 200 and df["loja"] == "Sul"', col: valor, op: and, certo: '&'}
+        - {arq: alunos, x: 'df["nota"] < 5 or df["faltas"] > 10', col: nota, op: or, certo: '|'}
+        - {arq: chamados, x: 'df["prioridade"] == "alta" and df["aberto"]', col: prioridade, op: and, certo: '&'}
+    q: Qual linha gera erro?
+    lines:
+      - 'df = pd.read_csv("{c.arq}.csv")'
+      - 'print(df["{c.col}"].head())'
+      - 'f = df[{c.x}]'
+      - print(len(f))
+    errorLine: 3
+    why: 'O {c.op} do Python não combina duas colunas de verdadeiro e falso. Use {c.certo}, com parênteses em cada comparação.'
+  - id: v3
+    type: choice
+    vars:
+      a: {from: 40, to: 200, step: 10}
+      b: {from: 40, to: 200, step: 10}
+      c: {from: 40, to: 200, step: 10}
+      k: [75, 105, 145]
+    calc: {r: (a > k) + (c > k), x: (r + 1) % 4, y: (r + 2) % 4, z: (r + 3) % 4}
+    q: O que é impresso?
+    code: |
+      df = pd.DataFrame(dict(
+          valor=[{a}, {b}, {c}],
+          uf=["PE", "SP", "PE"]))
+      f = df[(df["valor"] > {k}) & (df["uf"] == "PE")]
+      print(len(f))
+    correct: '{r}'
+    wrong: ['{x}', '{y}', '{z}']
+    why: 'A linha precisa cumprir as duas condições. As de PE valem {a} e {c}. Passam de {k}: {r}.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {sql: 'WHERE valor > 100', r: 'df[df["valor"] > 100]', x: 'df.groupby("valor")', y: 'df.sort_values("valor")', m: 'O WHERE escolhe linhas, papel da máscara booleana.'}
+        - {sql: 'ORDER BY data', r: 'df.sort_values("data")', x: 'df.groupby("data")', y: 'df[df["data"]]', m: 'sort_values ordena as linhas pela coluna.'}
+        - {sql: 'GROUP BY loja', r: 'df.groupby("loja")', x: 'df.sort_values("loja")', y: 'df.merge(loja)', m: 'groupby separa em grupos, como no SQL.'}
+        - {sql: 'JOIN lojas USING (loja_id)', r: 'df.merge(lojas, on="loja_id")', x: 'df.groupby("loja_id")', y: 'df.sort_values("loja_id")', m: 'merge é o JOIN do pandas.'}
+    q: 'Que código do pandas faz o papel de {c.sql}?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: choice
+    vars:
+      f: [{nome: loc, rot: 1, m: 'loc procura o rótulo 1 do índice, que está na terceira linha.'}, {nome: iloc, rot: 0, m: 'iloc procura a posição 1, que é a segunda linha, porque a contagem começa em 0.'}]
+      a: {from: 10, to: 39}
+      b: {from: 40, to: 69}
+      c: {from: 70, to: 99}
+    calc: {r: f.rot * c + (1 - f.rot) * b, x: f.rot * b + (1 - f.rot) * c}
+    q: O que é impresso?
+    code: |
+      s = pd.Series([{a}, {b}, {c}], index=[2, 0, 1])
+      print(s.{f.nome}[1])
+    correct: '{r}'
+    wrong: ['{x}', '{a}']
+    why: '{f.m} O valor é {r}.'
+  - id: v6
+    type: choice
+    vars:
+      f: [{how: left, fica: 1, m: 'how="left" mantém todas as vendas, mesmo as que não acham produto.'}, {how: inner, fica: 0, m: 'how="inner" mantém só as vendas que acham produto.'}]
+      n: {from: 50, to: 200, step: 10}
+      k: {from: 3, to: 19}
+    calc: {com: n - k, r: n - k * (1 - f.fica), x: n - k * f.fica, y: n + k}
+    q: 'vendas tem {n} linhas, e {k} têm um produto_id que não está em produtos, onde cada produto aparece uma vez. Quantas linhas o resultado tem?'
+    code: 'vendas.merge(produtos, on="produto_id", how="{f.how}")'
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: '{f.m} São {r} linhas.'
+python-limpeza:
+  - id: v1
+    type: order
+    vars:
+      c:
+        - {a: 'Olhar o arquivo com df.info()', b: Passar a data de texto para data, d: Tirar pedidos repetidos, e: Tratar valores vazios, f: Comparar o total de linhas com o início}
+        - {a: Ver uma amostra das matrículas, b: Passar a nota de texto para número, d: Tirar matrículas repetidas, e: Tratar notas vazias, f: Conferir as regras com assert}
+        - {a: Resumir as leituras com df.describe(), b: Passar a leitura para número, d: Tirar leituras repetidas, e: Tratar leituras vazias, f: Contar as linhas antes e depois}
+    q: Ordene esta limpeza, como na lição.
+    items: ['{c.a}', '{c.b}', '{c.d}', '{c.e}', '{c.f}']
+    why: 'A ordem é olhar, tipos, duplicados, ausentes e conferir. Com o tipo certo, repetidos e vazios aparecem de verdade.'
+  - id: v2
+    type: fill
+    vars:
+      c: [{q: 'o texto de preco em número', f: to_numeric, x: to_datetime, col: preco}, {q: 'o texto de nascimento em data', f: to_datetime, x: to_numeric, col: nascimento}, {q: 'o texto de idade em número', f: to_numeric, x: to_datetime, col: idade}, {q: 'o texto de entrega em data', f: to_datetime, x: to_numeric, col: entrega}]
+    q: 'Transforme {c.q} e deixe o inválido como ausente.'
+    text: 'df["{c.col}"] = pd.{{{c.f}}}(df["{c.col}"], errors="{{coerce}}")'
+    extra: ['{c.x}', raise]
+    why: 'Com coerce, o que não puder ser convertido vira ausente e pode ser contado. Com raise, a conversão pararia com erro.'
+  - id: v3
+    type: choice
+    vars:
+      a: {from: 1000, to: 1800, step: 200}
+      b: {from: 2000, to: 2800, step: 200}
+      c: {from: 6000, to: 9000, step: 300}
+    calc: {media: (a + b + c) / 3}
+    when: (a + b + c) % 3 == 0
+    q: 'A coluna renda tem {a}, {b}, {c} e um valor ausente. Que valor entra no lugar do ausente?'
+    code: 'df["renda"] = df["renda"].fillna(df["renda"].median())'
+    correct: '{b}'
+    wrong: ['{media}', '0', '{c}']
+    why: 'A mediana ignora o ausente e pega o valor do meio: {b}. A média seria {media}, puxada pelo {c}.'
+  - id: v4
+    type: choice
+    vars:
+      n: {from: 100, to: 400, step: 20}
+      k: {from: 5, to: 30}
+    calc: {r: n - k, x: n - 2 * k}
+    q: 'df tem {n} linhas. Destas, {k} são cópias a mais, idênticas em tudo a outra linha da tabela. Quantas linhas sobram?'
+    code: df = df.drop_duplicates()
+    correct: '{r}'
+    wrong: ['{x}', '{n}', '{k}']
+    why: 'A primeira ocorrência fica, e só as {k} cópias saem: {n} − {k} = {r}. Compare essa conta com o resultado para confirmar a limpeza.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {q: 'descobrir quantos vazios há em cada coluna', r: df.isna().sum(), x: df.drop_duplicates(), y: df.sample(5), z: df.describe(), m: 'isna marca os vazios, e sum conta por coluna.'}
+        - {q: 'ver o tipo de cada coluna', r: df.info(), x: df.describe(), y: df.drop_duplicates(), z: df.sample(5), m: 'info lista o tipo e a quantidade de não nulos.'}
+        - {q: 'ver média, mínimo e máximo das colunas numéricas', r: df.describe(), x: df.info(), y: df.isna().sum(), z: df.sample(5), m: 'describe resume as colunas numéricas.'}
+        - {q: 'olhar algumas linhas ao acaso', r: df.sample(5), x: df.describe(), y: df.info(), z: df.isna().sum(), m: 'sample sorteia linhas da tabela.'}
+    q: 'Você quer {c.q}. Que comando usar?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v6
+    type: choice
+    vars:
+      c:
+        - {caso: 'A nota de satisfação falta mais entre quem teve problema na compra.', r: A satisfação parecer maior do que é, x: A satisfação parecer menor do que é, m: 'A média vem de quem respondeu, um grupo mais satisfeito.'}
+        - {caso: 'O valor da dívida falta mais entre quem deve muito.', r: A dívida parecer menor do que é, x: A dívida parecer maior do que é, m: 'A média vem de quem informou, que deve menos.'}
+        - {caso: 'O tempo de espera falta mais nos dias de fila enorme.', r: A espera parecer menor do que é, x: A espera parecer maior do que é, m: 'Os dias medidos são os mais tranquilos.'}
+    q: '{c.caso} Qual é o risco de preencher os vazios com a média?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', 'Nenhum, a média corrige a falta']
+    why: '{c.m} A ausência já é informação, então vale marcar o que foi preenchido.'

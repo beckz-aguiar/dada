@@ -1,0 +1,176 @@
+# Variações da trilha de Fundamentos. A cada sessão, os valores entre chaves são sorteados.
+fundamentos-formatos:
+  - id: v1
+    type: sort
+    vars:
+      a: ['Tabela de pedidos no MySQL', 'Cadastro de alunos com colunas tipadas', 'Tabela de estoque no SQL Server']
+      b: ['Evento de clique em JSON', 'Retorno JSON de um serviço de frete', 'Mensagem JSON de um sensor']
+      d: ['Nota fiscal em XML', 'Catálogo de livros em XML', 'Configuração exportada em XML']
+      e: ['Vídeo de uma câmera', 'Áudio de uma reunião', 'Foto de um documento']
+    q: Classifique cada exemplo pela estrutura.
+    groups:
+      Estruturado: ['{a}']
+      Semiestruturado: ['{b}', '{d}']
+      Não estruturado: ['{e}']
+    why: A tabela tem colunas e tipos definidos antes. JSON e XML levam os nomes dos campos junto com o valor. Áudio, foto e vídeo não têm campos.
+  - id: v2
+    type: choice
+    vars:
+      c:
+        - {caso: 'Cada linha tem id, data e valor, sempre com os mesmos tipos.', r: Estruturado, x: Semiestruturado, y: Não estruturado, m: 'As colunas e os tipos são fixos e definidos antes do dado.'}
+        - {caso: 'Alguns registros trazem o campo cupom e outros não, mas todos levam o nome dos próprios campos.', r: Semiestruturado, x: Estruturado, y: Não estruturado, m: 'Os nomes vêm junto com os valores e os campos podem faltar.'}
+        - {caso: 'São mensagens escritas livremente por clientes.', r: Não estruturado, x: Estruturado, y: Semiestruturado, m: 'Texto livre não tem campos. É preciso extrair a informação antes de consultar.'}
+        - {caso: 'Um pedido traz uma lista de itens aninhada dentro do próprio registro.', r: Semiestruturado, x: Estruturado, y: Não estruturado, m: 'Aninhar listas e campos no registro é típico de JSON.'}
+    q: '{c.caso} Que tipo de dado é este?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v3
+    type: choice
+    vars:
+      f: [{nome: schema-on-write, r: Na hora de gravar, x: Na hora de ler, m: 'O esquema é cobrado na entrada, então o registro é recusado ao gravar.'}, {nome: schema-on-read, r: Na hora de ler, x: Na hora de gravar, m: 'Tudo entra como veio. O problema só aparece quando alguém aplica o esquema para ler.'}]
+      c: [{coluna: idade, valor: doze}, {coluna: preco, valor: a combinar}, {coluna: quantidade, valor: muitas}, {coluna: data_nascimento, valor: ontem}]
+    q: "Chegou um registro com {c.coluna} igual a '{c.valor}'. No {f.nome}, quando o erro de tipo aparece?"
+    correct: '{f.r}'
+    wrong: ['{f.x}', 'Nunca, o valor é corrigido sozinho']
+    why: '{f.m}'
+  - id: v4
+    type: choice
+    vars:
+      c: [{tabela: clientes, coluna: email}, {tabela: pedidos, coluna: valor}, {tabela: consultas, coluna: data}, {tabela: produtos, coluna: categoria}]
+      n: {from: 40, to: 200, step: 10}
+      k: {from: 3, to: 19}
+    calc: {r: n - k}
+    q: 'A tabela {c.tabela} exige o campo {c.coluna} preenchido. Chegam {n} registros, gravados um a um, e {k} vêm sem esse campo. Quantos entram?'
+    correct: '{r}'
+    wrong: ['{n}', '{k}']
+    why: 'No schema-on-write, o registro que desobedece ao esquema não entra: {n} − {k} = {r}.'
+  - id: v5
+    type: multi
+    vars:
+      c:
+        - {nome: estruturado, a: Tipos conferidos na entrada, b: Consulta direta com SQL, x: Campos novos entram sem mudar a tabela, y: Guarda áudio sem preparo}
+        - {nome: semiestruturado, a: O registro leva o nome dos campos, b: Campos podem faltar ou aninhar, x: O esquema é sempre fixo, y: Só aceita números}
+        - {nome: não estruturado, a: Precisa de extração antes da análise, b: Inclui texto livre e imagem, x: Tem colunas com tipo definido, y: Obedece a um esquema na gravação}
+    q: 'O que é verdade sobre o dado {c.nome}?'
+    correct: ['{c.a}', '{c.b}']
+    wrong: ['{c.x}', '{c.y}']
+    why: Quanto mais estrutura vem definida, mais simples validar e consultar, e mais difícil mudar.
+fundamentos-oltp-olap:
+  - id: v1
+    type: sort
+    vars:
+      a: [Emitir uma passagem, Registrar uma entrega, Dar baixa em um boleto]
+      b: [Trocar a senha de um usuário, Cancelar uma reserva, Corrigir o telefone de um paciente]
+      d: [Comparar as vendas de quatro anos, Medir a ocupação média por mês, Somar o faturamento por estado]
+      e: [Achar a hora de maior movimento no ano, Calcular o ticket médio por região, Ver a evolução anual de matrículas]
+    q: Esse trabalho é OLTP ou OLAP?
+    groups:
+      OLTP: ['{a}', '{b}']
+      OLAP: ['{d}', '{e}']
+    why: OLTP mexe em poucos registros por vez para o sistema funcionar. OLAP lê muito histórico para responder a uma análise.
+  - id: v2
+    type: choice
+    vars:
+      n: [20, 40, 50]
+      k: {from: 2, to: 6}
+      g: [100, 200, 400]
+    calc: {r: g * k / n, uma: g / n, resto: g - g * k / n}
+    q: 'Uma tabela de {g} GB tem {n} colunas do mesmo tamanho. A consulta usa {k}. Guardada por coluna, quanto é lido do disco?'
+    correct: '{r} GB'
+    wrong: ['{g} GB', '{uma} GB', '{resto} GB']
+    why: 'O armazenamento colunar lê só as colunas usadas: {k} de {n}, ou seja, {g} × {k} ÷ {n} = {r} GB. Por linha, leria os {g} GB.'
+  - id: v3
+    type: choice
+    vars:
+      c:
+        - {caso: 'O pagamento foi confirmado e, um segundo depois, faltou energia. Ao voltar, ele continua lá.', r: Durabilidade, x: Atomicidade, y: Isolamento, m: 'O que foi confirmado não se perde.'}
+        - {caso: 'A reserva do voo falhou na etapa do hotel, e tudo foi desfeito.', r: Atomicidade, x: Durabilidade, y: Isolamento, m: 'A transação acontece por inteiro ou não acontece.'}
+        - {caso: 'Duas pessoas compram o último ingresso ao mesmo tempo, e só uma consegue.', r: Isolamento, x: Atomicidade, y: Durabilidade, m: 'Transações simultâneas não se atropelam.'}
+        - {caso: 'O banco recusou uma transação que deixaria o saldo negativo, o que a regra proíbe.', r: Consistência, x: Durabilidade, y: Isolamento, m: 'As regras do banco continuam válidas antes e depois da transação.'}
+    q: '{c.caso} Que garantia de ACID aparece aqui?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v4
+    type: choice
+    vars:
+      a: {from: 500, to: 900, step: 50}
+      b: {from: 100, to: 400, step: 50}
+      v: {from: 30, to: 90, step: 10}
+    calc: {ad: a - v, bd: b + v}
+    q: 'A conta A tem R$ {a} e a B tem R$ {b}. Uma transferência de R$ {v} debita A, e o sistema cai antes de creditar B. Com atomicidade, como ficam os saldos?'
+    correct: 'A com R$ {a} e B com R$ {b}'
+    wrong: ['A com R$ {ad} e B com R$ {b}', 'A com R$ {ad} e B com R$ {bd}']
+    why: 'A transação não terminou, então o débito é desfeito e tudo volta ao começo. Se tivesse terminado, A teria R$ {ad} e B, R$ {bd}.'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'guardar fotos, áudios e logs do jeito que chegam', r: Data lake, x: Data warehouse, y: Banco OLTP, m: 'O lake aceita arquivos de qualquer formato, brutos ou tratados.'}
+        - {caso: 'ter arquivos baratos e, sobre eles, tabelas com transações', r: Lakehouse, x: Data lake, y: Banco OLTP, m: 'O lakehouse põe transações e controle de esquema sobre os arquivos do lake.'}
+        - {caso: 'registrar os pedidos de uma loja virtual em tempo real', r: Banco OLTP, x: Data warehouse, y: Data lake, m: 'São muitas gravações pequenas, o trabalho típico de OLTP.'}
+        - {caso: 'servir relatórios com tabelas já tratadas e modeladas, sem guardar arquivos brutos', r: Data warehouse, x: Data lake, y: Banco OLTP, m: 'O warehouse guarda dado tratado e modelado para análise.'}
+    q: 'A necessidade é {c.caso}. O que combina melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+fundamentos-qualidade:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {caso: 'Um quarto dos cadastros está sem telefone.', r: Completude, x: Unicidade, y: Validade, z: Atualidade, m: 'Falta valor, então a falha é de completude.'}
+        - {caso: 'A mesma nota fiscal foi carregada duas vezes.', r: Unicidade, x: Completude, y: Validade, z: Atualidade, m: 'O registro está repetido, então a falha é de unicidade.'}
+        - {caso: 'Há uma data de nascimento no dia 31 de fevereiro.', r: Validade, x: Unicidade, y: Completude, z: Atualidade, m: 'O valor existe, mas desobedece à regra do campo.'}
+        - {caso: 'O estoque mostrado de manhã é o de três dias atrás.', r: Atualidade, x: Validade, y: Completude, z: Unicidade, m: 'O dado não chegou a tempo para o uso.'}
+        - {caso: 'O sistema de vendas diz 40 lojas e o financeiro diz 42.', r: Consistência, x: Completude, y: Unicidade, z: Validade, m: 'Duas fontes discordam sobre a mesma coisa.'}
+    q: '{c.caso} Que dimensão de qualidade falhou?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v2
+    type: choice
+    vars:
+      c: [{tabela: clientes, coluna: e-mail}, {tabela: produtos, coluna: peso}, {tabela: pacientes, coluna: convênio}, {tabela: imóveis, coluna: área}]
+      n: [200, 400, 500, 800]
+      p: {from: 5, to: 45, step: 5}
+    calc: {k: n * p / 100, r: 100 - p, cheios: n - n * p / 100}
+    q: 'Dos {n} registros de {c.tabela}, {k} estão sem {c.coluna}. Qual é a completude desse campo?'
+    correct: '{r}%'
+    wrong: ['{p}%', '100%']
+    why: 'Completude é a parte preenchida: {cheios} de {n}, ou {r}%. Os {p}% são o que falta.'
+  - id: v3
+    type: order
+    vars:
+      c:
+        - {a: A pessoa preenche o cadastro, b: O cadastro é copiado para o warehouse, d: Datas e nomes são padronizados, e: O painel mostra novos clientes por mês}
+        - {a: O sensor mede a temperatura, b: As leituras são trazidas para o lake, d: Leituras repetidas são removidas, e: O alerta usa a média por hora}
+        - {a: O caixa registra a venda, b: As vendas do dia são carregadas, d: Os valores viram número e a regra é aplicada, e: A planilha da gerência recebe o total}
+    q: Coloque o caminho deste dado em ordem.
+    items: ['{c.a}', '{c.b}', '{c.d}', '{c.e}']
+    why: 'O caminho é geração, ingestão, tratamento e consumo. Um número errado no fim pode ter nascido em qualquer uma dessas etapas.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {caso: 'Um telefone tem todos os dígitos, mas é de outra pessoa.', r: 'Válido, mas não acurado', x: Inválido, y: Válido e acurado, m: 'O formato está certo, mas o valor não corresponde à realidade.'}
+        - {caso: 'O campo UF traz "XX".', r: Inválido, x: 'Válido, mas não acurado', y: Válido e acurado, m: 'Não existe UF com essa sigla. O valor desobedece à regra do campo.'}
+        - {caso: 'A altura registrada é 1,68 m, mas a pessoa mede 1,86 m.', r: 'Válido, mas não acurado', x: Inválido, y: Válido e acurado, m: '1,68 m é uma altura possível. Só não é a altura desta pessoa.'}
+        - {caso: 'O CEP existe, tem oito dígitos e é o da casa do cliente.', r: Válido e acurado, x: 'Válido, mas não acurado', y: Inválido, m: 'Respeita o formato e corresponde à realidade.'}
+    q: '{c.caso} Como está esse dado?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'A cidade aparece como "Recife", "recife" e "RCF", porque o campo é de digitação livre', r: Geração, x: Ingestão, y: Consumo, m: 'O problema nasceu quando o dado foi digitado. Uma lista de opções evitaria.'}
+        - {caso: 'A carga da noite rodou duas vezes e dobrou os pedidos', r: Ingestão, x: Geração, y: Consumo, m: 'A origem estava certa. A repetição aconteceu ao trazer o dado.'}
+        - {caso: 'Uma regra de desconto que ninguém documentou muda o valor', r: Tratamento, x: Geração, y: Ingestão, m: 'Regras de negócio são aplicadas no tratamento e precisam estar escritas.'}
+        - {caso: 'A base é a mesma, mas dois relatórios calculam "ativo" de jeitos diferentes', r: Consumo, x: Geração, y: Ingestão, m: 'O dado chegou igual aos dois. A definição mudou no uso.'}
+    q: '{c.caso}. Em que etapa do caminho está o problema?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'

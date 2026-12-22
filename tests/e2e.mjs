@@ -283,7 +283,7 @@ async function tools() {
 /** Responde a uma variação sem conhecê-la: erra se preciso, lê a resposta mostrada e acerta quando ela volta. */
 async function answerVariation(page, known) {
   const box = page.locator('.exercise');
-  const id = await box.evaluate((e) => [e.querySelector('h1').textContent, ...[...e.querySelectorAll('pre, .spot code')].map((x) => x.textContent), ...[...e.querySelectorAll('.chip')].map((x) => x.textContent).sort()].join('|'));
+  const id = await box.evaluate((e) => [e.querySelector('h1').textContent, ...[...e.querySelectorAll('pre, .spot code')].map((x) => x.textContent), ...[...e.querySelectorAll('.bank .chip, .option span, .sort-row > span')].map((x) => x.textContent).sort()].join('|'));
   const right = known.get(id);
   const has = (q) => box.locator(q).count();
   const pickText = (scope, text) => scope.locator('.option').filter({ has: page.locator(`span:text-is(${JSON.stringify(text)})`) }).first().click();
@@ -300,6 +300,15 @@ async function answerVariation(page, known) {
   } else if (await has('.fill-text')) {
     const words = right?.split(', ') ?? (await box.locator('.bank .chip').allTextContents()).slice(0, await has('.slot'));
     for (const w of words) await exact(box.locator('.bank'), w).and(page.locator(':not(:disabled)')).first().click();
+  } else if (await has('.sort')) {
+    const groups = right?.split('; ').map((g) => [g.slice(0, g.indexOf(': ')), g.slice(g.indexOf(': ') + 2)]);
+    for (const row of await box.locator('.sort-row').all()) {
+      const item = await row.locator(':scope > span').textContent();
+      const group = groups?.find(([, items]) => items.includes(item))[0];
+      await (group ? exact(row, group) : row.locator('.chip').first()).click();
+    }
+  } else if (right && await has('[role=checkbox]')) {
+    for (const t of right.split('; ')) await pickText(box, t);
   } else if (right) await pickText(box, right);
   else await box.locator('.option').first().click();
   await exact(page, 'Verificar').click();
@@ -502,28 +511,30 @@ async function evolution() {
   assert.deepEqual(errors, []);
 }
 
-/** Com a trilha inteira concluída, o treino continua disponível e sorteia de todas as lições. */
-async function finishedTrail() {
+/** Com a trilha inteira concluída, o treino continua disponível, sorteia de todas as lições e aceita a resposta que mostra. */
+async function finishedTrails(part, theme) {
   const errors = [];
-  const sql = trails.find((t) => t.id === 'sql');
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
   const at = daysAgo(3).toISOString();
-  const whole = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
-  const all = Object.fromEntries(sql.lessons.map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
-  writeFileSync(join(whole, 'dada.json'), JSON.stringify({ ...seed('light'), lessons: all }));
-  const again = await open(whole, errors);
-  await nav(again.page, 'Minhas trilhas');
-  await again.page.locator('.trail-card').filter({ hasText: sql.title }).first().click();
-  await exact(again.page, 'Continuar treinando').click();
-  const [drawn, seen] = [new Set(), new Map()];
-  let answered = 0;
-  while (await again.page.locator('.exercise').count()) {
-    const label = await again.page.locator('.exercise .eyebrow').textContent();
-    if (sql.lessons.some((l) => l.title === label)) drawn.add(label);
-    assert(++answered <= 20, 'cada variação volta no máximo uma vez');
-    await answerVariation(again.page, seen);
+  const lessons = Object.fromEntries(part.flatMap((t) => t.lessons).map((l) => [l.id, { times: 1, best: 1, at, firstAt: at }]));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify({ ...seed(theme), lessons }));
+  const { app, page } = await open(dir, errors);
+  for (const trail of part) {
+    await nav(page, 'Minhas trilhas');
+    await page.locator('.trail-card').filter({ has: page.getByText(trail.title, { exact: true }) }).click();
+    await exact(page, 'Continuar treinando').click();
+    const [drawn, known] = [new Set(), new Map()];
+    let answered = 0;
+    while (await page.locator('.exercise').count()) {
+      const label = await page.locator('.exercise .eyebrow').textContent();
+      if (trail.lessons.some((l) => l.title === label)) drawn.add(label);
+      assert(++answered <= 20, `${trail.id}: cada variação volta no máximo uma vez`);
+      await answerVariation(page, known);
+    }
+    assert.equal(drawn.size, trail.lessons.length, `${trail.id}: todas as lições concluídas entram`);
+    await exact(page, 'Continuar').click();
   }
-  assert.equal(drawn.size, sql.lessons.length, 'todas as lições concluídas entram');
-  await again.app.close();
+  await app.close();
   assert.deepEqual(errors, []);
 }
 
@@ -532,7 +543,8 @@ const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, 'trilha concluída': finishedTrail,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice,
+  ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
 const only = process.argv.slice(2);

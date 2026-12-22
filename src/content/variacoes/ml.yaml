@@ -1,0 +1,214 @@
+# Variações da trilha de Machine learning. A cada sessão, os valores entre chaves são sorteados.
+ml-aprender:
+  - id: v1
+    type: choice
+    vars:
+      c:
+        - {q: 'Prever o consumo de energia com o histórico de contas', r: Supervisionado, x: Não supervisionado, y: Por reforço, m: 'O histórico traz a resposta certa de cada mês.'}
+        - {q: 'Separar músicas em grupos parecidos, sem rótulo', r: Não supervisionado, x: Supervisionado, y: Por reforço, m: 'Não há resposta pronta. O modelo procura estrutura.'}
+        - {q: 'Ensinar um robô a andar, premiando cada metro sem cair', r: Por reforço, x: Supervisionado, y: Não supervisionado, m: 'O aprendizado vem de tentativa e recompensa.'}
+        - {q: 'Reconhecer dígitos com imagens já identificadas', r: Supervisionado, x: Não supervisionado, y: Por reforço, m: 'Cada imagem tem a resposta certa.'}
+        - {q: 'Resumir 50 colunas em 3, sem uma resposta para prever', r: Não supervisionado, x: Supervisionado, y: Por reforço, m: 'É redução de dimensão, feita sem rótulo.'}
+    q: '{c.q} é que tipo de aprendizado?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v2
+    type: choice
+    vars:
+      a: {from: 1, to: 6}
+      b: {from: 1, to: 6}
+      d: {from: 1, to: 6}
+    calc: {qa: a * a, qb: b * b, qd: d * d, s: a * a + b * b + d * d, r: (a * a + b * b + d * d) / 3, x: (a - b + d) / 3}
+    when: s % 3 == 0 && a != b && b != d
+    q: 'O modelo errou por {a}, −{b} e {d} em três previsões. Qual é o erro quadrático médio?'
+    correct: '{r}'
+    wrong: ['{s}', '{x}']
+    why: 'Eleve cada erro ao quadrado e tire a média: ({qa} + {qb} + {qd}) ÷ 3 = {r}. O quadrado impede que erros para mais e para menos se cancelem.'
+  - id: v3
+    type: choice
+    vars:
+      a: {from: 2, to: 9}
+      b: {from: 10, to: 50, step: 5}
+      x: {from: 3, to: 9}
+      e: {from: 1, to: 6}
+    calc: {p: a * x + b, real: a * x + b + e, y: a * x + b + 2 * e, z: a * x}
+    q: 'A reta aprendida é y = {a}x + {b}. Para x = {x}, o valor real é {real}. Qual é o erro (real menos previsto)?'
+    correct: '{e}'
+    wrong: ['{p}', '{real}', '−{e}']
+    why: 'A previsão é {a} × {x} + {b} = {p}, e {real} − {p} = {e}. Treinar é procurar a reta que deixa esses erros pequenos no conjunto.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {caso: 'O erro pula para cima e para baixo e nunca assenta.', r: Diminuir a taxa de aprendizado, x: Aumentar a taxa de aprendizado, m: 'Passos grandes demais saltam de um lado para o outro do mínimo.'}
+        - {caso: 'O erro cai um pouquinho por vez e, depois de horas, ainda está longe de parar.', r: Aumentar a taxa de aprendizado, x: Diminuir a taxa de aprendizado, m: 'Os passos estão pequenos demais.'}
+        - {caso: 'O erro cresce a cada passo até ficar enorme.', r: Diminuir a taxa de aprendizado, x: Aumentar a taxa de aprendizado, m: 'Com passos grandes demais, o ajuste se afasta do mínimo e diverge.'}
+    q: '{c.caso} O que tentar primeiro no gradiente descendente?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', 'Trocar a resposta certa dos exemplos']
+    why: '{c.m}'
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {q: 'estimar o preço de um carro usado', r: Regressão linear, x: Regressão logística, y: K-means, z: PCA, m: 'A resposta é um número.'}
+        - {q: 'dizer se um cliente vai cancelar ou não', r: Regressão logística, x: Regressão linear, y: K-means, z: PCA, m: 'Apesar do nome, ela serve para classificar.'}
+        - {q: 'dividir clientes em quatro grupos, sem rótulo', r: K-means, x: Regressão logística, y: Regressão linear, z: PCA, m: 'O K-means agrupa por semelhança.'}
+        - {q: 'resumir 40 colunas numéricas em poucas', r: PCA, x: K-means, y: Regressão linear, z: Regressão logística, m: 'O PCA reduz a dimensão.'}
+    q: 'Você quer {c.q}. Que algoritmo combina melhor?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v6
+    type: fill
+    vars:
+      c: [{m: LogisticRegression, n: classificador, v: cancelou}, {m: LinearRegression, n: modelo, v: preco}, {m: DecisionTreeClassifier, n: arvore, v: fraude}]
+    q: 'Treine o modelo e preveja {c.v} para dados novos.'
+    text: |
+      {c.n} = {c.m}()
+      {c.n}.{{fit}}(X_treino, y_treino)
+      {c.v}_previsto = {c.n}.{{predict}}(X_novos)
+    extra: [transform, score]
+    why: O fit aprende com os exemplos rotulados. O predict usa o que foi aprendido em dados novos.
+ml-overfitting:
+  - id: v1
+    type: choice
+    vars:
+      t: {from: 1, to: 4}
+      v: {from: 20, to: 38}
+    calc: {d: v - t}
+    q: 'O erro é de {t}% no treino e de {v}% na validação. O que está acontecendo?'
+    correct: Overfitting
+    wrong: [Underfitting, O modelo generaliza bem]
+    why: 'A distância de {d} pontos mostra que ele decorou o treino e não acompanha dados novos.'
+  - id: v2
+    type: choice
+    vars:
+      m: {from: 5, to: 10}
+      t: {from: 27, to: 36}
+      d: {from: 1, to: 2}
+    calc: {v: t + d}
+    q: 'A meta era errar até {m}%. O erro é de {t}% no treino e de {v}% na validação. O que está acontecendo?'
+    correct: Underfitting
+    wrong: [Overfitting, O modelo está pronto para uso]
+    why: 'Vai mal até no treino, longe dos {m}%. O modelo é simples demais ou faltam boas variáveis.'
+  - id: v3
+    type: choice
+    vars:
+      n: {from: 1000, to: 9000, step: 1000}
+      c: [{t: 70, v: 15, s: 15}, {t: 80, v: 10, s: 10}, {t: 60, v: 20, s: 20}]
+    calc: {r: n * c.s / 100, x: n * c.t / 100, y: n * (c.v + c.s) / 100}
+    q: 'De {n} linhas, {c.t}% vão para treino, {c.v}% para validação e o restante para teste. Quantas ficam guardadas para a avaliação final?'
+    correct: '{r}'
+    wrong: ['{x}', '{y}']
+    why: 'Sobram {c.s}% para o teste: {r} linhas. Elas são usadas uma vez, no fim. A validação serve para comparar opções antes disso.'
+  - id: v4
+    type: choice
+    vars:
+      c:
+        - {d: preços diários de uma ação, r: 'Treinar nos anos antigos e testar no mais recente', x: Sortear os dias entre treino e teste}
+        - {d: chamados abertos por semana, r: 'Treinar nas semanas antigas e testar nas últimas', x: Sortear as semanas entre treino e teste}
+        - {d: consumo de água por mês, r: 'Treinar nos meses antigos e testar nos últimos', x: Sortear os meses entre treino e teste}
+    q: 'O objetivo é prever o futuro, e os dados são {c.d}. Como separar treino e teste?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', Treinar e testar com o período inteiro]
+    why: Na vida real só o passado está disponível. Com sorteio, o modelo aprenderia com dias posteriores aos que precisa prever.
+  - id: v5
+    type: choice
+    vars:
+      k: [4, 5, 10]
+      n: {from: 1000, to: 6000, step: 1000}
+    calc: {val: n / k, r: n - n / k, ou: k - 1}
+    q: 'Na validação cruzada com {k} partes iguais e {n} linhas, quantas linhas treinam em cada rodada?'
+    correct: '{r}'
+    wrong: ['{val}', '{n}']
+    why: 'A cada rodada, uma parte ({val} linhas) valida e as outras {ou} treinam: {r}. No fim, toda parte serviu de validação uma vez.'
+  - id: v6
+    type: choice
+    vars:
+      c:
+        - {q: 'escolher entre três modelos candidatos', r: Validação, x: Teste, y: Treino, m: 'Comparar opções é papel da validação. Se o teste fosse usado, ele deixaria de ser independente.'}
+        - {q: 'ajustar os coeficientes do modelo', r: Treino, x: Validação, y: Teste, m: 'É no treino que os parâmetros são aprendidos.'}
+        - {q: 'informar à diretoria o desempenho esperado, com tudo já decidido', r: Teste, x: Validação, y: Treino, m: 'O teste foi guardado para essa única avaliação final.'}
+        - {q: 'decidir a força da regularização', r: Validação, x: Teste, y: Treino, m: 'É uma opção a comparar. Ajustar olhando o teste deixaria a estimativa otimista.'}
+    q: 'Que conjunto de dados usar para {c.q}?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}']
+    why: '{c.m}'
+  - id: v7
+    type: multi
+    vars:
+      a: [Conseguir mais exemplos de treino, Juntar mais meses de histórico variado]
+      b: [Usar um modelo mais simples, Aplicar regularização]
+      x: [Acrescentar os dados de teste ao treino, Aumentar o grau do polinômio]
+      y: [Medir o erro só no treino, Repetir as mesmas linhas várias vezes]
+    q: O modelo decorou o treino. O que ajuda de verdade?
+    correct: ['{a}', '{b}']
+    wrong: ['{x}', '{y}']
+    why: Mais exemplos e menos liberdade tornam difícil decorar. As outras escondem o problema ou o aumentam.
+ml-avaliacao:
+  - id: v1
+    type: choice
+    vars:
+      c: [{q: fraudes}, {q: peças com defeito}, {q: casos da doença}]
+      a: [20, 40, 50]
+      p: [60, 70, 80, 90]
+      f: [2, 4, 5]
+    calc: {ok: a * p / 100, tot: a * p / 100 * f, rec: 100 / f}
+    q: 'O modelo deu {a} alertas, e {ok} estavam certos. Havia {tot} {c.q} ao todo. Quais são a precisão e o recall?'
+    correct: 'Precisão de {p}% e recall de {rec}%'
+    wrong: ['Precisão de {rec}% e recall de {p}%', 'Precisão de {p}% e recall de {p}%']
+    why: 'Precisão olha os alertas: {ok} de {a}, {p}%. Recall olha os casos reais: {ok} de {tot}, {rec}%.'
+  - id: v2
+    type: choice
+    vars:
+      c: [{q: das compras são fraude, n: '"não é fraude"'}, {q: das peças têm defeito, n: '"sem defeito"'}, {q: dos exames são positivos, n: '"negativo"'}]
+      p: {from: 1, to: 8}
+    calc: {r: 100 - p}
+    q: '{p}% {c.q}. Um modelo que responde sempre {c.n} tem que acurácia e que recall?'
+    correct: 'Acurácia de {r}% e recall de 0%'
+    wrong: ['Acurácia de {r}% e recall de {r}%', 'Acurácia de {p}% e recall de 0%']
+    why: 'Ele acerta os {r}% que são da classe comum e não encontra nenhum dos {p}% que importam. Por isso a acurácia sozinha engana.'
+  - id: v3
+    type: choice
+    vars:
+      f: [{de: '0,5', para: '0,8', r: 'Menos alertas, e o recall não aumenta', x: 'Mais alertas, e o recall não diminui', m: 'Com limiar maior, só as notas altas geram alerta. Alguns casos reais podem ficar de fora.'}, {de: '0,7', para: '0,3', r: 'Mais alertas, e o recall não diminui', x: 'Menos alertas, e o recall não aumenta', m: 'Com limiar menor, mais casos entram, reais ou não. A precisão costuma cair.'}, {de: '0,4', para: '0,9', r: 'Menos alertas, e o recall não aumenta', x: 'Mais alertas, e o recall não diminui', m: 'O modelo fica mais exigente e pode deixar passar casos reais.'}]
+    q: 'O alerta sai quando a nota passa do limiar, e há notas de 0 a 1 bem espalhadas. O limiar mudou de {f.de} para {f.para}. O que acontece?'
+    correct: '{f.r}'
+    wrong: ['{f.x}', 'Nada, porque o modelo é o mesmo']
+    why: '{f.m}'
+  - id: v4
+    type: sort
+    vars:
+      a: [Detectar incêndio em um hospital, Achar tumor em exame de triagem, Perceber queda de idoso em casa]
+      b: [Encontrar rachaduras na asa do avião, Detectar vazamento em uma usina]
+      d: [Suspender a conta de um aluno por cola, Bloquear na hora o cartão de um cliente, Apagar comentários sem revisão humana]
+      e: [Mandar um contrato para o spam, Multar motoristas automaticamente]
+    q: O que priorizar?
+    groups:
+      Recall: ['{a}', '{b}']
+      Precisão: ['{d}', '{e}']
+    why: Quando perder o caso é grave, priorize recall. Quando o alarme falso prejudica alguém, priorize precisão.
+  - id: v5
+    type: choice
+    vars:
+      c:
+        - {caso: 'O e-mail era legítimo e foi para o spam.', r: Falso positivo, x: Falso negativo, y: Verdadeiro positivo, z: Verdadeiro negativo, m: 'O modelo disse spam (positivo) e errou (falso).'}
+        - {caso: 'O e-mail era spam e ficou na caixa de entrada.', r: Falso negativo, x: Falso positivo, y: Verdadeiro positivo, z: Verdadeiro negativo, m: 'O modelo disse que não era spam (negativo) e errou (falso).'}
+        - {caso: 'O e-mail era spam e foi para o spam.', r: Verdadeiro positivo, x: Falso positivo, y: Falso negativo, z: Verdadeiro negativo, m: 'O modelo disse spam (positivo) e acertou (verdadeiro).'}
+        - {caso: 'O e-mail era legítimo e ficou na caixa de entrada.', r: Verdadeiro negativo, x: Falso positivo, y: Falso negativo, z: Verdadeiro positivo, m: 'O modelo disse que não era spam (negativo) e acertou (verdadeiro).'}
+    q: 'O modelo detecta spam. {c.caso} Como se chama esse resultado?'
+    correct: '{c.r}'
+    wrong: ['{c.x}', '{c.y}', '{c.z}']
+    why: '{c.m}'
+  - id: v6
+    type: choice
+    vars:
+      c: [{p: 60, r: 30, f: 40}, {p: 30, r: 60, f: 40}, {p: 90, r: 45, f: 60}, {p: 40, r: 10, f: 16}, {p: 20, r: 80, f: 32}, {p: 75, r: 50, f: 60}]
+    calc: {m: (c.p + c.r) / 2, mult: 2 * c.p * c.r, s: c.p + c.r}
+    q: 'A precisão é de {c.p}% e o recall é de {c.r}%. Quanto dá o F1?'
+    code: F1 = 2 * precisao * recall / (precisao + recall)
+    correct: '{c.f}%'
+    wrong: ['{m}%', '{s}%']
+    why: 'É a média harmônica: {mult} ÷ {s} = {c.f}%. Ela fica abaixo da média simples, {m}%, porque puxa para o menor dos dois.'
