@@ -1,7 +1,7 @@
 {
   "name": "dada",
   "productName": "Dada",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Dada: trilhas gamificadas para estudar dados, de engenharia a machine learning",
   "author": "Projeto Dada",
   "private": true,
@@ -10,6 +10,7 @@
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
@@ -29,6 +30,7 @@
     "lucide-react": "^1.95.0",
     "playwright-core": "^1.66.1",
     "png-to-ico": "^3.0.2",
+    "pyodide": "314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql.js": "^1.17.0",
@@ -42,7 +44,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "vite build",
+    "build": "node scripts/python.mjs --conferir && vite build",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -50,6 +52,7 @@
     "spec": "openspec validate --all --strict",
     "check": "node scripts/check.mjs",
     "variacoes": "node scripts/variacoes.mjs",
+    "python": "node scripts/python.mjs",
     "bases": "node scripts/bases.mjs",
     "icon": "node scripts/icon.mjs",
     "dist": "npm run build && electron-builder --win --x64 --publish never"
@@ -70,6 +73,12 @@
       {
         "from": "dist/licencas.md",
         "to": "LICENCAS.md"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "python",
+        "to": "python"
       }
     ],
     "asar": true,

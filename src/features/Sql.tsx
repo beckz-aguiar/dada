@@ -1,16 +1,19 @@
-import { ArrowLeft, Check, Lightbulb, Play, RotateCcw, Save, Square, Trash2, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowLeft, Check, Play, RotateCcw, Save, Square, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { findBase, findSqlChallenge } from '../content';
-import { COLUMN_TYPES, type Base, type Cell } from '../domain/bases';
+import type { Base, Cell } from '../domain/bases';
 import { explainError, LEVELS, type SqlResult } from '../domain/sql';
 import type { CheckResult, RunResult } from '../sql/engine';
 import { Interrupted, SqlLab, TIMEOUT_MS } from '../sql/lab';
 import { uid, useStore } from '../store';
-import { rememberQuery, removeQuery, saveQuery, seeSolution, type Outcome } from '../store/progress';
-import { CodeBlock, Confirm, Dialog, PageHead, RichText, Segmented } from '../ui/bits';
+import { rememberQuery, removeQuery, saveQuery, type Outcome } from '../store/progress';
+import { Dialog, PageHead, RichText, Segmented } from '../ui/bits';
 import { play } from '../ui/sound';
+import { Help, situation, Solution, Verdict } from './ChallengeParts';
 import { SqlHead } from './SqlChallenges';
-import { SqlEditor, type EditorHandle } from './SqlEditor';
+import type { EditorHandle } from './editor';
+import { SideTables } from './SideTables';
+import { SqlEditor } from './SqlEditor';
 import { useStudyTime } from './useStudyTime';
 
 /** Texto não salvo de cada editor, enquanto o programa estiver aberto. */
@@ -121,25 +124,6 @@ function Workbench({ base, lab, draftKey, actions, primary }: { base: Base; lab:
   );
 }
 
-/** Dicionário resumido ao lado do editor. Clicar em um nome o escreve na consulta. */
-function Tables({ base, editor }: { base: Base; editor: RefObject<EditorHandle | null> }) {
-  const go = useStore((s) => s.go);
-  const insert = (name: string) => editor.current!.insert(name);
-  return (
-    <div className="side-tables">
-      {base.tables.map((t) => (
-        <details key={t.name}>
-          <summary><code>{t.name}</code></summary>
-          <p className="muted">{t.row}</p>
-          <button className="linkish" onClick={() => insert(t.name)}>Escrever {t.name}</button>
-          <ul>{t.columns.map((c) => <li key={c.name}><button title={c.text} aria-label={`Escrever ${c.name}`} onClick={() => insert(c.name)}><code>{c.name}</code></button><small>{COLUMN_TYPES[c.type]}{c.ref ? `, liga com ${c.ref}` : ''}</small></li>)}</ul>
-        </details>
-      ))}
-      <button className="linkish" onClick={() => go({ page: 'base', id: base.id })}>Dicionário completo</button>
-    </div>
-  );
-}
-
 function Dialect() {
   return (
     <details className="dialect">
@@ -177,7 +161,7 @@ export function SqlPage({ id }: { id: string }) {
         </div>
         <aside className="panel" aria-label="Apoio">
           <Segmented label="Apoio" value={tab} options={[{ value: 'tables', label: 'Tabelas' }, { value: 'saved', label: 'Salvas' }, { value: 'recent', label: 'Últimas' }]} onChange={setTab} />
-          {tab === 'tables' && <><Tables base={base} editor={lab.editor} /><Dialect /></>}
+          {tab === 'tables' && <><SideTables base={base} onWrite={(name) => lab.editor.current!.insert(name)} /><Dialect /></>}
           {tab === 'saved' && (saved.length === 0 ? <p className="muted">Salve uma consulta com nome para usar de novo.</p> : (
             <ul className="queries">{saved.map((q) => <li key={q.id}><button onClick={() => load(q.sql)}><b>{q.name}</b><code>{q.sql}</code></button><button className="icon-btn" aria-label={`Excluir ${q.name}`} title="Excluir" onClick={() => remove(q)}><Trash2 size={18} /></button></li>)}</ul>
           ))}
@@ -200,16 +184,11 @@ export function SqlPage({ id }: { id: string }) {
 }
 
 export function SqlChallengePage({ id }: { id: string }) {
-  const { data, go, update, finish } = useStore();
+  const { data, go, finish } = useStore();
   const { base, challenge: c, next } = findSqlChallenge(id)!;
   const key = `desafio/${id}`;
   const lab = useLab(base, drafts.get(key) ?? '');
-  const [hints, setHints] = useState(0);
-  const [asking, setAsking] = useState(false);
-  const [solution, setSolution] = useState(false);
   const [verdict, setVerdict] = useState<{ difference: string | null; outcome?: Outcome } | null>(null);
-  const verdictRef = useRef<HTMLElement>(null);
-  useEffect(() => { if (verdict) verdictRef.current?.scrollIntoView({ block: 'nearest' }); }, [verdict]);
   const state = data.solved[id];
   const level = LEVELS[c.level - 1]!;
 
@@ -222,12 +201,11 @@ export function SqlChallengePage({ id }: { id: string }) {
     setVerdict({ difference: got.difference, outcome: ok ? finish({ kind: 'solve', id, xp: level.xp }) : undefined });
   };
   const run = () => { setVerdict(null); return lab.run(); };
-  const reveal = () => { update((d) => seeSolution(d, id)); setAsking(false); setSolution(true); };
 
   return (
     <main className="page wide">
       <button className="back" onClick={() => go({ page: 'desafios-sql', id: base.id })}><ArrowLeft size={18} aria-hidden /> Desafios de {base.title}</button>
-      <PageHead title={c.title} sub={`${level.title} · ${state?.at ? (state.seen ? 'praticado' : 'resolvido') : state ? 'solução vista, sem XP' : `${level.xp} XP`}`} />
+      <PageHead title={c.title} sub={situation(level, state)} />
       <div className="lab">
         <div className="lab-main">
           <section className="panel ask">
@@ -235,32 +213,16 @@ export function SqlChallengePage({ id }: { id: string }) {
             <p className="muted">Colunas do resultado, nesta ordem: {c.columns.map((x, i) => <span key={x}>{i > 0 && ', '}<code>{x}</code></span>)}. Os nomes podem ser outros.</p>
           </section>
           <Workbench base={base} lab={{ ...lab, run }} draftKey={key} primary={<button className="btn" disabled={lab.busy} onClick={check}><Check size={18} aria-hidden /> Conferir</button>} />
-          {verdict && (
-            <section ref={verdictRef} className={`verdict ${verdict.outcome ? 'ok' : 'bad'}`} role="status">
-              <span className="badge">{verdict.outcome ? <Check aria-hidden /> : <X aria-hidden />}</span>
-              <div>
-                <strong>{verdict.outcome ? `Certo!${verdict.outcome.xp > 0 ? ` +${verdict.outcome.xp} XP` : ''}` : 'Ainda não.'}</strong>
-                <RichText text={verdict.difference ?? c.why} />
-                {verdict.outcome && verdict.outcome.xp === 0 && <p>{state?.seen ? 'Como a solução foi vista antes, este desafio não dá XP. O dia conta como ativo.' : 'Você já tinha resolvido este desafio. O dia conta como ativo.'}</p>}
-                {verdict.outcome && verdict.outcome.achievements.length > 0 && <p>Nova conquista! Veja no seu perfil.</p>}
-              </div>
-              {verdict.outcome && <button className="btn good" onClick={() => go(next ? { page: 'desafio-sql', id: next.id } : { page: 'desafios-sql', id: base.id })}>{next ? 'Próximo desafio' : 'Ver desafios'}</button>}
-            </section>
-          )}
+          {verdict && <Verdict text={verdict.difference ?? c.why} outcome={verdict.outcome} seen={state?.seen} next={Boolean(next)} onNext={() => go(next ? { page: 'desafio-sql', id: next.id } : { page: 'desafios-sql', id: base.id })} />}
           <Output shown={lab.shown} busy={lab.busy} />
         </div>
         <aside className="panel" aria-label="Apoio">
-          <h2>Ajuda</h2>
-          {hints > 0 && <ol className="hints">{c.hints.slice(0, hints).map((h) => <li key={h}><RichText text={h} /></li>)}</ol>}
-          {hints < c.hints.length && <button className="btn ghost small" onClick={() => setHints(hints + 1)}><Lightbulb size={17} aria-hidden /> Ver dica {hints + 1} de {c.hints.length}</button>}
-          {!solution && <button className="btn ghost small" onClick={() => (state ? setSolution(true) : setAsking(true))}>Ver solução</button>}
-          {solution && <div className="solution"><h3>Uma solução possível</h3><CodeBlock code={c.solution} /><RichText text={c.why} /></div>}
+          <Help id={id} hints={c.hints}><Solution code={c.solution} why={c.why} /></Help>
           <h2>Tabelas</h2>
-          <Tables base={base} editor={lab.editor} />
+          <SideTables base={base} onWrite={(name) => lab.editor.current!.insert(name)} />
           <Dialect />
         </aside>
       </div>
-      {asking && <Confirm title="Ver a solução?" text="Você ainda pode fazer o desafio, mas ele não dará XP e ficará marcado como praticado." action="Mostrar" onYes={reveal} onNo={() => setAsking(false)} />}
     </main>
   );
 }

@@ -88,12 +88,12 @@ describe('lições acrescentadas a uma trilha já publicada', () => {
   const v3 = (n: number) => {
     let d = emptyData(at(0));
     for (let i = 0; i < n; i++) d = done(d, OLD[i]!, i, [old]);
-    const { placements: _p, opened: _o, completed: _c, ...rest } = d;
+    const { placements: _p, opened: _o, completed: _c, repo: _r, notebooks: _n, ...rest } = d;
     return parseData(JSON.stringify({ ...rest, version: 3 }), at(30))!;
   };
   it('trilha não iniciada começa pela primeira lição nova', () => {
     const d = v3(0);
-    expect(d).toMatchObject({ version: 4, opened: [], completed: {}, placements: {} });
+    expect(d).toMatchObject({ version: 5, opened: [], completed: {}, placements: {} });
     expect(open(d)).toEqual([ids[0]]);
   });
   it.each([1, 2])('com %i de três, nada se fecha e a sugestão segue adiante', (n) => {

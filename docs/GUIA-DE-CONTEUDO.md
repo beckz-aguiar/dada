@@ -224,6 +224,102 @@ Ficam em `src/content/desafios-graficos/<base>.yaml`, do nível mais simples ao 
 
 Em `facts`, `dados` é o assunto do desafio. O teste executa cada consulta, compara com o texto e recusa número citado sem prova. Ele não percebe se **outra** opção também seria defensável, então diga no enunciado o período, o status e a conta que valem.
 
+## Desafios de Python
+
+Ficam em `src/content/desafios-python/<base>.yaml`, do nível mais simples ao mais avançado:
+
+```yaml
+- id: hospital-python-leitos-por-andar   # único e definitivo, começa por <base>-python-
+  title: Leitos em cada andar
+  level: 1                               # 1, 2 ou 3
+  ask: Quantos leitos há em cada andar?
+  tables: [setores]                      # tabelas que a primeira célula já abre
+  answer: table                          # number, text, list ou table
+  columns: [andar, leitos]               # só em tabela, nesta ordem
+  hints:                                 # de uma a três, da mais leve à mais direta
+    - Um andar pode ter vários setores. Agrupe por `andar`.
+    - Escolha a coluna `leitos` depois do `groupby` e some com `.sum()`.
+  solution: |
+    import pandas as pd
+
+    setores = pd.read_csv("setores.csv")
+    resposta = setores.groupby("andar")["leitos"].sum().reset_index()
+  why: O `groupby` separa as linhas por andar, e o `.sum()` junta cada grupo em um número. O `reset_index` devolve o andar à condição de coluna.
+```
+
+A solução precisa funcionar sozinha, do `import` em diante, e guardar o resultado em `resposta`. Dois campos são opcionais:
+
+- `order` cobra a ordem: `true` em lista, ou as colunas que a definem em tabela, como `[2]`. Empates são aceitos em qualquer ordem.
+- `decimals: 2` aceita o valor arredondado para duas casas ou sem arredondar.
+
+A correção aceita formas diferentes do mesmo resultado. Uma tabela pode vir com as primeiras colunas no índice, como dicionário ou como lista de registros. Uma lista pode ser tupla, conjunto ou coluna do pandas. Número guardado como texto não passa.
+
+O enunciado precisa ter **uma resposta só**. Confira nos dados se não há empate e se quem esquece o filtro erra mesmo. Todo desafio leva outro caminho certo em `OTHER` e um engano comum em `WRONG`, em `tests/python-challenge.test.ts`.
+
+## Missões de Git
+
+Ficam em `src/content/missoes-git/`, um arquivo por nível:
+
+```yaml
+- id: git-primeiro-commit   # único e definitivo, começa por git-
+  title: O primeiro envio
+  level: 1   # 1, 2 ou 3
+  ask: |
+    Você acabou de entrar na equipe de dados, e o projeto ainda não está no seu computador.
+
+    Copie o repositório `https://github.exemplo/loja/vendas.git`. No `README.md`, troque `a definir` por `equipe de dados`. Depois guarde a mudança em um commit e envie.
+  start:
+    cloned: false   # só quando a missão começa pelo clone
+    message: Começa o projeto de vendas
+    files:
+      README.md: |
+        # Vendas
+
+        Relatório semanal da loja.
+        Responsável: a definir
+      receita.sql: |
+        SELECT loja, SUM(valor) AS receita
+        FROM pedidos
+        GROUP BY loja;
+  goals:   # conferidos no repositório, não nos comandos
+    - text: O seu histórico tem o README com o responsável
+      when: [{is: file, at: main, path: README.md, has: ['Responsável: equipe de dados'], lacks: [a definir]}]
+    - text: O remoto recebeu o seu commit
+      when:
+        - {is: file, at: origin/main, path: README.md, has: ['Responsável: equipe de dados']}
+        - {is: sync, branch: main}
+  hints:   # de uma a três
+    - O primeiro passo é o `git clone`, seguido do endereço.
+    - Editar o arquivo não basta. O caminho é preparar com `git add`, gravar com `git commit -m` e enviar com `git push`.
+  solution:   # o teste executa cada passo
+    - {do: 'git clone https://github.exemplo/loja/vendas.git', why: Traz os arquivos e todo o histórico.}
+    - {do: {edit: README.md, find: a definir, to: equipe de dados}, why: 'A mudança existe só na pasta. O `git status` já a mostra.'}
+    - {do: git add README.md, why: Escolhe o que entra na próxima fotografia.}
+    - {do: 'git commit -m "Define o responsável pelo relatório"', why: Grava no histórico do seu computador.}
+    - {do: git push, why: Envia o commit para o remoto.}
+  why: Um commit fica só no seu computador até o `git push`. É por isso que os dois comandos são separados. Dá para fazer vários commits e enviar tudo de uma vez.
+```
+
+**Passos** valem em `solution` e em `start.before`, que prepara a situação inicial. Além de um comando em texto, um passo pode ser `edit` (com `find` e `to`), `write` (com `text`), `delete`, `colleague` (o que um colega envia), `open` (abrir pull request) ou `merge` (juntar o de número indicado). `answer` responde à pergunta da missão.
+
+**Condições** dos objetivos:
+
+| `is` | Cumprida quando |
+|---|---|
+| `file` | o arquivo existe em `at` com todos os trechos de `has` e nenhum de `lacks` |
+| `absent` | o arquivo não existe em `at` |
+| `commit` | há em `at` um commit da pessoa que mexeu só nos arquivos de `only` |
+| `clean` | não há mudança pendente nem conflito |
+| `sync` | a branch local e a do remoto estão no mesmo commit |
+| `pull` | há um pull request `open` ou `merged` |
+| `answer` | a pergunta foi respondida certo |
+
+`at` é `pasta`, uma branch local, `origin/<branch>` ou `pull`, a branch do pull request. Para o remoto, vale o que está nele de fato, mesmo sem `fetch`.
+
+Dois campos são opcionais. `review` é o colega que segura o merge até as condições de `until`, e `question`, uma decisão que o Git não mostra. `start.protected` lista as branches que só mudam por pull request.
+
+O teste executa toda solução, exige que ela cumpra todos os objetivos e que o começo não cumpra todos. Ele não percebe se um objetivo recusa **outro caminho certo**: confira o estado final, nunca a mensagem do commit, e resolva a missão de um segundo jeito antes de publicar.
+
 ## Explicar antes de cobrar
 
 Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas, para as variações e para a triagem. Não conte com outra trilha: cada uma pode ser a primeira.

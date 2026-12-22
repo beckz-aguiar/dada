@@ -1,0 +1,110 @@
+- id: loja-python-produto-mais-caro
+  title: O mais caro da papelaria
+  level: 1
+  ask: Qual é o **nome** do produto mais caro da categoria **Papelaria**, entre os que ainda estão à venda? Use a coluna `preco`.
+  tables: [produtos]
+  answer: text
+  hints:
+    - A coluna `ativo` vale 1 para o que está à venda. Filtre pela categoria e por ela antes de procurar o maior.
+    - Ordene por `preco`, do maior para o menor, e pegue o nome da primeira linha com `.iloc[0]`.
+  solution: |
+    import pandas as pd
+
+    produtos = pd.read_csv("produtos.csv")
+    a_venda = produtos[(produtos["categoria"] == "Papelaria") & (produtos["ativo"] == 1)]
+    ordenados = a_venda.sort_values("preco", ascending=False)
+    resposta = ordenados["nome"].iloc[0]
+  why: O filtro vem antes da ordenação. Sem ele, ganharia um produto que já saiu de venda. `.iloc[0]` pega a primeira linha pela posição, qualquer que seja o número dela na tabela.
+- id: loja-python-frete-medio
+  title: Quanto custa receber em casa
+  level: 1
+  ask: Entre os pedidos que **pagaram frete**, qual é o valor médio do frete, com duas casas decimais? Conte pedidos de qualquer status.
+  tables: [pedidos]
+  answer: number
+  decimals: 2
+  hints:
+    - Quem não pagou frete está na tabela com o valor zero, e o zero entra na média.
+    - Fique com as linhas em que `frete` é maior que 0 e use `.mean()`.
+  solution: |
+    import pandas as pd
+
+    pedidos = pd.read_csv("pedidos.csv")
+    pagos = pedidos[pedidos["frete"] > 0]
+    resposta = round(pagos["frete"].mean(), 2)
+  why: Com os zeros, a média responderia a outra pergunta, a de quanto cada pedido paga em geral. Antes de tirar uma média, pergunte quem deve entrar nela.
+- id: loja-python-clientes-por-estado
+  title: Um estado, uma sigla
+  level: 2
+  ask: |
+    Quantos cadastros de cliente há em cada estado?
+
+    A coluna `uf` tem siglas em minúsculas e `São Paulo` por extenso. Padronize tudo para a sigla em maiúsculas antes de contar. Conte todos os cadastros, mesmo que uma pessoa apareça duas vezes.
+  tables: [clientes]
+  answer: table
+  columns: [uf, clientes]
+  hints:
+    - Veja o que existe na coluna com `clientes["uf"].value_counts()`.
+    - "`.str.upper()` resolve as minúsculas. Para o nome por extenso, use `.replace`."
+    - Depois de `.str.upper()`, o texto vira `SÃO PAULO`. É esse que o `.replace` precisa procurar.
+  solution: |
+    import pandas as pd
+
+    clientes = pd.read_csv("clientes.csv")
+    uf = clientes["uf"].str.upper().replace({"SÃO PAULO": "SP"})
+    resposta = uf.value_counts().reset_index()
+    resposta.columns = ["uf", "clientes"]
+  why: Padronizar vem antes de agrupar, porque para o Python `SP` e `sp` são valores diferentes. O `value_counts` já conta cada valor, e o `reset_index` leva o estado do índice para uma coluna.
+- id: loja-python-produtos-fantasmas
+  title: Vendas sem cadastro
+  level: 2
+  ask: Alguns itens apontam para produtos que não existem no cadastro. Quais são os **códigos** desses produtos? Coloque em uma lista, sem repetir, em qualquer ordem.
+  tables: [itens, produtos]
+  answer: list
+  hints:
+    - A pergunta é quais valores de `produto_id` não aparecem em `id` de `produtos`.
+    - "`.isin()` diz quais valores estão no cadastro, e `~` inverte a resposta. Com conjuntos, a subtração `a - b` faz o mesmo."
+  solution: |
+    import pandas as pd
+
+    itens = pd.read_csv("itens.csv")
+    produtos = pd.read_csv("produtos.csv")
+    sem_cadastro = ~itens["produto_id"].isin(produtos["id"])
+    resposta = itens.loc[sem_cadastro, "produto_id"].unique().tolist()
+  why: Vale fazer esta conferência antes de juntar tabelas. Um `merge` comum deixaria essas vendas de fora sem avisar.
+- id: loja-python-receita-por-canal
+  title: Física e online, mês a mês
+  level: 3
+  ask: |
+    Qual foi a receita de cada canal em cada mês de **2025**, com pedidos **concluídos** e duas casas decimais? Faça uma tabela larga: uma linha por mês, em ordem, e uma coluna para cada canal. Escreva o mês como `2025-01`.
+
+    A receita de um item é quantidade × preço unitário × (1 − desconto). Deixe de fora os itens com desconto maior que 1. Algumas datas estão no formato dia/mês/ano e também precisam entrar.
+  tables: [pedidos, itens, lojas]
+  answer: table
+  columns: [mes, física, online]
+  order: [1]
+  decimals: 2
+  hints:
+    - Comece pelas datas. `pd.to_datetime` com `format="%Y-%m-%d"` e `errors="coerce"` deixa vazias as que têm barra. Leia essas com outro formato e complete com `.fillna()`.
+    - Junte `itens` com `pedidos` e depois com `lojas`. As tabelas têm colunas `id` diferentes, então diga qual liga com qual em `left_on` e `right_on`.
+    - "`pivot_table` com o mês em `index`, o canal em `columns` e `aggfunc=\"sum\"` monta a tabela larga."
+  solution: |
+    import pandas as pd
+
+    pedidos = pd.read_csv("pedidos.csv")
+    itens = pd.read_csv("itens.csv")
+    lojas = pd.read_csv("lojas.csv")
+
+    # Datas nos dois formatos
+    data = pd.to_datetime(pedidos["data"], format="%Y-%m-%d", errors="coerce")
+    com_barra = pd.to_datetime(pedidos["data"], format="%d/%m/%Y", errors="coerce")
+    pedidos["data"] = data.fillna(com_barra)
+
+    validos = pedidos[(pedidos["status"] == "concluído") & (pedidos["data"].dt.year == 2025)]
+    itens = itens[itens["desconto"] <= 1]
+    vendas = itens.merge(validos, left_on="pedido_id", right_on="id", suffixes=("_item", "_pedido"))
+    vendas = vendas.merge(lojas[["id", "canal"]], left_on="loja_id", right_on="id")
+
+    vendas["mes"] = vendas["data"].dt.strftime("%Y-%m")
+    vendas["receita"] = vendas["quantidade"] * vendas["preco_unitario"] * (1 - vendas["desconto"])
+    resposta = vendas.pivot_table(index="mes", columns="canal", values="receita", aggfunc="sum").round(2).reset_index()
+  why: Cada etapa cuida de um problema, nesta ordem, limpar as datas, filtrar, juntar, calcular e remodelar. Separadas assim, dá para olhar o resultado de cada uma antes de seguir.

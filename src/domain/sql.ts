@@ -37,7 +37,7 @@ export interface SqlResult {
 
 const number = (v: Cell) => (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v);
 
-function same(a: Cell, b: Cell, decimals?: number): boolean {
+export function same(a: Cell, b: Cell, decimals?: number): boolean {
   const [x, y] = [number(a), number(b)];
   if (typeof x !== 'number' || typeof y !== 'number') return x === y;
   const gap = Math.abs(x - y);
@@ -45,7 +45,7 @@ function same(a: Cell, b: Cell, decimals?: number): boolean {
 }
 
 /** Linhas esperadas que não têm par, contando repetição. Textos e nulos agrupam; números toleram diferença. */
-function unmatched(expected: Cell[][], got: Cell[][], decimals?: number): number {
+export function unmatched(expected: Cell[][], got: Cell[][], decimals?: number): number {
   const bucket = (row: Cell[]) => JSON.stringify(row.map((v) => (typeof number(v) === 'number' ? 0 : [v])));
   const free = new Map<string, Cell[][]>();
   for (const row of got) {
@@ -65,7 +65,7 @@ function unmatched(expected: Cell[][], got: Cell[][], decimals?: number): number
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
 const lines = (n: number) => plural(n, 'linha', 'linhas');
-const list = (names: string[]) => names.map((n) => `\`${n}\``).join(', ').replace(/, ([^,]*)$/, ' e $1');
+export const list = (names: string[]) => names.map((n) => `\`${n}\``).join(', ').replace(/, ([^,]*)$/, ' e $1');
 
 /** Compara com o resultado esperado. Devolve null se confere, ou a diferença em palavras, sem revelar a solução. */
 export function difference(expected: SqlResult, got: SqlResult, { order, decimals }: Pick<SqlChallenge, 'order' | 'decimals'> = {}): string | null {
@@ -154,7 +154,7 @@ function distance(a: string, b: string): number {
   return prev[b.length]!;
 }
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-function closest(name: string, options: string[]): string | undefined {
+export function closest(name: string, options: string[]): string | undefined {
   const [best] = options.map((o) => ({ o, d: distance(plain(name), plain(o)) })).sort((a, b) => a.d - b.d);
   return best && best.d <= Math.max(1, Math.floor(name.length / 3)) ? best.o : undefined;
 }

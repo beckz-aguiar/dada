@@ -7,8 +7,10 @@ import { PageHead } from '../ui/bits';
 import { Mark } from '../ui/Brand';
 import { BaseList } from './Bases';
 import { dueKeys } from './Home';
+import { PythonList } from './Notebooks';
 import { PracticeList } from './Practice';
 import { Session } from './Session';
+import { GitList } from './GitMissions';
 import { ChartList } from './ChartLists';
 import { SqlList } from './SqlChallenges';
 
@@ -39,6 +41,8 @@ export function ReviewPage() {
       <PracticeList />
       <SqlList />
       <ChartList />
+      <GitList />
+      <PythonList />
       <BaseList />
       <section className="panel row between"><div><h2>Cartões</h2><p>{cards === 0 ? 'Nenhum cartão vencido agora.' : `${cards} ${cards === 1 ? 'cartão espera' : 'cartões esperam'} por você.`}</p></div>
         <button className="btn ghost" onClick={() => go(cards ? { page: 'estudar', id: null } : { page: 'cartoes' })}>{cards ? 'Estudar cartões' : 'Abrir baralhos'}</button></section>

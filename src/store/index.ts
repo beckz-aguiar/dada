@@ -30,6 +30,12 @@ export type Route =
   | { page: 'graficos'; id: string; board?: string; chart?: string }
   | { page: 'desafios-graficos' | 'paineis'; id: string }
   | { page: 'desafio-grafico' | 'painel'; id: string }
+  /** Treino de Git: repositório livre, lista de missões e uma missão. */
+  | { page: 'git' | 'missoes-git' }
+  | { page: 'missao-git'; id: string }
+  /** Notebooks e desafios de Python da base, um notebook e um desafio. */
+  | { page: 'python' | 'desafios-python'; id: string }
+  | { page: 'notebook' | 'desafio-python'; id: string }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }

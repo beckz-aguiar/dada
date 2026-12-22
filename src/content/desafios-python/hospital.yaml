@@ -1,0 +1,99 @@
+- id: hospital-python-internacoes-urgentes
+  title: Internações dos casos urgentes
+  level: 1
+  ask: Quantos atendimentos de risco **vermelho ou laranja** terminaram em internação? Conte todos os registros.
+  tables: [atendimentos]
+  answer: number
+  hints:
+    - São duas condições, uma sobre `risco` e outra sobre `desfecho`. Ligue-as com `&`, cada uma entre parênteses.
+    - "`.isin([\"vermelho\", \"laranja\"])` aceita qualquer uma das duas cores."
+  solution: |
+    import pandas as pd
+
+    atendimentos = pd.read_csv("atendimentos.csv")
+    urgente = atendimentos["risco"].isin(["vermelho", "laranja"])
+    internado = atendimentos["desfecho"] == "internação"
+    resposta = (urgente & internado).sum()
+  why: Dar nome a cada condição deixa o filtro legível. Somar verdadeiros e falsos conta os verdadeiros.
+- id: hospital-python-leitos-por-andar
+  title: Leitos em cada andar
+  level: 1
+  ask: Quantos leitos há em cada andar?
+  tables: [setores]
+  answer: table
+  columns: [andar, leitos]
+  hints:
+    - Um andar pode ter vários setores. Agrupe por `andar`.
+    - Escolha a coluna `leitos` depois do `groupby` e some com `.sum()`.
+  solution: |
+    import pandas as pd
+
+    setores = pd.read_csv("setores.csv")
+    resposta = setores.groupby("andar")["leitos"].sum().reset_index()
+  why: O `groupby` separa as linhas por andar, e o `.sum()` junta cada grupo em um número. O `reset_index` devolve o andar à condição de coluna.
+- id: hospital-python-hora-de-pico
+  title: A hora mais cheia
+  level: 2
+  ask: Em que hora do dia **chegam** mais pessoas? Responda com um número de 0 a 23. Conte todos os registros de atendimento.
+  tables: [atendimentos]
+  answer: number
+  hints:
+    - A coluna `chegada` é lida como texto. Converta com `pd.to_datetime`.
+    - "`.dt.hour` dá a hora. Depois, conte quantas vezes cada uma aparece."
+    - No resultado de `.value_counts()`, a hora fica no índice. `.idxmax()` devolve o índice do maior valor.
+  solution: |
+    import pandas as pd
+
+    atendimentos = pd.read_csv("atendimentos.csv")
+    hora = pd.to_datetime(atendimentos["chegada"]).dt.hour
+    resposta = hora.value_counts().idxmax()
+  why: "`max()` diria quantas chegadas houve na hora mais cheia. A pergunta é qual hora, e ela está no índice, por isso `idxmax()`."
+- id: hospital-python-espera-por-exame
+  title: O exame que mais demora
+  level: 2
+  ask: Quantos minutos, em média, cada tipo de exame leva entre o pedido e o resultado? Use uma casa decimal e mostre do mais demorado para o mais rápido. Deixe de fora os exames sem resultado registrado.
+  tables: [exames]
+  answer: table
+  columns: [tipo, minutos]
+  order: [2]
+  decimals: 1
+  hints:
+    - Converta `pedido_em` e `resultado_em` com `pd.to_datetime`. A diferença entre as duas é uma duração.
+    - "`.dt.total_seconds() / 60` transforma a duração em minutos."
+    - A média do pandas já ignora o que está vazio. Falta agrupar por `tipo` e ordenar.
+  solution: |
+    import pandas as pd
+
+    exames = pd.read_csv("exames.csv")
+    demora = pd.to_datetime(exames["resultado_em"]) - pd.to_datetime(exames["pedido_em"])
+    exames["minutos"] = demora.dt.total_seconds() / 60
+    media = exames.groupby("tipo")["minutos"].mean().round(1)
+    resposta = media.sort_values(ascending=False).reset_index()
+  why: Sem resultado, a diferença fica vazia, e o `.mean()` a ignora. Aqui é o que o enunciado pede, mas vale saber que isso acontece sem aviso.
+- id: hospital-python-lotacao-maxima
+  title: Casa cheia
+  level: 3
+  ask: |
+    Qual foi o maior número de pessoas no pronto atendimento **ao mesmo tempo**? Cada pessoa ocupa um lugar da `chegada` até a `saida`.
+
+    - Deixe de fora quem não tem `saida`.
+    - Registros com o mesmo paciente e a mesma chegada são a mesma ida. Fique só com o de menor `id`.
+    - Se alguém sai no mesmo minuto em que outra pessoa chega, a saída acontece primeiro.
+  tables: [atendimentos]
+  answer: number
+  hints:
+    - Não é preciso olhar minuto a minuto. O número de pessoas só muda quando alguém chega ou sai.
+    - Faça uma lista de acontecimentos, com `+1` em cada chegada e `-1` em cada saída, e coloque em ordem de hora.
+    - No empate de hora, o `-1` precisa vir antes do `+1`. Depois, some em sequência e guarde o maior valor.
+  solution: |
+    import pandas as pd
+
+    atendimentos = pd.read_csv("atendimentos.csv")
+    unicos = atendimentos.sort_values("id").drop_duplicates(["paciente_id", "chegada"])
+    unicos = unicos.dropna(subset=["saida"])
+
+    chegadas = pd.DataFrame({"hora": pd.to_datetime(unicos["chegada"]), "muda": 1})
+    saidas = pd.DataFrame({"hora": pd.to_datetime(unicos["saida"]), "muda": -1})
+    acontecimentos = pd.concat([chegadas, saidas]).sort_values(["hora", "muda"])
+    resposta = acontecimentos["muda"].cumsum().max()
+  why: Trocar os períodos por acontecimentos de entrada e saída transforma o problema em uma soma acumulada. A mesma ideia serve para carros em um estacionamento ou acessos a um site.

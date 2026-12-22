@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { boardSchema } from '../domain/chart';
+import { packedSchema } from '../domain/git/repo';
+import { notebookSchema } from '../domain/notebook';
 import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
 
@@ -90,15 +92,26 @@ const v3 = {
 /** Formato da versão 0.3 do programa. */
 const v3Schema = z.object({ ...v3, version: z.literal(3) });
 
-export const dataSchema = z.object({
+const v4 = {
   ...v3,
-  version: z.literal(4),
   /** Ponto de partida por trilha. As lições antes dele que não foram feitas estão dispensadas. */
   placements: z.record(z.string(), z.object({ lesson: z.string(), at: z.string(), from: z.enum(['triagem', 'escolha', 'inicio']) })),
   /** Lições que já foram liberadas. Só cresce, para que uma lição nova no meio da trilha não feche outra. */
   opened: z.array(z.string()),
   /** Primeira vez em que cada trilha foi concluída. Continua valendo quando ela ganha lições. */
   completed: z.record(z.string(), z.string()),
+};
+
+/** Formato da versão 0.4 do programa. */
+const v4Schema = z.object({ ...v4, version: z.literal(4) });
+
+export const dataSchema = z.object({
+  ...v4,
+  version: z.literal(5),
+  /** Repositório do treino livre de Git. Nulo até a primeira mudança. */
+  repo: packedSchema.nullable(),
+  /** Notebooks de Python: só o que a pessoa escreveu, sem resultados. */
+  notebooks: z.array(notebookSchema),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -108,7 +121,7 @@ export type Deck = z.infer<typeof deckSchema>;
 export function emptyData(now: Date): Data {
   return {
     app: 'dada',
-    version: 4,
+    version: 5,
     name: '',
     xp: 0,
     streak: { count: 0, best: 0, lastDay: null, freezes: 1 },
@@ -137,11 +150,14 @@ export function emptyData(now: Date): Data {
     placements: {},
     opened: [],
     completed: {},
+    repo: null,
+    notebooks: [],
   };
 }
 
 type V2 = z.infer<typeof v2Schema>;
 type V3 = z.infer<typeof v3Schema>;
+type V4 = z.infer<typeof v4Schema>;
 
 function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   const used = old.xp > 0 || [old.lessons, old.memory, old.activity, old.decks, old.cards, old.maps].some((x) => Object.keys(x).length > 0);
@@ -174,7 +190,7 @@ const LESSONS_V3: Record<string, string[]> = {
   sql: ['sql-select', 'sql-joins', 'sql-agrupar'],
 };
 
-function fromV3(old: V3): Data {
+function fromV3(old: V3): V4 {
   const opened: string[] = [];
   const completed: Record<string, string> = {};
   for (const [trail, ids] of Object.entries(LESSONS_V3)) {
@@ -185,6 +201,8 @@ function fromV3(old: V3): Data {
   return { ...old, version: 4, placements: {}, opened, completed };
 }
 
+const fromV4 = (old: V4): Data => ({ ...old, version: 5, repo: null, notebooks: [] });
+
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {
   try {
@@ -192,7 +210,8 @@ export function parseData(text: string, now: Date): Data | null {
     const v1 = v1Schema.safeParse(raw);
     const v2 = v2Schema.safeParse(v1.success ? fromV1(v1.data, now) : raw);
     const v3 = v3Schema.safeParse(v2.success ? fromV2(v2.data, now) : raw);
-    const result = dataSchema.safeParse(v3.success ? fromV3(v3.data) : raw);
+    const v4 = v4Schema.safeParse(v3.success ? fromV3(v3.data) : raw);
+    const result = dataSchema.safeParse(v4.success ? fromV4(v4.data) : raw);
     return result.success ? result.data : null;
   } catch {
     return null;

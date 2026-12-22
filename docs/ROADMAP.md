@@ -2,11 +2,6 @@
 
 Ordem sugerida. Cada item vira uma proposta do OpenSpec quando for começar.
 
-## 0.5: treinos de Git e Python
-
-- **Git e GitHub** simulados: commit, branch, push, conflito e pull request em um repositório fictício, sem tocar em contas reais.
-- **Notebook Python** com pandas e gráficos, sobre as mesmas bases, sem internet. Começa por um protótipo, porque soma cerca de 30 MB ao programa.
-
 ## 0.6: plano da semana
 
 Um calendário de estudo que a pessoa monta com as trilhas que quer fazer. A Evolução mostra o que passou; o plano mostra o que vem.

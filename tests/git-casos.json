@@ -1,0 +1,3328 @@
+{
+ "version": "git version 2.49.0.windows.1",
+ "start": {
+  "README.md": "# Vendas\n\nRelatório da loja.\n",
+  "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+  "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+ },
+ "scenes": {
+  "editar, preparar e gravar": [
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "fev 110",
+     "to": "fev 115"
+    }
+   },
+   {
+    "do": {
+     "write": "notas.txt",
+     "text": "uma\nduas\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   metas.txt\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git diff",
+    "ok": true,
+    "out": "diff --git a/metas.txt b/metas.txt\nindex 51e69e1..88b6286 100644\n--- a/metas.txt\n+++ b/metas.txt\n@@ -1,5 +1,5 @@\n jan 100\n-fev 110\n+fev 115\n mar 120\n abr 130\n mai 140\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add metas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   metas.txt\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotas.txt\n\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git diff",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git diff --staged",
+    "ok": true,
+    "out": "diff --git a/metas.txt b/metas.txt\nindex 51e69e1..88b6286 100644\n--- a/metas.txt\n+++ b/metas.txt\n@@ -1,5 +1,5 @@\n jan 100\n-fev 110\n+fev 115\n mar 120\n abr 130\n mai 140\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jul 160",
+     "to": "jul 170"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   metas.txt\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   metas.txt\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotas.txt\n\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 170\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git diff",
+    "ok": true,
+    "out": "diff --git a/metas.txt b/metas.txt\nindex 88b6286..8cb426b 100644\n--- a/metas.txt\n+++ b/metas.txt\n@@ -4,4 +4,4 @@ mar 120\n abr 130\n mai 140\n jun 150\n-jul 160\n+jul 170\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 170\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Ajusta fevereiro\"",
+    "ok": true,
+    "out": "[main a3f9006] Ajusta fevereiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 170\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   metas.txt\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 170\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline",
+    "ok": true,
+    "out": "a3f9006 (HEAD -> main) Ajusta fevereiro\n40b7ca0 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 170\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git restore metas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotas.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git restore --staged notas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotas.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Notas\"",
+    "ok": true,
+    "out": "[main fb3fc5b] Notas\n 1 file changed, 2 insertions(+)\n create mode 100644 notas.txt\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "notas.txt": "uma\nduas\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "delete": "notas.txt"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 2 commits.\n  (use \"git push\" to publish your local commits)\n\nChanges not staged for commit:\n  (use \"git add/rm <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tdeleted:    notas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add notas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 2 commits.\n  (use \"git push\" to publish your local commits)\n\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tdeleted:    notas.txt\n\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Tira as notas\"",
+    "ok": true,
+    "out": "[main f585be7] Tira as notas\n 1 file changed, 2 deletions(-)\n delete mode 100644 notas.txt\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Vazio\"",
+    "ok": false,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 3 commits.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add sumiu.txt",
+    "ok": false,
+    "out": "fatal: pathspec 'sumiu.txt' did not match any files\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git restore sumiu.txt",
+    "ok": false,
+    "out": "error: pathspec 'sumiu.txt' did not match any file(s) known to git\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline",
+    "ok": true,
+    "out": "f585be7 (HEAD -> main) Tira as notas\nfb3fc5b Notas\na3f9006 Ajusta fevereiro\n40b7ca0 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 115\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "ignorar arquivos": [
+   {
+    "do": {
+     "write": ".gitignore",
+     "text": "# dados\n*.csv\nsaida/\n.env\n"
+    }
+   },
+   {
+    "do": {
+     "write": "base.csv",
+     "text": "1\n"
+    }
+   },
+   {
+    "do": {
+     "write": "saida/a.txt",
+     "text": "1\n"
+    }
+   },
+   {
+    "do": {
+     "write": "dados/b.csv",
+     "text": "1\n"
+    }
+   },
+   {
+    "do": {
+     "write": "dados/c.txt",
+     "text": "1\n"
+    }
+   },
+   {
+    "do": {
+     "write": ".env",
+     "text": "x\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.gitignore\n\tdados/\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+    "files": {
+     ".env": "x\n",
+     ".gitignore": "# dados\n*.csv\nsaida/\n.env\n",
+     "base.csv": "1\n",
+     "dados/b.csv": "1\n",
+     "dados/c.txt": "1\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "saida/a.txt": "1\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add base.csv",
+    "ok": false,
+    "out": "The following paths are ignored by one of your .gitignore files:\nbase.csv\nhint: Use -f if you really want to add them.\nhint: Disable this message with \"git config set advice.addIgnoredFile false\"\n",
+    "files": {
+     ".env": "x\n",
+     ".gitignore": "# dados\n*.csv\nsaida/\n.env\n",
+     "base.csv": "1\n",
+     "dados/b.csv": "1\n",
+     "dados/c.txt": "1\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "saida/a.txt": "1\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     ".env": "x\n",
+     ".gitignore": "# dados\n*.csv\nsaida/\n.env\n",
+     "base.csv": "1\n",
+     "dados/b.csv": "1\n",
+     "dados/c.txt": "1\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "saida/a.txt": "1\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   .gitignore\n\tnew file:   dados/c.txt\n\n",
+    "files": {
+     ".env": "x\n",
+     ".gitignore": "# dados\n*.csv\nsaida/\n.env\n",
+     "base.csv": "1\n",
+     "dados/b.csv": "1\n",
+     "dados/c.txt": "1\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "saida/a.txt": "1\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Ignora\"",
+    "ok": true,
+    "out": "[main 7cece6a] Ignora\n 2 files changed, 5 insertions(+)\n create mode 100644 .gitignore\n create mode 100644 dados/c.txt\n",
+    "files": {
+     ".env": "x\n",
+     ".gitignore": "# dados\n*.csv\nsaida/\n.env\n",
+     "base.csv": "1\n",
+     "dados/b.csv": "1\n",
+     "dados/c.txt": "1\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "saida/a.txt": "1\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "avanço simples": [
+   {
+    "do": "git switch -c frete",
+    "ok": true,
+    "out": "Switched to a new branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[frete 9d0837b] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "write": "dados/novo.txt",
+     "text": "linha 1\nlinha 2\nlinha 3\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Novo\"",
+    "ok": true,
+    "out": "[frete 3be64bb] Novo\n 1 file changed, 3 insertions(+)\n create mode 100644 dados/novo.txt\n",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge frete",
+    "ok": true,
+    "out": "Updating c291ef7..3be64bb\nFast-forward\n dados/novo.txt | 3 +++\n metas.txt      | 2 +-\n 2 files changed, 4 insertions(+), 1 deletion(-)\n create mode 100644 dados/novo.txt\n",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline",
+    "ok": true,
+    "out": "3be64bb (HEAD -> main, frete) Novo\n9d0837b Janeiro\nc291ef7 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch",
+    "ok": true,
+    "out": "  frete\n* main\n",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch -d frete",
+    "ok": true,
+    "out": "Deleted branch frete (was 3be64bb).\n",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge frete",
+    "ok": false,
+    "out": "merge: frete - not something we can merge\n",
+    "files": {
+     "dados/novo.txt": "linha 1\nlinha 2\nlinha 3\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "merge sem avanço simples": [
+   {
+    "do": "git switch -c frete",
+    "ok": true,
+    "out": "Switched to a new branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[frete b7b5777] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge --no-ff --no-edit frete",
+    "ok": true,
+    "out": "Merge made by the 'ort' strategy.\n metas.txt | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph",
+    "ok": true,
+    "out": "*   244be26 (HEAD -> main) Merge branch 'frete'\n|\\  \n| * b7b5777 (frete) Janeiro\n|/  \n* 24a107b (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge frete",
+    "ok": true,
+    "out": "Already up to date.\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch -d frete",
+    "ok": true,
+    "out": "Deleted branch frete (was b7b5777).\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "mudanças em trechos distantes": [
+   {
+    "do": "git switch -c frete",
+    "ok": true,
+    "out": "Switched to a new branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[frete 6d1c431] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jun 150",
+     "to": "jun 155"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Junho\"",
+    "ok": true,
+    "out": "[main b715be8] Junho\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch -d frete",
+    "ok": false,
+    "out": "error: the branch 'frete' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D frete'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph --all",
+    "ok": true,
+    "out": "* b715be8 (HEAD -> main) Junho\n| * 6d1c431 (frete) Janeiro\n|/  \n* 46ba921 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge --no-edit frete",
+    "ok": true,
+    "out": "Auto-merging metas.txt\nMerge made by the 'ort' strategy.\n metas.txt | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph",
+    "ok": true,
+    "out": "*   1644f9e (HEAD -> main) Merge branch 'frete'\n|\\  \n| * 6d1c431 (frete) Janeiro\n* | b715be8 Junho\n|/  \n* 46ba921 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 3 commits.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 155\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "conflito resolvido": [
+   {
+    "do": "git switch -c nova-meta",
+    "ok": true,
+    "out": "Switched to a new branch 'nova-meta'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 200"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Meta 200\"",
+    "ok": true,
+    "out": "[nova-meta 5c2c429] Meta 200\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 125"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Meta 125\"",
+    "ok": true,
+    "out": "[main 7cc3f24] Meta 125\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge nova-meta",
+    "ok": false,
+    "out": "Auto-merging metas.txt\nCONFLICT (content): Merge conflict in metas.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 125\n=======\nmar 200\n>>>>>>> nova-meta\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   metas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 125\n=======\nmar 200\n>>>>>>> nova-meta\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"cedo\"",
+    "ok": false,
+    "out": "U\tmetas.txt\nerror: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 125\n=======\nmar 200\n>>>>>>> nova-meta\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch nova-meta",
+    "ok": false,
+    "out": "fatal: cannot switch branch while merging\nConsider \"git merge --quit\" or \"git worktree add\".\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 125\n=======\nmar 200\n>>>>>>> nova-meta\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge nova-meta",
+    "ok": false,
+    "out": "error: Merging is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 125\n=======\nmar 200\n>>>>>>> nova-meta\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "write": "metas.txt",
+     "text": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n"
+    }
+   },
+   {
+    "do": "git add metas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nAll conflicts fixed but you are still merging.\n  (use \"git commit\" to conclude merge)\n\nChanges to be committed:\n\tmodified:   metas.txt\n\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit --no-edit",
+    "ok": true,
+    "out": "[main b631024] Merge branch 'nova-meta'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph",
+    "ok": true,
+    "out": "*   b631024 (HEAD -> main) Merge branch 'nova-meta'\n|\\  \n| * 5c2c429 (nova-meta) Meta 200\n* | 7cc3f24 Meta 125\n|/  \n* b3c7622 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 3 commits.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "conflito com desistência": [
+   {
+    "do": "git switch -c nova-meta",
+    "ok": true,
+    "out": "Switched to a new branch 'nova-meta'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 200"
+    }
+   },
+   {
+    "do": {
+     "write": "extra.txt",
+     "text": "x\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "extra.txt": "x\n",
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Meta 200\"",
+    "ok": true,
+    "out": "[nova-meta 1ed325b] Meta 200\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 extra.txt\n",
+    "files": {
+     "extra.txt": "x\n",
+     "metas.txt": "jan 100\nfev 110\nmar 200\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 125"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Meta 125\"",
+    "ok": true,
+    "out": "[main 0b5f22c] Meta 125\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "README.md",
+     "find": "# Vendas",
+     "to": "# Vendas 2"
+    }
+   },
+   {
+    "do": "git merge nova-meta",
+    "ok": false,
+    "out": "Auto-merging metas.txt\nCONFLICT (content): Merge conflict in metas.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+    "files": {
+     "extra.txt": "x\n",
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 125\n=======\nmar 200\n>>>>>>> nova-meta\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas 2\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge --abort",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas 2\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas 2\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge --abort",
+    "ok": false,
+    "out": "fatal: There is no merge to abort (MERGE_HEAD missing).\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas 2\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "apagado de um lado e mudado do outro": [
+   {
+    "do": "git switch -c limpa",
+    "ok": true,
+    "out": "Switched to a new branch 'limpa'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "delete": "metas.txt"
+    }
+   },
+   {
+    "do": "git add metas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Apaga\"",
+    "ok": true,
+    "out": "[limpa 392da3e] Apaga\n 1 file changed, 7 deletions(-)\n delete mode 100644 metas.txt\n",
+    "files": {
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 125"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Muda\"",
+    "ok": true,
+    "out": "[main 69b5c3c] Muda\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge limpa",
+    "ok": false,
+    "out": "CONFLICT (modify/delete): metas.txt deleted in limpa and modified in HEAD.  Version HEAD of metas.txt left in tree.\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add/rm <file>...\" as appropriate to mark resolution)\n\tdeleted by them: metas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 125\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "mudança pendente protegida": [
+   {
+    "do": "git switch -c frete",
+    "ok": true,
+    "out": "Switched to a new branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[frete c978ac3] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jul 160",
+     "to": "jul 1"
+    }
+   },
+   {
+    "do": "git switch frete",
+    "ok": false,
+    "out": "error: Your local changes to the following files would be overwritten by checkout:\n\tmetas.txt\nPlease commit your changes or stash them before you switch branches.\nAborting\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 1\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge frete",
+    "ok": false,
+    "out": "Updating e1c2517..c978ac3\nerror: Your local changes to the following files would be overwritten by merge:\n\tmetas.txt\nPlease commit your changes or stash them before you merge.\nAborting\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 1\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 1\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch frete",
+    "ok": false,
+    "out": "error: Your local changes to the following files would be overwritten by checkout:\n\tmetas.txt\nPlease commit your changes or stash them before you switch branches.\nAborting\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 1\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge frete",
+    "ok": false,
+    "out": "Updating e1c2517..c978ac3\nerror: Your local changes to the following files would be overwritten by merge:\n\tmetas.txt\nPlease commit your changes or stash them before you merge.\nAborting\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 1\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git restore --staged metas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 1\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git restore metas.txt",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "README.md",
+     "find": "# Vendas",
+     "to": "# Loja"
+    }
+   },
+   {
+    "do": "git switch frete",
+    "ok": true,
+    "out": "M\tREADME.md\nSwitched to branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch frete\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch nada",
+    "ok": false,
+    "out": "fatal: invalid reference: nada\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch -c frete",
+    "ok": false,
+    "out": "fatal: a branch named 'frete' already exists\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch frete",
+    "ok": true,
+    "out": "M\tREADME.md\nAlready on 'frete'\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "arquivo novo no caminho": [
+   {
+    "do": "git switch -c frete",
+    "ok": true,
+    "out": "Switched to a new branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "write": "n.txt",
+     "text": "a\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "n.txt": "a\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"N\"",
+    "ok": true,
+    "out": "[frete 31850b7] N\n 1 file changed, 1 insertion(+)\n create mode 100644 n.txt\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "n.txt": "a\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "write": "n.txt",
+     "text": "b\n"
+    }
+   },
+   {
+    "do": "git switch frete",
+    "ok": false,
+    "out": "error: The following untracked working tree files would be overwritten by checkout:\n\tn.txt\nPlease move or remove them before you switch branches.\nAborting\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "n.txt": "b\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge frete",
+    "ok": false,
+    "out": "Updating bb874ac..31850b7\nerror: The following untracked working tree files would be overwritten by merge:\n\tn.txt\nPlease move or remove them before you merge.\nAborting\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "n.txt": "b\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "reverter": [
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 12"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 12\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Erro na meta\"",
+    "ok": true,
+    "out": "[main 5096757] Erro na meta\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 12\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "README.md",
+     "find": "# Vendas",
+     "to": "# Loja"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 12\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Nome\"",
+    "ok": true,
+    "out": "[main c03cea0] Nome\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 12\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git revert --no-edit HEAD~1",
+    "ok": true,
+    "out": "[main 0c86dd0] Revert \"Erro na meta\"\n Date: Mon Dec 29 12:29:00 2025 +0000\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline",
+    "ok": true,
+    "out": "0c86dd0 (HEAD -> main) Revert \"Erro na meta\"\nc03cea0 Nome\n5096757 Erro na meta\n26fd185 (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 3 commits.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Loja\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "reverter com conflito": [
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 120",
+     "to": "mar 12"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 12\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Erro na meta\"",
+    "ok": true,
+    "out": "[main 842f573] Erro na meta\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 12\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "mar 12",
+     "to": "mar 13"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 13\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Outra meta\"",
+    "ok": true,
+    "out": "[main b0ea3e8] Outra meta\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 13\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git revert --no-edit HEAD~1",
+    "ok": false,
+    "out": "Auto-merging metas.txt\nCONFLICT (content): Merge conflict in metas.txt\nerror: could not revert 842f573... Erro na meta\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git revert --continue\".\nhint: You can instead skip this commit with \"git revert --skip\".\nhint: To abort and get back to the state before \"git revert\",\nhint: run \"git revert --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 13\n=======\nmar 120\n>>>>>>> parent of 842f573 (Erro na meta)\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 2 commits.\n  (use \"git push\" to publish your local commits)\n\nYou are currently reverting commit 842f573.\n  (fix conflicts and run \"git revert --continue\")\n  (use \"git revert --skip\" to skip this patch)\n  (use \"git revert --abort\" to cancel the revert operation)\n\nUnmerged paths:\n  (use \"git restore --staged <file>...\" to unstage)\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   metas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\n<<<<<<< HEAD\nmar 13\n=======\nmar 120\n>>>>>>> parent of 842f573 (Erro na meta)\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git revert --abort",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 13\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 2 commits.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 13\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "enviar e receber": [
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[main af5360d] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push",
+    "ok": true,
+    "out": "To URL\n   b3251f4..af5360d  main -> main\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push",
+    "ok": true,
+    "out": "Everything up-to-date\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "colleague": {
+      "edit": "metas.txt",
+      "find": "jul 160",
+      "to": "jul 165"
+     },
+     "message": "Julho"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git fetch",
+    "ok": true,
+    "out": "From URL\n   af5360d..97f1222  main       -> origin/main\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.\n  (use \"git pull\" to update your local branch)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git pull",
+    "ok": true,
+    "out": "Updating af5360d..97f1222\nFast-forward\n metas.txt | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline",
+    "ok": true,
+    "out": "97f1222 (HEAD -> main, origin/main, origin/HEAD) Julho\naf5360d Janeiro\nb3251f4 Começo\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git fetch",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git pull",
+    "ok": true,
+    "out": "Already up to date.\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "envio recusado": [
+   {
+    "do": {
+     "colleague": {
+      "edit": "metas.txt",
+      "find": "jul 160",
+      "to": "jul 165"
+     },
+     "message": "Julho"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[main 2359335] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push",
+    "ok": false,
+    "out": "To URL\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'URL'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git fetch",
+    "ok": true,
+    "out": "From URL\n   7491ab5..6ba5949  main       -> origin/main\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push",
+    "ok": false,
+    "out": "To URL\n ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs to 'URL'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you want to integrate the remote changes,\nhint: use 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch and 'origin/main' have diverged,\nand have 1 and 1 different commits each, respectively.\n  (use \"git pull\" if you want to integrate the remote branch with yours)\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git pull --no-edit",
+    "ok": true,
+    "out": "Auto-merging metas.txt\nMerge made by the 'ort' strategy.\n metas.txt | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push",
+    "ok": true,
+    "out": "To URL\n   6ba5949..de6e716  main -> main\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph",
+    "ok": true,
+    "out": "*   de6e716 (HEAD -> main, origin/main, origin/HEAD) Merge branch 'main' of URL\n|\\  \n| * 6ba5949 Julho\n* | 2359335 Janeiro\n|/  \n* 7491ab5 Começo\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 165\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "pull com conflito": [
+   {
+    "do": {
+     "colleague": {
+      "edit": "metas.txt",
+      "find": "jan 100",
+      "to": "jan 165"
+     },
+     "message": "Janeiro da Ana"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[main a9340b9] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git pull --no-edit",
+    "ok": false,
+    "out": "Auto-merging metas.txt\nCONFLICT (content): Merge conflict in metas.txt\nAutomatic merge failed; fix conflicts and then commit the result.\nFrom URL\n   f3db61b..6a81157  main       -> origin/main\n",
+    "files": {
+     "metas.txt": "<<<<<<< HEAD\njan 90\n=======\njan 165\n>>>>>>> 6a81157084e9449e1e4d1ea350c069a6f09c9264\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch main\nYour branch and 'origin/main' have diverged,\nand have 1 and 1 different commits each, respectively.\n  (use \"git pull\" if you want to integrate the remote branch with yours)\n\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   metas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+    "files": {
+     "metas.txt": "<<<<<<< HEAD\njan 90\n=======\njan 165\n>>>>>>> 6a81157084e9449e1e4d1ea350c069a6f09c9264\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "branch no remoto": [
+   {
+    "do": "git switch -c frete",
+    "ok": true,
+    "out": "Switched to a new branch 'frete'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"Janeiro\"",
+    "ok": true,
+    "out": "[frete 186db39] Janeiro\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push",
+    "ok": false,
+    "out": "fatal: The current branch frete has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin frete\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git pull",
+    "ok": false,
+    "out": "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=origin/<branch> frete\n\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git push -u origin frete",
+    "ok": true,
+    "out": "branch 'frete' set up to track 'origin/frete'.\nTo URL\n * [new branch]      frete -> frete\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch frete\nYour branch is up to date with 'origin/frete'.\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch -a",
+    "ok": true,
+    "out": "* frete\n  main\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/frete\n  remotes/origin/main\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "colleague": {
+      "edit": "README.md",
+      "find": "da loja",
+      "to": "das lojas"
+     },
+     "message": "Texto",
+     "branch": "texto"
+    }
+   },
+   {
+    "do": "git fetch",
+    "ok": true,
+    "out": "From URL\n * [new branch]      texto      -> origin/texto\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch texto",
+    "ok": true,
+    "out": "branch 'texto' set up to track 'origin/texto'.\nSwitched to a new branch 'texto'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório das lojas.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git status",
+    "ok": true,
+    "out": "On branch texto\nYour branch is up to date with 'origin/texto'.\n\nnothing to commit, working tree clean\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório das lojas.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch -a",
+    "ok": true,
+    "out": "  frete\n  main\n* texto\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/frete\n  remotes/origin/main\n  remotes/origin/texto\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório das lojas.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph --all",
+    "ok": true,
+    "out": "* f073814 (HEAD -> texto, origin/texto) Texto\n| * 186db39 (origin/frete, frete) Janeiro\n|/  \n* bcfd605 (origin/main, origin/HEAD, main) Começo\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório das lojas.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ],
+  "três linhas": [
+   {
+    "do": "git branch a",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git branch b",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "edit": "metas.txt",
+     "find": "jan 100",
+     "to": "jan 90"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"M1\"",
+    "ok": true,
+    "out": "[main 4f6386c] M1\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch a",
+    "ok": true,
+    "out": "Switched to branch 'a'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "write": "a.txt",
+     "text": "a\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "a.txt": "a\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"A1\"",
+    "ok": true,
+    "out": "[a ee8429f] A1\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt\n",
+    "files": {
+     "a.txt": "a\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch b",
+    "ok": true,
+    "out": "Switched to branch 'b'\n",
+    "files": {
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": {
+     "write": "b.txt",
+     "text": "b\n"
+    }
+   },
+   {
+    "do": "git add .",
+    "ok": true,
+    "out": "",
+    "files": {
+     "b.txt": "b\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git commit -m \"B1\"",
+    "ok": true,
+    "out": "[b aa51d61] B1\n 1 file changed, 1 insertion(+)\n create mode 100644 b.txt\n",
+    "files": {
+     "b.txt": "b\n",
+     "metas.txt": "jan 100\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git switch main",
+    "ok": true,
+    "out": "Your branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\nSwitched to branch 'main'\n",
+    "files": {
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge --no-edit a",
+    "ok": true,
+    "out": "Merge made by the 'ort' strategy.\n a.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt\n",
+    "files": {
+     "a.txt": "a\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git merge --no-edit b",
+    "ok": true,
+    "out": "Merge made by the 'ort' strategy.\n b.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 b.txt\n",
+    "files": {
+     "a.txt": "a\n",
+     "b.txt": "b\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   },
+   {
+    "do": "git log --oneline --graph",
+    "ok": true,
+    "out": "*   cc31853 (HEAD -> main) Merge branch 'b'\n|\\  \n| * aa51d61 (b) B1\n* |   9f17c3e Merge branch 'a'\n|\\ \\  \n| * | ee8429f (a) A1\n| |/  \n* / 4f6386c M1\n|/  \n* 8b2edcc (origin/main, origin/HEAD) Começo\n",
+    "files": {
+     "a.txt": "a\n",
+     "b.txt": "b\n",
+     "metas.txt": "jan 90\nfev 110\nmar 120\nabr 130\nmai 140\njun 150\njul 160\n",
+     "README.md": "# Vendas\n\nRelatório da loja.\n",
+     "sql/receita.sql": "SELECT loja,\n  sum(valor) AS receita\nFROM vendas\nWHERE status = 1\nGROUP BY loja;\n"
+    }
+   }
+  ]
+ },
+ "joins": [
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "l0\nl1\na551\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl11\nl12\n",
+   "text": "l0\nl1\na551\nl3\nl4\nl5\nl6\nl7\nl8\nl11\nl12\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\na503\nl1\nl2\nl3\n",
+   "theirs": "l0\nl1\nl2\nl3\n",
+   "text": "l0\na503\nl1\nl2\nl3\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl4\nl5\nl6\nl7\nl10\nl11\nx3\n",
+   "theirs": "l0\nl1\nl2\nl3\nx1\nl4\nl5\nl6\nb618\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\n=======\nl2\nl3\nx1\n>>>>>>> outra\nl4\nl5\nl6\nb618\nl7\nl10\nl11\nx3\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nx1\n",
+   "theirs": "l0\nl1\nb659\nl2\nl3\nl4\nx2\nl6\n",
+   "text": "l0\nl1\nb659\nl2\nl3\nl4\nx2\nl6\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "theirs": "l1\nl2\nl3\nl4\nl5\nl6\nb65\nl8\nl9\n",
+   "text": "l1\nl2\nl3\nl4\nl5\nl6\nb65\nl8\nl9\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl1\nx2\nl3\nl4\n",
+   "theirs": "l0\nl1\nl2\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\nx2\nl3\nl4\n=======\nl2\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl4\nl5\nl6\nl7\nl8\nx3\nl10\na726\nl13\nl14\n",
+   "theirs": "l0\nl1\nb665\nx2\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\nl2\nl4\n=======\nb665\nx2\n>>>>>>> outra\nl5\nl6\nl7\nl8\nx3\nl10\na726\nl13\nl14\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nx1\nl1\nl2\nl3\n",
+   "theirs": "l1\nl2\nb615\nl3\n",
+   "text": "<<<<<<< HEAD\nl0\nx1\n=======\n>>>>>>> outra\nl1\nl2\nb615\nl3\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "a924\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "theirs": "l0\nl1\nl2\nl4\nl5\nl6\nl7\nl8\nb73\nl9\nl10\n",
+   "text": "a924\nl0\nl1\nl2\nl4\nl5\nl6\nl7\nl8\nb73\nl9\nl10\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "x3\nl0\nl1\nl2\nl3\nl4\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nb441\n",
+   "text": "x3\nl0\nl1\nl2\nl3\nl4\nb441\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nx1\na993\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nl2\nx2\nl4\nl5\nl6\nx1\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "text": "l0\nl1\nl2\nx2\nl4\nl5\nl6\nx1\n<<<<<<< HEAD\na993\n=======\n>>>>>>> outra\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nx3\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nl2\nx2\nl3\nl4\nl5\nl6\nl7\nb933\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl1\nl2\nx2\nl3\nx3\nl5\nl6\nl7\nb933\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nl1\nl2\nx3\na519\n",
+   "theirs": "l0\nl1\nl2\nb196\nl3\n",
+   "text": "l0\nl1\nl2\n<<<<<<< HEAD\nx3\na519\n=======\nb196\nl3\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\na526\nl9\na875\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nb408\nl7\nl8\nl9\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nb408\nl7\nl8\na526\nl9\na875\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "x1\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl9\nl10\nl11\n",
+   "text": "x1\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl9\nl10\nl11\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l2\nl3\nl4\nl5\nl6\nl7\na188\na962\n",
+   "theirs": "l0\nl1\nl2\nb965\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "text": "l2\nb965\nl4\nl5\nl6\nl7\na188\na962\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nx3\nl7\nl8\na578\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nb818\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\nx2\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\n<<<<<<< HEAD\nx3\n=======\nb818\nl6\n>>>>>>> outra\nl7\nl8\na578\nl11\nl12\nl13\nl14\nx2\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\nx1\nx2\nl7\na227\nl8\n",
+   "theirs": "l0\nl1\nl2\nl3\nb391\nl5\nl6\nl7\nl8\n",
+   "text": "l0\nl1\nl2\nl3\n<<<<<<< HEAD\nx1\nx2\n=======\nb391\nl5\nl6\n>>>>>>> outra\nl7\na227\nl8\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "a157\na38\nl3\nl4\nl5\nl6\nl7\na906\n",
+   "theirs": "l1\nl2\nl3\nl4\nl5\nx3\nl6\nl7\n",
+   "text": "<<<<<<< HEAD\na157\na38\n=======\nl1\nl2\n>>>>>>> outra\nl3\nl4\nl5\nx3\nl6\nl7\na906\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\na193\nl8\nl9\nx3\nl10\nl11\nl12\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl11\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\na193\nl8\nl9\n<<<<<<< HEAD\nx3\nl10\n=======\n>>>>>>> outra\nl11\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "a889\nl0\nl1\nl2\nl4\na776\n",
+   "theirs": "b431\nl2\nl3\nl4\nx1\n",
+   "text": "<<<<<<< HEAD\na889\nl0\nl1\n=======\nb431\n>>>>>>> outra\nl2\nl4\n<<<<<<< HEAD\na776\n=======\nx1\n>>>>>>> outra\n",
+   "conflicts": 2
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "x3\nl2\nl3\nl4\nl9\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl8\nl9\n",
+   "text": "x3\nl2\nl3\nl4\n<<<<<<< HEAD\n=======\nl5\nl8\n>>>>>>> outra\nl9\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\na208\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl8\nl9\nl10\nl11\nl12\nl13\nb286\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl8\nl9\nl10\na208\nl11\nl12\nl13\nb286\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nx3\nl2\nl3\nl4\nl7\nl8\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "text": "l0\nx3\nl2\nl3\nl4\nl7\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\na147\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nb589\nl14\n",
+   "text": "l2\nl3\na147\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nb589\nl14\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nl1\nl2\nl3\n",
+   "theirs": "l0\nl1\nl2\nb829\nl3\n",
+   "text": "l0\nl1\nl2\nb829\nl3\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\na741\nl1\nl2\nl3\nl4\nl5\nl6\nx1\nl8\na417\nl9\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\na741\nl1\nl2\nl3\nl4\nl6\nx1\nl8\na417\nl9\nl10\nl11\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "a586\nl0\nl1\nl2\nl3\na620\n",
+   "theirs": "l0\nl1\nb10\n",
+   "text": "a586\nl0\nl1\n<<<<<<< HEAD\nl2\nl3\na620\n=======\nb10\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\na715\nl5\nl6\na9\nl9\nl10\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nb465\nl10\nl11\nl12\nl13\n",
+   "text": "l0\nl1\na715\nl5\nl6\na9\nl9\nb465\nl10\nl11\nl12\nl13\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl8\n",
+   "theirs": "l0\nl1\nl2\nx1\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "l0\nl1\nl2\nx1\nl4\nl5\nl6\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\na175\nl7\nl8\n",
+   "theirs": "b930\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "b930\nl4\nl5\nl6\na175\nl7\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "l0\nl1\na942\nl3\nl4\nl5\n",
+   "theirs": "l0\nb851\nl3\nl4\nl5\n",
+   "text": "l0\n<<<<<<< HEAD\nl1\na942\n=======\nb851\n>>>>>>> outra\nl3\nl4\nl5\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\na148\nl7\nl8\na132\nl9\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nx1\nl6\nl7\nl8\nl9\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\n<<<<<<< HEAD\na148\n=======\nx1\nl6\n>>>>>>> outra\nl7\nl8\na132\nl9\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\na957\nl3\nl4\nl5\nl6\nl7\nl8\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nx3\nl6\nl7\nl8\nl9\nx2\nl11\n",
+   "text": "l0\nl1\nl2\na957\nl3\nx3\nl6\nl7\nl8\n<<<<<<< HEAD\n=======\nl9\nx2\n>>>>>>> outra\nl11\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "x1\nl1\nl2\nl3\nl4\nl5\na409\n",
+   "theirs": "l0\nl1\nb784\nl3\nl4\nl5\n",
+   "text": "x1\nl1\nb784\nl3\nl4\nl5\na409\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l2\nl5\na726\nl6\n",
+   "theirs": "b477\nl0\nl5\nl6\n",
+   "text": "<<<<<<< HEAD\nl2\n=======\nb477\nl0\n>>>>>>> outra\nl5\na726\nl6\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "l0\nl1\nl2\nl3\na647\nl4\nl5\n",
+   "theirs": "l0\nl1\nl4\nl5\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\nl2\nl3\na647\n=======\n>>>>>>> outra\nl4\nl5\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\na352\nl5\nl6\nl7\nl8\n",
+   "theirs": "x1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "x1\nl2\nl3\nl4\na352\nl5\nl6\nl7\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\na832\nl9\nl10\n",
+   "theirs": "l0\nl1\nl2\nl3\nx3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "text": "l0\nl1\nl2\nl3\nx3\nl4\nl5\nl6\na832\nl9\nl10\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\n",
+   "theirs": "l0\nl2\nl3\nl4\n",
+   "text": "l0\nl2\nl3\nl4\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nx3\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nl1\nl3\nl4\nl5\nl6\nl7\nx3\nl8\nl9\nl10\nl11\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\na677\nl4\nl5\nl6\nl7\n",
+   "theirs": "l0\nb588\nl4\nl5\nl7\nl8\n",
+   "text": "l0\n<<<<<<< HEAD\nl1\nl2\nl3\na677\n=======\nb588\n>>>>>>> outra\nl4\nl5\nl7\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\na830\nl2\nl3\nl4\nx3\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "theirs": "l0\nl1\nx1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\na830\n=======\nx1\n>>>>>>> outra\nl2\nl3\nl4\nx3\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\na324\n",
+   "theirs": "l0\nb880\nl1\nl3\nb971\nl5\nl6\nl7\nl8\n",
+   "text": "l0\nb880\nl1\nl3\nb971\nl5\nl6\na324\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl9\n",
+   "theirs": "b762\nx3\nl3\nl4\nl5\nl6\nl7\nl9\n",
+   "text": "b762\nx3\nl3\nl4\nl5\nl6\n<<<<<<< HEAD\n=======\nl7\n>>>>>>> outra\nl9\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\na197\nl2\nl4\nl5\nl6\nl7\nl8\na384\n",
+   "theirs": "l0\nl1\nl2\nl3\nb365\nl5\nl6\nl7\nl8\n",
+   "text": "l0\nl1\na197\nl2\n<<<<<<< HEAD\nl4\n=======\nl3\nb365\n>>>>>>> outra\nl5\nl6\nl7\nl8\na384\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nx3\nl5\nl6\nl7\nl8\nl9\nl10\nl11\na274\n",
+   "theirs": "l0\nl2\nl3\nl4\nb80\nb508\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nl2\n<<<<<<< HEAD\nx3\nl5\nl6\n=======\nl3\nl4\nb80\nb508\n>>>>>>> outra\nl7\nl8\nl9\nl10\nl11\na274\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl3\nl4\nl5\nl6\nl8\nx3\nl9\n",
+   "theirs": "l0\nl2\nx2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "text": "l0\n<<<<<<< HEAD\n=======\nl2\nx2\n>>>>>>> outra\nl3\nl4\nl5\nl6\nl8\nx3\nl9\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nx1\n",
+   "theirs": "l0\nl1\nl2\nl3\nb228\nx2\n",
+   "text": "l0\nl1\nl2\nl3\n<<<<<<< HEAD\nl4\nx1\n=======\nb228\nx2\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "a921\nl2\nl3\nl4\nl6\n",
+   "theirs": "l0\nl1\nl2\nl3\nb401\nb475\nl4\nl5\nl6\n",
+   "text": "a921\nl2\nl3\nb401\nb475\nl4\nl6\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "x3\nl2\nl3\na490\nl4\nl5\nl6\nl7\nl8\nl9\na969\n",
+   "theirs": "b410\nl0\nl1\nl2\nl3\nb5\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "text": "<<<<<<< HEAD\nx3\nl2\nl3\na490\n=======\nb410\nl0\nl1\nl2\nl3\nb5\n>>>>>>> outra\nl4\nl5\nl6\nl7\nl8\nl9\na969\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "a741\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "theirs": "l0\nl1\nl2\nb757\nl3\nl4\nl5\nl6\nl7\nl8\nx1\n",
+   "text": "a741\nl1\nl2\nb757\nl3\nl4\nl5\nl6\nl7\nl8\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "a322\nl2\nl3\nl4\nl5\nl6\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "a322\nl2\nl3\nl4\nl5\nl6\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl2\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nb426\nl14\n",
+   "text": "l0\n<<<<<<< HEAD\nl1\nl4\n=======\nl2\n>>>>>>> outra\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nb426\nl14\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nx1\nl9\nx3\n",
+   "theirs": "l0\nl1\nl2\nl4\nx1\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nl1\nl2\nl4\n<<<<<<< HEAD\nl5\nx1\n=======\nx1\nl7\nl8\n>>>>>>> outra\nl9\nx3\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "x1\na511\nl1\nl2\nl3\nl4\nl5\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "text": "x1\na511\nl1\nl2\nl3\nl4\nl5\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l2\nx2\n",
+   "theirs": "l0\nl1\nb848\nl2\nb136\nl3\nb975\n",
+   "text": "<<<<<<< HEAD\nl2\nx2\n=======\nl0\nl1\nb848\nl2\nb136\nl3\nb975\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl2\nl3\nl4\n",
+   "theirs": "b706\nl1\nb653\nl2\nl3\nb748\n",
+   "text": "<<<<<<< HEAD\nl0\n=======\nb706\nl1\nb653\n>>>>>>> outra\nl2\nl3\nb748\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\na402\nl3\nl4\nl5\nl6\nl7\nl8\nl9\na743\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nx1\nl10\nl11\n",
+   "text": "l0\na402\nl3\nl4\nl5\nl6\nl7\nl8\n<<<<<<< HEAD\nl9\na743\n=======\nx1\nl10\n>>>>>>> outra\nl11\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl9\nl10\n",
+   "theirs": "l0\nl1\nb38\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "text": "l0\nl1\nb38\nl4\nl5\nl6\nl7\nl9\nl10\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nx1\nl3\nl4\nl5\nl6\nl7\na404\nl8\nx3\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl7\nx3\nl8\n",
+   "text": "l0\nx1\nl3\nl4\nl5\nl7\n<<<<<<< HEAD\na404\n=======\nx3\n>>>>>>> outra\nl8\nx3\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl1\nl2\nl3\na558\n",
+   "theirs": "l0\nx3\nb306\nl1\nl2\nl3\nb536\nl4\n",
+   "text": "l0\nx3\nb306\nl1\nl2\nl3\n<<<<<<< HEAD\na558\n=======\nb536\nl4\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nx3\nl7\nl8\nl9\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nx3\nl7\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\na932\nl2\na686\nl3\n",
+   "theirs": "l0\nx3\nl1\nl2\nx2\nl3\nl4\n",
+   "text": "l0\n<<<<<<< HEAD\na932\nl2\na686\n=======\nx3\nl1\nl2\nx2\n>>>>>>> outra\nl3\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "a739\nl0\nl1\nl2\nl3\nx3\n",
+   "theirs": "l0\nb313\nl1\nl2\nl3\nl4\n",
+   "text": "a739\nl0\nb313\nl1\nl2\nl3\nx3\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\na932\nl6\n",
+   "theirs": "l0\nl1\nl2\nl3\nb748\nx2\n",
+   "text": "l0\nl1\nl2\nl3\n<<<<<<< HEAD\nl4\na932\nl6\n=======\nb748\nx2\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl1\nl2\nl3\nx1\n",
+   "theirs": "l0\nl1\nl4\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\nl2\nl3\nx1\n=======\nl4\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "a466\nl0\nl1\na673\nl3\nl4\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "l2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nx1\n",
+   "text": "<<<<<<< HEAD\na466\nl0\nl1\na673\n=======\nl2\n>>>>>>> outra\nl3\nl4\nl6\nl7\nl8\nl9\nx1\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "x2\nl0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "theirs": "l0\nl1\nl2\nb448\nl3\nl4\nl5\nl6\n",
+   "text": "x2\nl0\nl1\nl2\nb448\nl3\nl4\nl5\nl6\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "a748\nx2\nl0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "theirs": "b694\nl0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "text": "<<<<<<< HEAD\na748\nx2\n=======\nb694\n>>>>>>> outra\nl0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l0\nl1\nl2\nl3\na490\na810\nl6\nl7\n",
+   "theirs": "l2\nl3\nl4\nl5\nl6\n",
+   "text": "l2\nl3\na490\na810\nl6\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\na672\n",
+   "theirs": "l0\nl1\nl2\nl3\nb33\nl4\nx3\nb658\nl6\nl7\nl8\nl9\n",
+   "text": "l0\nl1\nl2\nl3\nb33\nl4\nx3\nb658\nl6\nl7\nl8\na672\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\na380\nl5\nl6\nl7\na664\nl8\nl9\n",
+   "theirs": "l0\nl1\nl2\nx3\nl3\nl4\nl5\nl6\nb237\nl7\nl8\nl9\n",
+   "text": "l0\nl1\nl2\nx3\nl3\nl4\na380\nl5\nl6\nb237\nl7\na664\nl8\nl9\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nx3\n",
+   "theirs": "l0\nb136\nl3\nl4\nl5\nl6\nl7\nl9\nl10\n",
+   "text": "l0\nb136\nl3\nl4\nl5\nl6\nl7\nl9\nl10\nx3\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nx3\nl7\nl8\nx2\nl11\nl12\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nx3\nl12\nl13\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nx3\nl7\nl8\n<<<<<<< HEAD\nx2\nl11\n=======\nl9\nl10\nx3\n>>>>>>> outra\nl12\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "x2\nl2\nl3\nl4\nx1\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "theirs": "b406\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "text": "<<<<<<< HEAD\nx2\n=======\nb406\n>>>>>>> outra\nl2\nl3\nl4\nx1\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\na371\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nb477\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nb477\nl8\nl9\nl10\na371\nl12\nl13\nl14\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l1\nl2\nl3\nl4\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nl2\nl3\nb836\nb580\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl13\n",
+   "text": "l1\nl2\nl3\nb836\nb580\nl4\nl6\nl7\nl8\nl9\nl10\nl13\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl7\nl10\nl11\n",
+   "theirs": "l0\nl1\nx3\nl3\nl4\nl5\nl6\nl7\nb395\nl11\n",
+   "text": "l0\nl1\nx3\nl3\nl4\nl7\n<<<<<<< HEAD\nl10\n=======\nb395\n>>>>>>> outra\nl11\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\na611\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nx3\nl10\nl11\nl12\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nx3\nl10\na611\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\na76\nl3\nl4\nl5\nx2\nl6\nl7\nl8\nl9\nl10\nl11\na440\n",
+   "theirs": "l0\nb854\nb274\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\n<<<<<<< HEAD\na76\nl3\n=======\nb854\nb274\n>>>>>>> outra\nl4\nl5\nx2\nl6\nl7\nl8\nl9\nl10\nl11\na440\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l0\na284\na836\nl2\nl3\nl4\n",
+   "theirs": "l0\nl1\nl2\nl3\n",
+   "text": "l0\na284\na836\nl2\nl3\n<<<<<<< HEAD\nl4\n=======\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nx3\nl1\nl2\nl3\nl4\nl5\nl7\nl8\nl9\nl10\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "l0\nx3\nl1\nl2\nl3\nl4\nl5\nl7\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl7\nl8\nl9\nl10\n",
+   "theirs": "l0\nl1\nl2\nl3\nl5\nb175\nl6\nl7\nl8\n",
+   "text": "l0\nl1\nl2\nl3\nl5\n<<<<<<< HEAD\n=======\nb175\nl6\n>>>>>>> outra\nl7\nl8\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nx2\nl3\nl4\nl5\nl6\nl7\na833\n",
+   "theirs": "l1\nl2\nb38\nb690\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "l1\nl2\n<<<<<<< HEAD\nx2\nl3\n=======\nb38\nb690\n>>>>>>> outra\nl4\nl5\nl6\nl7\na833\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "a12\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nb200\nl9\nx1\n",
+   "text": "a12\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nb200\nl9\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l0\nl1\nl2\nl3\na204\na578\nl6\n",
+   "theirs": "b597\nl1\nl2\nl3\nl4\nl5\nx2\n",
+   "text": "b597\nl1\nl2\nl3\n<<<<<<< HEAD\na204\na578\nl6\n=======\nl4\nl5\nx2\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nx3\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nb312\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nl1\nl2\nb312\nl3\nl4\nl5\nx3\nl7\nl8\nl9\nl10\nl11\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\na166\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nx1\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "text": "l0\nl1\nx1\nl4\nl5\nl6\na166\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "l0\nl1\nl3\nl4\nx2\nl5\n",
+   "theirs": "l3\nl4\n",
+   "text": "<<<<<<< HEAD\nl0\nl1\nl3\nl4\nx2\nl5\n=======\nl3\nl4\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl7\nl8\n",
+   "theirs": "b303\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "text": "b303\nl0\nl1\nl2\nl3\nl4\nl5\nl7\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nx2\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nx1\n",
+   "text": "l0\nl1\nl2\nx2\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nl1\nl2\nl3\nx1\n",
+   "theirs": "l0\nx1\nl3\n",
+   "text": "l0\nx1\nl3\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l2\nl3\nl4\na560\n",
+   "theirs": "l0\nl1\nx1\nl4\n",
+   "text": "<<<<<<< HEAD\nl2\nl3\n=======\nl0\nl1\nx1\n>>>>>>> outra\nl4\na560\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "a721\nl2\nl3\nl4\nx3\nl5\n",
+   "theirs": "l0\nl1\nl2\nl4\nl5\n",
+   "text": "a721\nl2\nl4\nx3\nl5\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nx1\nl3\n",
+   "theirs": "l0\nl1\nl2\nl3\nb554\n",
+   "text": "l0\nx1\nl3\nb554\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\na618\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n<<<<<<< HEAD\na618\n=======\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl3\nl4\na150\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nb25\n",
+   "text": "l0\n<<<<<<< HEAD\nl3\n=======\nl1\n>>>>>>> outra\nl4\na150\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nb25\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\na339\nl1\nl3\nl4\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nb823\n",
+   "text": "l0\na339\nl1\nl3\nl4\nb823\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\na628\n",
+   "theirs": "l0\nb828\nl2\nl3\n",
+   "text": "l0\n<<<<<<< HEAD\na628\n=======\nb828\nl2\nl3\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl10\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l0\na273\nl1\nl2\nl3\nx2\nl5\nl6\n",
+   "theirs": "l0\nl1\nl3\nl4\nl5\nx1\n",
+   "text": "l0\na273\nl1\nl3\nx2\nl5\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl1\na347\nl2\nl3\nl4\n",
+   "theirs": "l0\nl1\nl2\nl4\n",
+   "text": "l0\nl1\na347\nl2\nl4\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nl2\nx1\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl1\nl2\nx1\nl5\nl6\nl7\nl8\nl9\nl11\nl12\nl13\nl14\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\na238\nl7\n",
+   "theirs": "l0\nl1\nl2\nl3\nl6\n",
+   "text": "l0\nl1\nl2\nl3\n<<<<<<< HEAD\nl4\nl5\na238\nl7\n=======\nl6\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\na472\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "theirs": "b567\nl2\nl3\nl4\nl5\nl6\nl7\nx3\nl9\nl10\n",
+   "text": "b567\nl2\na472\nl3\nl4\nl5\nl6\nl7\nx3\nl9\nl10\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\na715\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nx3\n",
+   "theirs": "b418\nl0\nl1\nl2\nl3\nl4\nb227\nl5\nl6\nl7\nl8\nl11\nl12\nl13\n",
+   "text": "b418\nl0\nl1\nl2\na715\nl4\nb227\nl5\nl6\nl7\nl8\nl11\nl12\nl13\nx3\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl2\nl5\nl8\nl9\n",
+   "theirs": "l0\nl1\nl2\nb653\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "text": "l0\nl2\n<<<<<<< HEAD\n=======\nb653\nl3\nl4\n>>>>>>> outra\nl5\nl8\nl9\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\na725\nl9\nl10\nl11\n",
+   "theirs": "l0\nb693\nb449\nl2\nl3\nl4\nl5\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nb693\nb449\nl2\nl3\nl4\nl5\n<<<<<<< HEAD\nl6\na725\n=======\nl8\n>>>>>>> outra\nl9\nl10\nl11\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "a893\nl0\nl1\nx2\n",
+   "theirs": "l0\nl1\nl2\nl3\n",
+   "text": "a893\nl0\nl1\nx2\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\na853\nl6\nl7\nl8\nl9\nl10\n",
+   "theirs": "l0\nl1\nx3\nl2\nl3\nl4\nl5\nb849\nl6\nl7\nl8\nl10\n",
+   "text": "l0\nl1\nx3\nl2\nl3\nl4\nl5\n<<<<<<< HEAD\na853\n=======\nb849\n>>>>>>> outra\nl6\nl7\nl8\nl10\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l2\nl3\nl4\nl5\nl6\nl7\n",
+   "theirs": "l0\nb748\nl2\nl3\nl4\nl5\nl6\n",
+   "text": "<<<<<<< HEAD\n=======\nl0\nb748\n>>>>>>> outra\nl2\nl3\nl4\nl5\nl6\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l0\nl1\nl4\nl5\nl7\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nx2\nl6\nl7\n",
+   "text": "l0\nl1\nl4\n<<<<<<< HEAD\nl5\n=======\nx2\nl6\n>>>>>>> outra\nl7\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "a994\nl0\nl1\nl2\nl3\nx1\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "theirs": "l0\nb456\nl4\nx1\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "text": "a994\nl0\n<<<<<<< HEAD\nl1\nl2\nl3\nx1\n=======\nb456\nl4\nx1\nl6\n>>>>>>> outra\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l0\na504\nx3\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "theirs": "l0\nl1\nx2\nl3\nl4\nl5\nl6\n",
+   "text": "l0\na504\nx3\nl1\nx2\nl3\nl4\nl5\nl6\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l0\nl1\nl3\na66\nl5\nl6\na879\n",
+   "theirs": "l0\nl1\nx3\nl2\nl3\nl4\nb232\nl6\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\nl3\na66\nl5\n=======\nx3\nl2\nl3\nl4\nb232\n>>>>>>> outra\nl6\na879\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "x1\nl4\nl5\nl6\nl7\n",
+   "theirs": "b411\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "text": "<<<<<<< HEAD\nx1\n=======\nb411\nl2\nl3\n>>>>>>> outra\nl4\nl5\nl6\nl7\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nx1\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl11\nl12\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "a408\nl2\nl3\n",
+   "theirs": "l0\nl1\nl2\nx2\n",
+   "text": "a408\nl2\nx2\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nx3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\n=======\nx3\n>>>>>>> outra\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "x1\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "theirs": "l0\nl1\nl2\nl5\nl6\nl7\nl8\nl9\nl10\nb122\nl12\n",
+   "text": "x1\nl1\nl2\nl5\nl6\nl7\nl8\nl9\nl10\nb122\nl12\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nx1\nl2\nl3\nl4\nl5\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl1\nx1\nl2\nl3\nl4\nl5\nl7\nl8\nl10\nl11\nl12\nl13\nl14\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl8\nl9\na469\nl10\nl11\nl12\nl13\nl14\n",
+   "theirs": "l0\nb559\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nx3\nl12\nl14\n",
+   "text": "l0\nb559\nl3\nl4\nl8\nl9\na469\nl10\nl11\nx3\nl12\nl14\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\na605\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "x1\nl0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nb322\n",
+   "text": "x1\nl0\nl1\nl2\na605\nl3\nl4\nl5\nl6\nl7\nl8\nb322\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nl1\na381\nl2\nl3\na843\n",
+   "theirs": "l0\nl1\nx1\nl2\nl3\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\na381\n=======\nx1\n>>>>>>> outra\nl2\nl3\na843\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "a762\n",
+   "theirs": "b747\nl0\nl1\nl2\nl3\nb920\n",
+   "text": "<<<<<<< HEAD\na762\n=======\nb747\nl0\nl1\nl2\nl3\nb920\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl3\nl4\nl5\nl6\na327\nl7\nx1\nl8\n",
+   "theirs": "l0\nl1\nx2\nl2\nl3\nl4\nx1\nl6\nl7\nb905\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\n=======\nx2\nl2\n>>>>>>> outra\nl3\nl4\nx1\nl6\na327\nl7\n<<<<<<< HEAD\nx1\nl8\n=======\nb905\n>>>>>>> outra\n",
+   "conflicts": 2
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "a487\nl1\nl3\nl4\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nb307\n",
+   "text": "a487\nl1\nl3\nl4\nb307\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "l0\nx3\nl5\nl6\nl7\nl8\nl9\nl10\nl12\n",
+   "theirs": "l0\nl1\nl2\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "text": "l0\n<<<<<<< HEAD\nx3\n=======\nl1\nl2\nl4\n>>>>>>> outra\nl5\nl6\nl7\nl8\nl9\nl10\nl12\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "a166\nl2\nl3\nl4\n",
+   "theirs": "b839\nl0\nl1\nl2\nl3\nx1\n",
+   "text": "<<<<<<< HEAD\na166\n=======\nb839\nl0\nl1\n>>>>>>> outra\nl2\nl3\nx1\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\nl1\nl2\na675\nl3\n",
+   "theirs": "b391\nl3\nx3\n",
+   "text": "<<<<<<< HEAD\nl0\nl1\nl2\na675\n=======\nb391\n>>>>>>> outra\nl3\nx3\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\n",
+   "ours": "l1\nl2\nl3\nl4\nl5\nl6\n",
+   "theirs": "l0\nl1\nb776\nx2\nx3\nl2\nl3\nl4\nl5\nl6\n",
+   "text": "l1\nb776\nx2\nx3\nl2\nl3\nl4\nl5\nl6\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\n",
+   "ours": "l0\nl1\na726\nl4\n",
+   "theirs": "l0\nl1\nl2\nl4\nb149\nx2\n",
+   "text": "l0\nl1\n<<<<<<< HEAD\na726\nl4\n=======\nl2\nl4\nb149\nx2\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "theirs": "l0\nl1\nb148\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n",
+   "text": "l0\nl1\nb148\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l0\na953\nl3\nl4\nl5\nl6\nl7\n",
+   "theirs": "b626\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "text": "<<<<<<< HEAD\nl0\na953\n=======\nb626\nl2\n>>>>>>> outra\nl3\nl4\nl5\nl6\nl7\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\n",
+   "ours": "l0\nl1\nx3\nl3\nl4\n",
+   "theirs": "b835\nl3\nl4\n",
+   "text": "<<<<<<< HEAD\nl0\nl1\nx3\n=======\nb835\n>>>>>>> outra\nl3\nl4\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nx1\nl12\nl13\n",
+   "theirs": "l0\nl1\nl3\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl1\nl3\nl5\nl6\nl7\nl8\nl9\nx1\nl12\nl13\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl8\na904\nl11\nl12\nl13\n",
+   "theirs": "l0\nl1\nl2\nl3\nl5\nb430\nl8\nl9\nl10\nl11\nl12\nl13\n",
+   "text": "l0\nl1\nl2\nl3\nl5\n<<<<<<< HEAD\n=======\nb430\n>>>>>>> outra\nl8\na904\nl11\nl12\nl13\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nx1\nl8\nl9\n",
+   "theirs": "l0\nl1\nb10\nl5\nl6\nl7\nl8\nl9\n",
+   "text": "l0\nl1\nb10\nl5\nl6\nx1\nl8\nl9\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl4\nl5\nl6\nl9\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nb394\n",
+   "text": "l0\nl1\nl2\nl4\nl5\nl6\nl9\nb394\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\na90\nl6\nl7\n",
+   "theirs": "l0\nl1\nl2\nl3\nl6\nl7\n",
+   "text": "l0\nl1\nl2\nl3\n<<<<<<< HEAD\nl4\nl5\na90\n=======\n>>>>>>> outra\nl6\nl7\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl9\nl10\nl11\nl12\nl13\na487\n",
+   "theirs": "l0\nl2\nb859\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n",
+   "text": "l0\nl2\nb859\nl3\nl4\nl5\nl6\nl7\nl9\nl10\nl11\nl12\nl13\na487\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\na330\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nx2\n",
+   "text": "l0\nl1\na330\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nx2\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "l0\nl1\nl2\nl3\nx1\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "theirs": "l0\nl1\nx2\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "text": "l0\nl1\nx2\nl2\nl3\nx1\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n",
+   "ours": "l0\nl1\nl2\nx1\nl5\nl6\nl7\nl10\nl11\nl12\n",
+   "theirs": "l0\nl1\nl2\nb306\nl4\nl5\nl6\nl7\nl10\nl11\nl12\n",
+   "text": "l0\nl1\nl2\n<<<<<<< HEAD\nx1\n=======\nb306\nl4\n>>>>>>> outra\nl5\nl6\nl7\nl10\nl11\nl12\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl5\na759\nl6\nl7\nl8\nl9\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nx1\n",
+   "text": "l0\nl1\nl2\nl3\nl4\nl5\na759\nl6\nl7\nl8\nl9\nx1\n",
+   "conflicts": 0
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\n",
+   "ours": "l0\na254\nl1\nl2\n",
+   "theirs": "x2\nl2\nl3\n",
+   "text": "<<<<<<< HEAD\nl0\na254\nl1\n=======\nx2\n>>>>>>> outra\nl2\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\n",
+   "ours": "l0\nl1\nl2\nl3\nl4\nl6\nl7\nl8\nl9\nx2\nl11\n",
+   "theirs": "l0\nl3\nl4\nl5\nl6\nl7\nl8\nb940\nl10\nb589\n",
+   "text": "l0\nl3\nl4\nl6\nl7\nl8\n<<<<<<< HEAD\nl9\nx2\nl11\n=======\nb940\nl10\nb589\n>>>>>>> outra\n",
+   "conflicts": 1
+  },
+  {
+   "base": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n",
+   "ours": "l0\nl1\nl2\nl5\na560\nl8\nx1\n",
+   "theirs": "l0\nl1\nl2\nl3\nl4\nl5\nl6\nx2\n",
+   "text": "l0\nl1\nl2\nl5\n<<<<<<< HEAD\na560\nl8\nx1\n=======\nl6\nx2\n>>>>>>> outra\n",
+   "conflicts": 1
+  }
+ ]
+}
