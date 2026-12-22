@@ -2,12 +2,6 @@
 
 Ordem sugerida. Cada item vira uma proposta do OpenSpec quando for começar.
 
-## 0.4: níveis e triagem
-
-- **Níveis por trilha**: Iniciante, Básico, Intermediário e Avançado, começando por Fundamentos, SQL e Python, com 15 lições novas.
-- **Triagem opcional**: poucas perguntas sugerem por onde começar. A decisão é da pessoa.
-- Proposta em `openspec/changes/niveis-e-triagem/`.
-
 ## 0.5: treinos de Git e Python
 
 - **Git e GitHub** simulados: commit, branch, push, conflito e pull request em um repositório fictício, sem tocar em contas reais.

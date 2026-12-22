@@ -247,6 +247,7 @@ async function tools() {
   await page.getByRole('button', { name: 'Gerar de uma trilha' }).click();
   await page.locator('.choose').getByRole('button', { name: 'Machine learning' }).click();
   await page.waitForTimeout(700);
+  await page.getByText('Nova conquista!').waitFor({ state: 'detached' }); // o aviso cobriria parte do mapa
   await shot('10-mapa');
   const ideas = () => page.locator('.react-flow__node').count();
   const total = await ideas();

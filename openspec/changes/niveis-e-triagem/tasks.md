@@ -39,11 +39,11 @@
 
 ## 6. Verificação integrada e entrega
 
-- [ ] 6.1 Subir a versão para 0.4.0 e atualizar changelog, roadmap, README e imagens, conferindo os links
-- [ ] 6.2 Rodar `npm run check` e `npm run test:e2e` sem falhas, com a varredura cobrindo as 46 lições
-- [ ] 6.3 Gerar os executáveis, comparar o tamanho com a 0.3.0 e repetir o e2e no app empacotado
-- [ ] 6.4 Abrir o portátil 0.4.0 com dados da 0.1, da 0.2 e da 0.3 e verificar que tudo foi preservado
-- [ ] 6.5 Instalar a 0.4.0 sobre a 0.3.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
+- [x] 6.1 Subir a versão para 0.4.0 e atualizar changelog, roadmap, README e imagens, conferindo os links
+- [x] 6.2 Rodar `npm run check` e `npm run test:e2e` sem falhas, com a varredura cobrindo as 46 lições
+- [x] 6.3 Gerar os executáveis, comparar o tamanho com a 0.3.0 e repetir o e2e no app empacotado
+- [x] 6.4 Abrir o portátil 0.4.0 com dados da 0.1, da 0.2 e da 0.3 e verificar que tudo foi preservado
+- [x] 6.5 Instalar a 0.4.0 sobre a 0.3.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
 
 ## Workflow follow-up
 

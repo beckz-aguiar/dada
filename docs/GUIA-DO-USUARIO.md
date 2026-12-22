@@ -2,9 +2,9 @@
 
 ## Abrir o Dada
 
-**Instalador.** Execute `Dada-Instalador-0.3.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
+**Instalador.** Execute `Dada-Instalador-0.4.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
 
-**Portátil.** Copie `Dada-Portatil-0.3.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
+**Portátil.** Copie `Dada-Portatil-0.4.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
 
 **Aviso azul do Windows.** O programa ainda não tem assinatura digital, então o SmartScreen pode dizer que protegeu o computador. Se você recebeu o arquivo de quem confia, clique em "Mais informações" e em "Executar assim mesmo".
 
