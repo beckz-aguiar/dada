@@ -7,7 +7,7 @@ Mostrar à pessoa quanto e o que ela estudou ao longo do tempo, para que enxergu
 ## Requirements
 
 ### Requirement: Registro do tempo de estudo
-O sistema SHALL somar o tempo em lições, explicações, desafios, revisões, estudo de cartões e edição de mapas, separado por dia no fuso local e por trilha ou atividade.
+O sistema SHALL somar o tempo em lições, explicações, desafios, revisões, treinos, estudo de cartões e edição de mapas, separado por dia no fuso local e por trilha ou atividade.
 
 #### Scenario: Estudar uma lição
 - **WHEN** a pessoa passa dez minutos ativos em uma lição de SQL
@@ -25,6 +25,14 @@ O sistema SHALL somar o tempo em lições, explicações, desafios, revisões, e
 #### Scenario: Navegar sem estudar
 - **WHEN** a pessoa fica em Hoje, Perfil, Evolução ou nas listas
 - **THEN** nenhum tempo de estudo é somado
+
+#### Scenario: Treinar SQL livremente
+- **WHEN** a pessoa passa dez minutos ativos no ambiente de SQL
+- **THEN** o dia recebe dez minutos em "Treino de SQL", separados da trilha SQL
+
+#### Scenario: Treinar variações de uma trilha
+- **WHEN** a pessoa treina variações da trilha de BI
+- **THEN** o tempo é somado à trilha de BI
 
 ### Requirement: Pausa automática do tempo
 O sistema SHALL parar de contar quando a janela perde o foco ou fica três minutos sem interação, e SHALL voltar a contar na próxima interação.
@@ -69,7 +77,7 @@ O sistema SHALL listar os conceitos das lições concluídas pela primeira vez n
 - **THEN** a explicação abre no passo que o apresenta
 
 ### Requirement: Calendário de atividade
-O sistema SHALL mostrar um calendário com os dias ativos, em que dia ativo é aquele com ao menos uma lição, desafio, revisão ou sessão de cartões concluída.
+O sistema SHALL mostrar um calendário com os dias ativos, em que dia ativo é aquele com ao menos uma lição, desafio, revisão, sessão de variações ou sessão de cartões concluída.
 
 #### Scenario: Consultar um dia
 - **WHEN** a pessoa seleciona um dia do calendário com mouse ou teclado
@@ -79,6 +87,10 @@ O sistema SHALL mostrar um calendário com os dias ativos, em que dia ativo é a
 - **WHEN** um dia tem tempo de estudo, mas nenhuma atividade concluída
 - **THEN** o tempo aparece no resumo
 - **AND** o dia não conta como ativo nem altera a sequência
+
+#### Scenario: Só consulta livre
+- **WHEN** a pessoa apenas executa consultas livres em um dia
+- **THEN** o tempo aparece, mas o dia não conta como ativo
 
 ### Requirement: Progresso por trilha
 O sistema SHALL mostrar, para cada trilha iniciada, lições concluídas, tempo total registrado, melhor resultado no desafio e última conclusão.

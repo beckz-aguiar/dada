@@ -7,7 +7,7 @@ Apresentar as ferramentas do Dada a quem chega e indicar um ponto de partida, se
 ## Requirements
 
 ### Requirement: Tour no primeiro uso
-O sistema SHALL abrir, no primeiro uso, um tour de até sete passos que apresente trilhas, exercícios, cartões, mapas, biblioteca e evolução.
+O sistema SHALL abrir, no primeiro uso, um tour de até sete passos que apresente trilhas, treinos, cartões, mapas, biblioteca e evolução.
 
 #### Scenario: Primeira abertura
 - **WHEN** o programa abre sem dados anteriores
