@@ -1,0 +1,218 @@
+id: powerbi
+title: Power BI
+area: Ferramentas
+order: 5
+color: '#4F4A93'
+icon: Gauge
+description: Power Query, modelo, DAX e publicação, com foco no contexto de filtro.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: powerbi-fluxo
+    title: As peças do Power BI
+    summary: Power Query, modelo, DAX e serviço.
+    steps:
+      - title: Cada peça tem um trabalho
+        text: Boa parte da dificuldade vem de fazer no lugar errado. Siga o dado da origem ao público.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Power Query, detail: 'Conecta, limpa e molda, na linguagem M. Roda na atualização, não no clique.'}
+            - {label: Modelo, detail: 'Tabelas e relacionamentos na memória. Um bom modelo deixa o DAX curto.'}
+            - {label: DAX, detail: 'Medidas calculadas no clique, conforme os filtros.'}
+            - {label: Relatório, detail: Visuais e interações que o público enxerga.}
+            - {label: Serviço, detail: 'Publicação, atualização agendada e permissões.'}
+        concept:
+          term: Power Query
+          definition: Etapa que conecta, limpa e transforma os dados na linguagem M, executada durante a atualização.
+      - title: Importar ou consultar direto
+        text: Existem formas diferentes de o modelo chegar aos dados. As duas mais conhecidas são estas.
+        widget:
+          kind: compare
+          options:
+            - label: Importação
+              detail: Copia os dados comprimidos para a memória.
+              points: [Visuais rápidos, Dado tão novo quanto a última atualização, Limitado pelo tamanho do modelo]
+            - label: DirectQuery
+              detail: Consulta a origem a cada interação.
+              points: [Dado mais recente, Depende da velocidade da origem, Tem restrições em algumas transformações]
+        concept:
+          term: DirectQuery
+          definition: Modo em que cada visual consulta a origem na hora. Traz dado recente, mas depende do desempenho dela.
+    exercises:
+      - id: e1
+        type: sort
+        q: Onde fazer cada tarefa?
+        groups:
+          Power Query: [Remover linhas em branco, Separar uma coluna de texto]
+          DAX: [Percentual do total que responde ao filtro]
+          Serviço: [Agendar a atualização]
+        why: Limpeza vai antes do modelo, cálculo dinâmico vai no DAX e agendamento vai no serviço.
+      - id: e2
+        type: match
+        q: Ligue a linguagem ao lugar.
+        pairs:
+          - [M, Power Query]
+          - [DAX, Medidas do modelo]
+          - [SQL, Banco de origem]
+        why: M transforma na carga, DAX calcula na consulta e SQL roda na origem.
+      - id: e3
+        type: choice
+        q: O modelo cabe na memória e os dados mudam uma vez por dia. Qual modo escolher?
+        correct: Importação
+        wrong: [DirectQuery, Nenhum dos dois]
+        why: Sem necessidade de dado do minuto, a importação dá visuais mais rápidos.
+      - id: e4
+        type: order
+        q: Ordene o caminho do dado.
+        items: [Conectar e limpar no Power Query, Criar relacionamentos, Escrever medidas, Montar os visuais, Publicar no serviço]
+        why: Cada etapa depende da anterior. Medida boa começa em modelo bom.
+      - id: e5
+        type: choice
+        q: Quando uma etapa do Power Query é executada?
+        correct: Na atualização dos dados
+        wrong: [A cada clique em um filtro, Só na publicação]
+        why: No modo de importação, o clique usa o que já está no modelo.
+  - id: powerbi-modelo
+    title: Modelo e relacionamentos
+    summary: Estrela, direção de filtro, coluna e medida.
+    steps:
+      - title: O filtro desce da dimensão para a fato
+        text: No modelo estrela, a dimensão fica no lado **um** e a fato no lado **muitos**. O filtro segue nessa direção. Explore as ligações.
+        widget: {kind: star}
+        concept:
+          term: Relacionamento um para muitos
+          definition: Liga a chave única da dimensão às várias linhas da fato. O filtro passa do lado um para o lado muitos.
+      - title: Coluna calculada ou medida
+        text: As duas usam DAX, mas vivem em momentos diferentes.
+        widget:
+          kind: compare
+          options:
+            - label: Coluna calculada
+              detail: Calculada linha a linha na atualização e guardada no modelo.
+              points: [Ocupa memória, Pode ser usada em filtro e eixo, Não reage ao clique]
+              code: |
+                Faixa =
+                IF(Vendas[Valor] > 500, "Alta", "Baixa")
+            - label: Medida
+              detail: Calculada na hora, conforme os filtros do visual.
+              points: [Não guarda resultado por linha, Reage a cada clique, Vai na área de valores]
+              code: |
+                Receita =
+                SUM(Vendas[Valor])
+        concept:
+          term: Medida DAX
+          definition: Cálculo feito na hora da consulta, conforme os filtros aplicados. Não ocupa memória por linha.
+      - title: Tabela de datas própria
+        text: |
+          Comparar com o ano anterior exige um calendário **contínuo**, sem dias faltando, marcado como tabela de datas. Com ele, uma tabela só filtra várias fatos.
+        code: |
+          Receita AA =
+          CALCULATE(
+              [Receita],
+              SAMEPERIODLASTYEAR(Calendario[Data])
+          )
+        concept:
+          term: Tabela calendário
+          definition: Dimensão com uma linha por dia, sem lacunas, usada pelas funções de inteligência de tempo do DAX.
+    exercises:
+      - id: e1
+        type: sort
+        q: Coluna calculada ou medida?
+        groups:
+          Coluna calculada: [Faixa de preço usada no segmentador]
+          Medida: [Margem percentual do período filtrado, Receita acumulada no ano]
+        why: Para filtrar por um valor da linha, use coluna. Para totais que mudam com o filtro, use medida.
+      - id: e2
+        type: choice
+        q: Num relacionamento um para muitos padrão, para onde vai o filtro?
+        correct: Da dimensão para a fato
+        wrong: [Da fato para a dimensão, Para os dois lados sempre]
+        why: O padrão é direção única. O filtro bidirecional existe, mas pode gerar ambiguidade e lentidão.
+      - id: e3
+        type: fill
+        q: Calcule a receita do mesmo período do ano anterior.
+        text: '{{CALCULATE}}([Receita], {{SAMEPERIODLASTYEAR}}(Calendario[Data]))'
+        extra: [SUMX, FILTER]
+        why: CALCULATE troca o contexto de filtro pelas datas deslocadas em um ano.
+      - id: e4
+        type: multi
+        q: O que uma boa tabela calendário precisa ter?
+        correct: [Uma linha por dia, Nenhum dia faltando]
+        wrong: [Só os dias com venda, Uma linha por venda]
+        why: As funções de tempo dependem de datas únicas e contínuas.
+      - id: e5
+        type: choice
+        q: Uma coluna calculada soma valores por linha em 50 milhões de linhas, só para exibir o total. O que é melhor?
+        correct: Trocar por uma medida
+        wrong: [Criar outra coluna, Usar filtro bidirecional]
+        why: A medida calcula na consulta e não ocupa memória com um resultado por linha.
+  - id: powerbi-contexto
+    title: Contexto de filtro
+    summary: O que CALCULATE realmente faz.
+    steps:
+      - title: A mesma medida, vários resultados
+        text: Uma medida não tem valor fixo. Ela é recalculada em cada célula com os filtros que valem ali. Mude os filtros e observe as três medidas.
+        widget: {kind: filter}
+        concept:
+          term: Contexto de filtro
+          definition: Conjunto de filtros ativos no momento do cálculo, vindos de linhas, colunas, segmentadores e do próprio CALCULATE.
+      - title: CALCULATE muda o contexto
+        text: |
+          `CALCULATE` avalia uma expressão num contexto alterado. Pode acrescentar, substituir ou remover filtros.
+
+          Para o percentual do total, o denominador precisa **ignorar** o filtro de categoria.
+        code: |
+          % do total =
+          DIVIDE(
+              [Receita],
+              CALCULATE([Receita], ALL(Produto[Categoria]))
+          )
+        concept:
+          term: CALCULATE
+          definition: Avalia uma expressão em um contexto de filtro modificado, acrescentando, substituindo ou removendo filtros.
+      - title: Contexto de linha é outra coisa
+        text: |
+          Funções com X no fim, como `SUMX`, percorrem a tabela **linha a linha**, calculam e só então agregam. Use quando a conta precisa acontecer em cada linha.
+        code: Receita = SUMX(Vendas, Vendas[Qtd] * Vendas[Preco])
+        concept:
+          term: SUMX
+          definition: Função iteradora que calcula uma expressão em cada linha da tabela e soma os resultados.
+    exercises:
+      - id: e1
+        type: choice
+        q: Por que a mesma medida mostra valores diferentes em cada linha da matriz?
+        correct: Cada célula tem seu contexto de filtro
+        wrong: [A medida é sorteada, Cada linha guarda uma cópia da medida]
+        why: O cabeçalho da linha vira um filtro, e a medida é recalculada com ele.
+      - id: e2
+        type: fill
+        q: Complete o denominador do percentual do total.
+        text: 'CALCULATE([Receita], {{ALL}}(Produto[Categoria]))'
+        extra: [VALUES, SUM]
+        why: ALL remove o filtro de categoria, e o denominador passa a ser o total.
+      - id: e3
+        type: choice
+        q: Você precisa somar quantidade × preço de cada venda. Qual função usar?
+        correct: SUMX
+        wrong: [SUM, COUNTROWS]
+        why: SUM só aceita uma coluna. SUMX calcula a expressão em cada linha antes de somar.
+      - id: e4
+        type: match
+        q: Ligue a função ao papel.
+        pairs:
+          - [CALCULATE, Altera o contexto de filtro]
+          - [ALL, Remove filtros]
+          - [SUMX, Percorre linha a linha]
+          - [DIVIDE, Divide tratando o zero]
+        why: DIVIDE devolve vazio, por padrão, quando o denominador é zero.
+      - id: e5
+        type: spot
+        q: O percentual do total dá sempre 100%. Qual linha está errada?
+        lines:
+          - '% do total ='
+          - DIVIDE(
+          - '  [Receita],'
+          - '  CALCULATE([Receita])'
+          - )
+        errorLine: 4
+        why: Sem ALL, o denominador sofre os mesmos filtros do numerador e a divisão dá sempre 1.

@@ -1,0 +1,220 @@
+id: github
+title: Git e GitHub
+area: Ferramentas
+order: 6
+color: '#4F4A93'
+icon: GitBranch
+description: Versionar, trabalhar em paralelo e colaborar sem medo de perder nada.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: github-commits
+    title: Fotografias do projeto
+    summary: Repositório, área de preparo e commit.
+    steps:
+      - title: Do arquivo ao histórico
+        text: Git é o programa que guarda o histórico na sua máquina. GitHub é o serviço que hospeda repositórios e apoia a colaboração. Siga uma mudança.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Pasta de trabalho, detail: 'Você edita os arquivos. O Git percebe, mas ainda não guardou nada.'}
+            - {label: Preparo, detail: 'git add escolhe o que entra na próxima fotografia. Também chamado de staging.'}
+            - {label: Commit, detail: 'git commit grava a fotografia no histórico local, com autoria e mensagem.'}
+            - {label: Remoto, detail: 'git push envia os commits para o GitHub.'}
+        concept:
+          term: Commit
+          definition: Registro do estado do projeto em um momento, com autoria, data, mensagem e referência ao commit anterior.
+      - title: Mensagem que ajuda no futuro
+        text: |
+          Um commit bom faz **uma coisa** e diz por quê. "Ajustes" não ajuda ninguém daqui a seis meses.
+        code: |
+          git add src/limpeza.py
+          git commit -m "Remove CPFs duplicados antes da carga"
+          git push
+        concept:
+          term: Área de preparo (staging)
+          definition: Etapa intermediária onde se escolhe, com git add, o que fará parte do próximo commit.
+      - title: O que não deve entrar
+        text: |
+          Senhas, chaves e bases de dados não pertencem ao repositório. Liste-os no `.gitignore` **antes** do primeiro commit.
+
+          Se uma senha já foi enviada, apagar o arquivo não basta, porque ela continua no histórico. Troque a senha.
+        concept:
+          term: .gitignore
+          definition: Arquivo com padrões que o Git deve ignorar. Não afeta arquivos que já estão sendo rastreados.
+    exercises:
+      - id: e1
+        type: order
+        q: Ordene os comandos para enviar uma mudança.
+        items: [git add, git commit, git push]
+        why: Primeiro escolhe, depois grava no histórico local e por fim envia.
+      - id: e2
+        type: match
+        q: Ligue o comando ao efeito.
+        pairs:
+          - [git status, Mostra o que mudou]
+          - [git log, Mostra o histórico]
+          - [git diff, Mostra as linhas alteradas]
+          - [git clone, Copia um repositório remoto]
+        why: Os três primeiros só consultam. Use à vontade, não alteram nada.
+      - id: e3
+        type: choice
+        q: Uma senha foi enviada ao GitHub num commit. Qual é a primeira providência?
+        correct: Trocar a senha
+        wrong: [Apagar o arquivo e fazer outro commit, Incluir o arquivo no .gitignore]
+        why: O histórico ainda guarda o valor e alguém pode já ter copiado. Só a troca o torna inútil.
+      - id: e4
+        type: choice
+        q: Qual mensagem de commit é mais útil?
+        correct: Corrige fuso horário na data do pedido
+        wrong: [ajustes, versão final 2, mudei umas coisas]
+        why: Diz o que mudou e permite achar o commit depois.
+      - id: e5
+        type: sort
+        q: Vai para o repositório?
+        groups:
+          Sim: [Script de limpeza, README]
+          Não: [Arquivo .env com senhas, Base de clientes em CSV]
+        why: Código e documentação sim. Segredos e dados pessoais não.
+  - id: github-branches
+    title: Trabalho em paralelo
+    summary: Branch, merge e rebase.
+    steps:
+      - title: Uma linha paralela para experimentar
+        text: Uma branch é um **ponteiro** para um commit. Criá-la é barato e não copia a pasta. Faça commits, crie uma branch e junte de volta.
+        widget: {kind: git}
+        concept:
+          term: Branch
+          definition: Ponteiro móvel para um commit, que permite desenvolver em paralelo sem afetar a linha principal.
+      - title: Merge ou rebase
+        text: |
+          O **merge** junta duas histórias e preserva o que aconteceu. O **rebase** reaplica seus commits sobre outra base e deixa a história reta, mas cria commits novos.
+
+          Regra prática: evite rebase em branch que outras pessoas já usam.
+        concept:
+          term: Rebase
+          definition: Reaplica commits sobre outra base, criando commits novos. Evite em branches compartilhadas.
+      - title: Conflito não é defeito
+        text: |
+          Acontece quando as duas branches mudam o **mesmo trecho**. O Git marca o ponto e pede uma decisão. Edite, remova as marcas, faça `git add` e conclua o merge.
+        code: |
+          <<<<<<< HEAD
+          meta = 100
+          =======
+          meta = 120
+          >>>>>>> nova-meta
+        concept:
+          term: Conflito de merge
+          definition: Ocorre quando duas branches alteram o mesmo trecho e o Git precisa que uma pessoa decida o resultado.
+    exercises:
+      - id: e1
+        type: fill
+        q: Crie uma branch e mude para ela.
+        text: 'git {{switch}} -c {{nova-meta}}'
+        extra: [push, commit]
+        why: O switch com -c cria e entra na branch. O equivalente antigo é git checkout -b.
+      - id: e2
+        type: choice
+        q: O que é uma branch no Git?
+        correct: Um ponteiro para um commit
+        wrong: [Uma cópia completa da pasta, Um backup na nuvem]
+        why: Por ser só um ponteiro, criar e apagar branches é instantâneo.
+      - id: e3
+        type: order
+        q: Resolva um conflito de merge.
+        items: [Abrir o arquivo marcado, Escolher o conteúdo final, Remover as marcas de conflito, git add no arquivo, git commit]
+        why: O add avisa ao Git que o conflito foi resolvido e o commit conclui o merge.
+      - id: e4
+        type: choice
+        q: Quando evitar o rebase?
+        correct: Em branch já usada por outras pessoas
+        wrong: [Em branch só sua ainda não enviada, Quando há poucos commits]
+        why: O rebase cria commits novos e deixa as cópias dos colegas divergentes.
+      - id: e5
+        type: spot
+        q: Qual linha é uma marca do Git que não pode ficar no arquivo?
+        lines:
+          - meta = 120
+          - '======='
+          - prazo = "2026-12"
+          - imprimir(meta)
+        errorLine: 2
+        why: As marcas de conflito precisam sair antes de concluir o merge.
+  - id: github-colaborar
+    title: Pull request
+    summary: Revisão, issues e automação.
+    steps:
+      - title: Uma conversa sobre a mudança
+        text: O **pull request** propõe juntar uma branch e abre espaço para revisão e testes antes disso.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Issue, detail: Descreve o problema ou a ideia. Dá contexto a quem chega.}
+            - {label: Branch, detail: O trabalho acontece separado da principal.}
+            - {label: Pull request, detail: 'Mostra as diferenças e explica o motivo. Pequeno é melhor: revisa-se de verdade.'}
+            - {label: Testes, detail: O GitHub Actions roda verificações sozinho a cada envio.}
+            - {label: Merge, detail: Com aprovação e testes verdes a mudança entra na principal.}
+        concept:
+          term: Pull request
+          definition: Proposta de juntar uma branch a outra, com espaço para revisão, discussão e testes automáticos.
+      - title: Automação com Actions
+        text: |
+          Um arquivo YAML em `.github/workflows` diz **quando** rodar e **o que** rodar. É a base da integração contínua: todo envio é testado do mesmo jeito.
+        code: |
+          on: pull_request
+          jobs:
+            testes:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - run: pip install -r requirements.txt
+                - run: pytest
+        concept:
+          term: Integração contínua (CI)
+          definition: Prática de testar automaticamente cada mudança enviada, para encontrar problemas cedo.
+      - title: Fork, fetch e pull
+        text: |
+          **Fork** é uma cópia do repositório na sua conta, útil quando você não tem permissão de escrita.
+
+          `git fetch` baixa as novidades sem mexer nos seus arquivos. `git pull` baixa **e** integra na branch atual.
+        concept:
+          term: fetch e pull
+          definition: Fetch só baixa os commits remotos. Pull baixa e já integra na branch atual.
+    exercises:
+      - id: e1
+        type: order
+        q: Ordene o fluxo de colaboração.
+        items: [Criar a branch, Fazer commits, Abrir o pull request, Passar pela revisão, Fazer o merge]
+        why: A revisão acontece antes de a mudança chegar à branch principal.
+      - id: e2
+        type: choice
+        q: Você quer ver as novidades do remoto sem mudar seus arquivos. Que comando usar?
+        correct: git fetch
+        wrong: [git pull, git push]
+        why: O pull também integra as mudanças na sua branch.
+      - id: e3
+        type: match
+        q: Ligue o recurso ao uso.
+        pairs:
+          - [Issue, Registrar um problema]
+          - [Fork, Copiar o repositório para sua conta]
+          - [Actions, Rodar testes automaticamente]
+          - [README, Apresentar o projeto]
+        why: Juntos, eles formam o básico da colaboração no GitHub.
+      - id: e4
+        type: multi
+        q: O que facilita a revisão de um pull request?
+        correct: [Mudança pequena e com um só objetivo, Descrição do motivo]
+        wrong: [Juntar dez assuntos de uma vez, Desligar os testes]
+        why: Revisor cansado aprova sem ler. Pequeno e explicado funciona melhor.
+      - id: e5
+        type: fill
+        q: Complete a configuração do fluxo.
+        text: |
+          {{on}}: pull_request
+          jobs:
+            testes:
+              runs-on: ubuntu-latest
+              steps:
+                - {{run}}: pytest
+        extra: [when, exec]
+        why: O campo on define o gatilho e run executa um comando no terminal.

@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  Language: Português (Brasil)
+  All artifacts must be written in Português (Brasil).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Produto: Dada, app desktop (Windows) para estudar dados com trilhas gamificadas,
+  explicações visuais interativas, cartões com repetição espaçada e mapas mentais.
+  Público: quem trabalha ou quer trabalhar com dados e precisa manter os conceitos ativos.
+
+  Stack: Electron, React, TypeScript, Vite, Zustand, Zod, ts-fsrs, React Flow, Vitest.
+  Camadas: electron/ (janela e disco), src/domain (regras puras), src/content (trilhas YAML),
+  src/store (estado), src/features (telas), src/widgets (visuais interativos).
+
+  Princípios inegociáveis (detalhe em docs/PRINCIPIOS.md):
+  1. Funciona sem internet e sem conta. Os dados ficam na máquina da pessoa.
+  2. Explicação antes de cobrança: toda lição tem explicação com pelo menos um visual interativo.
+  3. Conteúdo é dado, não código: trilha nova não exige mudar componente.
+  4. Regra de negócio fica em src/domain, sem React e sem relógio implícito.
+  5. Gamificação incentiva e não pune: errar nunca apaga progresso.
+skillsScope: project
+
+rules:
+  proposal:
+    - Declarar o que fica fora do escopo
+  specs:
+    - Cada requisito tem ao menos um cenário verificável
+    - Descrever comportamento observável, não implementação
+  tasks:
+    - Terminar com verificação (npm run check) e atualização da documentação

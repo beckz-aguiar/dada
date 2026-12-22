@@ -1,0 +1,206 @@
+id: bi
+title: Business Intelligence
+area: Análise e BI
+order: 4
+color: '#8453DE'
+icon: ChartColumn
+description: Do indicador certo ao painel que ajuda alguém a decidir.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: bi-indicadores
+    title: Indicador que move decisão
+    summary: Métrica, KPI e as armadilhas da média.
+    steps:
+      - title: Nem toda métrica é KPI
+        text: Métrica mede algo. **KPI** mede algo que está ligado a um objetivo, tem meta e tem responsável.
+        widget:
+          kind: compare
+          options:
+            - label: Métrica de vaidade
+              detail: Sobe e impressiona, mas não muda nenhuma decisão.
+              points: ['Total de cadastros desde 2015', Nunca diminui, Ninguém age quando ela muda]
+            - label: Métrica
+              detail: Descreve o andamento de algo.
+              points: ['Visitas ao site na semana', Ajuda a explicar, Pode não ter meta]
+            - label: KPI
+              detail: Mede um objetivo, com meta e prazo.
+              points: ['Taxa de renovação de 85% até junho', Tem responsável, Fora da meta alguém age]
+        concept:
+          term: KPI
+          definition: Indicador ligado a um objetivo do negócio, com meta, prazo e responsável.
+      - title: Razão não se soma nem se tira média
+        text: |
+          Loja A converteu 50% de 10 visitas. Loja B converteu 10% de 1.000. A média simples diz 30%. O valor real é 105 vendas em 1.010 visitas, cerca de **10,4%**.
+
+          Guarde numerador e denominador e divida só no final.
+        concept:
+          term: Métrica não aditiva
+          definition: Métrica que não pode ser somada entre grupos, como taxas e percentuais. Some numerador e denominador e divida depois.
+      - title: Antecedentes e resultados
+        text: |
+          **Indicador de resultado** (lagging) conta o que já aconteceu, como a receita. **Indicador antecedente** (leading) sinaliza antes, como propostas enviadas. Um bom painel tem os dois.
+        concept:
+          term: Indicador antecedente
+          definition: Muda antes do resultado e permite agir a tempo, como propostas enviadas em relação à receita.
+    exercises:
+      - id: e1
+        type: choice
+        q: Qual destes é um KPI bem definido?
+        correct: Reduzir o cancelamento mensal de 5% para 3% até setembro
+        wrong: [Ter muitos seguidores, Total de acessos desde a criação do site]
+        why: Tem objetivo, meta e prazo. Os outros não indicam o que fazer.
+      - id: e2
+        type: choice
+        q: Loja A vendeu para 5 de 10 visitantes. Loja B, para 100 de 1.000. Qual é a conversão total?
+        correct: Cerca de 10,4%
+        wrong: ['30%', '60%', '50%']
+        why: São 105 vendas em 1.010 visitas. A média das taxas ignora o tamanho de cada loja.
+      - id: e3
+        type: sort
+        q: Antecedente ou de resultado?
+        groups:
+          Antecedente: [Propostas enviadas, Agendamentos de demonstração]
+          Resultado: [Receita do trimestre, Lucro do ano]
+        why: Os antecedentes mudam antes e dão tempo de reagir.
+      - id: e4
+        type: multi
+        q: Quais métricas podem ser somadas entre lojas?
+        correct: [Receita, Quantidade vendida]
+        wrong: [Margem percentual, Taxa de conversão]
+        why: Valores absolutos somam. Percentuais precisam ser recalculados a partir das partes.
+      - id: e5
+        type: match
+        q: Ligue a pergunta ao tipo de análise.
+        pairs:
+          - [O que aconteceu?, Descritiva]
+          - [Por que aconteceu?, Diagnóstica]
+          - [O que deve acontecer?, Preditiva]
+          - [O que devemos fazer?, Prescritiva]
+        why: A complexidade cresce da descrição até a recomendação.
+  - id: bi-graficos
+    title: O gráfico certo
+    summary: Escolher a forma pela pergunta, sem distorcer.
+    steps:
+      - title: A pergunta escolhe o gráfico
+        text: Os mesmos dados respondem melhor ou pior conforme a forma. Compare e leia o que cada uma facilita.
+        widget: {kind: charts}
+        concept:
+          term: Escolha do gráfico
+          definition: 'A pergunta define a forma: barras comparam, linhas mostram evolução, dispersão mostra relação e histograma mostra distribuição.'
+      - title: Barras começam no zero
+        text: |
+          Na barra, o **comprimento** é a informação. Cortar o eixo faz 52 parecer o dobro de 50.
+
+          Em linhas o que se lê é a inclinação, então um eixo cortado pode ser aceitável, desde que esteja claro.
+        concept:
+          term: Eixo truncado
+          definition: Eixo que não começa no zero. Em barras, exagera diferenças porque o comprimento deixa de ser proporcional ao valor.
+      - title: Menos tinta, mais destaque
+        text: |
+          Tire o que não informa: 3D, sombra, grade pesada, casas decimais demais. Use **uma cor de destaque** para o ponto que importa e tons neutros para o resto.
+
+          E não dependa só da cor. Parte das pessoas não distingue vermelho de verde.
+        concept:
+          term: Cor com propósito
+          definition: Usar cor para destacar ou identificar, nunca como único sinal, para incluir quem tem daltonismo.
+    exercises:
+      - id: e1
+        type: match
+        q: Que gráfico responde melhor?
+        pairs:
+          - [Como a receita evoluiu no ano?, Linhas]
+          - [Qual loja vende mais?, Barras]
+          - [Preço e demanda têm relação?, Dispersão]
+          - [Como se distribuem as idades?, Histograma]
+        why: Tempo pede linha, comparação pede barra, relação pede dispersão e distribuição pede histograma.
+      - id: e2
+        type: choice
+        q: Um gráfico de barras vai de 48 a 52 no eixo. Qual é o problema?
+        correct: Exagera diferenças pequenas
+        wrong: [Usa cores demais, Não mostra a categoria]
+        why: O comprimento deixa de ser proporcional ao valor.
+      - id: e3
+        type: choice
+        q: Você tem 12 categorias para comparar. Por que evitar a pizza?
+        correct: É difícil comparar ângulos parecidos
+        wrong: [Pizza não aceita percentual, Pizza só funciona com datas]
+        why: Comparamos comprimentos melhor que ângulos. Barras ordenadas resolvem.
+      - id: e4
+        type: multi
+        q: O que melhora a leitura de um painel?
+        correct: [Ordenar barras pelo valor, Destacar uma série e deixar o resto neutro]
+        wrong: [Efeito 3D, Dois eixos com escalas diferentes no mesmo gráfico]
+        why: O 3D distorce tamanhos e o eixo duplo sugere relações que podem não existir.
+      - id: e5
+        type: spot
+        q: Qual escolha prejudica quem tem daltonismo?
+        lines:
+          - Título com a conclusão principal
+          - Meta atingida em verde e não atingida em vermelho, sem ícone ou texto
+          - Rótulo direto no fim de cada linha
+          - Fundo claro com texto escuro
+        errorLine: 2
+        why: A informação depende só da cor. Um ícone ou texto resolve.
+  - id: bi-painel
+    title: Painel com história
+    summary: Do pedido vago ao painel usado.
+    steps:
+      - title: Comece pela decisão
+        text: Um painel nasce de uma pergunta, não da lista de colunas disponíveis. Percorra o caminho.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Decisão, detail: 'Quem vai usar e o que fará diferente com o número? Sem resposta, talvez não precise de painel.'}
+            - {label: Perguntas, detail: Três a cinco perguntas que sustentam a decisão.}
+            - {label: Dados, detail: 'Definição, fonte e frequência de cada indicador, combinadas com quem usa.'}
+            - {label: Rascunho, detail: 'Desenho simples, validado antes de construir. Mudar no papel é barato.'}
+            - {label: Uso, detail: 'Acompanhe quem abre e o que decide. Painel sem uso deve ser aposentado.'}
+        concept:
+          term: Painel orientado à decisão
+          definition: Painel desenhado a partir de quem decide e do que fará com o número, e não a partir das colunas disponíveis.
+      - title: Do geral ao detalhe
+        text: |
+          Quem abre lê primeiro o canto superior esquerdo. Coloque ali os números principais, depois a evolução e por fim o detalhe com filtros.
+
+          Todo número precisa de **comparação**: meta, período anterior ou média. "R$ 1,2 milhão" sozinho não diz se é bom.
+        concept:
+          term: Contexto do indicador
+          definition: Número acompanhado de comparação, como meta ou período anterior. Sem ela não dá para julgar o resultado.
+      - title: Uma definição só
+        text: |
+          Se Vendas e Financeiro calculam "cliente ativo" de jeitos diferentes, a reunião vira briga por número. Uma **camada semântica** guarda as definições num lugar só e todos os painéis usam a mesma.
+        concept:
+          term: Camada semântica
+          definition: Lugar único onde ficam as definições de indicadores e relações, reaproveitadas por todos os relatórios.
+    exercises:
+      - id: e1
+        type: order
+        q: Ordene a construção de um painel.
+        items: [Entender a decisão, Definir as perguntas, Combinar os indicadores, Validar um rascunho, Construir e acompanhar o uso]
+        why: Cada etapa evita retrabalho na seguinte.
+      - id: e2
+        type: choice
+        q: Alguém pede "um painel com tudo". Qual é a melhor primeira resposta?
+        correct: Perguntar que decisão ele deve apoiar
+        wrong: [Incluir todas as colunas, Escolher as cores]
+        why: A decisão define o que entra e, principalmente, o que fica de fora.
+      - id: e3
+        type: choice
+        q: O cartão mostra "Vendas de 1,2 milhão". O que mais falta?
+        correct: Uma comparação, como a meta
+        wrong: [Mais casas decimais, Uma borda colorida]
+        why: Sem referência, ninguém sabe se o número é bom ou ruim.
+      - id: e4
+        type: choice
+        q: Dois painéis mostram valores diferentes para "cliente ativo". O que resolve na raiz?
+        correct: Definir o indicador numa camada semântica comum
+        wrong: [Apagar um dos painéis, Mostrar a média dos dois]
+        why: O conflito é de definição. Com uma fonte única, os dois passam a concordar.
+      - id: e5
+        type: sort
+        q: Onde colocar cada elemento?
+        groups:
+          Topo: [Indicadores principais com a meta]
+          Meio: [Evolução mensal]
+          Final: [Tabela detalhada por pedido]
+        why: A leitura vai do resumo para o detalhe.

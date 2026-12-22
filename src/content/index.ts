@@ -1,0 +1,31 @@
+import type { Exercise, Lesson, Step, Trail } from '../domain/content';
+
+// O formato é garantido por tests/content.test.ts antes de empacotar.
+const modules = import.meta.glob<Trail>('./trilhas/*.yaml', { eager: true, import: 'default' });
+
+export const trails: Trail[] = Object.values(modules).sort((a, b) => a.order - b.order);
+
+export const lessons: { trail: Trail; lesson: Lesson; index: number }[] = trails.flatMap((trail) =>
+  trail.lessons.map((lesson, index) => ({ trail, lesson, index })),
+);
+const lessonById = new Map(lessons.map((l) => [l.lesson.id, l]));
+export const findLesson = (id: string) => lessonById.get(id);
+export const findTrail = (id: string) => trails.find((t) => t.id === id);
+
+export interface KeyedExercise {
+  key: string;
+  trail: Trail;
+  lesson: Lesson;
+  exercise: Exercise;
+}
+export const exerciseKey = (lessonId: string, exerciseId: string) => `${lessonId}/${exerciseId}`;
+
+export const exercises: KeyedExercise[] = lessons.flatMap(({ trail, lesson }) =>
+  lesson.exercises.map((exercise) => ({ key: exerciseKey(lesson.id, exercise.id), trail, lesson, exercise })),
+);
+const exerciseByKey = new Map(exercises.map((e) => [e.key, e]));
+export const findExercise = (key: string) => exerciseByKey.get(key);
+
+export const concepts: { trail: Trail; lesson: Lesson; step: Step; stepIndex: number }[] = lessons.flatMap(({ trail, lesson }) =>
+  lesson.steps.flatMap((step, stepIndex) => (step.concept ? [{ trail, lesson, step, stepIndex }] : [])),
+);

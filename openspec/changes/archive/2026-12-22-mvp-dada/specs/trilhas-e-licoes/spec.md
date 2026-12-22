@@ -1,0 +1,47 @@
+# Spec Delta
+
+## Purpose
+Organizar o estudo em trilhas de lições curtas, com exercícios variados e progresso claro do primeiro ao último passo.
+
+## ADDED Requirements
+
+### Requirement: Catálogo de trilhas
+O sistema SHALL oferecer trilhas que cubram de engenharia de dados a machine learning, incluindo ferramentas, e SHALL mostrar o progresso de cada uma.
+
+#### Scenario: Escolher uma trilha
+- **WHEN** a pessoa abre a tela de trilhas
+- **THEN** vê todas as trilhas com descrição e lições concluídas sobre o total
+- **AND** pode começar qualquer trilha sem ter concluído outra
+
+### Requirement: Desbloqueio em sequência
+O sistema SHALL liberar uma lição quando a anterior da mesma trilha for concluída, e SHALL permitir liberar tudo nos ajustes.
+
+#### Scenario: Concluir libera a próxima
+- **WHEN** a pessoa conclui a primeira lição de uma trilha
+- **THEN** a segunda lição fica disponível
+
+#### Scenario: Liberar tudo
+- **WHEN** a pessoa ativa "Liberar todas as lições"
+- **THEN** qualquer lição pode ser aberta
+
+### Requirement: Formatos de exercício
+O sistema SHALL suportar escolha única, múltipla escolha, ordenação, associação de pares, lacunas, localizar o erro e classificação em grupos.
+
+#### Scenario: Resposta corrigida na hora
+- **WHEN** a pessoa verifica uma resposta
+- **THEN** vê se acertou e a explicação do porquê
+
+### Requirement: Erro volta na mesma sessão
+O sistema SHALL recolocar no fim da sessão todo exercício errado, até que seja acertado.
+
+#### Scenario: Acertar na segunda tentativa
+- **WHEN** a pessoa erra um exercício e o acerta quando ele volta
+- **THEN** a sessão pode ser concluída
+- **AND** a precisão considera apenas a primeira tentativa
+
+### Requirement: Desafio da trilha
+O sistema SHALL oferecer um desafio com exercícios misturados da trilha quando todas as lições dela forem concluídas.
+
+#### Scenario: Abrir o desafio
+- **WHEN** todas as lições da trilha estão concluídas
+- **THEN** o desafio fica disponível com exercícios de todas as lições

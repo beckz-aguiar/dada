@@ -1,0 +1,45 @@
+# Guia de desenvolvimento
+
+## Preparar
+
+Instale o Node.js 24 e rode `npm install`. Depois, `npm run dev` abre o app com recarga automática. Para não misturar com seus dados reais, aponte outra pasta:
+
+```powershell
+$env:DADA_DATA_DIR = "$env:TEMP\dada-dev"; npm run dev
+```
+
+## Fazer uma mudança
+
+O ciclo com specs está em [SDD.md](SDD.md): propor, validar, implementar, verificar, arquivar.
+
+| Quero... | Onde mexer |
+|---|---|
+| Corrigir texto ou acrescentar exercício | `src/content/trilhas/`, veja o [guia de conteúdo](GUIA-DE-CONTEUDO.md) |
+| Criar um visual interativo | Componente em `src/widgets/`, nome em `WIDGETS` (`src/domain/content.ts`) e em `REGISTRY` (`src/widgets/index.tsx`). O TypeScript acusa se faltar um |
+| Criar um formato de exercício | Esquema em `content.ts`, correção em `exercise.ts`, entrada em `ExerciseInput.tsx`, caso no teste e em `tests/e2e.mjs` |
+| Mudar XP, energia ou conquista | `src/domain/gamification.ts` |
+| Guardar um dado novo | `src/store/schema.ts`. Suba `version` e converta a versão antiga em `parseData`. Sem isso, dados existentes serão recusados |
+
+## Convenções
+
+- Interface, conteúdo e documentação em português. Nomes no código em inglês.
+- Cores vêm das variáveis em `src/styles.css`, com par claro e escuro. Veja [MARCA.md](MARCA.md).
+- Todo visual tem um `Readout`, que diz em texto o que mudou.
+- Data e sorteio entram por parâmetro no domínio.
+
+## Publicar uma versão
+
+1. Atualize `version` no `package.json` e o `CHANGELOG.md`.
+2. `npm run check`, depois `npm run test:e2e`.
+3. `npm run dist`.
+4. Teste o empacotado: `$env:DADA_EXE="release\win-unpacked\Dada.exe"; npm run test:e2e`.
+5. Abra o portátil numa pasta limpa e confira se `DadaDados` aparece ao lado.
+6. Confira o instalador: instalar, abrir pelo atalho e desinstalar.
+
+`npm run icon` recria os ícones a partir do símbolo em `src/ui/brand-paths.js` (rode `npm run build` antes).
+
+## Problemas comuns
+
+- **`npm run dev` diz que a porta 5199 está em uso**: outra instância está aberta. Feche-a.
+- **O app não abre uma segunda janela**: é proposital, para duas cópias não gravarem no mesmo arquivo.
+- **Teste de conteúdo falha com `received null`**: o YAML lê `NULL`, `~` e vazio como nulo. Use aspas: `'NULL'`.

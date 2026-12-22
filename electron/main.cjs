@@ -1,0 +1,121 @@
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const storage = require('./storage.cjs');
+
+const DEV_URL = app.isPackaged ? undefined : process.env.DADA_DEV_URL;
+const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
+const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
+
+const dataDir = storage.resolveDataDir({
+  override: process.env.DADA_DATA_DIR,
+  portableDir,
+  userData: app.getPath('userData'),
+});
+// Portátil e instalado têm trava e perfil próprios: um não impede o outro de abrir.
+app.setPath('userData', path.join(dataDir, 'perfil'));
+
+let win = null;
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1240,
+    height: 820,
+    minWidth: 940,
+    minHeight: 620,
+    show: false,
+    title: 'Dada',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#180E2C' : '#FCFBF8',
+    icon: path.join(__dirname, 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+  win.once('ready-to-show', () => win.show());
+  win.on('closed', () => (win = null));
+
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+
+  if (DEV_URL) win.loadURL(DEV_URL);
+  else win.loadFile(INDEX);
+}
+
+/** Só a nossa página pode pedir leitura ou gravação. */
+function trusted(event) {
+  const url = event.senderFrame?.url ?? '';
+  const expected = DEV_URL ?? pathToFileURL(INDEX).href;
+  if (!url.startsWith(expected)) throw new Error('Origem não permitida.');
+}
+
+function handle(channel, fn) {
+  ipcMain.handle(channel, (event, ...args) => {
+    trusted(event);
+    return fn(...args);
+  });
+}
+
+handle('dados:carregar', () => storage.load(dataDir));
+handle('dados:salvar', (text) => storage.save(dataDir, text));
+handle('dados:isolar', () => storage.quarantine(dataDir));
+handle('app:info', () => ({ version: app.getVersion(), portable: Boolean(portableDir), dataDir }));
+handle('app:abrir-pasta', () => shell.openPath(dataDir));
+
+ipcMain.on('dados:salvar-agora', (event, text) => {
+  try {
+    trusted(event);
+    storage.save(dataDir, text);
+    event.returnValue = true;
+  } catch (e) {
+    console.error(e);
+    event.returnValue = false;
+  }
+});
+
+handle('dados:exportar', async (text) => {
+  const day = new Date().toISOString().slice(0, 10);
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: 'Salvar cópia de segurança',
+    defaultPath: `dada-copia-${day}.json`,
+    filters: [{ name: 'Cópia do Dada', extensions: ['json'] }],
+  });
+  if (canceled || !filePath) return false;
+  fs.writeFileSync(filePath, text, 'utf8');
+  return true;
+});
+
+handle('dados:importar', async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    title: 'Abrir cópia de segurança',
+    properties: ['openFile'],
+    filters: [{ name: 'Cópia do Dada', extensions: ['json'] }],
+  });
+  return canceled ? null : fs.readFileSync(filePaths[0], 'utf8');
+});
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  });
+
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(null);
+    session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(false));
+    if (!DEV_URL) {
+      // Offline de verdade: nada além dos arquivos do próprio app.
+      const allowed = /^(file|data|blob|devtools):/;
+      session.defaultSession.webRequest.onBeforeRequest((d, done) => done({ cancel: !allowed.test(d.url) }));
+    }
+    createWindow();
+  });
+  app.on('window-all-closed', () => app.quit());
+}

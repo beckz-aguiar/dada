@@ -1,0 +1,109 @@
+import { Flame, Moon, Search, Sun, User, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { currentEnergy, currentStreak } from './domain/gamification';
+import { DeckPage, DecksPage, StudyPage } from './features/Cards';
+import { dueKeys, HomePage } from './features/Home';
+import { ChallengePage, ExplainPage, LessonPage } from './features/Lesson';
+import { LibraryPage } from './features/Library';
+import { MapPage, MapsPage } from './features/Maps';
+import { ProfilePage } from './features/Profile';
+import { ReviewPage, ReviewSession } from './features/Review';
+import { TrailPage, TrailsPage } from './features/Trails';
+import { useStore, type Route } from './store';
+import { Logo } from './ui/Brand';
+
+const NAV = [
+  { page: 'hoje', label: 'Hoje', also: [] },
+  { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
+  { page: 'revisar', label: 'Exercícios', also: [] },
+  { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
+  { page: 'mapas', label: 'Mapas', also: ['mapa'] },
+  { page: 'biblioteca', label: 'Biblioteca', also: [] },
+] as const;
+
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+function ThemeButton() {
+  const theme = useStore((s) => s.data.settings.theme);
+  const update = useStore((s) => s.update);
+  const [system, setSystem] = useState(systemDark.matches);
+  useEffect(() => {
+    const onChange = () => setSystem(systemDark.matches);
+    systemDark.addEventListener('change', onChange);
+    return () => systemDark.removeEventListener('change', onChange);
+  }, []);
+  const dark = theme === 'auto' ? system : theme === 'dark';
+  const label = dark ? 'Usar tema claro' : 'Usar tema escuro';
+  return (
+    <button className="icon-btn" aria-label={label} title={label} onClick={() => update((d) => ({ ...d, settings: { ...d.settings, theme: dark ? 'light' : 'dark' } }))}>
+      {dark ? <Sun size={22} /> : <Moon size={22} />}
+    </button>
+  );
+}
+
+const initials = (name: string) => {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return [words[0], words.length > 1 ? words.at(-1) : undefined].map((w) => (w ? [...w][0] : '')).join('').toUpperCase();
+};
+
+function Screen({ route }: { route: Route }) {
+  switch (route.page) {
+    case 'hoje': return <HomePage />;
+    case 'trilhas': return <TrailsPage />;
+    case 'trilha': return <TrailPage id={route.id} />;
+    case 'licao': return <LessonPage id={route.id} />;
+    case 'explicacao': return <ExplainPage id={route.id} step={route.step} />;
+    case 'desafio': return <ChallengePage id={route.id} />;
+    case 'revisar': return <ReviewPage />;
+    case 'sessao-revisao': return <ReviewSession free={route.free} />;
+    case 'cartoes': return <DecksPage />;
+    case 'baralho': return <DeckPage id={route.id} />;
+    case 'estudar': return <StudyPage id={route.id} all={route.all} />;
+    case 'mapas': return <MapsPage />;
+    case 'mapa': return <MapPage id={route.id} />;
+    case 'biblioteca': return <LibraryPage search={route.search} />;
+    case 'perfil': return <ProfilePage />;
+  }
+}
+
+/** Telas de foco escondem o menu. */
+const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'sessao-revisao', 'estudar']);
+
+export function App() {
+  const { ready, data, route, go, toast, dismiss, saveError } = useStore();
+  const [, tick] = useState(0);
+  // Energia, vencimentos e virada do dia dependem do relógio.
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 60_000); return () => clearInterval(t); }, []);
+  useEffect(() => { document.documentElement.dataset.theme = data.settings.theme; }, [data.settings.theme]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(dismiss, toast.action ? 9000 : 6000); return () => clearTimeout(t); }, [toast, dismiss]);
+  if (!ready) return null;
+  const now = new Date();
+  const due = dueKeys(data, now).length;
+  const energy = currentEnergy(data.energy, now).value;
+  const streak = currentStreak(data.streak, now);
+  return (
+    <div className={FOCUS.has(route.page) ? 'app focus' : 'app'}>
+      {!FOCUS.has(route.page) && (
+        <nav aria-label="Principal">
+          <Logo height={29} />
+          <div className="tabs">
+            {NAV.map((n) => {
+              const on = n.page === route.page || (n.also as readonly string[]).includes(route.page);
+              return <button key={n.page} aria-current={on ? 'page' : undefined} onClick={() => go({ page: n.page })}>{n.label}{n.page === 'revisar' && due > 0 && <em aria-label={`${due} para revisar`}>{due}</em>}</button>;
+            })}
+          </div>
+          <div className="nav-side">
+            <span className="stat" title="Dias seguidos"><Flame size={19} aria-hidden /> <b>{streak}</b><span className="sr"> dias seguidos</span></span>
+            {data.settings.energy && <span className="stat" title="Energia: volta um ponto a cada 30 minutos ou por revisão"><Zap size={19} aria-hidden /> <b>{energy}</b><span className="sr"> de energia</span></span>}
+            <ThemeButton />
+            <button className="icon-btn" aria-label="Buscar conceito" title="Buscar conceito" onClick={() => go({ page: 'biblioteca', search: true })}><Search size={23} /></button>
+            <button className="avatar" aria-label="Perfil" title="Perfil" aria-current={route.page === 'perfil' ? 'page' : undefined} onClick={() => go({ page: 'perfil' })}>{initials(data.name) || <User size={21} />}</button>
+          </div>
+        </nav>
+      )}
+      <div className="content" key={JSON.stringify(route)}><Screen route={route} /></div>
+      {saveError && <div className="alert" role="alert">Não foi possível salvar. Verifique o espaço em disco e se a pasta de dados permite gravação. Seu progresso continua aberto e tentaremos de novo na próxima mudança.</div>}
+      {toast && <div className="toast" role="status" key={toast.id}>{toast.text}{toast.action && <button onClick={() => { toast.action!.run(); dismiss(); }}>{toast.action.label}</button>}</div>}
+    </div>
+  );
+}

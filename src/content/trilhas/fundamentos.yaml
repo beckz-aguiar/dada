@@ -1,0 +1,227 @@
+id: fundamentos
+title: Fundamentos de dados
+area: Base
+order: 1
+color: '#392065'
+icon: Shapes
+description: O vocabulário que sustenta todas as outras trilhas, do formato do dado à qualidade.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: fundamentos-formatos
+    title: Dado tem forma
+    summary: Estruturado, semiestruturado e não estruturado.
+    steps:
+      - title: Três formas de guardar a mesma compra
+        text: |
+          Um dado é um registro de algo que aconteceu. O que muda é **quanta estrutura** vem junto com ele.
+
+          Escolha cada formato e veja a mesma compra guardada de três jeitos.
+        widget:
+          kind: compare
+          options:
+            - label: Estruturado
+              detail: Linhas e colunas com tipo definido. O esquema existe antes do dado.
+              points: [Consulta direta com SQL, Fácil de validar, Rígido para mudar]
+              code: |
+                id | cliente | valor  | data
+                17 | Ana     | 89.90  | 2026-03-02
+            - label: Semiestruturado
+              detail: Cada registro carrega os nomes dos próprios campos e pode variar.
+              points: [Campos podem faltar ou aninhar, Comum em APIs e eventos, O esquema é interpretado na leitura]
+              code: |
+                { "id": 17, "cliente": { "nome": "Ana" },
+                  "itens": ["caneca", "café"] }
+            - label: Não estruturado
+              detail: Conteúdo livre, sem campos. Precisa ser processado para virar análise.
+              points: [Texto livre e imagem e áudio, Maior volume na prática, Exige extração antes da consulta]
+              code: |
+                "Oi! Comprei uma caneca no dia 2
+                 e ela chegou quebrada..."
+        concept:
+          term: Dado semiestruturado
+          definition: Dado que carrega a própria organização, como JSON e XML, mas sem um esquema rígido definido antes.
+      - title: O esquema decide quando você descobre o erro
+        text: |
+          No **schema-on-write**, o dado precisa obedecer ao esquema para entrar. O erro aparece na gravação.
+
+          No **schema-on-read**, tudo entra como veio e o esquema é aplicado na leitura. É flexível, mas o erro aparece mais tarde, na análise.
+        concept:
+          term: Schema-on-read
+          definition: O dado é gravado como chegou e o esquema só é aplicado na hora de ler. Ganha flexibilidade e adia a validação.
+    exercises:
+      - id: e1
+        type: sort
+        q: Classifique cada exemplo pela estrutura.
+        groups:
+          Estruturado: [Tabela de clientes no PostgreSQL]
+          Semiestruturado: [Resposta JSON de uma API, Arquivo XML de nota fiscal]
+          Não estruturado: [Gravação de atendimento, Foto de um produto]
+        why: Tabelas têm esquema fixo, JSON e XML trazem os nomes dos campos junto, áudio e imagem são conteúdo livre.
+      - id: e2
+        type: choice
+        q: Uma API passou a enviar um campo novo em alguns registros JSON. Por que isso não quebra o arquivo?
+        correct: Cada registro carrega os próprios campos
+        wrong: [JSON só aceita texto, JSON exige esquema antes da gravação]
+        why: No semiestruturado, cada registro descreve a si mesmo. Quem lê é que precisa lidar com a variação.
+      - id: e3
+        type: match
+        q: Ligue o termo ao que ele significa.
+        pairs:
+          - [Schema-on-write, Valida antes de gravar]
+          - [Schema-on-read, Interpreta na hora de ler]
+          - [Metadado, Dado que descreve outro dado]
+        why: A diferença entre os dois primeiros é o momento em que o esquema é cobrado.
+      - id: e4
+        type: multi
+        q: Quais são vantagens do dado estruturado?
+        correct: [Validação de tipo na entrada, Consulta direta com SQL]
+        wrong: [Aceita qualquer campo novo sem mudar nada, Serve para guardar áudio bruto]
+        why: A rigidez que dificulta mudanças é a mesma que garante validação e consulta simples.
+      - id: e5
+        type: fill
+        q: Complete a frase.
+        text: 'No schema-on-{{write}} o erro aparece na gravação. No schema-on-{{read}} ele aparece na leitura.'
+        extra: [delete, update]
+        why: Write é gravação e read é leitura. O nome diz quando o esquema é aplicado.
+  - id: fundamentos-oltp-olap
+    title: Operar ou analisar
+    summary: Por que o banco do sistema não é o banco do relatório.
+    steps:
+      - title: Dois trabalhos bem diferentes
+        text: |
+          O caixa do mercado registra uma venda por vez, sem falhar. A diretoria quer somar três anos de vendas. Pedir as duas coisas ao mesmo banco faz uma atrapalhar a outra.
+        widget:
+          kind: compare
+          options:
+            - label: OLTP
+              detail: Processamento de transações. Sustenta o sistema em operação.
+              points: [Muitas gravações pequenas, Lê poucas linhas por vez, Modelo normalizado, Guarda por linha]
+              code: |
+                UPDATE conta
+                SET saldo = saldo - 50
+                WHERE id = 981;
+            - label: OLAP
+              detail: Processamento analítico. Responde perguntas sobre o histórico.
+              points: [Poucas consultas pesadas, Varre milhões de linhas, Modelo dimensional, Guarda por coluna]
+              code: |
+                SELECT regiao, SUM(valor)
+                FROM vendas
+                GROUP BY regiao;
+        concept:
+          term: OLTP e OLAP
+          definition: OLTP sustenta a operação com muitas transações curtas. OLAP responde análises que leem muito histórico.
+      - title: ACID protege a transação
+        text: |
+          Numa transferência, tirar de uma conta e colocar em outra precisa acontecer **por inteiro ou não acontecer**.
+
+          - **Atomicidade**: tudo ou nada
+          - **Consistência**: as regras continuam válidas
+          - **Isolamento**: transações simultâneas não se atropelam
+          - **Durabilidade**: confirmado, não se perde
+        concept:
+          term: Atomicidade
+          definition: Uma transação acontece por inteiro ou não acontece. Se uma parte falha, tudo é desfeito.
+      - title: Data warehouse, data lake e lakehouse
+        text: |
+          O **data warehouse** guarda dado tratado e modelado para análise. O **data lake** guarda arquivos de qualquer formato, brutos ou tratados. O **lakehouse** junta os dois: arquivos baratos do lake com tabelas, transações e controle de esquema.
+        concept:
+          term: Lakehouse
+          definition: Arquitetura que coloca tabelas com transações e controle de esquema sobre os arquivos de um data lake.
+    exercises:
+      - id: e1
+        type: sort
+        q: Esse trabalho é OLTP ou OLAP?
+        groups:
+          OLTP: [Registrar um pagamento, Atualizar o endereço de um cliente]
+          OLAP: [Comparar receita de cinco anos, Calcular a margem média por região]
+        why: Operações pontuais do sistema são OLTP. Leitura ampla do histórico é OLAP.
+      - id: e2
+        type: choice
+        q: Por que o armazenamento em colunas ajuda em consultas analíticas?
+        correct: Lê do disco só as colunas usadas
+        wrong: [Grava uma linha inteira mais rápido, Dispensa o uso de agregações]
+        why: Somar uma coluna entre cinquenta exige ler só aquela. Dados parecidos lado a lado também comprimem melhor.
+      - id: e3
+        type: match
+        q: Ligue cada letra de ACID à sua garantia.
+        pairs:
+          - [Atomicidade, Tudo ou nada]
+          - [Isolamento, Transações simultâneas não se atropelam]
+          - [Durabilidade, Confirmado não se perde]
+        why: A quarta é a consistência, que mantém as regras do banco válidas antes e depois.
+      - id: e4
+        type: choice
+        q: Numa transferência, o débito foi feito e o sistema caiu antes do crédito. O que a atomicidade garante?
+        correct: O débito é desfeito
+        wrong: [O crédito é feito em outra conta, O débito fica pendente para sempre]
+        why: Sem todas as etapas, a transação inteira volta ao estado anterior.
+      - id: e5
+        type: match
+        q: Qual arquitetura combina com cada descrição?
+        pairs:
+          - [Data warehouse, Tabelas tratadas e modeladas para análise]
+          - [Data lake, Arquivos de qualquer formato]
+          - [Lakehouse, Tabelas com transações sobre arquivos]
+        why: O lakehouse aproxima a flexibilidade do lake das garantias do warehouse.
+  - id: fundamentos-qualidade
+    title: Dado em que se confia
+    summary: Ciclo de vida, dimensões de qualidade e governança.
+    steps:
+      - title: O caminho do dado
+        text: Um número errado no painel pode ter nascido em qualquer ponto do caminho. Toque em cada etapa para ver o que costuma dar errado nela.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Geração, detail: 'Alguém digita ou um sensor mede. Problema comum: campo livre onde deveria haver lista.'}
+            - {label: Ingestão, detail: 'O dado sai da origem. Problema comum: carga repetida que duplica registros.'}
+            - {label: Tratamento, detail: 'Tipos e regras são aplicados. Problema comum: regra de negócio escondida que ninguém documentou.'}
+            - {label: Consumo, detail: 'Painel, modelo ou planilha. Problema comum: dois relatórios com definições diferentes do mesmo indicador.'}
+        concept:
+          term: Linhagem de dados
+          definition: Registro de onde o dado veio e por quais transformações passou até chegar ao uso.
+      - title: Qualidade tem dimensões
+        text: |
+          Dizer que o dado está ruim não ajuda a corrigir. Diga **qual dimensão** falhou:
+
+          - **Completude**: falta valor?
+          - **Unicidade**: está repetido?
+          - **Validade**: respeita o formato e a regra?
+          - **Consistência**: duas fontes concordam?
+          - **Atualidade**: chegou a tempo?
+          - **Acurácia**: corresponde à realidade?
+        concept:
+          term: Validade e acurácia
+          definition: Válido é o dado que respeita o formato. Acurado é o que corresponde à realidade. Um CPF pode ser válido e ser da pessoa errada.
+    exercises:
+      - id: e1
+        type: match
+        q: Que dimensão de qualidade falhou?
+        pairs:
+          - ['30% dos e-mails estão vazios', Completude]
+          - [O mesmo pedido aparece duas vezes, Unicidade]
+          - [A idade está como -4, Validade]
+          - [O painel de hoje mostra dados da semana passada, Atualidade]
+        why: Nomear a dimensão leva direto ao tipo de teste que pegaria o problema.
+      - id: e2
+        type: order
+        q: Coloque o caminho do dado em ordem.
+        items: [Geração, Ingestão, Tratamento, Consumo]
+        why: O dado nasce na origem, é trazido, tratado e só então usado.
+      - id: e3
+        type: choice
+        q: Um CEP existe e tem o formato certo, mas não é o do cliente. Ele é...
+        correct: Válido, mas não acurado
+        wrong: [Acurado, mas inválido, Inválido e incompleto]
+        why: Validade olha a regra. Acurácia compara com a realidade.
+      - id: e4
+        type: choice
+        q: O número do painel mudou e ninguém sabe por quê. O que mais ajuda a investigar?
+        correct: A linhagem do dado
+        wrong: [Um gráfico mais detalhado, Mais memória no servidor]
+        why: A linhagem mostra as origens e transformações que alimentam aquele número.
+      - id: e5
+        type: multi
+        q: Quais práticas pertencem à governança de dados?
+        correct: [Definir responsáveis por cada base, Controlar quem acessa dados pessoais, Manter um glossário de indicadores]
+        wrong: [Trocar a cor dos gráficos todo mês]
+        why: Governança cuida de responsabilidade, acesso e significado comum.

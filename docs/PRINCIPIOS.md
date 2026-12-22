@@ -1,0 +1,11 @@
+# Princípios do Dada
+
+Valem para toda mudança. Uma proposta que contrarie um deles precisa mudar este arquivo primeiro, com o motivo.
+
+1. **Sem internet e sem conta.** Tudo funciona desconectado e nada sai da máquina. Um recurso que dependa de rede deve ser opcional, desligado por padrão e avisar o que envia.
+2. **Explicar antes de cobrar.** Toda lição começa por uma explicação com pelo menos um visual que a pessoa manipula. Quem já sabe pode pular.
+3. **Conteúdo é dado, não código.** Escrever ou corrigir uma trilha não exige mexer em componente.
+4. **Regra fica no domínio.** `src/domain` não conhece React, disco nem relógio. Por isso é fácil de testar.
+5. **Gamificação incentiva, não pune.** Errar nunca apaga progresso, a lição iniciada sempre pode ser terminada e a energia pode ser desligada.
+6. **Dado da pessoa é sagrado.** Gravação atômica, versão anterior guardada e arquivo com defeito preservado.
+7. **Todo mundo consegue usar.** Teclado funciona, cor nunca é o único sinal e movimento reduzido é respeitado.

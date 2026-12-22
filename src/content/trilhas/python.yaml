@@ -1,0 +1,235 @@
+id: python
+title: Python para dados
+area: Ferramentas
+order: 7
+color: '#4F4A93'
+icon: Code
+description: Estruturas, pandas e limpeza de dados com código que dá para reler.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: python-estruturas
+    title: Guardando valores
+    summary: Lista, dicionário, conjunto e DataFrame.
+    steps:
+      - title: Escolha pela pergunta
+        text: Cada estrutura responde bem a um tipo de pergunta. Compare.
+        widget:
+          kind: compare
+          options:
+            - label: Lista
+              detail: Sequência em ordem, que aceita repetição.
+              points: [Acesso pela posição, Mutável, Boa para percorrer]
+              code: |
+                notas = [7, 9, 9]
+                notas[0]   # 7
+            - label: Dicionário
+              detail: Pares de chave e valor.
+              points: [Acesso pela chave, Chave única, Bom para consulta rápida]
+              code: |
+                precos = {"café": 12, "chá": 8}
+                precos["café"]   # 12
+            - label: Conjunto
+              detail: Valores únicos.
+              points: [Sem repetição, Sem posição, Teste de presença rápido]
+              code: |
+                cidades = {"Recife", "Natal", "Recife"}
+                len(cidades)   # 2
+            - label: DataFrame
+              detail: Tabela do pandas com linhas e colunas.
+              points: [Operação na coluna inteira, Índice nas linhas, Base da análise]
+              code: |
+                df["total"] = df["qtd"] * df["preco"]
+        concept:
+          term: Dicionário
+          definition: Estrutura de pares chave e valor, com chaves únicas e acesso rápido pela chave.
+      - title: Mutável compartilha
+        text: |
+          Atribuir uma lista a outro nome **não copia**. Os dois nomes apontam para o mesmo objeto.
+        code: |
+          a = [1, 2]
+          b = a
+          b.append(3)
+          print(a)      # [1, 2, 3]
+          c = a.copy()  # agora sim, outra lista
+        concept:
+          term: Referência em Python
+          definition: Atribuir não copia o objeto. Dois nomes podem apontar para a mesma lista, e mudar por um afeta o outro.
+      - title: Pense na coluna inteira
+        text: |
+          No pandas, prefira operações **vetorizadas** a laços. São mais curtas e, em geral, muito mais rápidas, porque o trabalho pesado roda em código compilado.
+        concept:
+          term: Vetorização
+          definition: Aplicar a operação à coluna inteira de uma vez, em vez de percorrer linha a linha com laço.
+    exercises:
+      - id: e1
+        type: match
+        q: Qual estrutura usar?
+        pairs:
+          - [Preço de cada produto pelo nome, Dicionário]
+          - [Cidades sem repetição, Conjunto]
+          - [Etapas em ordem, Lista]
+          - [Tabela de vendas, DataFrame]
+        why: Consulta por nome pede chave, unicidade pede conjunto, ordem pede lista.
+      - id: e2
+        type: choice
+        q: O que é impresso?
+        code: |
+          a = [1, 2]
+          b = a
+          b.append(3)
+          print(a)
+        correct: '[1, 2, 3]'
+        wrong: ['[1, 2]', '[3]']
+        why: a e b são dois nomes para a mesma lista.
+      - id: e3
+        type: fill
+        q: Crie uma coluna de total sem laço.
+        text: 'df["total"] = df["qtd"] {{*}} df["{{preco}}"]'
+        extra: ['+', total]
+        why: A multiplicação vale para a coluna inteira, linha com linha.
+      - id: e4
+        type: choice
+        q: O que esta compreensão de lista devolve?
+        code: '[n * 2 for n in [1, 2, 3] if n > 1]'
+        correct: '[4, 6]'
+        wrong: ['[2, 4, 6]', '[2, 3]']
+        why: O if filtra antes e só 2 e 3 são dobrados.
+      - id: e5
+        type: spot
+        q: Qual linha causa erro?
+        lines:
+          - 'precos = {"café": 12}'
+          - 'precos["chá"] = 8'
+          - 'print(precos["suco"])'
+          - print(len(precos))
+        errorLine: 3
+        why: A chave não existe e gera KeyError. Use precos.get("suco") para receber None.
+  - id: python-pandas
+    title: Perguntas ao DataFrame
+    summary: Filtrar, agrupar e juntar com pandas.
+    steps:
+      - title: Dividir, aplicar, combinar
+        text: O `groupby` segue a mesma ideia do SQL. Separa em grupos, aplica uma função e combina o resultado.
+        widget: {kind: groupby}
+        concept:
+          term: groupby
+          definition: Divide o DataFrame em grupos, aplica uma função a cada um e combina os resultados.
+      - title: Filtrar com máscara
+        text: |
+          Uma comparação na coluna gera verdadeiro ou falso por linha. Essa máscara escolhe as linhas.
+
+          Para combinar condições use `&` e `|`, com **parênteses** em cada uma.
+        code: |
+          grandes = df[(df["valor"] > 100) & (df["uf"] == "PE")]
+          df.loc[df["valor"] < 0, "valor"] = 0
+        concept:
+          term: Máscara booleana
+          definition: Série de verdadeiro e falso que seleciona linhas de um DataFrame.
+      - title: Juntar com segurança
+        text: |
+          `merge` é o JOIN do pandas. O parâmetro `validate` confere a cardinalidade e avisa se a chave se repetir onde não devia.
+        code: |
+          vendas.merge(produtos, on="produto_id",
+                       how="left", validate="many_to_one")
+        concept:
+          term: merge com validate
+          definition: Junção do pandas que confere se as chaves são únicas no lado esperado e gera erro se não forem.
+    exercises:
+      - id: e1
+        type: fill
+        q: Calcule a receita por loja.
+        text: 'df.{{groupby}}("loja")["valor"].{{sum}}()'
+        extra: [filter, merge]
+        why: Agrupa por loja, escolhe a coluna e soma cada grupo.
+      - id: e2
+        type: spot
+        q: Qual linha gera erro?
+        lines:
+          - import pandas as pd
+          - 'df = pd.read_csv("vendas.csv")'
+          - 'f = df[df["valor"] > 100 and df["uf"] == "PE"]'
+          - print(len(f))
+        errorLine: 3
+        why: O and não funciona com colunas. Use & com parênteses em cada condição.
+      - id: e3
+        type: match
+        q: Ligue o SQL ao pandas.
+        pairs:
+          - [WHERE, Máscara booleana]
+          - [GROUP BY, groupby]
+          - [JOIN, merge]
+          - [ORDER BY, sort_values]
+        why: As ideias são as mesmas e só muda a escrita.
+      - id: e4
+        type: choice
+        q: Qual é a diferença entre loc e iloc?
+        correct: loc usa rótulos e iloc usa posições
+        wrong: [loc usa posições e iloc usa rótulos, São iguais]
+        why: O i de iloc lembra inteiro, isto é, posição.
+      - id: e5
+        type: choice
+        q: Ao juntar vendas com produtos, como garantir que cada produto apareça uma vez em produtos?
+        correct: Usar validate="many_to_one"
+        wrong: [Usar how="outer", Ordenar antes de juntar]
+        why: Com validate, o pandas gera erro se a chave se repetir no lado de produtos.
+  - id: python-limpeza
+    title: Limpeza sem mágica
+    summary: Tipos, ausentes e duplicados.
+    steps:
+      - title: Uma ordem que evita retrabalho
+        text: Limpar é tomar decisões. Deixe-as no código, para poder repetir e explicar.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Olhar, detail: 'df.info(), df.describe() e df.sample(5). Conheça antes de mexer.'}
+            - {label: Tipos, detail: 'Datas com pd.to_datetime e números com pd.to_numeric. Texto disfarçado de número quebra tudo depois.'}
+            - {label: Duplicados, detail: 'Defina o que torna uma linha única antes de usar drop_duplicates.'}
+            - {label: Ausentes, detail: 'Descubra por que faltam. A causa decide entre remover, preencher ou sinalizar.'}
+            - {label: Conferir, detail: 'Conte linhas antes e depois. Teste as regras com assert.'}
+        concept:
+          term: Conversão de tipos
+          definition: Passar texto para data ou número logo no início, com to_datetime e to_numeric, para que cálculos e filtros funcionem.
+      - title: Ausente tem motivo
+        text: |
+          Preencher tudo com a média é rápido e perigoso: **reduz a variação** e pode esconder um padrão. Se a renda falta mais entre desempregados, a ausência já é informação.
+
+          Quando preencher, crie uma coluna que marque o que foi preenchido.
+        code: |
+          df["renda_ausente"] = df["renda"].isna()
+          df["renda"] = df["renda"].fillna(df["renda"].median())
+        concept:
+          term: Imputação
+          definition: Preenchimento de valores ausentes por uma estimativa. Convém marcar o que foi preenchido e entender por que faltava.
+    exercises:
+      - id: e1
+        type: order
+        q: Ordene a limpeza.
+        items: [Inspecionar, Corrigir tipos, Remover duplicados, Tratar ausentes, Conferir o resultado]
+        why: Os tipos vêm cedo porque duplicados e ausentes dependem de valores bem interpretados.
+      - id: e2
+        type: fill
+        q: Converta texto em número e transforme o inválido em ausente.
+        text: 'pd.{{to_numeric}}(df["valor"], errors="{{coerce}}")'
+        extra: [to_datetime, ignore]
+        why: Com coerce, o que não vira número vira NaN e pode ser contado e investigado.
+      - id: e3
+        type: choice
+        q: A renda falta principalmente entre pessoas desempregadas. Qual é o risco de preencher com a média?
+        correct: Atribuir a elas uma renda alta demais
+        wrong: [O arquivo ficar maior, A coluna virar texto]
+        why: A média vem de quem informou. O preenchimento criaria um retrato falso do grupo.
+      - id: e4
+        type: match
+        q: Ligue o comando ao que ele faz.
+        pairs:
+          - [df.info(), Mostra tipos e não nulos]
+          - [df.isna().sum(), Conta ausentes por coluna]
+          - [df.drop_duplicates(), Remove linhas repetidas]
+          - [df.describe(), Resume as colunas numéricas]
+        why: Esses quatro formam uma boa primeira inspeção.
+      - id: e5
+        type: multi
+        q: O que deixa a limpeza confiável?
+        correct: [Contar linhas antes e depois, Guardar as regras no código]
+        wrong: [Editar a planilha original à mão, Apagar toda linha com algum vazio]
+        why: Edição manual não se repete nem se explica, e apagar tudo pode enviesar a base.

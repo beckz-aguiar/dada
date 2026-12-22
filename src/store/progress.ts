@@ -1,0 +1,93 @@
+// Transições de estado puras: recebem os dados e o momento, devolvem dados novos.
+import type { Trail } from '../domain/content';
+import * as g from '../domain/gamification';
+import { newMemory, review, type Grade } from '../domain/srs';
+import type { Data } from './schema';
+
+export interface Outcome {
+  xp: number;
+  achievements: string[];
+  streak: number;
+  streakGrew: boolean;
+}
+
+export function isUnlocked(d: Data, trail: Trail, index: number): boolean {
+  if (index === 0 || d.settings.unlockAll) return true;
+  return trail.lessons[index]!.id in d.lessons || trail.lessons[index - 1]!.id in d.lessons;
+}
+
+export const doneIn = (d: Data, trail: Trail) => trail.lessons.filter((l) => l.id in d.lessons).length;
+export const trailDone = (d: Data, trail: Trail) => doneIn(d, trail) === trail.lessons.length;
+
+/** Primeiro contato conta como "Lembrei" se acertou de primeira e "Esqueci" se errou. */
+export function scheduleExercises(d: Data, first: Record<string, boolean>, now: Date): Data {
+  const memory = { ...d.memory };
+  for (const [key, ok] of Object.entries(first)) {
+    memory[key] = review(memory[key] ?? newMemory(now), (ok ? 3 : 1) satisfies Grade, now);
+  }
+  return { ...d, memory };
+}
+
+export function facts(d: Data, trails: Trail[], now: Date): g.Facts {
+  return {
+    lessons: Object.keys(d.lessons).length,
+    perfects: d.perfects,
+    trails: trails.filter((t) => trailDone(d, t)).length,
+    streak: Math.max(d.streak.best, g.currentStreak(d.streak, now)),
+    xp: d.xp,
+    reviews: d.reviews,
+    cards: d.cards.length,
+    maps: d.maps.length,
+  };
+}
+
+export function award(d: Data, trails: Trail[], now: Date): { data: Data; earned: string[] } {
+  const earned = g.newAchievements(facts(d, trails, now), d.achievements);
+  if (earned.length === 0) return { data: d, earned };
+  const at = now.toISOString();
+  return { data: { ...d, achievements: { ...d.achievements, ...Object.fromEntries(earned.map((id) => [id, at])) } }, earned };
+}
+
+function gain(d: Data, xp: number, now: Date): Data {
+  const day = g.dayKey(now);
+  return { ...d, xp: d.xp + xp, streak: g.registerDay(d.streak, now), activity: { ...d.activity, [day]: (d.activity[day] ?? 0) + xp } };
+}
+
+export type Finish =
+  | { kind: 'lesson'; lessonId: string; first: Record<string, boolean> }
+  | { kind: 'challenge'; trailId: string; first: Record<string, boolean> }
+  | { kind: 'review'; first: Record<string, boolean> }
+  | { kind: 'cards'; reviewed: number; due: number };
+
+export function finish(before: Data, trails: Trail[], f: Finish, now: Date): { data: Data; outcome: Outcome } {
+  let d = before;
+  let accuracy = 1;
+  let items = 0;
+  if (f.kind === 'cards') {
+    // Só cartão vencido vale XP; estudar adiantado é livre, mas não acumula pontos.
+    items = f.due;
+    d = { ...d, reviews: d.reviews + f.reviewed };
+  } else {
+    const results = Object.values(f.first);
+    items = results.length;
+    accuracy = items ? results.filter(Boolean).length / items : 0;
+    d = scheduleExercises(d, f.first, now);
+  }
+  if (f.kind === 'review') d = { ...d, reviews: d.reviews + items };
+  if (f.kind === 'review' || f.kind === 'cards') d = { ...d, energy: g.changeEnergy(d.energy, 1, now) };
+  if (f.kind === 'lesson') {
+    const old = d.lessons[f.lessonId];
+    d = {
+      ...d,
+      perfects: d.perfects + (accuracy === 1 ? 1 : 0),
+      lessons: { ...d.lessons, [f.lessonId]: { times: (old?.times ?? 0) + 1, best: Math.max(old?.best ?? 0, accuracy), at: now.toISOString() } },
+    };
+  }
+  if (f.kind === 'challenge') d = { ...d, challenges: { ...d.challenges, [f.trailId]: Math.max(d.challenges[f.trailId] ?? 0, accuracy) } };
+
+  const xp = g.xpFor(f.kind, accuracy, items);
+  d = gain(d, xp, now);
+  const { data, earned } = award(d, trails, now);
+  const streak = g.currentStreak(data.streak, now);
+  return { data, outcome: { xp, achievements: earned, streak, streakGrew: before.streak.lastDay !== data.streak.lastDay } };
+}

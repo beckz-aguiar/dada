@@ -1,0 +1,251 @@
+id: sql
+title: SQL
+area: Base
+order: 2
+color: '#392065'
+icon: Database
+description: Consultar, juntar e resumir tabelas, entendendo o que o banco faz em cada passo.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: sql-select
+    title: A ordem que o banco lê
+    summary: SELECT, WHERE e a ordem lógica de execução.
+    steps:
+      - title: Você escreve numa ordem, o banco pensa em outra
+        text: O `SELECT` vem primeiro no texto e quase por último na execução lógica. Percorra as etapas.
+        code: |
+          SELECT cidade, COUNT(*) AS total
+          FROM clientes
+          WHERE ativo = TRUE
+          GROUP BY cidade
+          HAVING COUNT(*) > 10
+          ORDER BY total DESC;
+        widget:
+          kind: flow
+          nodes:
+            - {label: FROM, detail: Escolhe as tabelas e faz os JOINs. Aqui nasce o conjunto de linhas.}
+            - {label: WHERE, detail: 'Descarta linhas, uma a uma. Ainda não existem grupos nem apelidos do SELECT.'}
+            - {label: GROUP BY, detail: Junta as linhas que sobraram em grupos.}
+            - {label: HAVING, detail: 'Descarta grupos inteiros. Aqui já dá para usar COUNT e SUM.'}
+            - {label: SELECT, detail: Calcula as colunas e cria os apelidos.}
+            - {label: ORDER BY, detail: 'Ordena o resultado. Já enxerga os apelidos criados no SELECT.'}
+        concept:
+          term: Ordem lógica do SQL
+          definition: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Por isso o WHERE não enxerga apelidos do SELECT no SQL padrão.
+      - title: NULL não é zero nem vazio
+        text: |
+          `NULL` quer dizer **desconhecido**. Comparar com desconhecido dá desconhecido, e o `WHERE` só deixa passar o que é verdadeiro.
+
+          Por isso `= NULL` nunca traz linhas. Use `IS NULL`.
+        code: |
+          -- não traz nada
+          WHERE telefone = NULL
+          -- traz quem não tem telefone
+          WHERE telefone IS NULL
+        concept:
+          term: 'NULL'
+          definition: Marca valor desconhecido. Comparações com ele resultam em desconhecido, então o teste correto é IS NULL.
+    exercises:
+      - id: e1
+        type: order
+        q: Coloque as cláusulas na ordem lógica de execução.
+        items: [FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY]
+        why: O banco monta as linhas, filtra, agrupa, filtra grupos, calcula colunas e ordena.
+      - id: e2
+        type: fill
+        q: Traga os clientes sem telefone.
+        text: 'SELECT nome FROM clientes WHERE telefone {{IS}} {{NULL}};'
+        extra: ['=', "''"]
+        why: NULL é desconhecido, então a igualdade nunca é verdadeira. IS NULL testa a ausência.
+      - id: e3
+        type: spot
+        q: Qual linha causa erro no SQL padrão?
+        lines:
+          - SELECT cidade, COUNT(*) AS total
+          - FROM clientes
+          - WHERE COUNT(*) > 10
+          - GROUP BY cidade;
+        errorLine: 3
+        why: O WHERE roda antes do agrupamento. Para filtrar pela contagem, use HAVING depois do GROUP BY.
+      - id: e4
+        type: match
+        q: O que cada cláusula filtra ou organiza?
+        pairs:
+          - [WHERE, Linhas]
+          - [HAVING, Grupos]
+          - [ORDER BY, Ordem do resultado]
+        why: WHERE age antes de agrupar e HAVING age depois.
+      - id: e5
+        type: choice
+        q: Quantas linhas esta consulta traz se 5 dos 20 clientes têm telefone NULL?
+        code: SELECT * FROM clientes WHERE telefone = NULL;
+        correct: Nenhuma
+        wrong: ['5', '15', '20']
+        why: A comparação resulta em desconhecido para todas as linhas, e o WHERE só aceita verdadeiro.
+      - id: e6
+        type: fill
+        q: Mostre os 3 produtos mais caros (sintaxe do PostgreSQL).
+        text: 'SELECT nome FROM produtos ORDER BY preco {{DESC}} {{LIMIT}} 3;'
+        extra: [ASC, HAVING]
+        why: DESC coloca o maior primeiro e LIMIT corta o resultado. No SQL Server, o equivalente é TOP.
+  - id: sql-joins
+    title: Juntando tabelas
+    summary: INNER, LEFT, RIGHT e FULL JOIN na prática.
+    steps:
+      - title: Quem fica e quem sai
+        text: O JOIN compara as chaves das duas tabelas. O tipo decide o destino de quem **não encontrou par**. Troque o tipo e acompanhe as linhas.
+        widget: {kind: joins}
+        concept:
+          term: LEFT JOIN
+          definition: Mantém todas as linhas da tabela da esquerda. Quando não há par na direita, as colunas dela vêm como NULL.
+      - title: O JOIN que multiplica linhas
+        text: |
+          Se a chave se repete nos dois lados, cada linha combina com **todas** as correspondentes. Dois registros de um lado e três do outro viram seis.
+
+          Antes de juntar, confira se a chave é única em pelo menos um dos lados. É a causa mais comum de total inflado.
+        code: |
+          SELECT cliente_id, COUNT(*)
+          FROM enderecos
+          GROUP BY cliente_id
+          HAVING COUNT(*) > 1;
+        concept:
+          term: Explosão de linhas no JOIN
+          definition: Quando a chave se repete dos dois lados, cada combinação gera uma linha e as somas ficam infladas.
+      - title: Filtro que desfaz o LEFT JOIN
+        text: |
+          Colocar no `WHERE` uma condição sobre a tabela da direita remove as linhas com NULL e o LEFT vira INNER na prática. Se a intenção é manter todo mundo, a condição vai no `ON`.
+        code: |
+          SELECT c.nome, p.valor
+          FROM clientes c
+          LEFT JOIN pedidos p
+            ON p.cliente_id = c.id
+           AND p.status = 'pago';
+        concept:
+          term: Filtro no ON ou no WHERE
+          definition: No LEFT JOIN, filtro da tabela direita no ON mantém as linhas sem par. No WHERE, elas são descartadas.
+    exercises:
+      - id: e1
+        type: choice
+        q: Você quer todos os clientes, inclusive os que nunca compraram. Clientes está à esquerda. Qual JOIN?
+        correct: LEFT JOIN
+        wrong: [INNER JOIN, CROSS JOIN]
+        why: O LEFT preserva a tabela da esquerda mesmo sem par na direita.
+      - id: e2
+        type: fill
+        q: Liste os clientes que nunca fizeram pedido.
+        text: |
+          SELECT c.nome
+          FROM clientes c
+          {{LEFT}} JOIN pedidos p ON p.cliente_id = c.id
+          WHERE p.id IS {{NULL}};
+        extra: [INNER, ZERO]
+        why: O LEFT mantém quem não tem par e o IS NULL isola justamente essas linhas.
+      - id: e3
+        type: match
+        q: O que cada JOIN mantém?
+        pairs:
+          - [INNER, Só quem tem par]
+          - [LEFT, Toda a esquerda]
+          - [RIGHT, Toda a direita]
+          - [FULL, Todo mundo]
+        why: A diferença entre eles está só no destino das linhas sem par.
+      - id: e4
+        type: choice
+        q: O cliente 7 tem 2 endereços e 3 pedidos. Juntando endereços e pedidos por cliente_id, quantas linhas ele gera?
+        correct: '6'
+        wrong: ['2', '3', '5']
+        why: Cada endereço combina com cada pedido, 2 × 3. Somar valores depois disso dobra a receita.
+      - id: e5
+        type: spot
+        q: A ideia era manter clientes sem pedido. Que linha estraga isso?
+        lines:
+          - SELECT c.nome, p.valor
+          - FROM clientes c
+          - LEFT JOIN pedidos p ON p.cliente_id = c.id
+          - WHERE p.status = 'pago';
+        errorLine: 4
+        why: Quem não tem pedido fica com status NULL e é descartado pelo WHERE. A condição deveria ir no ON.
+      - id: e6
+        type: multi
+        q: A soma da receita dobrou depois de um JOIN. O que vale verificar?
+        correct: [Se a chave se repete na tabela nova, A contagem de linhas antes e depois]
+        wrong: [A cor do relatório, Se o SELECT está em maiúsculas]
+        why: Total inflado quase sempre é chave duplicada. Comparar contagens revela na hora.
+  - id: sql-agrupar
+    title: Resumir e ranquear
+    summary: GROUP BY, agregações e funções de janela.
+    steps:
+      - title: Muitas linhas viram uma por grupo
+        text: O `GROUP BY` separa as linhas em montes e a agregação resume cada monte em um valor. Escolha a coluna e a função.
+        widget: {kind: groupby}
+        concept:
+          term: GROUP BY
+          definition: Reúne linhas com o mesmo valor e devolve uma linha por grupo, resumida por funções como SUM, AVG e COUNT.
+      - title: Janela resume sem perder a linha
+        text: |
+          Às vezes você quer o total **e** o detalhe juntos. A função de janela calcula sobre um conjunto de linhas e devolve o valor em cada uma delas.
+
+          `PARTITION BY` define o grupo e `ORDER BY` define a ordem dentro dele.
+        code: |
+          SELECT vendedor, valor,
+                 SUM(valor) OVER (PARTITION BY vendedor) AS total,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY vendedor ORDER BY valor DESC
+                 ) AS posicao
+          FROM vendas;
+        concept:
+          term: Função de janela
+          definition: Calcula sobre um conjunto de linhas com OVER e mantém todas as linhas no resultado, ao contrário do GROUP BY.
+      - title: Contar tem três sentidos
+        text: |
+          - `COUNT(*)` conta linhas
+          - `COUNT(coluna)` conta valores não nulos
+          - `COUNT(DISTINCT coluna)` conta valores diferentes, sem nulos
+        concept:
+          term: COUNT(*) e COUNT(coluna)
+          definition: COUNT(*) conta todas as linhas. COUNT(coluna) ignora as que têm NULL naquela coluna.
+    exercises:
+      - id: e1
+        type: fill
+        q: Calcule a receita por vendedor.
+        text: 'SELECT vendedor, {{SUM}}(valor) FROM vendas {{GROUP BY}} vendedor;'
+        extra: [ORDER BY, COUNT]
+        why: SUM soma os valores e GROUP BY cria um grupo por vendedor.
+      - id: e2
+        type: choice
+        q: A tabela tem 10 linhas e 3 e-mails nulos. Quanto dá COUNT(email)?
+        correct: '7'
+        wrong: ['10', '3', '13']
+        why: COUNT com uma coluna ignora os nulos dela. COUNT(*) daria 10.
+      - id: e3
+        type: choice
+        q: Você precisa mostrar cada venda ao lado do total do vendedor. O que usar?
+        correct: SUM com OVER (PARTITION BY vendedor)
+        wrong: [SUM com GROUP BY vendedor, COUNT com HAVING]
+        why: GROUP BY perderia o detalhe de cada venda. A janela mantém as linhas.
+      - id: e4
+        type: match
+        q: Três vendas valem 100, 100 e 90. Ligue a função à numeração que ela dá.
+        pairs:
+          - [ROW_NUMBER, '1, 2, 3']
+          - [RANK, '1, 1, 3']
+          - [DENSE_RANK, '1, 1, 2']
+        why: ROW_NUMBER nunca empata, RANK pula posições após o empate e DENSE_RANK não pula.
+      - id: e5
+        type: spot
+        q: Que linha impede a consulta de rodar no SQL padrão?
+        lines:
+          - SELECT vendedor,
+          - '       cidade,'
+          - '       SUM(valor)'
+          - FROM vendas
+          - GROUP BY vendedor;
+        errorLine: 2
+        why: Cidade não está no GROUP BY nem dentro de uma agregação, então o banco não sabe qual valor mostrar.
+      - id: e6
+        type: sort
+        q: Quantas linhas cada recurso devolve?
+        groups:
+          Uma por grupo: [GROUP BY vendedor]
+          Todas as originais: [SUM() OVER (), ROW_NUMBER() OVER ()]
+        why: Agrupar reduz linhas. Janela acrescenta uma coluna sem reduzir.

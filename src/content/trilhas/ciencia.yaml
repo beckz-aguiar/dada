@@ -1,0 +1,180 @@
+id: ciencia
+title: Ciência de dados
+area: Ciência e ML
+order: 9
+color: '#8E3E96'
+icon: FlaskConical
+description: Da pergunta de negócio ao experimento, passando pela exploração.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: ciencia-processo
+    title: Da pergunta à resposta
+    summary: O ciclo CRISP-DM e a escolha do problema.
+    steps:
+      - title: O ciclo de um projeto
+        text: O CRISP-DM descreve seis fases. Na prática há muitas **voltas**, sobretudo entre entender e preparar os dados.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Negócio, detail: 'Que decisão vai mudar? Como saberemos que deu certo?'}
+            - {label: Dados, detail: 'O que existe, com que qualidade e que viés?'}
+            - {label: Preparação, detail: 'Limpar, juntar e criar variáveis. Costuma consumir boa parte do tempo.'}
+            - {label: Modelagem, detail: Comece por uma referência simples e só depois complique.}
+            - {label: Avaliação, detail: 'O resultado resolve o problema do negócio, e não só a métrica técnica?'}
+            - {label: Implantação, detail: 'Colocar em uso e monitorar. Modelo parado na gaveta não gera valor.'}
+        concept:
+          term: CRISP-DM
+          definition: 'Processo de projetos de dados em seis fases: negócio, dados, preparação, modelagem, avaliação e implantação.'
+      - title: Comece pela referência simples
+        text: |
+          Antes de um modelo sofisticado, crie uma **linha de base**: prever a média, repetir o valor de ontem ou usar a regra atual. Se o modelo não ganha dela, não vale a complexidade.
+        concept:
+          term: Linha de base (baseline)
+          definition: Solução simples usada como referência. Um modelo só vale a pena se superá-la de forma relevante.
+    exercises:
+      - id: e1
+        type: order
+        q: Ordene as fases do CRISP-DM.
+        items: [Entender o negócio, Entender os dados, Preparar os dados, Modelar, Avaliar, Implantar]
+        why: O ciclo permite voltar, mas parte sempre do problema de negócio.
+      - id: e2
+        type: choice
+        q: Um modelo prevê vendas com erro de 12%. Repetir o valor da semana anterior erra 11%. O que concluir?
+        correct: O modelo ainda não justifica o uso
+        wrong: [O modelo é ótimo, É preciso apagar a linha de base]
+        why: Ele perde para a alternativa mais simples possível.
+      - id: e3
+        type: choice
+        q: Qual pergunta está pronta para virar projeto?
+        correct: Quais clientes têm maior risco de cancelar no próximo mês, para o time ligar antes?
+        wrong: [O que os dados dizem?, Dá para usar IA aqui?]
+        why: Define alvo, prazo e a ação que será tomada com a resposta.
+      - id: e4
+        type: sort
+        q: A que tipo de problema pertence?
+        groups:
+          Regressão: [Prever o preço de um imóvel]
+          Classificação: [Dizer se um e-mail é spam]
+          Agrupamento: [Descobrir perfis de clientes sem rótulo]
+        why: Número é regressão, categoria conhecida é classificação, grupo sem rótulo é agrupamento.
+      - id: e5
+        type: multi
+        q: O que fazer depois de implantar um modelo?
+        correct: [Monitorar o desempenho, Verificar se os dados de entrada mudaram]
+        wrong: [Nunca mais mexer, Descartar a documentação]
+        why: O mundo muda e o desempenho cai com o tempo.
+  - id: ciencia-exploracao
+    title: Explorar antes de modelar
+    summary: Análise exploratória e vazamento de dados.
+    steps:
+      - title: A forma escolhe a leitura
+        text: Na exploração, o gráfico é uma ferramenta de investigação. Veja o que cada forma revela ou esconde nos mesmos dados.
+        widget: {kind: charts}
+        concept:
+          term: Análise exploratória (EDA)
+          definition: Investigação inicial dos dados com resumos e gráficos, para achar padrões, erros e perguntas antes de modelar.
+      - title: Variáveis que ajudam
+        text: |
+          **Engenharia de atributos** é transformar o dado em algo que expresse melhor o problema. Da data de cadastro pode sair "dias desde a última compra", que diz muito mais sobre cancelamento.
+        concept:
+          term: Engenharia de atributos
+          definition: Criação de variáveis que expressam melhor o problema, como transformar uma data em dias desde a última compra.
+      - title: Bom demais para ser verdade
+        text: |
+          **Vazamento de dados** acontece quando o treino usa informação que não existiria na hora de prever. Prever cancelamento usando "data do cancelamento" dá 100% no teste e zero utilidade.
+
+          Desconfie de resultado perfeito e pergunte: eu teria isso **no momento da previsão**?
+        concept:
+          term: Vazamento de dados (leakage)
+          definition: Uso, no treino, de informação que não estaria disponível na hora de prever. Infla o resultado e falha em produção.
+    exercises:
+      - id: e1
+        type: spot
+        q: Você quer prever quem vai cancelar. Qual coluna causa vazamento?
+        lines:
+          - dias_desde_ultima_compra
+          - plano_contratado
+          - motivo_do_cancelamento
+          - chamados_no_mes
+        errorLine: 3
+        why: O motivo só existe depois do cancelamento. Na hora de prever, ele não estaria disponível.
+      - id: e2
+        type: choice
+        q: O modelo acertou 99,9% num problema difícil. Qual é a primeira suspeita?
+        correct: Vazamento de dados
+        wrong: [O modelo é genial, Faltam gráficos]
+        why: Resultado quase perfeito em problema difícil costuma indicar que a resposta está entre as entradas.
+      - id: e3
+        type: match
+        q: Ligue o dado bruto ao atributo mais útil.
+        pairs:
+          - [Data da última compra, Dias sem comprar]
+          - [Data e hora do pedido, Dia da semana]
+          - [Altura e peso, IMC]
+        why: O atributo derivado aproxima o dado da pergunta.
+      - id: e4
+        type: choice
+        q: Quatro conjuntos têm a mesma média, variância e correlação, mas formas diferentes. Que lição fica?
+        correct: Sempre visualize os dados
+        wrong: [A média basta, Correlação prova causa]
+        why: É o Quarteto de Anscombe. Resumos iguais escondem padrões diferentes.
+      - id: e5
+        type: order
+        q: Ordene para evitar vazamento na normalização.
+        items: [Separar treino e teste, Calcular média e desvio só no treino, Aplicar os mesmos valores no teste]
+        why: Calcular com a base toda deixaria o teste influenciar o treino.
+  - id: ciencia-experimentos
+    title: Teste A/B
+    summary: Medir causa com sorteio e disciplina.
+    steps:
+      - title: O sorteio faz o trabalho
+        text: Ao sortear quem vê cada versão, os grupos ficam parecidos em tudo, até no que você não mediu. A diferença que sobrar pode ser atribuída à mudança.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Hipótese, detail: '"Um formulário menor aumenta a conclusão." Uma mudança por vez.'}
+            - {label: Métrica, detail: Escolha uma principal e algumas de proteção como reclamações.}
+            - {label: Amostra, detail: Calcule antes quantas pessoas são necessárias para detectar o efeito mínimo que importa.}
+            - {label: Sorteio, detail: 'Cada pessoa cai sempre no mesmo grupo.'}
+            - {label: Análise, detail: 'Só no fim do prazo combinado, com intervalo de confiança.'}
+        concept:
+          term: Teste A/B
+          definition: Experimento que sorteia pessoas entre versões para medir o efeito causal de uma mudança.
+      - title: Espiar custa caro
+        text: |
+          Conferir todo dia e parar quando "deu significativo" aumenta muito o alarme falso. É como jogar uma moeda até sair a sequência que você queria.
+
+          Defina a duração antes ou use métodos próprios para análise sequencial.
+        concept:
+          term: Espiar o teste (peeking)
+          definition: Olhar o resultado várias vezes e parar ao achar significância. Aumenta a taxa de falsos positivos.
+    exercises:
+      - id: e1
+        type: choice
+        q: Por que sortear os grupos?
+        correct: Para que sejam comparáveis em tudo, exceto na mudança
+        wrong: [Para terminar mais rápido, Para dispensar a métrica]
+        why: O sorteio distribui por igual até os fatores que ninguém mediu.
+      - id: e2
+        type: choice
+        q: No terceiro dia de um teste de 14, o valor-p deu 0,04. O que fazer?
+        correct: Seguir até o prazo planejado
+        wrong: [Encerrar e lançar, Trocar a métrica principal]
+        why: Parar no primeiro resultado bom infla os falsos positivos.
+      - id: e3
+        type: order
+        q: Ordene um teste A/B.
+        items: [Escrever a hipótese, Escolher a métrica principal, Calcular a amostra, Sortear e rodar, Analisar no prazo]
+        why: As decisões vêm antes dos dados, para que o resultado não as influencie.
+      - id: e4
+        type: multi
+        q: O que compromete um teste A/B?
+        correct: [Mudar três coisas ao mesmo tempo na versão B, A mesma pessoa ver as duas versões]
+        wrong: [Definir a amostra antes, Ter uma métrica de proteção]
+        why: No primeiro caso não se sabe o que causou o efeito. No segundo, os grupos se misturam.
+      - id: e5
+        type: choice
+        q: A conversão subiu, mas as reclamações dobraram. Que tipo de métrica mostrou isso?
+        correct: Métrica de proteção
+        wrong: [Métrica de vaidade, Linha de base]
+        why: Ela existe para mostrar o dano colateral de uma melhora aparente.

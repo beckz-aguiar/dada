@@ -1,0 +1,287 @@
+id: engenharia
+title: Engenharia de dados
+area: Engenharia
+order: 3
+color: '#5A3BB5'
+icon: Workflow
+description: Pipelines, modelagem, armazenamento e orquestração que não quebram às três da manhã.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: engenharia-etl
+    title: ETL ou ELT
+    summary: Onde a transformação acontece e por que isso importa.
+    steps:
+      - title: As mesmas letras em outra ordem
+        text: Extrair, transformar e carregar. Mudar a ordem muda onde o processamento roda e o que fica guardado.
+        widget:
+          kind: compare
+          options:
+            - label: ETL
+              detail: Transforma antes de carregar, num motor separado.
+              points: [Só dado tratado chega ao destino, Útil para mascarar dado sensível antes, Mudar a regra pode exigir nova extração]
+            - label: ELT
+              detail: Carrega o bruto e transforma dentro do próprio destino, geralmente em SQL.
+              points: [O bruto fica guardado para reprocessar, Usa a força do warehouse, Exige controle de custo e de acesso ao bruto]
+        concept:
+          term: ELT
+          definition: Carrega o dado bruto primeiro e transforma no destino. Permite refazer a regra sem extrair de novo.
+      - title: Bronze, prata e ouro
+        text: |
+          Na arquitetura **medalhão**, o dado melhora a cada camada.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Bronze, detail: 'Como chegou da origem, com data de carga. Serve de prova e de ponto de recomeço.'}
+            - {label: Prata, detail: 'Tipos corrigidos, duplicados removidos, nomes padronizados.'}
+            - {label: Ouro, detail: 'Pronto para o negócio: indicadores, tabelas dimensionais e agregados.'}
+        concept:
+          term: Arquitetura medalhão
+          definition: Organização em camadas bronze (bruto), prata (limpo) e ouro (pronto para o negócio).
+      - title: Lote ou fluxo contínuo
+        text: |
+          O **batch** processa blocos em horários definidos. O **streaming** processa cada evento quando chega.
+
+          A pergunta certa não é qual é mais moderno, e sim **quanto tempo a decisão pode esperar**. Bloquear fraude pede segundos. Fechamento mensal, não.
+        concept:
+          term: Batch e streaming
+          definition: Batch processa blocos em intervalos. Streaming processa eventos continuamente. A escolha depende da latência que a decisão exige.
+    exercises:
+      - id: e1
+        type: order
+        q: Monte um fluxo ELT.
+        items: [Extrair da origem, Carregar o bruto no warehouse, Transformar com SQL no destino]
+        why: No ELT a transformação é a última etapa e roda onde o dado já está.
+      - id: e2
+        type: sort
+        q: Em que camada do medalhão isso acontece?
+        groups:
+          Bronze: [Guardar o JSON original da API]
+          Prata: [Remover duplicados, Converter texto em data]
+          Ouro: [Calcular receita mensal por região]
+        why: Bronze preserva, prata limpa e ouro responde perguntas de negócio.
+      - id: e3
+        type: choice
+        q: A regra de cálculo mudou e é preciso refazer dois anos. Que decisão facilita isso?
+        correct: Ter guardado o dado bruto
+        wrong: [Ter guardado só o agregado mensal, Ter apagado a origem após a carga]
+        why: Com o bruto preservado, basta transformar de novo. Do agregado não se volta ao detalhe.
+      - id: e4
+        type: sort
+        q: Lote ou fluxo contínuo?
+        groups:
+          Batch: [Fechamento contábil mensal, Relatório diário de estoque]
+          Streaming: [Bloqueio de fraude no cartão, Alerta de temperatura de um forno]
+        why: Se a decisão perde valor em segundos, vale o custo do streaming.
+      - id: e5
+        type: choice
+        q: A política proíbe que o CPF aberto chegue ao warehouse. Qual abordagem atende melhor?
+        correct: ETL, mascarando antes de carregar
+        wrong: [ELT, mascarando depois de carregar, Streaming sem transformação]
+        why: Se o dado sensível não pode chegar ao destino, a transformação precisa vir antes da carga.
+  - id: engenharia-modelagem
+    title: Fatos e dimensões
+    summary: Modelo estrela, granularidade e histórico.
+    steps:
+      - title: O que aconteceu e em que contexto
+        text: A tabela **fato** guarda medidas de um evento. As **dimensões** dizem quem, o quê, quando e onde. Toque nas tabelas para montar uma pergunta.
+        widget: {kind: star}
+        concept:
+          term: Tabela fato
+          definition: Guarda eventos mensuráveis e as chaves para as dimensões. Costuma ter muitas linhas e poucas colunas.
+      - title: Decida o grão primeiro
+        text: |
+          **Granularidade** é o que uma linha da fato representa: um item de pedido, um pedido ou um dia de loja.
+
+          Defina isso antes das colunas. Misturar grãos na mesma fato gera soma errada. Prefira o grão mais fino que você consegue manter, porque agregar depois é fácil e detalhar é impossível.
+        concept:
+          term: Granularidade (grão)
+          definition: O que uma linha da tabela fato representa. Deve ser definida antes das medidas e única por tabela.
+      - title: Quando a dimensão muda
+        text: |
+          A cliente mudou de São Paulo para Recife. E as vendas antigas?
+
+          - **SCD tipo 1** sobrescreve. O passado passa a dizer Recife.
+          - **SCD tipo 2** cria uma linha nova com período de validade. O passado continua São Paulo.
+        code: |
+          chave | cliente | cidade    | inicio     | fim
+          101   | 7       | São Paulo | 2023-01-01 | 2026-05-31
+          245   | 7       | Recife    | 2026-06-01 | NULL
+        concept:
+          term: SCD tipo 2
+          definition: Preserva o histórico da dimensão criando uma nova linha, com chave própria e período de validade, a cada mudança.
+    exercises:
+      - id: e1
+        type: sort
+        q: Fato ou dimensão?
+        groups:
+          Fato: [Itens vendidos com valor e quantidade, Leituras diárias de um medidor]
+          Dimensão: [Cadastro de produtos, Calendário]
+        why: Fato mede eventos. Dimensão descreve o contexto deles.
+      - id: e2
+        type: choice
+        q: Qual decisão vem primeiro ao modelar uma tabela fato?
+        correct: O que cada linha representa
+        wrong: [As cores do painel, O nome dos índices]
+        why: O grão define quais medidas e dimensões fazem sentido na tabela.
+      - id: e3
+        type: choice
+        q: É preciso saber em que região o cliente morava na data de cada venda. Qual técnica usar?
+        correct: SCD tipo 2
+        wrong: [SCD tipo 1, Apagar o cadastro antigo]
+        why: O tipo 2 guarda uma versão por período, e a venda aponta para a versão válida na época.
+      - id: e4
+        type: match
+        q: Ligue o termo à descrição.
+        pairs:
+          - [Chave substituta, Identificador criado no warehouse]
+          - [Chave natural, Identificador que veio da origem]
+          - [Floco de neve, Dimensões divididas em subtabelas]
+        why: A chave substituta permite várias versões do mesmo cliente, algo impossível só com a chave natural.
+      - id: e5
+        type: fill
+        q: Complete a definição do modelo estrela.
+        text: 'Uma tabela {{fato}} no centro, ligada diretamente a várias tabelas {{dimensão}}.'
+        extra: [temporária, índice]
+        why: As ligações diretas deixam as consultas com poucos JOINs e fáceis de entender.
+      - id: e6
+        type: spot
+        q: A fato tem grão de item de pedido. Qual coluna causará soma errada?
+        lines:
+          - quantidade_do_item
+          - valor_do_item
+          - frete_total_do_pedido
+          - desconto_do_item
+        errorLine: 3
+        why: O frete é do pedido inteiro e se repete em cada item. Somá-lo conta o mesmo frete várias vezes.
+  - id: engenharia-armazenamento
+    title: Ler menos é ler rápido
+    summary: Formatos colunares, particionamento e arquivos pequenos.
+    steps:
+      - title: Pule o que não interessa
+        text: Particionar é separar os arquivos por um valor, como o mês. A consulta que filtra por ele **nem abre** o resto. Mude o filtro e veja quanto é lido.
+        widget: {kind: partition}
+        concept:
+          term: Particionamento
+          definition: Divisão física da tabela por uma coluna muito usada em filtros, para a consulta ignorar as partes que não interessam.
+      - title: Parquet, Avro e CSV
+        text: |
+          - **CSV** é texto por linha, sem tipos. Bom para troca simples.
+          - **Avro** é binário por linha e leva o esquema. Bom para eventos.
+          - **Parquet** é binário por coluna, comprimido e com estatísticas. Bom para análise.
+        concept:
+          term: Parquet
+          definition: Formato de arquivo colunar, comprimido e com estatísticas por bloco, ideal para consultas analíticas.
+      - title: Cuidado com o excesso
+        text: |
+          Particionar por uma coluna com valores demais, como `id_cliente`, cria milhões de arquivos minúsculos. Abrir cada um custa mais que ler o conteúdo.
+
+          Use colunas com poucos valores e junte arquivos pequenos de tempos em tempos (compactação).
+        concept:
+          term: Problema dos arquivos pequenos
+          definition: Excesso de arquivos minúsculos faz o tempo de abrir e listar superar o de ler. Resolve-se com compactação e partições mais largas.
+    exercises:
+      - id: e1
+        type: match
+        q: Ligue o formato à característica.
+        pairs:
+          - [CSV, Texto sem tipos]
+          - [Avro, Binário organizado por linha]
+          - [Parquet, Binário organizado por coluna]
+        why: Gravar evento a evento favorece linha. Agregar poucas colunas favorece coluna.
+      - id: e2
+        type: choice
+        q: As consultas quase sempre filtram por data. Qual é a melhor coluna de partição?
+        correct: Mês da venda
+        wrong: [ID do pedido, Descrição do produto]
+        why: Tem poucos valores e coincide com o filtro mais usado. ID geraria um arquivo por pedido.
+      - id: e3
+        type: choice
+        q: A tabela é particionada por mês, mas a consulta filtra só por cliente. O que acontece?
+        correct: Todas as partições são lidas
+        wrong: [Só uma partição é lida, A consulta dá erro]
+        why: Sem filtro na coluna de partição, não há como descartar arquivos por ela.
+      - id: e4
+        type: multi
+        q: O que reduz o volume lido numa consulta em Parquet?
+        correct: [Selecionar só as colunas necessárias, Filtrar pela coluna de partição]
+        wrong: [Usar SELECT *, Converter tudo para CSV]
+        why: Um corta colunas e o outro corta arquivos. SELECT * abre mão do ganho colunar.
+      - id: e5
+        type: choice
+        q: Um pipeline gerou 800 mil arquivos de 10 KB e as consultas ficaram lentas. O que fazer?
+        correct: Compactar em arquivos maiores
+        wrong: [Particionar também por cliente, Trocar para CSV]
+        why: O custo está em abrir arquivos demais. Mais partições piorariam.
+  - id: engenharia-orquestracao
+    title: Pipelines que se recuperam
+    summary: DAG, idempotência e novas tentativas.
+    steps:
+      - title: Tarefas com dependência
+        text: Um **DAG** é um grafo de tarefas com direção e sem ciclos. O orquestrador usa esse desenho para saber o que pode rodar e o que precisa esperar.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Extrair, detail: 'Falhou por rede? O orquestrador tenta de novo, com espera crescente.'}
+            - {label: Testar, detail: 'Linhas demais ou de menos? Para aqui, antes de contaminar o resto.'}
+            - {label: Transformar, detail: Só começa quando o teste passou.}
+            - {label: Publicar, detail: 'Troca a tabela final de uma vez, para ninguém ler pela metade.'}
+        concept:
+          term: DAG
+          definition: Grafo dirigido e sem ciclos que descreve tarefas e dependências de um pipeline.
+      - title: Rodar duas vezes sem estragar
+        text: |
+          Tarefa **idempotente** dá o mesmo resultado se rodar uma ou cinco vezes. É o que torna seguro tentar de novo.
+
+          Um `INSERT` simples duplica a cada execução. Substituir a partição do dia ou usar `MERGE` pela chave não duplica.
+        code: |
+          MERGE INTO vendas v
+          USING novas n ON v.id = n.id
+          WHEN MATCHED THEN UPDATE SET valor = n.valor
+          WHEN NOT MATCHED THEN INSERT (id, valor)
+               VALUES (n.id, n.valor);
+        concept:
+          term: Idempotência
+          definition: Executar várias vezes produz o mesmo estado final que executar uma vez. Torna seguras as novas tentativas.
+      - title: Backfill
+        text: |
+          **Backfill** é reprocessar períodos passados. Funciona bem quando a tarefa recebe a data como parâmetro. Se ela usa `hoje` por dentro, reprocessar março grava dados de hoje em março.
+        concept:
+          term: Backfill
+          definition: Reprocessamento de períodos passados. Exige tarefas que recebam a data de referência em vez de usar a data atual.
+    exercises:
+      - id: e1
+        type: choice
+        q: Por que um DAG não pode ter ciclos?
+        correct: As tarefas esperariam umas pelas outras para sempre
+        wrong: [O gráfico ficaria feio, Só é possível ter uma tarefa por dia]
+        why: Se A depende de B e B depende de A, nenhuma pode começar.
+      - id: e2
+        type: sort
+        q: Essa carga é idempotente?
+        groups:
+          Idempotente: [Substituir a partição do dia, MERGE pela chave]
+          Não idempotente: [INSERT sem checar a chave, Somar 1 a um contador]
+        why: Se repetir muda o resultado final, não é idempotente.
+      - id: e3
+        type: order
+        q: Ordene um pipeline seguro.
+        items: [Extrair os dados, Testar a qualidade, Transformar, Publicar a tabela final]
+        why: Testar cedo impede que o problema se espalhe, e publicar por último evita leitura incompleta.
+      - id: e4
+        type: spot
+        q: Qual linha atrapalha o reprocessamento de um dia passado?
+        lines:
+          - 'def carregar(data_ref):'
+          - '    dados = extrair(data_ref)'
+          - '    dia = date.today()'
+          - '    substituir_particao(dia, dados)'
+        errorLine: 3
+        why: A função ignora a data de referência e grava na partição de hoje. Deveria usar data_ref.
+      - id: e5
+        type: match
+        q: Ligue o problema ao recurso que ajuda.
+        pairs:
+          - [Rede instável, Nova tentativa com espera crescente]
+          - [Regra mudou no passado, Backfill]
+          - [Execução repetida, Idempotência]
+        why: Cada um cobre uma falha diferente. A idempotência é o que torna os outros dois seguros.

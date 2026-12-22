@@ -1,0 +1,196 @@
+id: estatistica
+title: Estatística
+area: Ciência e ML
+order: 8
+color: '#8E3E96'
+icon: Sigma
+description: Resumir, medir incerteza e não se enganar com os números.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: estatistica-resumo
+    title: Média, mediana e o vizinho rico
+    summary: Medidas de centro e de dispersão.
+    steps:
+      - title: Um valor puxa a média
+        text: Há quatro pessoas numa sala e entra uma quinta. Arraste o salário dela e compare o que acontece com cada medida.
+        widget: {kind: outlier}
+        concept:
+          term: Mediana
+          definition: Valor que divide os dados ordenados ao meio. Muda pouco com valores extremos, ao contrário da média.
+      - title: Centro sem dispersão engana
+        text: |
+          Duas entregas têm média de 30 minutos. Uma varia entre 28 e 32, a outra entre 5 e 90. A média é igual e a experiência não.
+
+          - **Desvio padrão**: distância típica até a média
+          - **Intervalo interquartil (IQR)**: largura da metade central, resistente a extremos
+        concept:
+          term: Desvio padrão
+          definition: Mede quanto os valores costumam se afastar da média, na mesma unidade dos dados.
+      - title: Extremo não é sinônimo de erro
+        text: |
+          Um **outlier** pode ser erro de digitação, uma fraude ou o melhor cliente. Investigue antes de remover e registre a decisão.
+
+          Uma regra comum sinaliza valores além de 1,5 × IQR a partir dos quartis.
+        concept:
+          term: Outlier
+          definition: Valor muito distante dos demais. Deve ser investigado antes de qualquer remoção.
+    exercises:
+      - id: e1
+        type: choice
+        q: Os salários são 2, 2, 3, 3 e 40 mil. Qual medida descreve melhor a pessoa típica?
+        correct: Mediana, 3 mil
+        wrong: ['Média, 10 mil', 'Máximo, 40 mil']
+        why: O salário de 40 mil puxa a média para um valor que ninguém recebe.
+      - id: e2
+        type: choice
+        q: Numa distribuição com cauda longa à direita, como a renda, o que costuma ocorrer?
+        correct: A média fica acima da mediana
+        wrong: [A média fica abaixo da mediana, As duas são sempre iguais]
+        why: Os valores altos puxam a média para o lado da cauda.
+      - id: e3
+        type: sort
+        q: Resiste a valores extremos?
+        groups:
+          Resistente: [Mediana, Intervalo interquartil]
+          Sensível: [Média, Desvio padrão]
+        why: Medidas baseadas em posição mudam pouco. As baseadas em soma mudam muito.
+      - id: e4
+        type: choice
+        q: Apareceu uma compra 50 vezes maior que as demais. O que fazer primeiro?
+        correct: Investigar a origem
+        wrong: [Remover, Trocar pela média]
+        why: Pode ser erro, fraude ou um cliente importante. Cada caso pede um tratamento.
+      - id: e5
+        type: fill
+        q: Complete a regra do IQR.
+        text: 'IQR = {{Q3}} − {{Q1}}'
+        extra: [média, Q2]
+        why: O IQR é a distância entre o terceiro e o primeiro quartil, ou seja, a metade central.
+  - id: estatistica-normal
+    title: A curva e a incerteza
+    summary: Distribuição normal, amostra e intervalo de confiança.
+    steps:
+      - title: Quanto cabe em cada faixa
+        text: Na distribuição normal, a distância até a média, medida em desvios padrão, diz quanto dos dados está dentro. Mude a faixa e a dispersão.
+        widget: {kind: normal}
+        concept:
+          term: Regra 68-95-99,7
+          definition: Na distribuição normal, cerca de 68%, 95% e 99,7% dos dados estão a até 1, 2 e 3 desvios padrão da média.
+      - title: Amostra tem margem
+        text: |
+          Você quase nunca mede todo mundo. O **erro padrão** diz quanto a média da amostra costuma variar, e cai com a raiz do tamanho: para reduzir à metade, a amostra precisa ser **quatro vezes** maior.
+        code: erro_padrao = desvio_padrao / raiz(n)
+        concept:
+          term: Erro padrão
+          definition: Variação esperada de uma estatística entre amostras. Para a média, é o desvio padrão dividido pela raiz de n.
+      - title: O que o intervalo de 95% diz
+        text: |
+          Se repetíssemos a pesquisa muitas vezes e calculássemos um intervalo em cada uma, cerca de 95% desses intervalos conteriam o valor real.
+
+          Ele cuida do acaso da amostragem. **Não corrige amostra enviesada.**
+        concept:
+          term: Intervalo de confiança de 95%
+          definition: Método que, repetido em muitas amostras, produz intervalos que contêm o valor real em cerca de 95% das vezes.
+    exercises:
+      - id: e1
+        type: match
+        q: Quanto dos dados fica em cada faixa da normal?
+        pairs:
+          - [Até 1 desvio, 'Cerca de 68%']
+          - [Até 2 desvios, 'Cerca de 95%']
+          - [Até 3 desvios, 'Cerca de 99,7%']
+        why: É a regra empírica, válida para dados próximos da normal.
+      - id: e2
+        type: choice
+        q: Altura média de 170 cm e desvio de 8 cm, distribuição normal. Entre que valores estão cerca de 95% das pessoas?
+        correct: 154 e 186 cm
+        wrong: [162 e 178 cm, 146 e 194 cm]
+        why: São dois desvios para cada lado, 170 ± 16.
+      - id: e3
+        type: choice
+        q: A amostra tem 400 pessoas. Quantas são necessárias para reduzir o erro padrão à metade?
+        correct: '1.600'
+        wrong: ['800', '600']
+        why: O erro cai com a raiz de n, então a amostra precisa ser quatro vezes maior.
+      - id: e4
+        type: choice
+        q: Uma enquete só com quem acessa o site teve 1 milhão de respostas. Qual é o principal problema?
+        correct: A amostra pode não representar a população
+        wrong: [A amostra é pequena, O intervalo será largo demais]
+        why: Tamanho reduz o acaso, não o viés. A estimativa pode ser precisa e errada.
+      - id: e5
+        type: sort
+        q: O que acontece quando a amostra aumenta?
+        groups:
+          Diminui: [Erro padrão, Largura do intervalo de confiança]
+          Não é corrigido: [Viés de seleção]
+        why: Mais dados do mesmo jeito enviesado continuam enviesados.
+  - id: estatistica-testes
+    title: Efeito ou acaso?
+    summary: Teste de hipótese, valor-p e correlação.
+    steps:
+      - title: A lógica do teste
+        text: Comece supondo que não há efeito e veja se os dados combinam com isso.
+        widget:
+          kind: flow
+          nodes:
+            - {label: Hipótese nula, detail: 'Supõe que não há diferença. É a posição de partida.'}
+            - {label: Dados, detail: 'Colete com tamanho de amostra definido antes, não até dar certo.'}
+            - {label: Valor-p, detail: 'Chance de ver um resultado tão ou mais extremo se a hipótese nula fosse verdadeira.'}
+            - {label: Decisão, detail: 'Abaixo do limite combinado, rejeita-se a nula. Acima, faltou evidência, o que não prova igualdade.'}
+        concept:
+          term: Valor-p
+          definition: Probabilidade de observar um resultado tão ou mais extremo que o obtido, supondo que a hipótese nula é verdadeira.
+      - title: Dois jeitos de errar
+        text: Todo teste pode falhar para dois lados, e reduzir um costuma aumentar o outro.
+        widget:
+          kind: compare
+          options:
+            - label: Erro tipo I
+              detail: Alarme falso. Vê efeito onde não há.
+              points: [Controlado pelo nível de significância, 'Exemplo: lançar um botão que não melhora nada']
+            - label: Erro tipo II
+              detail: Efeito perdido. Existe e não foi visto.
+              points: [Diminui com amostra maior, 'Exemplo: descartar um remédio que funciona']
+        concept:
+          term: Erro tipo I e tipo II
+          definition: Tipo I é o alarme falso, que rejeita uma nula verdadeira. Tipo II é deixar de detectar um efeito que existe.
+      - title: Correlação não é causa
+        text: |
+          Venda de sorvete e afogamentos sobem juntos. A causa comum é o calor, uma **variável de confusão**.
+
+          Para falar em causa, o caminho mais forte é o experimento com sorteio dos grupos.
+        concept:
+          term: Variável de confusão
+          definition: Fator que influencia as duas variáveis e cria uma associação sem que uma cause a outra.
+    exercises:
+      - id: e1
+        type: choice
+        q: O que significa um valor-p de 0,03?
+        correct: Se não houvesse efeito, um resultado assim ou mais extremo apareceria em 3% das vezes
+        wrong: [Há 97% de chance de a hipótese ser verdadeira, O efeito é de 3%]
+        why: O valor-p supõe a hipótese nula. Ele não é a probabilidade de ela ser verdadeira nem o tamanho do efeito.
+      - id: e2
+        type: sort
+        q: Tipo I ou tipo II?
+        groups:
+          Tipo I: [Alarme de incêndio sem fogo]
+          Tipo II: [Fogo sem alarme, Exame que não detecta a doença existente]
+        why: Tipo I vê o que não existe e tipo II deixa de ver o que existe.
+      - id: e3
+        type: choice
+        q: Com 5 milhões de usuários, uma diferença de 0,01% deu valor-p de 0,001. O que concluir?
+        correct: É estatisticamente significativa, mas pode ser irrelevante na prática
+        wrong: [É uma diferença enorme, É certeza de lucro]
+        why: Amostras enormes detectam diferenças minúsculas. Olhe também o tamanho do efeito.
+      - id: e4
+        type: choice
+        q: Bairros com mais bombeiros têm mais incêndios. Qual é a explicação mais provável?
+        correct: O tamanho do bairro afeta os dois
+        wrong: [Bombeiros causam incêndios, É impossível haver correlação]
+        why: O tamanho do bairro é a variável de confusão.
+      - id: e5
+        type: order
+        q: Ordene um teste bem conduzido.
+        items: [Definir a hipótese, Escolher o tamanho da amostra, Coletar os dados, Calcular o valor-p, Interpretar o tamanho do efeito]
+        why: Decidir a amostra depois de olhar os dados aumenta o alarme falso.

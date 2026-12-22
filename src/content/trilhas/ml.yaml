@@ -1,0 +1,205 @@
+id: ml
+title: Machine learning
+area: Ciência e ML
+order: 10
+color: '#8E3E96'
+icon: BrainCircuit
+description: Como modelos aprendem, por que erram e como avaliar o que importa.
+reviewedAt: '2026-12-22'
+lessons:
+  - id: ml-aprender
+    title: Aprender é reduzir o erro
+    summary: Tipos de aprendizado, regressão e função de custo.
+    steps:
+      - title: Seja o algoritmo
+        text: Treinar é ajustar parâmetros até o erro ficar pequeno. Mova a reta e tente chegar ao menor erro. Depois compare com a solução ótima.
+        widget: {kind: regression}
+        concept:
+          term: Função de custo
+          definition: Medida do quanto o modelo erra. Treinar é procurar os parâmetros que a tornam menor, como o erro quadrático médio.
+      - title: Três formas de aprender
+        text: O que muda é o tipo de retorno que o modelo recebe.
+        widget:
+          kind: compare
+          options:
+            - label: Supervisionado
+              detail: Aprende com exemplos que já têm resposta.
+              points: [Classificação e regressão, 'Exemplo: prever inadimplência']
+            - label: Não supervisionado
+              detail: Procura estrutura sem resposta pronta.
+              points: [Agrupamento e redução de dimensão, 'Exemplo: segmentar clientes']
+            - label: Por reforço
+              detail: Aprende por tentativa, com recompensa.
+              points: [Decisões em sequência, 'Exemplo: controlar um robô']
+        concept:
+          term: Aprendizado supervisionado
+          definition: Treino com exemplos rotulados, em que a resposta certa é conhecida. Inclui classificação e regressão.
+      - title: Descendo a ladeira
+        text: |
+          O **gradiente descendente** olha para que lado o erro diminui e dá um passo. O tamanho do passo é a **taxa de aprendizado**: grande demais, passa do ponto; pequena demais, demora.
+        concept:
+          term: Taxa de aprendizado
+          definition: Tamanho do passo no gradiente descendente. Alta demais pode divergir e baixa demais treina devagar.
+    exercises:
+      - id: e1
+        type: sort
+        q: Que tipo de aprendizado é este?
+        groups:
+          Supervisionado: [Prever o preço com vendas anteriores, Detectar spam com exemplos marcados]
+          Não supervisionado: [Agrupar clientes por comportamento]
+          Por reforço: [Ensinar um programa a jogar por pontuação]
+        why: A pergunta é se existe resposta certa, nenhuma resposta ou uma recompensa.
+      - id: e2
+        type: choice
+        q: O que o treinamento de uma regressão linear procura?
+        correct: Os coeficientes com menor erro
+        wrong: [A reta que passa por todos os pontos, O maior número de variáveis]
+        why: Raramente uma reta passa por todos os pontos. Busca-se o menor erro total.
+      - id: e3
+        type: choice
+        q: O erro sobe e desce sem estabilizar durante o treino. Qual é a causa mais provável?
+        correct: Taxa de aprendizado alta demais
+        wrong: [Taxa de aprendizado baixa demais, Dados demais]
+        why: Passos grandes fazem o ajuste pular de um lado para o outro do mínimo.
+      - id: e4
+        type: match
+        q: Ligue o algoritmo ao uso típico.
+        pairs:
+          - [Regressão logística, Classificação]
+          - [K-means, Agrupamento]
+          - [Regressão linear, Previsão de número]
+          - [PCA, Redução de dimensão]
+        why: Apesar do nome, a regressão logística é usada para classificar.
+      - id: e5
+        type: fill
+        q: Treine e preveja com scikit-learn.
+        text: |
+          modelo = LinearRegression()
+          modelo.{{fit}}(X_treino, y_treino)
+          y_prev = modelo.{{predict}}(X_teste)
+        extra: [transform, score]
+        why: O fit aprende os parâmetros e o predict os aplica em dados novos.
+  - id: ml-overfitting
+    title: Decorar não é aprender
+    summary: Overfitting, treino, validação e teste.
+    steps:
+      - title: O aluno que decorou a prova
+        text: Um modelo muito flexível acerta tudo no treino e erra no que nunca viu. Aumente a complexidade e compare os dois erros.
+        widget: {kind: overfit}
+        concept:
+          term: Overfitting
+          definition: O modelo se ajusta ao ruído do treino e perde capacidade de generalizar. Erro baixo no treino e alto em dados novos.
+      - title: Três papéis para os dados
+        text: |
+          - **Treino**: o modelo aprende
+          - **Validação**: você compara opções e ajusta
+          - **Teste**: uso único, no fim, para estimar o desempenho real
+
+          Se você ajusta olhando o teste, ele deixa de ser teste.
+        concept:
+          term: Conjunto de teste
+          definition: Dados guardados para uma única avaliação final. Usá-los para ajustar o modelo torna a estimativa otimista.
+      - title: Como conter o excesso
+        text: |
+          - Conseguir mais dados
+          - Simplificar o modelo
+          - **Regularização**, que penaliza coeficientes grandes
+          - **Validação cruzada**, que não reduz o excesso sozinha, mas ajuda a percebê-lo e a escolher melhor
+        concept:
+          term: Validação cruzada
+          definition: Divide o treino em partes e alterna qual delas valida, para obter uma estimativa mais estável do desempenho.
+    exercises:
+      - id: e1
+        type: choice
+        q: Erro de 1% no treino e 25% na validação. O que está acontecendo?
+        correct: Overfitting
+        wrong: [Underfitting, O modelo está ideal]
+        why: A grande distância entre os dois erros mostra que ele decorou o treino.
+      - id: e2
+        type: choice
+        q: Erro de 30% no treino e 31% na validação, quando se esperava 10%. O que está acontecendo?
+        correct: Underfitting
+        wrong: [Overfitting, Vazamento de dados]
+        why: Vai mal nos dois. O modelo é simples demais ou faltam boas variáveis.
+      - id: e3
+        type: match
+        q: Ligue o conjunto ao papel.
+        pairs:
+          - [Treino, Ajustar os parâmetros]
+          - [Validação, Comparar modelos]
+          - [Teste, Avaliar uma vez no fim]
+        why: Separar os papéis mantém a avaliação final honesta.
+      - id: e4
+        type: multi
+        q: O que ajuda a reduzir o overfitting?
+        correct: [Regularização, Mais dados de treino, Modelo mais simples]
+        wrong: [Treinar no conjunto de teste, Aumentar o grau do polinômio]
+        why: As três limitam a capacidade de decorar ou a tornam menos vantajosa.
+      - id: e5
+        type: choice
+        q: Os dados são vendas diárias. Como separar treino e teste?
+        correct: Treinar no passado e testar no período mais recente
+        wrong: [Sortear os dias, Testar com os mesmos dias do treino]
+        why: Sortear deixaria o modelo ver o futuro. Na vida real só o passado está disponível.
+  - id: ml-avaliacao
+    title: Que erro custa mais?
+    summary: Matriz de confusão, precisão, recall e limiar.
+    steps:
+      - title: Mova o limiar
+        text: O modelo dá uma nota e **você** decide a partir de quanto alertar. Mova o limiar e veja um tipo de erro virar o outro.
+        widget: {kind: threshold}
+        concept:
+          term: Precisão e recall
+          definition: 'Precisão: dos alertas dados, quantos estavam certos. Recall: dos casos reais, quantos foram encontrados.'
+      - title: Acurácia engana quando há desequilíbrio
+        text: |
+          Se 1% das transações é fraude, dizer sempre "não é fraude" dá **99% de acurácia** e não pega nenhuma.
+
+          Com classes desiguais, olhe precisão, recall e o F1, que é a média harmônica dos dois.
+        concept:
+          term: Paradoxo da acurácia
+          definition: Com classes muito desiguais, um modelo inútil pode ter acurácia alta apenas repetindo a classe mais comum.
+      - title: Custo decide
+        text: |
+          - Perder o caso é grave, como em triagem de doença: priorize **recall**
+          - O alarme falso é caro, como bloquear a conta de um bom cliente: priorize **precisão**
+
+          Não é decisão só técnica. Converse com quem arca com o erro.
+        concept:
+          term: Escolha do limiar
+          definition: Decisão que equilibra falsos positivos e falsos negativos conforme o custo de cada erro para o negócio.
+    exercises:
+      - id: e1
+        type: match
+        q: Ligue o resultado ao nome.
+        pairs:
+          - [Era fraude e alertou, Verdadeiro positivo]
+          - [Não era fraude e alertou, Falso positivo]
+          - [Era fraude e não alertou, Falso negativo]
+          - [Não era fraude e não alertou, Verdadeiro negativo]
+        why: Positivo ou negativo é o que o modelo disse. Verdadeiro ou falso é se ele acertou.
+      - id: e2
+        type: choice
+        q: Foram 20 alertas, 15 certos. Havia 30 fraudes. Quais são a precisão e o recall?
+        correct: Precisão de 75% e recall de 50%
+        wrong: [Precisão de 50% e recall de 75%, Precisão de 67% e recall de 75%]
+        why: Precisão é 15 de 20 alertas. Recall é 15 de 30 fraudes.
+      - id: e3
+        type: sort
+        q: O que priorizar?
+        groups:
+          Recall: [Triagem de doença grave, Detecção de vazamento de gás]
+          Precisão: [Bloqueio automático de conta de cliente, Mandar e-mail importante para o spam]
+        why: Priorize recall quando perder o caso é grave e precisão quando o alarme falso é caro.
+      - id: e4
+        type: choice
+        q: Ao aumentar o limiar para alertar, o que costuma acontecer?
+        correct: Menos alertas, com recall menor
+        wrong: [Mais alertas, com recall maior, Nada muda]
+        why: Ficando mais exigente, o modelo deixa passar mais casos reais. A precisão costuma subir.
+      - id: e5
+        type: choice
+        q: Só 2% dos clientes cancelam. Um modelo com 98% de acurácia é bom?
+        correct: Não dá para saber, pode apenas dizer sempre "não cancela"
+        wrong: [Sim, é excelente, Não, precisa de 100%]
+        why: A acurácia do palpite fixo já é 98%. Confira o recall e a precisão.
