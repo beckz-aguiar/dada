@@ -11,6 +11,20 @@ lessons:
     title: Aprender é reduzir o erro
     summary: Tipos de aprendizado, regressão e função de custo.
     steps:
+      - title: O que é um modelo
+        text: |
+          **Machine learning** é fazer o computador encontrar a regra a partir de exemplos, em vez de alguém escrevê-la. O resultado é um **modelo**.
+
+          Para prever o preço de um imóvel pela área:
+
+          - a área é a **variável de entrada**, muitas vezes chamada de `X`
+          - o preço é a **resposta**, ou rótulo, chamada de `y`
+          - na reta `preço = a × área + b`, `a` e `b` são os **parâmetros**, também chamados de coeficientes
+
+          **Treinar** é achar bons valores para os parâmetros.
+        concept:
+          term: Modelo e parâmetros
+          definition: O modelo é a regra aprendida com exemplos. Os parâmetros são os valores que o treino ajusta.
       - title: Seja o algoritmo
         text: Treinar é ajustar parâmetros até o erro ficar pequeno. Mova a reta e tente chegar ao menor erro. Depois compare com a solução ótima.
         widget: {kind: regression}
@@ -34,12 +48,41 @@ lessons:
         concept:
           term: Aprendizado supervisionado
           definition: Treino com exemplos rotulados, em que a resposta certa é conhecida. Inclui classificação e regressão.
+      - title: Alguns algoritmos pelo nome
+        text: |
+          Cada **algoritmo** é uma forma de aprender. Estes aparecem em todo lugar:
+
+          - **Regressão linear**: prevê um **número** com uma reta.
+          - **Regressão logística**: apesar do nome, **classifica**. Calcula a chance de ser sim ou não.
+          - **Árvore de decisão**: classifica ou prevê números com perguntas em sequência.
+          - **K-means**: **agrupa** itens parecidos, sem resposta pronta.
+          - **PCA**: **reduz a dimensão**, isto é, resume muitas variáveis em poucas.
+        concept:
+          term: Regressão logística
+          definition: Algoritmo de classificação que calcula a chance de um caso pertencer a uma categoria. Não é usado para prever números.
       - title: Descendo a ladeira
         text: |
           O **gradiente descendente** olha para que lado o erro diminui e dá um passo. O tamanho do passo é a **taxa de aprendizado**: grande demais, passa do ponto; pequena demais, demora.
         concept:
           term: Taxa de aprendizado
           definition: Tamanho do passo no gradiente descendente. Alta demais pode divergir e baixa demais treina devagar.
+      - title: Treinar em três linhas
+        text: |
+          **scikit-learn** é a biblioteca de Python mais usada para começar. Todo modelo segue o mesmo ritual:
+
+          - criar o modelo
+          - `fit`: **aprender** com as entradas e as respostas do treino
+          - `predict`: **prever** a resposta de casos novos
+
+          `score` mede o acerto, e `transform` serve para preparar dados, não para prever.
+        code: |
+          from sklearn.tree import DecisionTreeClassifier
+          modelo = DecisionTreeClassifier()
+          modelo.fit(X_treino, y_treino)
+          previsto = modelo.predict(X_novos)
+        concept:
+          term: fit e predict
+          definition: No scikit-learn, fit aprende com os dados de treino e predict aplica o que foi aprendido em casos novos.
     exercises:
       - id: e1
         type: sort
@@ -89,6 +132,20 @@ lessons:
         concept:
           term: Overfitting
           definition: O modelo se ajusta ao ruído do treino e perde capacidade de generalizar. Erro baixo no treino e alto em dados novos.
+      - title: O outro extremo
+        text: |
+          Quando o modelo é **simples demais**, ele erra bastante no treino **e** nos dados novos. É o **underfitting**, o aluno que nem estudou.
+
+          Compare os dois erros:
+
+          - baixo no treino e alto em dados novos: **overfitting**
+          - alto nos dois: **underfitting**
+          - baixo nos dois: bom sinal
+
+          No visual anterior, a complexidade é o **grau do polinômio**: grau 1 é uma reta, e cada grau a mais permite outra curva.
+        concept:
+          term: Underfitting
+          definition: O modelo é simples demais e erra tanto no treino quanto em dados novos.
       - title: Três papéis para os dados
         text: |
           - **Treino**: o modelo aprende
@@ -99,6 +156,14 @@ lessons:
         concept:
           term: Conjunto de teste
           definition: Dados guardados para uma única avaliação final. Usá-los para ajustar o modelo torna a estimativa otimista.
+      - title: Quando existe calendário
+        text: |
+          O comum é **sortear** quais linhas vão para o treino e quais vão para o teste. Com dados no tempo, isso é uma armadilha: o modelo treinaria com sexta para prever quinta.
+
+          Com vendas diárias, por exemplo, treine com o período **mais antigo** e teste com o **mais recente**. É assim que ele será usado: conhecendo só o passado.
+        concept:
+          term: Separação no tempo
+          definition: Em dados com data, treinar no período mais antigo e testar no mais recente, para o modelo não ver o futuro.
       - title: Como conter o excesso
         text: |
           - Conseguir mais dados
@@ -145,12 +210,37 @@ lessons:
     title: Que erro custa mais?
     summary: Matriz de confusão, precisão, recall e limiar.
     steps:
+      - title: Quatro resultados possíveis
+        text: |
+          Um modelo que procura fraudes pode acertar e errar de dois jeitos. **Positivo** ou **negativo** é o que o modelo disse. **Verdadeiro** ou **falso** é se ele acertou.
+
+          - **Verdadeiro positivo**: alertou, e era fraude
+          - **Falso positivo**: alertou, e não era. É o alarme falso
+          - **Falso negativo**: não alertou, e era. É o caso perdido
+          - **Verdadeiro negativo**: não alertou, e não era
+
+          A tabela com as quatro contagens se chama **matriz de confusão**. **Acurácia** é a parte dos acertos no total.
+        concept:
+          term: Matriz de confusão
+          definition: Tabela com verdadeiros positivos, falsos positivos, falsos negativos e verdadeiros negativos.
       - title: Mova o limiar
         text: O modelo dá uma nota e **você** decide a partir de quanto alertar. Mova o limiar e veja um tipo de erro virar o outro.
         widget: {kind: threshold}
         concept:
           term: Precisão e recall
           definition: 'Precisão: dos alertas dados, quantos estavam certos. Recall: dos casos reais, quantos foram encontrados.'
+      - title: Fazendo a conta
+        text: |
+          O modelo deu **10 alertas**, e 8 eram fraude. No total, havia **16 fraudes**.
+
+          - **Precisão** = certos ÷ alertas = 8 ÷ 10 = **80%**
+          - **Recall** = certos ÷ casos reais = 8 ÷ 16 = **50%**
+          - **F1** = 2 × precisão × recall ÷ (precisão + recall) = 2 × 0,8 × 0,5 ÷ 1,3, cerca de **62%**
+
+          O F1 é a **média harmônica**: fica mais perto do menor dos dois. Só é alto quando ambos são altos.
+        concept:
+          term: F1
+          definition: Média harmônica entre precisão e recall. Só é alta quando as duas são altas.
       - title: Acurácia engana quando há desequilíbrio
         text: |
           Se 1% das transações é fraude, dizer sempre "não é fraude" dá **99% de acurácia** e não pega nenhuma.

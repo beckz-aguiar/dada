@@ -42,6 +42,19 @@ lessons:
         concept:
           term: Indicador antecedente
           definition: Muda antes do resultado e permite agir a tempo, como propostas enviadas em relação à receita.
+      - title: Quatro perguntas, quatro análises
+        text: |
+          As análises recebem um nome conforme a pergunta que respondem:
+
+          - **Descritiva**: o que aconteceu? As vendas caíram 8%.
+          - **Diagnóstica**: por que aconteceu? Faltou estoque na região Sul.
+          - **Preditiva**: o que deve acontecer? A queda deve continuar em maio.
+          - **Prescritiva**: o que devemos fazer? Transferir estoque do Sudeste.
+
+          Quase todo projeto começa pela primeira. As outras se apoiam nela.
+        concept:
+          term: Tipos de análise
+          definition: Descritiva diz o que aconteceu, diagnóstica explica por quê, preditiva estima o que vem e prescritiva recomenda o que fazer.
     exercises:
       - id: e1
         type: choice
@@ -95,6 +108,14 @@ lessons:
         concept:
           term: Eixo truncado
           definition: Eixo que não começa no zero. Em barras, exagera diferenças porque o comprimento deixa de ser proporcional ao valor.
+      - title: Formas que dificultam a leitura
+        text: |
+          A **pizza** mostra partes de um todo pelo ângulo de cada fatia. Somos ruins em comparar ângulos: 22% e 25% parecem iguais. Com muitas categorias, barras ordenadas resolvem melhor.
+
+          Dois **eixos verticais** com escalas diferentes também enganam. Mudando uma escala, as linhas se cruzam ou se afastam sem que o dado tenha mudado. Prefira dois gráficos, um acima do outro.
+        concept:
+          term: Eixo duplo
+          definition: Duas escalas verticais no mesmo gráfico. O cruzamento das linhas depende da escala escolhida, e não do dado.
       - title: Menos tinta, mais destaque
         text: |
           Tire o que não informa: 3D, sombra, grade pesada, casas decimais demais. Use **uma cor de destaque** para o ponto que importa e tons neutros para o resto.

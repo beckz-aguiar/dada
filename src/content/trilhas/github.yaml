@@ -23,6 +23,19 @@ lessons:
         concept:
           term: Commit
           definition: Registro do estado do projeto em um momento, com autoria, data, mensagem e referência ao commit anterior.
+      - title: Olhar antes de agir
+        text: |
+          **Repositório** é a pasta do projeto com todo o histórico. Os comandos são digitados no **terminal**, a janela de texto do computador.
+
+          - `git clone` copia um repositório que está no GitHub para a sua máquina.
+          - `git status` mostra quais arquivos mudaram.
+          - `git diff` mostra **as linhas** que mudaram.
+          - `git log` mostra a lista de commits.
+
+          Os três últimos só consultam, não alteram nada. O arquivo **README** é a apresentação do projeto: o que é e como usar.
+        concept:
+          term: git status, diff e log
+          definition: 'Comandos de consulta: status lista os arquivos alterados, diff mostra as linhas e log mostra o histórico.'
       - title: Mensagem que ajuda no futuro
         text: |
           Um commit bom faz **uma coisa** e diz por quê. "Ajustes" não ajuda ninguém daqui a seis meses.
@@ -85,6 +98,19 @@ lessons:
         concept:
           term: Branch
           definition: Ponteiro móvel para um commit, que permite desenvolver em paralelo sem afetar a linha principal.
+      - title: Criar e trocar de branch
+        text: |
+          `git switch nome` muda para uma branch que já existe. Com `-c`, de "create" (criar), o Git **cria** a branch e já entra nela. Em textos antigos você verá `git checkout -b`, que faz o mesmo.
+
+          Para juntar, volte à branch de destino e chame a outra pelo nome.
+        code: |
+          git switch -c corrige-frete   # cria e entra
+          # ... commits ...
+          git switch main               # volta para a principal
+          git merge corrige-frete       # traz o trabalho
+        concept:
+          term: git switch
+          definition: Troca de branch. Com -c, cria a branch e já entra nela.
       - title: Merge ou rebase
         text: |
           O **merge** junta duas histórias e preserva o que aconteceu. O **rebase** reaplica seus commits sobre outra base e deixa a história reta, mas cria commits novos.
@@ -171,6 +197,17 @@ lessons:
         concept:
           term: Integração contínua (CI)
           definition: Prática de testar automaticamente cada mudança enviada, para encontrar problemas cedo.
+      - title: Lendo o arquivo de automação
+        text: |
+          **YAML** é um formato de texto em que o recuo mostra o que está dentro do quê. No exemplo que você viu:
+
+          - `on` é o **gatilho**, ou seja, quando rodar: a cada pull request.
+          - `jobs` são os trabalhos, e `steps`, os passos de cada um.
+          - `uses` aproveita uma ação pronta, como baixar o código.
+          - `run` executa um comando do terminal. `pytest` é o comando que roda os testes de um projeto Python.
+        concept:
+          term: Gatilho do workflow
+          definition: O campo on do arquivo do GitHub Actions, que diz em que evento a automação roda.
       - title: Fork, fetch e pull
         text: |
           **Fork** é uma cópia do repositório na sua conta, útil quando você não tem permissão de escrita.

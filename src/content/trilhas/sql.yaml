@@ -11,6 +11,38 @@ lessons:
     title: A ordem que o banco lê
     summary: SELECT, WHERE e a ordem lógica de execução.
     steps:
+      - title: Uma pergunta para a tabela
+        text: |
+          **SQL** é a linguagem para fazer perguntas a um banco de dados. Uma tabela tem linhas, como cada cliente, e colunas, como nome e cidade.
+
+          Cada parte da pergunta se chama **cláusula**:
+
+          - `SELECT` diz quais colunas você quer ver. `*` quer dizer todas.
+          - `FROM` diz de qual tabela.
+          - `WHERE` diz quais linhas ficam. Aceita `=`, `>`, `<` e `<>`, que significa diferente.
+
+          Texto vai entre aspas simples. O que vem depois de `--` é só comentário.
+        code: |
+          -- nome dos clientes de Recife
+          SELECT nome
+          FROM clientes
+          WHERE cidade = 'Recife';
+        concept:
+          term: SELECT, FROM e WHERE
+          definition: SELECT escolhe as colunas, FROM diz a tabela e WHERE filtra as linhas.
+      - title: Contar por grupo
+        text: |
+          `COUNT(*)` conta linhas. Com `GROUP BY cidade`, o banco separa os clientes em montes, um por cidade, e conta cada monte.
+
+          `AS total` dá um **apelido** à coluna calculada. `HAVING` filtra os montes prontos, por exemplo só cidades com mais de 10 clientes. O `WHERE` não serve para isso, porque ele olha uma linha por vez, antes de os montes existirem.
+        code: |
+          SELECT cidade, COUNT(*) AS total
+          FROM clientes
+          GROUP BY cidade
+          HAVING COUNT(*) > 10;
+        concept:
+          term: WHERE e HAVING
+          definition: WHERE filtra linhas antes de agrupar. HAVING filtra os grupos depois de prontos.
       - title: Você escreve numa ordem, o banco pensa em outra
         text: O `SELECT` vem primeiro no texto e quase por último na execução lógica. Percorra as etapas.
         code: |
@@ -32,6 +64,20 @@ lessons:
         concept:
           term: Ordem lógica do SQL
           definition: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Por isso o WHERE não enxerga apelidos do SELECT no SQL padrão.
+      - title: Ordenar e cortar
+        text: |
+          `ORDER BY` ordena o resultado. O padrão é `ASC`, do menor para o maior. `DESC` inverte, do maior para o menor.
+
+          Para ver só os primeiros, o PostgreSQL usa `LIMIT`. O SQL Server faz o mesmo com `TOP`.
+        code: |
+          -- as 5 vendas de maior valor
+          SELECT id, valor
+          FROM vendas
+          ORDER BY valor DESC
+          LIMIT 5;
+        concept:
+          term: ORDER BY e LIMIT
+          definition: ORDER BY ordena o resultado, com DESC do maior para o menor. LIMIT mostra só as primeiras linhas.
       - title: NULL não é zero nem vazio
         text: |
           `NULL` quer dizer **desconhecido**. Comparar com desconhecido dá desconhecido, e o `WHERE` só deixa passar o que é verdadeiro.
@@ -92,6 +138,21 @@ lessons:
     title: Juntando tabelas
     summary: INNER, LEFT, RIGHT e FULL JOIN na prática.
     steps:
+      - title: A chave liga as tabelas
+        text: |
+          Para não repetir o nome do cliente em cada pedido, o banco guarda clientes numa tabela e pedidos em outra. O que liga as duas é a **chave**.
+
+          - **Chave primária**: identifica cada linha sem repetir, como `clientes.id`.
+          - **Chave estrangeira**: aponta para a chave de outra tabela, como `pedidos.cliente_id`.
+
+          `JOIN` junta as tabelas, e `ON` diz quais colunas precisam ser iguais. As letras `c` e `p` são apelidos, para escrever menos.
+        code: |
+          SELECT c.nome, p.valor
+          FROM clientes c
+          JOIN pedidos p ON p.cliente_id = c.id;
+        concept:
+          term: Chave primária e estrangeira
+          definition: A primária identifica cada linha sem repetir. A estrangeira aponta para a chave de outra tabela e permite juntá-las.
       - title: Quem fica e quem sai
         text: O JOIN compara as chaves das duas tabelas. O tipo decide o destino de quem **não encontrou par**. Troque o tipo e acompanhe as linhas.
         widget: {kind: joins}
@@ -111,6 +172,14 @@ lessons:
         concept:
           term: Explosão de linhas no JOIN
           definition: Quando a chave se repete dos dois lados, cada combinação gera uma linha e as somas ficam infladas.
+      - title: Tudo com tudo
+        text: |
+          Existe um JOIN que combina de propósito cada linha de uma tabela com **todas** as da outra, sem chave: o `CROSS JOIN`. Serve para montar combinações, como todas as lojas com todos os dias do mês.
+
+          Quando o total infla sem querer, é como se um pedaço de `CROSS JOIN` tivesse entrado na consulta. Compare a contagem de linhas **antes e depois** de juntar.
+        concept:
+          term: CROSS JOIN
+          definition: Combina cada linha de uma tabela com todas as linhas da outra, sem comparar chaves.
       - title: Filtro que desfaz o LEFT JOIN
         text: |
           Colocar no `WHERE` uma condição sobre a tabela da direita remove as linhas com NULL e o LEFT vira INNER na prática. Se a intenção é manter todo mundo, a condição vai no `ON`.
@@ -181,6 +250,16 @@ lessons:
         concept:
           term: GROUP BY
           definition: Reúne linhas com o mesmo valor e devolve uma linha por grupo, resumida por funções como SUM, AVG e COUNT.
+      - title: A regra do GROUP BY
+        text: |
+          Depois de agrupar, sobra **uma linha por grupo**. Então toda coluna do `SELECT` precisa estar no `GROUP BY` ou dentro de uma agregação, como `SUM` ou `AVG`, a média.
+
+          Se você agrupa por vendedor e pede a cidade, qual mostrar, se ele vendeu em três? O banco não adivinha e devolve erro.
+
+          As agregações **ignoram** `NULL`. A média de 10, 20 e `NULL` é 15. Se o vazio deve valer zero, use `COALESCE(valor, 0)`, que troca `NULL` por outro valor.
+        concept:
+          term: COALESCE
+          definition: Função que devolve o primeiro valor que não é NULL. COALESCE(valor, 0) troca o vazio por zero.
       - title: Janela resume sem perder a linha
         text: |
           Às vezes você quer o total **e** o detalhe juntos. A função de janela calcula sobre um conjunto de linhas e devolve o valor em cada uma delas.
@@ -196,6 +275,18 @@ lessons:
         concept:
           term: Função de janela
           definition: Calcula sobre um conjunto de linhas com OVER e mantém todas as linhas no resultado, ao contrário do GROUP BY.
+      - title: Numerar, empatar e acumular
+        text: |
+          Três funções de janela dão posições. A diferença aparece no **empate**. Para as notas 9, 8, 8 e 7:
+
+          - `ROW_NUMBER` nunca empata: 1, 2, 3, 4
+          - `RANK` empata e **pula** a posição seguinte: 1, 2, 2, 4
+          - `DENSE_RANK` empata e **não pula**: 1, 2, 2, 3
+
+          E `SUM(valor) OVER (ORDER BY data)` dá o **acumulado**: cada linha soma o próprio valor com os anteriores.
+        concept:
+          term: ROW_NUMBER, RANK e DENSE_RANK
+          definition: ROW_NUMBER numera sem empatar. RANK empata e pula posições. DENSE_RANK empata sem pular.
       - title: Contar tem três sentidos
         text: |
           - `COUNT(*)` conta linhas

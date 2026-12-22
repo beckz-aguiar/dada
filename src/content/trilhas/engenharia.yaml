@@ -11,6 +11,16 @@ lessons:
     title: ETL ou ELT
     summary: Onde a transformação acontece e por que isso importa.
     steps:
+      - title: Levar o dado de um lugar a outro
+        text: |
+          A loja registra vendas num sistema. A análise acontece em outro lugar, o **data warehouse**, um banco preparado para consultas grandes. **Pipeline** é a sequência de passos automáticos que leva o dado de um ao outro.
+
+          A **origem** pode ser um banco, um arquivo ou uma **API**, que é um jeito combinado de um sistema pedir dados a outro. A resposta da API costuma vir em **JSON**, um texto com nomes e valores.
+
+          Dois termos que vão aparecer: **mascarar** é esconder parte de um dado pessoal, como `***.456.789-**`, e **latência** é a demora entre o fato e o dado disponível.
+        concept:
+          term: Pipeline de dados
+          definition: Sequência de passos automáticos que leva o dado da origem até o lugar onde será usado.
       - title: As mesmas letras em outra ordem
         text: Extrair, transformar e carregar. Mudar a ordem muda onde o processamento roda e o que fica guardado.
         widget:
@@ -88,6 +98,14 @@ lessons:
         concept:
           term: Tabela fato
           definition: Guarda eventos mensuráveis e as chaves para as dimensões. Costuma ter muitas linhas e poucas colunas.
+      - title: A estrela e o floco de neve
+        text: |
+          O desenho que você acabou de explorar é o **modelo estrela**: uma tabela fato no centro, ligada direto às dimensões em volta.
+
+          No **floco de neve**, uma dimensão é dividida em outras. Em vez de Produto trazer a categoria, existe uma tabela Categoria ligada a Produto. Repete menos texto, mas cada pergunta precisa de mais JOINs, isto é, de juntar mais tabelas.
+        concept:
+          term: Modelo estrela e floco de neve
+          definition: Na estrela, as dimensões se ligam direto à fato. No floco de neve, as dimensões são divididas em subtabelas.
       - title: Decida o grão primeiro
         text: |
           **Granularidade** é o que uma linha da fato representa: um item de pedido, um pedido ou um dia de loja.
@@ -109,6 +127,17 @@ lessons:
         concept:
           term: SCD tipo 2
           definition: Preserva o histórico da dimensão criando uma nova linha, com chave própria e período de validade, a cada mudança.
+      - title: Duas chaves para o mesmo cliente
+        text: |
+          Chave é o valor que identifica uma linha. No exemplo do tipo 2, o cliente 7 aparece em duas linhas. Só com o 7 não dá para saber qual é qual.
+
+          - **Chave natural**: vem da origem, como o código 7 do cliente ou o CPF.
+          - **Chave substituta**: criada no warehouse, sem significado, como 101 e 245. Cada versão tem a sua.
+
+          A venda antiga guarda 101 e a nova guarda 245. Assim, cada uma aponta para a cidade certa.
+        concept:
+          term: Chave natural e substituta
+          definition: A natural vem do sistema de origem. A substituta é criada no warehouse e permite várias versões do mesmo registro.
     exercises:
       - id: e1
         type: sort
@@ -157,6 +186,17 @@ lessons:
     title: Ler menos é ler rápido
     summary: Formatos colunares, particionamento e arquivos pequenos.
     steps:
+      - title: Como o arquivo é organizado
+        text: |
+          Uma análise costuma usar poucas colunas de uma tabela enorme. O tempo da consulta depende de **quanto é lido** do disco.
+
+          - Arquivo **por linha**: cada registro fica inteiro junto. Para ler uma coluna, passa por todas.
+          - Arquivo **por coluna** (colunar): os valores de cada coluna ficam juntos. Dá para ler só a que interessa.
+
+          Arquivo de **texto** você abre em qualquer editor. Arquivo **binário** é escrito para o programa ler: ocupa menos espaço e guarda o tipo de cada valor.
+        concept:
+          term: Formato colunar
+          definition: Organização do arquivo em que os valores de cada coluna ficam juntos, o que permite ler só as colunas necessárias.
       - title: Pule o que não interessa
         text: Particionar é separar os arquivos por um valor, como o mês. A consulta que filtra por ele **nem abre** o resto. Mude o filtro e veja quanto é lido.
         widget: {kind: partition}
@@ -248,6 +288,20 @@ lessons:
         concept:
           term: Backfill
           definition: Reprocessamento de períodos passados. Exige tarefas que recebam a data de referência em vez de usar a data atual.
+      - title: A data entra como parâmetro
+        text: |
+          **Parâmetro** é um valor que a tarefa recebe de fora. Este exemplo em Python recebe `data_ref`, a data de referência, e a usa em **todos** os passos.
+
+          O erro comum é perguntar ao relógio, com `date.today()`, dentro da tarefa. Funciona hoje e estraga o reprocessamento do mês passado.
+        code: |
+          def carregar(data_ref):
+              dados = extrair(data_ref)
+              substituir_particao(data_ref, dados)
+
+          carregar("2026-03-10")   # reprocessa 10 de março
+        concept:
+          term: Data de referência
+          definition: Data que a tarefa recebe para saber que período processar, em vez de usar o relógio do computador.
     exercises:
       - id: e1
         type: choice

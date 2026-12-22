@@ -11,6 +11,17 @@ lessons:
     title: As peças do Power BI
     summary: Power Query, modelo, DAX e serviço.
     steps:
+      - title: O que o Power BI faz
+        text: |
+          **Power BI** é a ferramenta da Microsoft para ligar fontes de dados e montar relatórios interativos. Algumas palavras vão aparecer o tempo todo:
+
+          - **Origem**: de onde vem o dado, como uma planilha ou um banco.
+          - **Visual**: cada gráfico, cartão ou tabela do relatório. **Matriz** é uma tabela com totais por linha e coluna.
+          - **Segmentador**: o filtro que quem lê usa na página, como uma lista de regiões.
+          - **Medida**: um cálculo do relatório, como a receita total, escrito na linguagem **DAX**.
+        concept:
+          term: Segmentador
+          definition: Filtro que fica na página do relatório, para quem lê escolher região, período ou outro valor.
       - title: Cada peça tem um trabalho
         text: Boa parte da dificuldade vem de fazer no lugar errado. Siga o dado da origem ao público.
         widget:
@@ -82,6 +93,14 @@ lessons:
         concept:
           term: Relacionamento um para muitos
           definition: Liga a chave única da dimensão às várias linhas da fato. O filtro passa do lado um para o lado muitos.
+      - title: Quando o filtro vai para os dois lados
+        text: |
+          No padrão, a **direção única**, escolher uma categoria em Produto filtra Vendas, mas filtrar Vendas não muda a lista de produtos.
+
+          Existe também o filtro **bidirecional**, que passa nos dois sentidos. Parece prático, mas pode criar mais de um caminho entre as tabelas, com resultado ambíguo, e deixar o relatório lento. Use só quando houver um motivo claro.
+        concept:
+          term: Filtro bidirecional
+          definition: Relacionamento em que o filtro passa nos dois sentidos. Pode gerar ambiguidade e lentidão.
       - title: Coluna calculada ou medida
         text: As duas usam DAX, mas vivem em momentos diferentes.
         widget:
@@ -114,6 +133,17 @@ lessons:
         concept:
           term: Tabela calendário
           definition: Dimensão com uma linha por dia, sem lacunas, usada pelas funções de inteligência de tempo do DAX.
+      - title: Lendo a receita do ano anterior
+        text: |
+          A medida que você acabou de ver tem duas funções:
+
+          - `SAMEPERIODLASTYEAR` recebe as datas que estão no filtro e devolve **as mesmas datas, um ano antes**.
+          - `CALCULATE` refaz um cálculo **trocando o filtro**. Aqui, recalcula `[Receita]` com aquelas datas.
+
+          Em português: "a receita, como se o filtro estivesse no ano passado". A próxima lição se aprofunda em `CALCULATE`.
+        concept:
+          term: SAMEPERIODLASTYEAR
+          definition: Função DAX que devolve as datas do filtro atual deslocadas em um ano para trás.
     exercises:
       - id: e1
         type: sort
@@ -132,7 +162,7 @@ lessons:
         type: fill
         q: Calcule a receita do mesmo período do ano anterior.
         text: '{{CALCULATE}}([Receita], {{SAMEPERIODLASTYEAR}}(Calendario[Data]))'
-        extra: [SUMX, FILTER]
+        extra: [SUM, IF]
         why: CALCULATE troca o contexto de filtro pelas datas deslocadas em um ano.
       - id: e4
         type: multi
@@ -170,6 +200,14 @@ lessons:
         concept:
           term: CALCULATE
           definition: Avalia uma expressão em um contexto de filtro modificado, acrescentando, substituindo ou removendo filtros.
+      - title: Dividir sem quebrar
+        text: |
+          Uma divisão por zero estraga o visual. A função `DIVIDE(numerador, denominador)` trata esse caso: se o denominador for zero, devolve **vazio**, e não um erro.
+
+          Por isso ela aparece em percentuais. Se os dois lados da conta tiverem os mesmos filtros, o resultado é sempre 100%. O que faz a diferença é o denominador ignorar o filtro, com `ALL`.
+        concept:
+          term: DIVIDE
+          definition: Divisão do DAX que devolve vazio, em vez de erro, quando o denominador é zero.
       - title: Contexto de linha é outra coisa
         text: |
           Funções com X no fim, como `SUMX`, percorrem a tabela **linha a linha**, calculam e só então agregam. Use quando a conta precisa acontecer em cada linha.
