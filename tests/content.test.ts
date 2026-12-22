@@ -83,6 +83,13 @@ describe.each(readdirSync(variations))('variações de %s', (f) => {
   });
 });
 
+it('o exemplo de desafio de SQL do guia de conteúdo é um desafio de verdade', () => {
+  const guide = readFileSync(new URL('../docs/GUIA-DE-CONTEUDO.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const [example] = parse(guide.match(/```yaml\n(- id: loja-pedidos-por-status[\s\S]*?)```/)![1]!);
+  const real = parse(readFileSync(new URL('../src/content/desafios-sql/loja.yaml', import.meta.url), 'utf8')) as { id: string }[];
+  expect(example).toEqual(real.find((c) => c.id === example.id));
+});
+
 it('os exemplos de variação do guia de conteúdo funcionam', () => {
   const guide = readFileSync(new URL('../docs/GUIA-DE-CONTEUDO.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   const section = guide.slice(guide.indexOf('\n## Variações\n'), guide.indexOf('\n## Bases de treino\n'));

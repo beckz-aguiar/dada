@@ -24,14 +24,14 @@
 
 ## 4. Ambiente de SQL
 
-- [ ] 4.1 Incluir o motor em worker e verificar em e2e abertura sem rede, cancelamento, limite de dez segundos e restauração da base
-- [ ] 4.2 Criar o editor e a tabela de resultados, verificando em e2e Ctrl+Enter, saída do editor pelo teclado, limite de linhas e os dois temas
-- [ ] 4.3 Criar as mensagens em português e verificar com testes os erros comuns e funções de outros bancos
-- [ ] 4.4 Guardar histórico e consultas salvas e verificar em e2e após reabrir
-- [ ] 4.5 Criar a comparação de resultados e verificar com testes ordem, repetição, tolerância, colunas e nulos
-- [ ] 4.6 Escrever 30 desafios, dez por base em três níveis, com dicas e solução, verificando por teste que toda solução passa na própria correção
-- [ ] 4.7 Criar a tela de desafios e verificar em e2e acerto por outro caminho, diferença apontada, dica e solução vista
-- [ ] 4.8 Descrever o ambiente no guia do usuário e registrar a escolha do motor em `docs/adr/`
+- [x] 4.1 Incluir o motor em worker e verificar em e2e abertura sem rede, cancelamento, limite de dez segundos e restauração da base
+- [x] 4.2 Criar o editor e a tabela de resultados, verificando em e2e Ctrl+Enter, saída do editor pelo teclado, limite de linhas e os dois temas
+- [x] 4.3 Criar as mensagens em português e verificar com testes os erros comuns e funções de outros bancos
+- [x] 4.4 Guardar histórico e consultas salvas e verificar em e2e após reabrir
+- [x] 4.5 Criar a comparação de resultados e verificar com testes ordem, repetição, tolerância, colunas e nulos
+- [x] 4.6 Escrever 30 desafios, dez por base em três níveis, com dicas e solução, verificando por teste que toda solução passa na própria correção
+- [x] 4.7 Criar a tela de desafios e verificar em e2e acerto por outro caminho, diferença apontada, dica e solução vista
+- [x] 4.8 Descrever o ambiente no guia do usuário e registrar a escolha do motor em `docs/adr/`
 
 ## 5. Ambiente de gráficos
 

@@ -7,7 +7,8 @@ electron/preload.cjs   ponte mínima: window.dada
         │
 src/store/             estado (Zustand), esquema dos dados (Zod), transições
 src/domain/            regras puras: correção, sessão, variações, XP, sequência, FSRS, mapa, tempo, evolução
-src/content/           trilhas, variações e bases de treino, validadas nos testes
+src/content/           trilhas, variações, bases e desafios de treino, validados nos testes
+src/sql/               SQLite em processo separado e a conversa com ele
 src/features/          telas
 src/widgets/           visuais interativos
 src/ui/                peças comuns, marca e ícones
@@ -33,6 +34,17 @@ A dependência só desce: telas usam o estado, o estado usa o domínio, o domín
 
 `scripts/bases.mjs` gera os CSV com semente fixa, e eles ficam versionados em `src/content/bases/<id>/`. O dicionário é o `<id>.yaml` ao lado. O dicionário vai no código principal, e cada CSV vira um arquivo separado, lido só quando alguém abre a tabela. Os testes carregam tudo no SQLite que vem no Node e executam as consultas do dicionário.
 
+## Caminho de uma consulta SQL
+
+1. `SqlPage` e `SqlChallengePage` criam um `SqlLab`, em `sql/lab.ts`, que abre um Web Worker com o SQLite e carrega os CSV da base. O editor e o motor só são lidos ao entrar no ambiente.
+2. O worker monta a base uma vez, com índices nas ligações, e abre dela a cópia de treino. Restaurar é trocar a cópia.
+3. `runSql` executa os comandos, devolve até 500 linhas do último resultado e conta o total.
+4. Cancelar, ou passar de 10 segundos, encerra o worker e cria outro. É o único jeito de parar uma consulta sem fim, e por isso a cópia volta ao original.
+5. Na correção, a consulta da pessoa e a solução rodam em **duas cópias novas**. `difference`, em `domain/sql.ts`, compara os resultados sem olhar o texto escrito.
+6. `explainError`, no mesmo arquivo, traduz o erro. A mensagem original continua na tela.
+
+A escolha do motor está no [ADR 0005](adr/0005-sqlite-em-worker.md).
+
 ## Dados
 
 Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
@@ -48,7 +60,8 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 - Um arquivo que não abre ou não segue o esquema é renomeado para `dada.corrompido-<hora>.json`, e o anterior assume.
 - O esquema está na versão 3. Dados das versões 1 e 2 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, e o 0.2, até o 2. O guia do usuário explica como voltar.
 - As variações guardam só dois números por lição em `practice`, com peso maior para o recente, e o XP do dia em `practiceXp`.
-- O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes` ou `mapas`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
+- O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes`, `mapas` ou `treino-sql`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
+- Desafios de treino ficam em `solved`, com a data da primeira solução e se a resposta foi vista antes. As consultas ficam em `queries`, por base.
 - Conceitos aprendidos não são gravados: saem de `lessons[id].firstAt` e do conteúdo, em `domain/evolution.ts`.
 - O progresso aponta para `id-da-lição/id-do-exercício`. Por isso **ids publicados não mudam**. Se um exercício sair do conteúdo, a agenda dele é ignorada.
 
@@ -63,8 +76,8 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 | Comando | Cobre |
 |---|---|
-| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino e contas dos visuais |
+| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, as mensagens de erro e contas dos visuais |
 | `npm run spec` | Formato das specs |
-| `npm run test:e2e` | App real: jornada completa, isolamento, cartões, mapas, bases de treino, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
+| `npm run test:e2e` | App real: jornada completa, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
 
 Para testar um executável: `$env:DADA_EXE="release\win-unpacked\Dada.exe"; npm run test:e2e`.

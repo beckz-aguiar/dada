@@ -76,6 +76,13 @@ export const dataSchema = z.object({
   practice: z.record(z.string(), z.object({ right: z.number(), wrong: z.number() })),
   /** XP de variações já recebido no dia. */
   practiceXp: z.object({ day: z.string(), xp: z.number() }),
+  /** Desafios de treino. `at` é a primeira vez que resolveu; `seen`, se viu a solução antes disso. */
+  solved: z.record(z.string(), z.object({ at: z.string().nullable(), seen: z.boolean() })).default({}),
+  /** Consultas do ambiente de SQL, por base: as últimas, da mais nova para a mais antiga, e as salvas. */
+  queries: z.record(z.string(), z.object({
+    recent: z.array(z.object({ sql: z.string(), at: z.string() })),
+    saved: z.array(z.object({ id: z.string(), name: z.string(), sql: z.string(), at: z.string() })),
+  })).default({}),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -108,6 +115,8 @@ export function emptyData(now: Date): Data {
     tourDone: false,
     practice: {},
     practiceXp: { day: dayKey(now), xp: 0 },
+    solved: {},
+    queries: {},
   };
 }
 
@@ -128,7 +137,7 @@ function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   };
 }
 
-const fromV2 = (old: V2, now: Date): Data => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 } });
+const fromV2 = (old: V2, now: Date): Data => ({ ...old, version: 3, practice: {}, practiceXp: { day: dayKey(now), xp: 0 }, solved: {}, queries: {} });
 
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {

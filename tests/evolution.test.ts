@@ -20,7 +20,7 @@ const finishLesson = (d: Data, id: string, at: Date) => finish(d, trails, { kind
 /** Dados como a versão 0.1 gravava. */
 function v1() {
   const d = finishLesson({ ...emptyData(now), name: 'Teste' }, sql.lessons[0]!.id, now);
-  const { study: _s, studySince: _d, favorites: _f, goal: _g, tourDone: _t, practice: _p, practiceXp: _x, ...old } = d;
+  const { study: _s, studySince: _d, favorites: _f, goal: _g, tourDone: _t, practice: _p, practiceXp: _x, solved: _s2, queries: _q, ...old } = d;
   const lessons = Object.fromEntries(Object.entries(d.lessons).map(([id, { firstAt: _x, ...l }]) => [id, l]));
   const card = { id: 'c', deckId: 'b', front: 'F', back: 'V', hint: '', color: '#8453DE', icon: 'Star', memory: Object.values(d.memory)[0]! };
   return { ...old, version: 1, lessons, decks: [{ id: 'b', name: 'B', color: '#8453DE', icon: 'Star' }], cards: [card], maps: [{ id: 'm', title: 'M', updatedAt: now.toISOString(), ideas: [], links: [] }] };
@@ -37,15 +37,15 @@ describe('conversão dos dados da 0.1', () => {
     expect(parseData(JSON.stringify(d), new Date(2027, 0, 1))).toEqual(d);
   });
   it('oferece o tour a quem ainda não tinha nada e recusa arquivo incompleto', () => {
-    const { study: _s, studySince: _d, favorites: _f, goal: _g, tourDone: _t, practice: _p, practiceXp: _x, ...blank } = emptyData(now);
+    const { study: _s, studySince: _d, favorites: _f, goal: _g, tourDone: _t, practice: _p, practiceXp: _x, solved: _s2, queries: _q, ...blank } = emptyData(now);
     expect(parseData(JSON.stringify({ ...blank, version: 1 }), now)!.tourDone).toBe(false);
     expect(parseData(JSON.stringify({ ...v1(), cards: 'x' }), now)).toBeNull();
     expect(parseData(JSON.stringify({ ...emptyData(now), version: 4 }), now)).toBeNull();
   });
   it('converte a 0.2 sem perder o que ela trouxe', () => {
-    const { practice: _p, practiceXp: _x, ...v2 } = { ...finishLesson(emptyData(now), sql.lessons[0]!.id, now), study: { '2026-12-22': { sql: 60 } }, favorites: ['bi'], goal: 'analise', tourDone: true };
+    const { practice: _p, practiceXp: _x, solved: _s, queries: _q, ...v2 } = { ...finishLesson(emptyData(now), sql.lessons[0]!.id, now), study: { '2026-12-22': { sql: 60 } }, favorites: ['bi'], goal: 'analise', tourDone: true };
     const d = parseData(JSON.stringify({ ...v2, version: 2 }), now)!;
-    expect(d).toEqual({ ...v2, version: 3, practice: {}, practiceXp: { day: '2026-12-22', xp: 0 } });
+    expect(d).toEqual({ ...v2, version: 3, practice: {}, practiceXp: { day: '2026-12-22', xp: 0 }, solved: {}, queries: {} });
   });
   const doc = (version: number, n = 0) => JSON.stringify({ app: 'dada', version, n });
   const temp = () => mkdtempSync(join(tmpdir(), 'dada-'));

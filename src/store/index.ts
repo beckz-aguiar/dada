@@ -20,6 +20,9 @@ export type Route =
   /** `round` recomeça com outro sorteio. */
   | { page: 'treino'; id: string; round?: number }
   | { page: 'base'; id: string }
+  /** Ambiente de SQL: consulta livre e lista de desafios da base, e um desafio. */
+  | { page: 'sql' | 'desafios-sql'; id: string }
+  | { page: 'desafio-sql'; id: string }
   | { page: 'sessao-revisao'; free?: boolean }
   | { page: 'baralho'; id: string }
   | { page: 'estudar'; id: string | null; all?: boolean }

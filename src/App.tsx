@@ -1,5 +1,5 @@
 import { Flame, Moon, Search, Sun, User, Zap } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { currentEnergy, currentStreak } from './domain/gamification';
 import { BasePage } from './features/Bases';
 import { DeckPage, DecksPage, StudyPage } from './features/Cards';
@@ -11,16 +11,21 @@ import { MapPage, MapsPage } from './features/Maps';
 import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
 import { ReviewPage, ReviewSession } from './features/Review';
+import { SqlChallengesPage } from './features/SqlChallenges';
 import { Tour } from './features/Tour';
 import { TrailPage, TrailsPage } from './features/Trails';
 import { useStore, type Route } from './store';
 import { Logo } from './ui/Brand';
 
+// O editor e o motor de SQL são grandes: só carregam quando alguém entra no ambiente.
+const SqlPage = lazy(() => import('./features/Sql').then((m) => ({ default: m.SqlPage })));
+const SqlChallengePage = lazy(() => import('./features/Sql').then((m) => ({ default: m.SqlChallengePage })));
+
 const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -61,6 +66,9 @@ function Screen({ route }: { route: Route }) {
     case 'explicacao': return <ExplainPage id={route.id} step={route.step} back={route.back} />;
     case 'treino': return <PracticePage id={route.id} round={route.round} />;
     case 'base': return <BasePage id={route.id} />;
+    case 'sql': return <SqlPage id={route.id} />;
+    case 'desafios-sql': return <SqlChallengesPage id={route.id} />;
+    case 'desafio-sql': return <SqlChallengePage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;
@@ -109,7 +117,7 @@ export function App() {
           </div>
         </nav>
       )}
-      <div className="content" key={JSON.stringify(route)}><Screen route={route} /></div>
+      <div className="content" key={JSON.stringify(route)}><Suspense><Screen route={route} /></Suspense></div>
       {tour && <Tour />}
       {saveError && <div className="alert" role="alert">Não foi possível salvar. Verifique o espaço em disco e se a pasta de dados permite gravação. Seu progresso continua aberto e tentaremos de novo na próxima mudança.</div>}
       {toast && <div className="toast" role="status" key={toast.id}>{toast.text}{toast.action && <button onClick={() => { toast.action!.run(); dismiss(); }}>{toast.action.label}</button>}</div>}

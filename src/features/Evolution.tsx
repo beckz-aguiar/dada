@@ -10,7 +10,7 @@ import { Meter, PageHead, Segmented } from '../ui/bits';
 import { Mark } from '../ui/Brand';
 import { Icon } from '../ui/Icon';
 
-const OTHER: Record<string, string> = { revisao: 'Revisão de exercícios', cartoes: 'Cartões', mapas: 'Mapas mentais' };
+const OTHER: Record<string, string> = { revisao: 'Revisão de exercícios', cartoes: 'Cartões', mapas: 'Mapas mentais', 'treino-sql': 'Treino de SQL' };
 const format = (day: string, o: Intl.DateTimeFormatOptions) => dateOf(day).toLocaleDateString('pt-BR', o);
 const short = (day: string) => format(day, { day: '2-digit', month: '2-digit', year: 'numeric' });
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

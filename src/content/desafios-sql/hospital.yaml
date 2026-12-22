@@ -1,0 +1,186 @@
+- id: hospital-equipe-recente
+  title: Quem chegou à equipe
+  level: 1
+  ask: Quais profissionais foram contratados a partir de **2022**? Mostre código, função e data de admissão, do mais antigo para o mais recente.
+  columns: [codigo, funcao, admissao]
+  order: [3]
+  hints:
+    - No formato ano-mês-dia, a ordem do texto é a ordem do tempo. Dá para comparar datas direto.
+    - Use `admissao >= '2022-01-01'`.
+  solution: |
+    SELECT codigo, funcao, admissao
+    FROM profissionais
+    WHERE admissao >= '2022-01-01'
+    ORDER BY admissao;
+  why: O formato ano-mês-dia começa pela parte maior, por isso comparar e ordenar funcionam mesmo com a data guardada como texto.
+- id: hospital-cores-de-risco
+  title: A urgência de quem chega
+  level: 1
+  ask: Quantos atendimentos houve em cada cor de risco? Conte todos os registros.
+  columns: [risco, atendimentos]
+  hints:
+    - Uma linha por cor pede `GROUP BY risco`.
+  solution: |
+    SELECT risco, COUNT(*) AS atendimentos
+    FROM atendimentos
+    GROUP BY risco;
+  why: Cada grupo vira uma linha. Toda coluna do `SELECT` precisa estar no `GROUP BY` ou dentro de uma agregação.
+- id: hospital-custo-dos-exames
+  title: Para onde vai o dinheiro dos exames
+  level: 1
+  ask: Quantos exames de cada tipo foram pedidos e quanto custaram ao todo, com duas casas decimais? Mostre do maior custo total para o menor.
+  columns: [tipo, exames, custo]
+  order: [3]
+  decimals: 2
+  hints:
+    - Agrupe por `tipo` e use `COUNT(*)` e `SUM(valor)`.
+  solution: |
+    SELECT tipo,
+           COUNT(*) AS exames,
+           ROUND(SUM(valor), 2) AS custo
+    FROM exames
+    GROUP BY tipo
+    ORDER BY SUM(valor) DESC;
+  why: O custo total depende do preço e da quantidade. Um exame barato e muito pedido pode pesar mais do que um caro e raro.
+- id: hospital-pesquisa-de-satisfacao
+  title: Quem respondeu à pesquisa
+  level: 1
+  ask: Em uma única linha, mostre o total de atendimentos, quantos têm nota de satisfação e a nota média, com duas casas decimais.
+  columns: [atendimentos, respostas, nota_media]
+  decimals: 2
+  hints:
+    - "`COUNT(*)` conta linhas. `COUNT(coluna)` conta só as linhas em que a coluna tem valor."
+  solution: |
+    SELECT COUNT(*) AS atendimentos,
+           COUNT(satisfacao) AS respostas,
+           ROUND(AVG(satisfacao), 2) AS nota_media
+    FROM atendimentos;
+  why: O `AVG` também ignora os vazios. Por isso a média fala só de quem respondeu, e mostrar as respostas ao lado do total evita uma conclusão apressada.
+- id: hospital-espera-por-risco
+  title: O tempo na sala de espera
+  level: 2
+  ask: |
+    Quantos minutos, em média, as pessoas de cada cor de risco esperam entre a chegada e o início do atendimento? Use uma casa decimal.
+
+    Deixe de fora quem desistiu e os registros em que o início vem antes da chegada.
+  columns: [risco, espera_media]
+  decimals: 1
+  hints:
+    - "`julianday(inicio) - julianday(chegada)` devolve a diferença em dias. Um dia tem 1440 minutos."
+    - Quem desistiu tem `inicio` vazio. A condição `inicio >= chegada` já elimina os dois casos.
+  solution: |
+    SELECT risco,
+           ROUND(AVG((julianday(inicio) - julianday(chegada)) * 1440), 1) AS espera_media
+    FROM atendimentos
+    WHERE inicio >= chegada
+    GROUP BY risco;
+  why: Comparar com `NULL` não dá verdadeiro, então `inicio >= chegada` também tira as desistências. Se os horários trocados ficassem, a espera negativa baixaria a média.
+- id: hospital-desistencia-por-setor
+  title: Quem vai embora antes
+  level: 2
+  ask: Que porcentagem dos atendimentos de cada setor terminou em desistência? Mostre o nome do setor e a taxa, com duas casas decimais, da maior para a menor. Conte todos os registros.
+  columns: [setor, taxa]
+  order: [2]
+  decimals: 2
+  hints:
+    - Filtrar `desfecho = 'desistência'` no `WHERE` tiraria o total da conta. A condição precisa ficar dentro da agregação.
+    - "`SUM(CASE WHEN desfecho = 'desistência' THEN 1 ELSE 0 END)` conta só as desistências."
+  solution: |
+    SELECT s.nome AS setor,
+           ROUND(100.0 * SUM(CASE WHEN a.desfecho = 'desistência' THEN 1 ELSE 0 END) / COUNT(*), 2) AS taxa
+    FROM atendimentos a
+    JOIN setores s ON s.id = a.setor_id
+    GROUP BY s.nome
+    ORDER BY taxa DESC;
+  why: A agregação condicional calcula a parte e o todo na mesma passada. O `100.0` evita a divisão inteira, que daria zero.
+- id: hospital-dia-da-semana
+  title: O dia mais cheio
+  level: 2
+  ask: Quantos atendimentos houve em cada dia da semana, pela data de chegada? Mostre o dia como número, de 0 (domingo) a 6 (sábado), nessa ordem. Conte todos os registros.
+  columns: [dia, atendimentos]
+  order: [1]
+  hints:
+    - "`strftime('%w', chegada)` devolve o dia da semana, com 0 para domingo."
+  solution: |
+    SELECT strftime('%w', chegada) AS dia,
+           COUNT(*) AS atendimentos
+    FROM atendimentos
+    GROUP BY dia
+    ORDER BY dia;
+  why: Extrair uma parte da data cria um grupo que não existe como coluna. A mesma ideia serve para hora do dia ou mês do ano.
+- id: hospital-atendimentos-unicos
+  title: A mesma ida contada duas vezes
+  level: 3
+  ask: |
+    Quantos atendimentos únicos cada setor teve? Mostre o nome do setor e a quantidade.
+
+    Dois registros do mesmo paciente com a mesma hora de chegada são a mesma ida. Fique só com o de menor `id`.
+  columns: [setor, atendimentos]
+  hints:
+    - "`MIN(id)` com `GROUP BY paciente_id, chegada` devolve o registro que deve ficar em cada ida."
+    - Outra opção é `ROW_NUMBER() OVER (PARTITION BY paciente_id, chegada ORDER BY id)`, ficando com a linha 1.
+  solution: |
+    WITH idas AS (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY paciente_id, chegada ORDER BY id) AS copia
+      FROM atendimentos
+    )
+    SELECT s.nome AS setor, COUNT(*) AS atendimentos
+    FROM idas i
+    JOIN setores s ON s.id = i.setor_id
+    WHERE i.copia = 1
+    GROUP BY s.nome;
+  why: O `ROW_NUMBER` numera as cópias de cada ida e guarda a linha inteira, com setor e desfecho. É o jeito mais usado de tirar repetição em carga de dados.
+- id: hospital-retorno-em-sete-dias
+  title: Quem precisou voltar
+  level: 3
+  ask: |
+    Em quantas idas o paciente já tinha vindo nos **7 dias anteriores**? Conte a diferença entre as chegadas, em dias com fração, até 7 inclusive.
+
+    Antes, desconsidere os registros repetidos, com mesmo paciente e mesma chegada.
+  columns: [retornos]
+  hints:
+    - Deixe uma linha por paciente e chegada com `SELECT DISTINCT`.
+    - "`LAG(chegada) OVER (PARTITION BY paciente_id ORDER BY chegada)` traz a ida anterior do mesmo paciente."
+    - Calcule a ida anterior em uma CTE. Depois conte as linhas em que `julianday(chegada) - julianday(anterior) <= 7`.
+  solution: |
+    WITH idas AS (
+      SELECT DISTINCT paciente_id, chegada
+      FROM atendimentos
+    ), sequencia AS (
+      SELECT chegada,
+             LAG(chegada) OVER (PARTITION BY paciente_id ORDER BY chegada) AS anterior
+      FROM idas
+    )
+    SELECT COUNT(*) AS retornos
+    FROM sequencia
+    WHERE julianday(chegada) - julianday(anterior) <= 7;
+  why: Se a ida anterior mais próxima passou de 7 dias, as outras também passaram, então basta olhar para uma. Sem tirar as cópias, cada uma pareceria um retorno imediato.
+- id: hospital-mediana-da-espera
+  title: A espera típica
+  level: 3
+  ask: |
+    Qual é a **mediana** da espera, em minutos, para cada cor de risco? Use uma casa decimal.
+
+    Deixe de fora quem desistiu e os registros em que o início vem antes da chegada. Se a quantidade for par, use a média dos dois valores do meio.
+  columns: [risco, mediana]
+  decimals: 1
+  hints:
+    - Ordene as esperas dentro de cada cor com `ROW_NUMBER()` e conte quantas há com `COUNT(*) OVER (PARTITION BY risco)`.
+    - "Com `n` linhas, as do meio são `(n + 1) / 2` e `(n + 2) / 2`. A divisão inteira faz as duas coincidirem quando `n` é ímpar."
+    - Tire a média das linhas em que a posição é uma dessas duas.
+  solution: |
+    WITH esperas AS (
+      SELECT risco, (julianday(inicio) - julianday(chegada)) * 1440 AS espera
+      FROM atendimentos
+      WHERE inicio >= chegada
+    ), posicoes AS (
+      SELECT risco, espera,
+             ROW_NUMBER() OVER (PARTITION BY risco ORDER BY espera) AS posicao,
+             COUNT(*) OVER (PARTITION BY risco) AS n
+      FROM esperas
+    )
+    SELECT risco, ROUND(AVG(espera), 1) AS mediana
+    FROM posicoes
+    WHERE posicao IN ((n + 1) / 2, (n + 2) / 2)
+    GROUP BY risco;
+  why: A mediana divide o grupo ao meio e não se move por causa de poucas esperas muito longas. Compare com a média do desafio "O tempo na sala de espera".

@@ -1,0 +1,181 @@
+- id: streaming-originais-recentes
+  title: Produção da casa
+  level: 1
+  ask: Quais títulos **originais** foram lançados a partir de 2022? Mostre o nome e o ano.
+  columns: [nome, ano]
+  hints:
+    - A coluna `original` vale 1 para o que o próprio serviço produziu.
+    - '"A partir de 2022" inclui 2022: use `>=`.'
+  solution: |
+    SELECT nome, ano
+    FROM titulos
+    WHERE original = 1
+      AND ano >= 2022;
+  why: "`>` deixaria 2022 de fora. Vale conferir o limite sempre que o pedido disser “a partir de” ou “até”."
+- id: streaming-assinantes-ativos
+  title: Quem ainda assina
+  level: 1
+  ask: Quantas assinaturas continuam ativas, ou seja, não têm data de fim?
+  columns: [ativas]
+  hints:
+    - Quem ainda assina está com `fim` vazio.
+  solution: |
+    SELECT COUNT(*) AS ativas
+    FROM assinantes
+    WHERE fim IS NULL;
+  why: Aqui a ausência significa algo, e não um erro. `COUNT(*) - COUNT(fim)` chega ao mesmo número, porque `COUNT(fim)` pula os vazios.
+- id: streaming-origem-dos-assinantes
+  title: De onde vêm os assinantes
+  level: 1
+  ask: Quantas assinaturas vieram de cada origem? Mostre da mais comum para a menos comum.
+  columns: [origem, assinaturas]
+  order: [2]
+  hints:
+    - Agrupe `assinantes` por `origem` e conte as linhas.
+    - Você pode ordenar pelo apelido da contagem, como em `ORDER BY assinaturas DESC`.
+  solution: |
+    SELECT origem, COUNT(*) AS assinaturas
+    FROM assinantes
+    GROUP BY origem
+    ORDER BY assinaturas DESC;
+  why: O `ORDER BY` roda depois do `SELECT`, então já conhece o apelido criado nele.
+- id: streaming-generos-com-acervo
+  title: Gêneros com bom acervo
+  level: 1
+  ask: Quais gêneros têm **15 títulos ou mais**? Mostre o gênero e a quantidade, sem os títulos que não têm gênero.
+  columns: [genero, titulos]
+  hints:
+    - Primeiro conte os títulos por gênero. O corte de 15 vale para o grupo, e não para a linha.
+    - "`WHERE` filtra linhas antes de agrupar. `HAVING` filtra os grupos depois da contagem."
+  solution: |
+    SELECT genero, COUNT(*) AS titulos
+    FROM titulos
+    WHERE genero IS NOT NULL
+    GROUP BY genero
+    HAVING COUNT(*) >= 15;
+  why: O gênero vazio sai no `WHERE`, porque é uma condição da linha. A quantidade só existe depois do agrupamento, então vai no `HAVING`.
+- id: streaming-receita-por-plano
+  title: Receita mensal esperada
+  level: 2
+  ask: Considerando só as assinaturas ativas, quanto cada plano rende por mês? Mostre o nome do plano, as assinaturas ativas e a receita, com duas casas decimais.
+  columns: [plano, ativas, receita]
+  decimals: 2
+  hints:
+    - O preço está em `planos`, e quem assina está em `assinantes`.
+    - Depois da junção, cada linha é uma assinatura com o preço do plano ao lado. Basta somar.
+  solution: |
+    SELECT p.nome AS plano,
+           COUNT(*) AS ativas,
+           ROUND(SUM(p.preco), 2) AS receita
+    FROM assinantes a
+    JOIN planos p ON p.id = a.plano_id
+    WHERE a.fim IS NULL
+    GROUP BY p.nome;
+  why: A junção repete o preço do plano em cada assinatura, e aqui é isso que se quer. Também vale multiplicar a contagem pelo preço.
+- id: streaming-audiencia-por-aparelho
+  title: Uma TV, três nomes
+  level: 2
+  ask: |
+    Quantas sessões houve em cada dispositivo?
+
+    `TV`, `tv` e `Smart TV` são a mesma coisa e devem aparecer juntas como `TV`. Conte todas as linhas de `sessoes`.
+  columns: [aparelho, sessoes]
+  hints:
+    - Veja antes quais valores existem, com `SELECT DISTINCT dispositivo FROM sessoes`.
+    - Use `CASE WHEN dispositivo IN (...) THEN 'TV' ELSE dispositivo END` e agrupe pelo resultado.
+  solution: |
+    SELECT CASE WHEN dispositivo IN ('TV', 'tv', 'Smart TV') THEN 'TV'
+                ELSE dispositivo END AS aparelho,
+           COUNT(*) AS sessoes
+    FROM sessoes
+    GROUP BY aparelho;
+  why: |
+    Agrupar pela coluna original separa a TV em três linhas.
+
+    Há uma armadilha aqui: se o apelido for `dispositivo`, o `GROUP BY dispositivo` usa a coluna da tabela, e não o apelido. Dê outro nome ou agrupe pela posição, com `GROUP BY 1`.
+- id: streaming-nota-por-genero
+  title: O que agrada mais
+  level: 2
+  ask: Qual é a nota média de cada gênero, com duas casas decimais, da maior para a menor? Só valem notas de 1 a 5, e títulos sem gênero ficam de fora.
+  columns: [genero, nota_media]
+  order: [2]
+  decimals: 2
+  hints:
+    - A nota está em `avaliacoes`, e o gênero, em `titulos`.
+    - Uma nota 10 em escala de 5 distorce a média. Filtre com `BETWEEN` antes de agrupar.
+  solution: |
+    SELECT t.genero, ROUND(AVG(a.nota), 2) AS nota_media
+    FROM avaliacoes a
+    JOIN titulos t ON t.id = a.titulo_id
+    WHERE a.nota BETWEEN 1 AND 5
+      AND t.genero IS NOT NULL
+    GROUP BY t.genero
+    ORDER BY AVG(a.nota) DESC;
+  why: O filtro precisa agir antes da média. Um `HAVING` olharia só para o grupo pronto, com a nota errada já misturada.
+- id: streaming-sessoes-sem-repeticao
+  title: Audiência sem repetição
+  level: 3
+  ask: |
+    Quantas sessões de verdade houve para cada tipo de título?
+
+    Algumas foram gravadas duas vezes: mesmo assinante, mesmo título e mesmo início. Cada uma deve contar uma vez só.
+  columns: [tipo, sessoes]
+  hints:
+    - O que identifica a sessão é a combinação de `assinante_id`, `titulo_id` e `inicio`, e não o `id`.
+    - Um `SELECT DISTINCT` com essas três colunas em uma CTE deixa uma linha por sessão.
+  solution: |
+    WITH unicas AS (
+      SELECT DISTINCT assinante_id, titulo_id, inicio
+      FROM sessoes
+    )
+    SELECT t.tipo, COUNT(*) AS sessoes
+    FROM unicas u
+    JOIN titulos t ON t.id = u.titulo_id
+    GROUP BY t.tipo;
+  why: O `id` é diferente em cada cópia, então `DISTINCT id` não resolveria. Para tirar repetição, é preciso decidir o que torna duas linhas iguais.
+- id: streaming-acumulado
+  title: A base crescendo
+  level: 3
+  ask: Quantas assinaturas começaram em cada mês de **2024** e qual era o total acumulado desde janeiro? Use a data de `inicio` como está na tabela. Mostre o mês como `2024-01`, em ordem.
+  columns: [mes, novas, acumulado]
+  order: [1]
+  hints:
+    - Comece pela contagem por mês. `substr(inicio, 1, 7)` pega o ano e o mês.
+    - "`SUM(novas) OVER (ORDER BY mes)` soma da primeira linha até a atual."
+  solution: |
+    WITH meses AS (
+      SELECT substr(inicio, 1, 7) AS mes, COUNT(*) AS novas
+      FROM assinantes
+      WHERE inicio LIKE '2024-%'
+      GROUP BY mes
+    )
+    SELECT mes, novas,
+           SUM(novas) OVER (ORDER BY mes) AS acumulado
+    FROM meses
+    ORDER BY mes;
+  why: Com `ORDER BY` dentro do `OVER`, a soma vai até a linha atual, em vez de cobrir a tabela inteira. As linhas não são juntadas, como seriam no `GROUP BY`.
+- id: streaming-retencao
+  title: Quem ficou seis meses
+  level: 3
+  ask: |
+    Das assinaturas iniciadas no **primeiro semestre de 2024**, que porcentagem durou pelo menos 180 dias, em cada plano? Use uma casa decimal.
+
+    Quem continua ativo conta como quem ficou. Ignore as assinaturas em que o fim vem antes do início.
+  columns: [plano, retencao]
+  decimals: 1
+  hints:
+    - "`julianday(fim) - julianday(inicio)` dá a duração em dias."
+    - Marque cada assinatura com 1 ou 0 em um `CASE`. A média dessa marca é a proporção de quem ficou.
+    - Cuidado ao tirar as datas trocadas. `fim >= inicio` sozinho também elimina quem tem `fim` vazio.
+  solution: |
+    SELECT p.nome AS plano,
+           ROUND(100.0 * AVG(CASE
+             WHEN a.fim IS NULL THEN 1
+             WHEN julianday(a.fim) - julianday(a.inicio) >= 180 THEN 1
+             ELSE 0 END), 1) AS retencao
+    FROM assinantes a
+    JOIN planos p ON p.id = a.plano_id
+    WHERE a.inicio BETWEEN '2024-01-01' AND '2024-06-30'
+      AND (a.fim IS NULL OR a.fim >= a.inicio)
+    GROUP BY p.nome;
+  why: Só entram assinaturas que tiveram tempo de completar 180 dias, já que os dados vão até o fim de 2025. Incluir as mais novas misturaria quem saiu com quem ainda não teve chance de ficar.

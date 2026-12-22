@@ -1,4 +1,5 @@
 import type { Base } from '../domain/bases';
+import type { SqlChallenge } from '../domain/sql';
 import type { Exercise, Goal, Lesson, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
 // O formato é garantido por tests/content.test.ts antes de empacotar.
@@ -27,6 +28,17 @@ export const findBase = (id: string) => bases.find((b) => b.id === id);
 // Os dados só são lidos quando alguém abre a base.
 const tableFiles = import.meta.glob<string>('./bases/*/*.csv', { query: '?raw', import: 'default' });
 export const loadCsv = (baseId: string, table: string): Promise<string> => tableFiles[`./bases/${baseId}/${table}.csv`]!();
+
+const sqlFiles = import.meta.glob<SqlChallenge[]>('./desafios-sql/*.yaml', { eager: true, import: 'default' });
+/** Desafios de SQL da base, do nível mais simples ao mais avançado. */
+export const sqlChallenges = (baseId: string): SqlChallenge[] => sqlFiles[`./desafios-sql/${baseId}.yaml`] ?? [];
+export function findSqlChallenge(id: string): { base: Base; challenge: SqlChallenge; next?: SqlChallenge } | undefined {
+  for (const base of bases) {
+    const all = sqlChallenges(base.id);
+    const i = all.findIndex((c) => c.id === id);
+    if (i >= 0) return { base, challenge: all[i]!, next: all[i + 1] };
+  }
+}
 
 export interface KeyedExercise {
   key: string;

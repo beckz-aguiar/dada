@@ -145,6 +145,32 @@ O dicionário tem `tables` (colunas, tipos, chaves e ligações), `issues` (prob
 - Tudo é inventado: sem sobrenome, e-mail, telefone, documento ou nome de empresa.
 - O limite é de 10 mil linhas e 1 MB por base.
 
+## Desafios de SQL
+
+Ficam em `src/content/desafios-sql/<base>.yaml`, do nível mais simples ao mais avançado:
+
+```yaml
+- id: loja-pedidos-por-status      # único e definitivo, começa pelo id da base
+  title: Como os pedidos terminam
+  level: 1                         # 1, 2 ou 3
+  ask: Quantos pedidos há em cada status?
+  columns: [status, pedidos]       # as colunas da solução, nesta ordem
+  hints:                           # de uma a três, da mais leve à mais direta
+    - Uma linha por status pede `GROUP BY status`.
+  solution: |
+    SELECT status, COUNT(*) AS pedidos
+    FROM pedidos
+    GROUP BY status;
+  why: O `GROUP BY` junta as linhas de mesmo status, e o `COUNT(*)` conta quantas há em cada grupo.
+```
+
+Dois campos são opcionais:
+
+- `order: [2]` cobra a ordem das linhas pela segunda coluna. Empates são aceitos em qualquer ordem. Sem ele, a ordem não importa.
+- `decimals: 2` aceita o valor arredondado para duas casas ou sem arredondar.
+
+A correção compara resultados, então o enunciado precisa ter **uma resposta só**. Diga o que fazer com repetidos, vazios e datas trocadas, quais status contam e, se pedir "o maior de cada", confira se não há empate. O teste executa toda solução na própria correção, mas não percebe um enunciado ambíguo. Ajuda acrescentar outro caminho certo em `OTHER` e um engano comum em `WRONG`, em `tests/sql.test.ts`.
+
 ## Escrever bem
 
 - Uma ideia por passo. Comece pela situação, depois dê o nome.

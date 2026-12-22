@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Database } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { bases, findBase, loadCsv } from '../content';
 import { COLUMN_TYPES, readTable, type Base, type BaseTable, type Cell } from '../domain/bases';
@@ -81,7 +81,9 @@ export function BasePage({ id }: { id: string }) {
   return (
     <main className="page">
       <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
-      <PageHead title={base.title} sub="Dados fictícios. Nenhuma linha se refere a pessoa ou empresa real." />
+      <PageHead title={base.title} sub="Dados fictícios. Nenhuma linha se refere a pessoa ou empresa real.">
+        <button className="btn" onClick={() => go({ page: 'sql', id })}><Database size={18} aria-hidden /> Consultar com SQL</button>
+      </PageHead>
       <section className="panel"><RichText text={base.context} /></section>
       <div className="base-tables">
         <Segmented label="Tabela" value={name} options={base.tables.map((t) => ({ value: t.name, label: t.name }))} onChange={setName} />

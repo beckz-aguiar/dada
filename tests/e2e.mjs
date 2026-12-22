@@ -546,13 +546,13 @@ async function practiceBases() {
   writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
   const { app, page } = await open(dir, errors);
   await nav(page, 'Treinos');
-  assert.equal(await page.locator('.bases .list-main').count(), bases.length);
+  assert.equal(await page.locator('.bases:not(.sql-list) .list-main').count(), bases.length);
   await page.screenshot({ path: `${SHOTS}/28-treinos-bases.png`, fullPage: true });
   for (const [i, b] of bases.entries()) {
     if (i === 1) await nav(page, 'Usar tema escuro');
     if (i === 2) { await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); }); await page.waitForTimeout(300); }
     await nav(page, 'Treinos');
-    await page.locator('.bases .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.locator('.bases:not(.sql-list) .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
     await page.getByText('Dados fictícios.', { exact: false }).waitFor();
     for (const t of b.tables) {
       await exact(page.getByRole('group', { name: 'Tabela' }), t.name).click();
@@ -580,12 +580,204 @@ async function practiceBases() {
   assert.deepEqual(errors, []);
 }
 
+/** Ambiente de SQL: consultas livres, interrupção, restauração, consultas guardadas e desafios. */
+async function sqlLab() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  let { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const editor = () => page.getByRole('textbox', { name: 'Consulta SQL' });
+  const write = async (text) => { await editor().click(); await page.keyboard.press('Control+A'); await page.keyboard.insertText(text); await page.keyboard.press('Escape'); };
+  const status = () => page.locator('.output [role=status]');
+  const run = async (text, expected) => { await write(text); await page.keyboard.press('Control+Enter'); await status().getByText(expected).waitFor(); };
+  const tab = (name) => exact(page.getByRole('group', { name: 'Apoio' }), name).click();
+  const enter = async (base) => { await nav(page, 'Treinos'); await page.locator('.sql-list .list-main').filter({ has: page.getByText(base, { exact: true }) }).click(); };
+
+  await enter('Loja');
+  assert.equal(await page.locator('.list .list-main').count(), 10);
+  await shot('31-sql-desafios');
+  await exact(page, 'Consulta livre').click();
+  // Teclado: digitação comum, sugestão, Ctrl+Enter e saída pelo Tab
+  await editor().click();
+  await page.keyboard.type('SELECT nome, canal FROM loj', { delay: 15 });
+  await page.locator('.cm-tooltip-autocomplete').getByText('lojas').first().waitFor();
+  await shot('32-sql-sugestao');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+Enter');
+  await status().getByText(/^8 linhas/).waitFor();
+  assert.match(await editor().textContent(), /FROM lojas$/, 'a sugestão completa, e Ctrl+Enter não quebra linha');
+  assert(await editor().evaluate((e) => e === document.activeElement), 'o foco continua no editor');
+  await page.keyboard.press('Tab');
+  assert(await exact(page, 'Executar').evaluate((e) => e === document.activeElement), 'Tab sai do editor');
+  await run('SELECT * FROM itens', /^Primeiras 500 de 4\.964 linhas/);
+  assert.equal(await page.locator('.result-table tbody tr').count(), 500);
+  await overflow(page, 'resultado de SQL');
+  await shot('33-sql-resultado');
+
+  // Erros em português, com a mensagem original
+  await run('SELECT nme FROM clientes', /Você quis dizer/);
+  await page.getByText('no such column: nme').waitFor();
+  await shot('34-sql-erro');
+  await run("SELECT DATE_TRUNC('month', data) FROM pedidos", /strftime/);
+
+  // Alterar, restaurar e interromper
+  await run('UPDATE lojas SET uf = NULL; SELECT count(uf) AS n FROM lojas', /8 linhas alteradas na cópia de treino/);
+  await run('DROP TABLE visitas', /Comando executado/);
+  await run('SELECT count(*) FROM visitas', /Não há tabela/);
+  await exact(page, 'Restaurar base').click();
+  await page.getByText('Base restaurada.').waitFor();
+  await run('SELECT count(*) AS n FROM visitas', /^1 linha/);
+  const endless = 'WITH RECURSIVE n AS (SELECT 1 AS x UNION ALL SELECT x + 1 FROM n) SELECT count(*) FROM n';
+  await run('DELETE FROM lojas', /8 linhas alteradas/);
+  await write(endless);
+  await page.keyboard.press('Control+Enter');
+  await exact(page, 'Cancelar').waitFor();
+  await page.waitForTimeout(500);
+  await exact(page, 'Cancelar').click();
+  await status().getByText(/Consulta cancelada.*voltou ao estado original/).waitFor();
+  assert.equal(await editor().textContent(), endless, 'o texto continua no editor');
+  await run('SELECT * FROM lojas', /^8 linhas/);
+  await write(endless);
+  const start = Date.now();
+  await page.keyboard.press('Control+Enter');
+  await exact(page, 'Cancelar').waitFor();
+  await tab('Últimas');
+  await page.locator('.queries li').first().waitFor();
+  assert(Date.now() - start < 3000, 'o programa continua respondendo durante a consulta');
+  await status().getByText(/passou de 10 segundos/).waitFor({ timeout: 15_000 });
+  assert(Date.now() - start >= 9900);
+  await run('SELECT * FROM lojas', /^8 linhas/);
+
+  // Últimas e salvas; Ctrl+Z traz de volta o texto trocado
+  await page.locator('.queries li').filter({ hasText: 'DROP TABLE visitas' }).getByRole('button').click();
+  assert.equal(await editor().textContent(), 'DROP TABLE visitas');
+  await page.keyboard.press('Control+Z');
+  assert.equal(await editor().textContent(), 'SELECT * FROM lojas');
+  await exact(page, 'Salvar consulta').click();
+  await page.getByLabel('Nome').fill('Minhas lojas');
+  await exact(page.getByRole('dialog'), 'Salvar').click();
+  await page.locator('.queries').getByText('Minhas lojas').waitFor();
+  await tab('Tabelas');
+  await page.locator('.side-tables summary').first().click();
+  await write('SELECT ');
+  await exact(page, 'Escrever cidade').click();
+  assert.equal(await editor().textContent(), 'SELECT cidade');
+  await shot('35-sql-tabelas');
+  await page.waitForTimeout(500);
+  await app.close();
+  let data = saved(dir);
+  assert.deepEqual([data.xp, data.activity, data.streak.lastDay], [0, {}, null], 'consulta livre não dá XP nem dia ativo');
+  assert(data.study[key(new Date())]['treino-sql'] >= 10, 'tempo separado da trilha');
+  assert.equal(data.study[key(new Date())].sql, undefined);
+
+  // Depois de reabrir, a consulta salva está na mesma base
+  ({ app, page } = await open(dir, errors));
+  await nav(page, 'Evolução');
+  await page.locator('.sources').getByText('Treino de SQL').waitFor();
+  await enter('Hospital');
+  await exact(page, 'Consulta livre').click();
+  await tab('Salvas');
+  assert.equal(await page.locator('.queries').count(), 0, 'cada base tem as suas');
+  await exact(page.getByRole('group', { name: 'Base' }), 'Loja').click();
+  await tab('Salvas');
+  await page.locator('.queries').getByText('Minhas lojas').click();
+  await page.keyboard.press('Control+Enter');
+  await status().getByText(/^8 linhas/).waitFor();
+
+  // Desafio: diferença apontada, dica, outro caminho e repetição
+  const challenge = async (title) => { await exact(page, 'Desafios').click(); await page.locator('.list-main').filter({ hasText: title }).click(); };
+  const check = async (text) => { await write(text); await exact(page, 'Conferir').click(); await page.locator('.verdict').waitFor(); return page.locator('.verdict').textContent(); };
+  await challenge('Cadastro sem compra');
+  assert.match(await check('SELECT origem FROM clientes'), /1 coluna, e o pedido são 2/);
+  assert.match(await check("SELECT origem, count(*) FROM clientes WHERE cadastro LIKE '2025%' GROUP BY 1"), /valores divergentes em/);
+  assert.equal(await page.locator('.solution').count(), 0, 'a correção não mostra a solução');
+  await page.getByRole('button', { name: 'Ver dica 1 de 2' }).click();
+  await page.locator('.hints li').first().waitFor();
+  await shot('36-sql-diferenca');
+  assert.match(await check("SELECT origem, count(*) FROM clientes c WHERE cadastro LIKE '2025%' AND NOT EXISTS (SELECT 1 FROM pedidos WHERE cliente_id = c.id) GROUP BY 1 ORDER BY 2"), /Certo! \+15 XP/);
+  await page.waitForTimeout(150);
+  assert(await page.locator('.verdict').evaluate((e) => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }), 'a correção aparece sem rolar');
+  await shot('37-sql-certo');
+  await page.locator('.verdict').waitFor({ state: 'visible' });
+  await exact(page, 'Conferir').click();
+  await page.getByText('Você já tinha resolvido este desafio.').waitFor();
+  // Solução vista antes: avisa, não dá XP e fica como praticado
+  await page.getByRole('button', { name: 'Desafios de Loja' }).click();
+  await page.locator('.list-main').filter({ hasText: 'O campeão de cada categoria' }).click();
+  await exact(page, 'Ver solução').click();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  assert.equal(await page.locator('.solution').count(), 0);
+  await exact(page, 'Ver solução').click();
+  await exact(page.getByRole('dialog'), 'Mostrar').click();
+  const solution = await page.locator('.solution pre').textContent();
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await nav(page, 'Usar tema escuro');
+  assert.match(await check(solution), /não dá XP/);
+  await page.waitForTimeout(300);
+  await overflow(page, 'desafio na janela mínima');
+  await shot('38-sql-solucao-escuro');
+  await exact(page, 'Próximo desafio').click();
+  await page.getByRole('heading', { name: 'Subiu ou caiu' }).waitFor();
+  await page.getByRole('button', { name: 'Desafios de Loja' }).click();
+  await page.locator('.list-main').filter({ hasText: 'O campeão de cada categoria' }).getByText('Praticado').waitFor();
+  await page.locator('.list-main').filter({ hasText: 'Cadastro sem compra' }).getByText('Resolvido').waitFor();
+  await overflow(page, 'lista de desafios na janela mínima');
+  await exact(page, 'Consulta livre').click();
+  await run('SELECT * FROM clientes', /^Primeiras 500/);
+  await overflow(page, 'consulta livre na janela mínima');
+  const tabs = await page.getByRole('group', { name: 'Apoio' }).getByRole('button').evaluateAll((l) => new Set(l.map((e) => e.getBoundingClientRect().top)).size);
+  assert.equal(tabs, 1, 'abas de apoio em uma linha');
+  await shot('39-sql-livre-minima');
+  await nav(page, 'Treinos');
+  await page.locator('.sql-list').getByText('2 de 10 desafios').waitFor();
+  await page.screenshot({ path: `${SHOTS}/40-treinos-sql.png` });
+  await page.waitForTimeout(500);
+  await app.close();
+  data = saved(dir);
+  assert.equal(data.xp, 15);
+  assert.equal(data.streak.count, 1);
+  assert.deepEqual(errors, []);
+}
+
+/** Toda solução é aceita dentro do app, pela tela. */
+async function sqlSolutions() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('dark')));
+  const { app, page } = await open(dir, errors);
+  let total = 0;
+  for (const b of bases) {
+    const list = parse(readFileSync(`src/content/desafios-sql/${b.id}.yaml`, 'utf8'));
+    await nav(page, 'Treinos');
+    await page.locator('.sql-list .list-main').filter({ has: page.getByText(b.title, { exact: true }) }).click();
+    await page.locator('.list-main').first().click();
+    for (const c of list) {
+      await page.getByRole('heading', { name: c.title, exact: true }).waitFor();
+      await page.getByRole('textbox', { name: 'Consulta SQL' }).click();
+      await page.keyboard.insertText(c.solution);
+      await exact(page, 'Conferir').click();
+      await page.locator('.verdict.ok').waitFor();
+      await overflow(page, c.id);
+      total += [10, 15, 20][c.level - 1];
+      await page.locator('.verdict .btn').click();
+    }
+  }
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, total);
+  assert.equal(Object.keys(data.solved).length, 30);
+  assert.deepEqual(errors, []);
+}
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
