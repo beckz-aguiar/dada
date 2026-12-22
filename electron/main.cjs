@@ -6,6 +6,8 @@ const storage = require('./storage.cjs');
 
 const DEV_URL = app.isPackaged ? undefined : process.env.DADA_DEV_URL;
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
+// O Chromium sempre mostra a letra da unidade em maiúscula, mesmo que o app tenha sido aberto por `e:\`.
+const INDEX_URL = pathToFileURL(INDEX).href.replace(/^file:\/\/\/[a-z]:/, (start) => start.slice(0, -2) + start.slice(-2).toUpperCase());
 const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
 
 const dataDir = storage.resolveDataDir({
@@ -49,7 +51,7 @@ function createWindow() {
 /** Só a nossa página pode pedir leitura ou gravação. */
 function trusted(event) {
   const url = event.senderFrame?.url ?? '';
-  const expected = DEV_URL ?? pathToFileURL(INDEX).href;
+  const expected = DEV_URL ?? INDEX_URL;
   if (!url.startsWith(expected)) throw new Error('Origem não permitida.');
 }
 

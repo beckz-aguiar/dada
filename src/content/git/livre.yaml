@@ -1,0 +1,44 @@
+# Repositório do treino livre. `visits` são as mudanças que os colegas enviam, em ordem e em círculo.
+start:
+  message: Começa o projeto de vendas
+  files:
+    README.md: |
+      # Vendas
+
+      Relatório semanal da loja.
+      Atualizado toda segunda-feira.
+    metas.csv: |
+      mes,meta
+      janeiro,100
+      fevereiro,110
+      março,120
+      abril,130
+      maio,140
+      junho,150
+    consultas/receita.sql: |
+      SELECT loja,
+        SUM(valor) AS receita
+      FROM pedidos
+      WHERE status = 'concluído'
+      GROUP BY loja
+      ORDER BY receita DESC;
+visits:
+  - author: Ana
+    message: Aumenta a meta de junho
+    edit: [{file: metas.csv, find: 'junho,150', to: 'junho,165'}]
+  - author: Bruno
+    message: Explica de onde vêm os dados
+    edit: [{file: README.md, find: Atualizado toda segunda-feira., to: "Atualizado toda segunda-feira.\nOs dados vêm do sistema de pedidos."}]
+  - author: Ana
+    message: Inclui a quantidade de pedidos
+    edit: [{file: consultas/receita.sql, find: SUM(valor) AS receita, to: "SUM(valor) AS receita,\n  COUNT(*) AS pedidos"}]
+  - author: Bruno
+    message: Revê a meta de janeiro
+    edit: [{file: metas.csv, find: 'janeiro,100', to: 'janeiro,95'}]
+  - author: Ana
+    message: Registra as decisões da equipe
+    write:
+      decisoes.md: |
+        # Decisões
+
+        - Pedido cancelado não entra na receita.

@@ -1,0 +1,183 @@
+- id: git-conflito-de-regra
+  title: Duas regras, uma linha
+  level: 3
+  ask: |
+    A sua branch `norte` dá frete grátis para a região Norte. Enquanto você trabalhava, a Ana subiu na `main` o valor mínimo de R$ 100 para R$ 150, e as duas mudanças caíram na **mesma linha** de `frete.sql`.
+
+    A decisão da empresa é valer as duas: mínimo de **150**, **ou** região Norte. Traga a `main` para a sua branch, resolva o conflito e envie a branch `norte`.
+  start:
+    message: Começa a regra de frete
+    files:
+      frete.sql: |
+        SELECT pedido_id,
+          CASE
+            WHEN valor >= 100 THEN 0
+            ELSE 19.9
+          END AS frete
+        FROM pedidos;
+    before:
+      - git switch -c norte
+      - {edit: frete.sql, find: WHEN valor >= 100 THEN 0, to: WHEN valor >= 100 OR regiao = 'Norte' THEN 0}
+      - git add frete.sql
+      - git commit -m "Frete grátis para a região Norte"
+      - git push -u origin norte
+      - colleague: {author: Ana, message: Sobe o mínimo do frete grátis, edit: [{file: frete.sql, find: valor >= 100, to: valor >= 150}]}
+  goals:
+    - text: A regra final vale para as duas situações
+      when: [{is: file, at: norte, path: frete.sql, has: ["WHEN valor >= 150 OR regiao = 'Norte' THEN 0"]}]
+    - text: Não sobrou marca de conflito nem regra repetida
+      when: [{is: file, at: norte, path: frete.sql, has: [ELSE 19.9, FROM pedidos], lacks: ['<<<<<<<', '=======', '>>>>>>>', valor >= 100]}]
+    - text: A branch norte do remoto tem a mudança da Ana e a sua
+      when:
+        - {is: file, at: origin/norte, path: frete.sql, has: ["valor >= 150 OR regiao = 'Norte'"]}
+        - {is: sync, branch: norte}
+  hints:
+    - Sem sair da `norte`, use `git pull origin main` para trazer a mudança da Ana.
+    - Nenhum dos dois lados serve sozinho. Escreva a linha que combina as duas regras e apague as três marcas.
+    - 'A linha final é `WHEN valor >= 150 OR regiao = ''Norte'' THEN 0`. Depois, `git add`, `git commit` e `git push`.'
+  solution:
+    - {do: git pull origin main, why: 'Traz a `main` do remoto para a sua branch. O Git para e aponta o conflito.'}
+    - do:
+        write: frete.sql
+        text: |
+          SELECT pedido_id,
+            CASE
+              WHEN valor >= 150 OR regiao = 'Norte' THEN 0
+              ELSE 19.9
+            END AS frete
+          FROM pedidos;
+      why: Uma linha nova, que nenhum dos lados tinha, sem as marcas.
+    - {do: git add frete.sql, why: Avisa que o conflito foi resolvido.}
+    - {do: 'git commit -m "Combina o mínimo de 150 com a regra do Norte"', why: Conclui o merge.}
+    - {do: git push, why: 'O pull request da sua branch agora pode ser juntado sem conflito.'}
+  why: O Git sabe que as duas mudanças tocaram a mesma linha, mas não sabe o que a empresa quer. Escolher um lado sem ler teria apagado uma regra de negócio em silêncio.
+- id: git-revisao-pede-mudanca
+  title: A revisão encontrou um problema
+  level: 3
+  ask: |
+    O seu pull request com a taxa de cancelamento está aberto, e o Bruno pediu uma correção. Leia o comentário dele no GitHub simulado.
+
+    Corrija na **mesma branch**, envie e faça o merge quando a revisão aprovar.
+  start:
+    message: Começa os indicadores
+    protected: []
+    files:
+      README.md: |
+        # Indicadores
+
+        Consultas usadas no painel.
+    before:
+      - git switch -c cancelamento
+      - {write: cancelamento.sql, text: "SELECT loja,\n  SUM(cancelado) / COUNT(*) AS taxa\nFROM pedidos\nGROUP BY loja;\n"}
+      - git add .
+      - git commit -m "Calcula a taxa de cancelamento"
+      - git push -u origin cancelamento
+      - {open: cancelamento, title: Calcula a taxa de cancelamento, body: O painel precisa da taxa por loja.}
+  review:
+    author: Bruno
+    text: 'A divisão de dois inteiros descarta as casas decimais, e a taxa sai sempre zero. Troque `SUM(cancelado)` por `1.0 * SUM(cancelado)`.'
+    ok: 'Agora a taxa sai com casas decimais. Aprovado.'
+    until: [{is: file, at: pull, path: cancelamento.sql, has: [1.0 * SUM(cancelado)]}]
+  goals:
+    - text: A correção foi enviada na branch do pull request
+      when: [{is: file, at: origin/cancelamento, path: cancelamento.sql, has: [1.0 * SUM(cancelado)]}]
+    - text: O pull request foi juntado
+      when: [{is: pull, state: merged}]
+    - text: A main do remoto tem a consulta corrigida
+      when: [{is: file, at: origin/main, path: cancelamento.sql, has: [1.0 * SUM(cancelado) / COUNT(*)]}]
+  hints:
+    - Não é preciso abrir outro pull request. Um commit novo na mesma branch atualiza o que já está aberto.
+    - Você já está na branch `cancelamento`. Edite, prepare, faça o commit e envie.
+  solution:
+    - {do: {edit: cancelamento.sql, find: SUM(cancelado), to: 1.0 * SUM(cancelado)}, why: Aplica o que a revisão pediu.}
+    - {do: git add cancelamento.sql, why: Prepara a correção.}
+    - {do: 'git commit -m "Evita a divisão inteira na taxa"', why: O commit novo fica depois do primeiro.}
+    - {do: git push, why: 'O pull request se atualiza sozinho, e a revisão pode olhar de novo.'}
+    - {do: {merge: 1}, why: 'Com a revisão aprovada, a mudança entra na `main`.'}
+  why: O pull request acompanha a **branch**, não um commit. Por isso a conversa, a correção e a aprovação ficam no mesmo lugar.
+- id: git-reverter-publicado
+  title: Desfazer o que já foi enviado
+  level: 3
+  ask: |
+    O painel mostra receitas erradas desde o commit "Arredonda os valores", que já está no remoto. Depois dele veio outro commit, que está certo e precisa continuar.
+
+    Desfaça apenas o commit com problema e envie. O comando é o `git revert`, seguido do identificador do commit: ele cria um commit novo que faz o contrário do antigo.
+  start:
+    message: Começa a receita
+    files:
+      receita.sql: |
+        SELECT loja,
+          SUM(valor) AS receita
+        FROM pedidos
+        GROUP BY loja;
+      README.md: |
+        # Receita
+    before:
+      - {edit: receita.sql, find: SUM(valor) AS receita, to: ROUND(SUM(valor) / 1000) AS receita}
+      - git add .
+      - git commit -m "Arredonda os valores"
+      - {edit: README.md, find: '# Receita', to: "# Receita\n\nValores em reais, por loja."}
+      - git add .
+      - git commit -m "Explica a unidade dos valores"
+      - git push
+  goals:
+    - text: A receita do remoto voltou a ser a soma sem arredondar
+      when: [{is: file, at: origin/main, path: receita.sql, has: [SUM(valor) AS receita], lacks: [ROUND]}]
+    - text: A explicação da unidade continua no README
+      when: [{is: file, at: origin/main, path: README.md, has: ['Valores em reais, por loja.']}]
+    - text: A sua main e a do remoto estão iguais
+      when: [{is: sync, branch: main}]
+  hints:
+    - Descubra o identificador com `git log --oneline`. São as sete letras e números no começo da linha.
+    - '`HEAD` é o último commit, e `HEAD~1`, o anterior a ele. Aqui, `git revert HEAD~1` também serve.'
+  solution:
+    - {do: git log --oneline, why: 'Mostra que o commit com problema é o penúltimo.'}
+    - {do: git revert HEAD~1, why: 'Cria um commit que desfaz só aquele. O último continua valendo.'}
+    - {do: git push, why: 'A correção segue como qualquer outro commit.'}
+  why: Apagar um commit que outras pessoas já baixaram deixaria os históricos diferentes. O `git revert` só **acrescenta**, e por isso é o caminho seguro para o que já foi publicado.
+- id: git-senha-enviada
+  title: A senha foi junto
+  level: 3
+  ask: |
+    O arquivo `acesso.env`, com a senha do banco, foi enviado ao remoto por engano há dois commits.
+
+    Tire o arquivo do projeto, impeça que ele volte a entrar e envie. Depois responda à pergunta abaixo, porque isso **não** resolve o problema todo.
+  start:
+    message: Começa a carga
+    files:
+      carga.py: |
+        # Lê a senha de acesso.env
+        print("carga iniciada")
+    before:
+      - {write: acesso.env, text: "BANCO=vendas\nSENHA=exemplo-inventado\n"}
+      - git add .
+      - git commit -m "Configura a carga"
+      - {edit: carga.py, find: carga iniciada, to: carga de vendas iniciada}
+      - git add .
+      - git commit -m "Melhora a mensagem"
+      - git push
+  question:
+    ask: O arquivo saiu do projeto. O que ainda precisa ser feito com a senha?
+    correct: 'Trocá-la no banco, porque ela continua no histórico'
+    wrong:
+      - 'Nada, porque o arquivo não aparece mais no projeto'
+      - 'Nada, porque o .gitignore também limpa os commits antigos'
+    why: Quem tem o repositório abre os commits antigos e lê a senha. Só a troca torna inútil o valor que vazou.
+  goals:
+    - text: O arquivo não está mais na main do remoto
+      when: [{is: absent, at: origin/main, path: acesso.env}]
+    - text: O .gitignore impede que ele volte
+      when: [{is: file, at: origin/main, path: .gitignore, has: [.env]}]
+    - text: Você decidiu o que fazer com a senha
+      when: [{is: answer}]
+  hints:
+    - O `.gitignore` não age sobre arquivo já acompanhado. É preciso apagar o arquivo e guardar a remoção em um commit.
+    - Apagou o arquivo? O `git add .` também prepara a remoção.
+  solution:
+    - {do: {delete: acesso.env}, why: 'Tira o arquivo da pasta. Para o Git, é uma mudança como outra.'}
+    - {do: {write: .gitignore, text: "*.env\n"}, why: Evita que o próximo arquivo de senha entre.}
+    - {do: git add ., why: Prepara a remoção e a regra nova.}
+    - {do: 'git commit -m "Remove o arquivo de acesso e ignora .env"', why: 'O projeto fica limpo daqui para a frente. O passado não muda.'}
+    - {do: git push, why: Envia a remoção.}
+    - {do: {answer: 'Trocá-la no banco, porque ela continua no histórico'}, why: 'O `git log` ainda mostra o commit "Configura a carga", com o arquivo dentro.'}
+  why: O histórico guarda tudo, e essa é a força e o risco do Git. Senha que saiu do seu computador deve ser considerada conhecida e trocada.

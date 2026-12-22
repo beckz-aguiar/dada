@@ -1,0 +1,151 @@
+- id: git-primeiro-commit
+  title: O primeiro envio
+  level: 1
+  ask: |
+    Você acabou de entrar na equipe de dados, e o projeto ainda não está no seu computador.
+
+    Copie o repositório `https://github.exemplo/loja/vendas.git`. No `README.md`, troque `a definir` por `equipe de dados`. Depois guarde a mudança em um commit e envie.
+  start:
+    cloned: false
+    message: Começa o projeto de vendas
+    files:
+      README.md: |
+        # Vendas
+
+        Relatório semanal da loja.
+        Responsável: a definir
+      receita.sql: |
+        SELECT loja, SUM(valor) AS receita
+        FROM pedidos
+        GROUP BY loja;
+  goals:
+    - text: O seu histórico tem o README com o responsável
+      when: [{is: file, at: main, path: README.md, has: ['Responsável: equipe de dados'], lacks: [a definir]}]
+    - text: O remoto recebeu o seu commit
+      when:
+        - {is: file, at: origin/main, path: README.md, has: ['Responsável: equipe de dados']}
+        - {is: sync, branch: main}
+  hints:
+    - O primeiro passo é o `git clone`, seguido do endereço.
+    - Editar o arquivo não basta. O caminho é preparar com `git add`, gravar com `git commit -m` e enviar com `git push`.
+  solution:
+    - {do: 'git clone https://github.exemplo/loja/vendas.git', why: Traz os arquivos e todo o histórico.}
+    - {do: {edit: README.md, find: a definir, to: equipe de dados}, why: 'A mudança existe só na pasta. O `git status` já a mostra.'}
+    - {do: git add README.md, why: Escolhe o que entra na próxima fotografia.}
+    - {do: 'git commit -m "Define o responsável pelo relatório"', why: Grava no histórico do seu computador.}
+    - {do: git push, why: Envia o commit para o remoto.}
+  why: Um commit fica só no seu computador até o `git push`. É por isso que os dois comandos são separados. Dá para fazer vários commits e enviar tudo de uma vez.
+- id: git-duas-mudancas
+  title: Uma coisa por commit
+  level: 1
+  ask: |
+    Você corrigiu um filtro em `receita.sql` e, de passagem, completou o `README.md`. As duas edições estão na pasta, sem commit.
+
+    Guarde cada uma em **um commit próprio**, para que a equipe possa entender e desfazer uma sem mexer na outra.
+  start:
+    message: Começa o projeto de vendas
+    files:
+      README.md: |
+        # Vendas
+
+        Relatório semanal da loja.
+      receita.sql: |
+        SELECT loja, SUM(valor) AS receita
+        FROM pedidos
+        GROUP BY loja;
+    before:
+      - {edit: receita.sql, find: FROM pedidos, to: "FROM pedidos\nWHERE status = 'concluído'"}
+      - {edit: README.md, find: Relatório semanal da loja., to: "Relatório semanal da loja.\nPedidos cancelados não entram na receita."}
+  goals:
+    - text: Um commit só com a correção da consulta
+      when: [{is: commit, at: main, only: [receita.sql]}]
+    - text: Um commit só com o texto do README
+      when: [{is: commit, at: main, only: [README.md]}]
+    - text: Nada ficou sem guardar
+      when: [{is: clean}]
+  hints:
+    - O `git add .` prepara tudo junto. Aqui, prepare um arquivo de cada vez.
+    - Faça o primeiro `git add` e o commit dele antes de preparar o segundo arquivo.
+  solution:
+    - {do: git add receita.sql, why: Só a consulta vai para o preparo. O README continua como alterado.}
+    - {do: 'git commit -m "Tira pedidos cancelados da receita"', why: 'O commit leva apenas o que foi preparado.'}
+    - {do: git add README.md, why: Agora é a vez do texto.}
+    - {do: 'git commit -m "Explica o critério da receita"', why: 'Duas mudanças, dois commits, cada um com o seu motivo.'}
+  why: O preparo existe para isso, escolher o que entra em cada commit. Se a correção do filtro precisar ser desfeita um dia, o texto do README não vai junto.
+- id: git-ignorar-base
+  title: A base que não pode subir
+  level: 1
+  ask: |
+    A pasta tem dois arquivos novos: `limpeza.py`, que a equipe precisa receber, e `clientes.csv`, com dados de clientes, que **não pode** entrar no repositório.
+
+    Faça o Git ignorar a base e guarde o restante em um commit. O CSV continua na sua pasta, porque o script precisa dele.
+  start:
+    message: Começa o projeto de vendas
+    files:
+      README.md: |
+        # Vendas
+
+        Limpeza da base de clientes.
+    before:
+      - {write: limpeza.py, text: "import pandas as pd\n\ndf = pd.read_csv(\"clientes.csv\")\ndf = df.drop_duplicates()\n"}
+      - {write: clientes.csv, text: "id,cidade\n1,Recife\n2,Curitiba\n2,Curitiba\n"}
+  goals:
+    - text: O script e o .gitignore estão no histórico
+      when:
+        - {is: file, at: main, path: limpeza.py}
+        - {is: file, at: main, path: .gitignore}
+    - text: A base de clientes ficou fora do histórico
+      when: [{is: absent, at: main, path: clientes.csv}]
+    - text: A base continua na sua pasta, e o Git não a mostra mais como novidade
+      when:
+        - {is: file, at: pasta, path: clientes.csv}
+        - {is: clean}
+  hints:
+    - Crie um arquivo chamado `.gitignore`, com o ponto na frente. Cada linha é um nome ou padrão a ignorar.
+    - A linha `clientes.csv` ignora só essa base, e `*.csv` ignora todas. Confira com `git status` antes de preparar.
+  solution:
+    - {do: {write: .gitignore, text: "*.csv\n"}, why: 'O padrão `*.csv` protege também as próximas bases.'}
+    - {do: git status, why: A base some da lista de arquivos novos. É a hora de conferir.}
+    - {do: git add ., why: 'Prepara o script e o próprio `.gitignore`. O CSV fica de fora.'}
+    - {do: 'git commit -m "Adiciona a limpeza e ignora bases de dados"', why: 'O `.gitignore` vai junto, e a regra passa a valer para a equipe toda.'}
+  why: Ignorar **antes** do primeiro commit é o que protege. O `.gitignore` não tem efeito sobre arquivo que já está no histórico.
+- id: git-desfazer-edicao
+  title: Desfazer sem perder o resto
+  level: 1
+  ask: |
+    Você mexeu em dois arquivos e preparou os dois. A edição do `README.md` está certa. A de `metas.csv` foi um engano: todas as metas viraram zero.
+
+    Devolva o `metas.csv` ao que era e faça o commit apenas do `README.md`. O comando para isso é o `git restore`: com `--staged`, ele tira do preparo; sem, descarta a edição.
+  start:
+    message: Começa o projeto de metas
+    files:
+      README.md: |
+        # Metas
+
+        Metas por mês, em mil reais.
+      metas.csv: |
+        mes,meta
+        janeiro,100
+        fevereiro,110
+        março,120
+    before:
+      - {edit: README.md, find: em mil reais., to: "em mil reais.\nRevistas a cada trimestre."}
+      - {write: metas.csv, text: "mes,meta\njaneiro,0\nfevereiro,0\nmarço,0\n"}
+      - git add .
+  goals:
+    - text: O metas.csv voltou aos valores certos
+      when:
+        - {is: file, at: pasta, path: metas.csv, has: ['janeiro,100', 'fevereiro,110', 'março,120']}
+        - {is: file, at: main, path: metas.csv, has: ['janeiro,100']}
+    - text: Um commit só com o README
+      when: [{is: commit, at: main, only: [README.md]}]
+    - text: Nada ficou pendente
+      when: [{is: clean}]
+  hints:
+    - Um arquivo preparado precisa de dois passos, primeiro sair do preparo e depois perder a edição.
+    - Comece por `git restore --staged metas.csv` e veja o que muda no `git status`.
+  solution:
+    - {do: git restore --staged metas.csv, why: 'O arquivo sai do preparo, mas a edição errada continua na pasta.'}
+    - {do: git restore metas.csv, why: 'Agora a edição é descartada, e o arquivo volta ao último commit.'}
+    - {do: 'git commit -m "Informa quando as metas são revistas"', why: O README já estava preparado desde o começo.}
+  why: O `git restore` sem `--staged` apaga trabalho que não está em nenhum commit, então não há como voltar atrás. Olhe o `git diff` antes de usá-lo.

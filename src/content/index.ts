@@ -1,5 +1,6 @@
 import type { Base } from '../domain/bases';
 import type { ChartChallenge } from '../domain/chart';
+import type { FreeStart, MissionFile } from '../domain/git/mission';
 import type { SqlChallenge } from '../domain/sql';
 import type { Exercise, Goal, Lesson, PlacementQuestion, Step, Trail, TrailVariations, Variation } from '../domain/content';
 
@@ -49,6 +50,16 @@ function findIn<T extends { id: string }>(list: (baseId: string) => T[], id: str
     if (i >= 0) return { base, challenge: all[i]!, next: all[i + 1] };
   }
 }
+
+const missionFiles = import.meta.glob<MissionFile[]>('./missoes-git/*.yaml', { eager: true, import: 'default' });
+/** Missões de Git, do nível mais simples ao mais avançado. */
+export const missions: MissionFile[] = Object.keys(missionFiles).sort().flatMap((f) => missionFiles[f]!);
+export function findMission(id: string): { mission: MissionFile; next?: MissionFile } | undefined {
+  const i = missions.findIndex((m) => m.id === id);
+  return i < 0 ? undefined : { mission: missions[i]!, next: missions[i + 1] };
+}
+const freeFile = import.meta.glob<FreeStart>('./git/livre.yaml', { eager: true, import: 'default' });
+export const freeStart: FreeStart = Object.values(freeFile)[0]!;
 
 export interface KeyedExercise {
   key: string;

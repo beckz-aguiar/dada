@@ -7,7 +7,8 @@ electron/preload.cjs   ponte mínima: window.dada
         │
 src/store/             estado (Zustand), esquema dos dados (Zod), transições
 src/domain/            regras puras: correção, sessão, variações, XP, sequência, FSRS, mapa, tempo, evolução, triagem
-src/content/           trilhas, variações, bases e desafios de treino, validados nos testes
+src/domain/git/        simulador de Git e GitHub, também puro
+src/content/           trilhas, variações, bases, desafios e missões de treino, validados nos testes
 src/sql/               SQLite em processo separado e a conversa com ele
 src/features/          telas
 src/widgets/           visuais interativos
@@ -53,6 +54,16 @@ A escolha do motor está no [ADR 0005](adr/0005-sqlite-em-worker.md).
 4. `chartData` ordena, completa períodos sem linhas e reúne o excesso de categorias. `ChartView` desenha em HTML e SVG próprios, sem biblioteca.
 5. O painel guarda as escolhas, não os resultados, e recalcula ao abrir.
 
+## Caminho de um comando de Git
+
+1. O terminal e os botões chamam a mesma função, `run`, em `domain/git/commands.ts`. O botão só escreve o comando pela pessoa. O texto é lido ali e **nunca chega ao sistema**.
+2. `run` recebe o repositório e a hora e devolve um repositório novo, a saída no formato do Git e uma explicação em português. Se algo pode se perder, devolve um pedido de confirmação e não muda nada.
+3. `merge3`, em `lines.ts`, junta por linhas. Atende `merge`, `pull`, `revert` e o merge do pull request.
+4. O remoto faz parte do mesmo valor. O que está lá só aparece no histórico depois de um `fetch`, porque o desenho usa apenas o que o computador já conhece.
+5. Nas missões, `progress`, em `mission.ts`, confere os objetivos pelo estado do repositório, sem olhar os comandos usados. `solve` dá o XP, como nos outros desafios.
+
+A escolha do simulador está no [ADR 0006](adr/0006-simulador-de-git.md).
+
 ## Dados
 
 Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
@@ -66,11 +77,12 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 - A gravação vai para um arquivo temporário e só então substitui o atual. O anterior vira `dada.anterior.json`.
 - Um arquivo que não abre ou não segue o esquema é renomeado para `dada.corrompido-<hora>.json`, e o anterior assume.
-- O esquema está na versão 4. Dados das versões 1, 2 e 3 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, o 0.2, até o 2, e o 0.3, até o 3. O guia do usuário explica como voltar.
+- O esquema está na versão 5. Dados das versões 1 a 4 são convertidos por `parseData`, um passo de cada vez, tanto ao abrir quanto ao restaurar uma cópia. Antes de gravar num formato mais novo, `storage.cjs` guarda o arquivo antigo com o número dele, como `dada.v2.json`; se a cópia falhar, nada é substituído. O Dada 0.1 lê só o formato 1, o 0.2, até o 2, o 0.3, até o 3, e o 0.4, até o 4. O guia do usuário explica como voltar.
 - `placements` guarda o ponto de partida de cada trilha. Lição dispensada não é gravada: é a que vem antes dele e não foi concluída. `opened` lista as lições já liberadas e só cresce, e `completed` guarda quando a trilha foi concluída. Os dois existem para que uma lição nova no meio de uma trilha publicada não feche nada para quem já a estuda.
 - As variações guardam só dois números por lição em `practice`, com peso maior para o recente, e o XP do dia em `practiceXp`.
-- O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes`, `mapas`, `treino-sql` ou `treino-graficos`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
+- O tempo fica em `study`, em segundos por dia e origem (id da trilha, `revisao`, `cartoes`, `mapas`, `treino-sql`, `treino-graficos` ou `treino-git`). `useStudyTime` colhe os sinais da tela e `domain/study.ts` decide o que conta. O acumulado vai ao estado a cada 30 s, ao sair da tela e ao fechar a janela.
 - Desafios de treino ficam em `solved`, com a data da primeira solução e se a resposta foi vista antes. As consultas ficam em `queries`, por base, e os painéis de gráficos, em `boards`.
+- `repo` guarda o repositório do treino livre de Git, ou nulo. As missões em andamento ficam só na memória. `notebooks` já existe no esquema 5, vazio, para o treino de Python.
 - Conceitos aprendidos não são gravados: saem de `lessons[id].firstAt` e do conteúdo, em `domain/evolution.ts`.
 - O progresso aponta para `id-da-lição/id-do-exercício`. Por isso **ids publicados não mudam**. Se um exercício sair do conteúdo, a agenda dele é ignorada.
 
@@ -85,8 +97,10 @@ Um arquivo, `dada.json`, com o esquema em `src/store/schema.ts`.
 
 | Comando | Cobre |
 |---|---|
-| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro e contas dos visuais |
+| `npm test` | Regras, gravação em disco, consistência de todo o conteúdo, 200 sorteios de cada variação, bases de treino, as 30 soluções de SQL, os números dos 15 desafios de gráficos, as mensagens de erro, o simulador de Git contra casos gravados do Git real, as 12 missões e contas dos visuais |
 | `npm run spec` | Formato das specs |
-| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
+| `npm run test:e2e` | App real: jornada completa, níveis e triagem, isolamento, cartões, mapas, bases de treino, ambiente de SQL com os 30 desafios, ambiente de gráficos com os 15, treino de Git com as 12 missões, variações das dez trilhas e todas as lições com todos os exercícios resolvidos. Salva imagens em `test-results/` |
+
+`node scripts/git-casos.mjs` grava de novo os casos do Git real. Só é preciso ao mudar os casos, e exige o Git instalado.
 
 Para testar um executável: `$env:DADA_EXE="release\win-unpacked\Dada.exe"; npm run test:e2e`.

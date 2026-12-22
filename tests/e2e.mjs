@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { _electron } from 'playwright-core';
 import { parse } from 'yaml';
 
@@ -14,14 +14,19 @@ const bases = ['loja', 'streaming', 'hospital'].map((id) => parse(readFileSync(`
 const allLessons = trails.flatMap((t) => t.lessons.map((l) => ({ ...l, trail: t })));
 const byQuestion = new Map(allLessons.flatMap((l) => l.exercises.map((e) => [e.q, e])));
 
-async function open(dir, errors) {
-  const exe = process.env.DADA_EXE;
-  const app = await _electron.launch({ ...(exe ? { executablePath: exe } : { args: ['.'] }), env: { ...process.env, DADA_DATA_DIR: dir } });
+async function open(dir, errors, at = (path) => path) {
+  const exe = process.env.DADA_EXE && at(process.env.DADA_EXE);
+  const app = await _electron.launch({ ...(exe ? { executablePath: exe } : { args: [at('.')] }), env: { ...process.env, DADA_DATA_DIR: dir } });
   const page = await app.firstWindow();
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
-  await page.waitForSelector('nav');
+  // Se a tela não aparecer, diz em que ponto a abertura parou.
+  await page.waitForSelector('nav').catch(async (e) => {
+    const stuck = new Promise((r) => setTimeout(r, 3000, 'a página não responde'));
+    const state = await Promise.race([page.evaluate(() => `${document.readyState}, ${document.visibilityState}, ${performance.now().toFixed()} ms, #root: ${document.querySelector('#root')?.innerHTML.slice(0, 200)}`).catch(String), stuck]);
+    throw new Error(`o app não abriu (${page.url()}; ${state}; ${errors.join(' | ') || 'sem erro na página'}). ${e.message}`);
+  });
   return { app, page };
 }
 const saved = (dir) => JSON.parse(readFileSync(join(dir, 'dada.json'), 'utf8'));
@@ -109,7 +114,7 @@ async function narrow() {
   assert.equal(await page.locator('.tour').count(), 0);
   await app.close();
   const data = saved(dir);
-  assert.equal(data.version, 4);
+  assert.equal(data.version, 5);
   assert.equal(data.streak.count, 365);
   assert.deepEqual(data.memory, memory);
   assert.equal(JSON.parse(readFileSync(join(dir, 'dada.v1.json'), 'utf8')).version, 1);
@@ -210,8 +215,13 @@ async function isolation() {
   await page.waitForTimeout(300);
   assert((await page.evaluate(() => location.protocol)) === 'file:', 'navegação externa bloqueada');
   assert.equal(await page.evaluate(() => fetch('https://example.com/').then(() => 'saiu', () => 'bloqueado')), 'bloqueado');
-
   await app.close();
+
+  // A letra da unidade pode vir minúscula ou maiúscula, conforme quem abre
+  for (const change of ['toLowerCase', 'toUpperCase']) {
+    const again = await open(mkdtempSync(join(tmpdir(), 'dada-e2e-')), [], (path) => resolve(path).replace(/^[a-z]:/i, (d) => d[change]()));
+    await again.app.close();
+  }
 }
 
 async function tools() {
@@ -655,7 +665,7 @@ async function evolution() {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.waitForTimeout(4000);
   await app.close();
-  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [4, 2], 'dados da 0.2 convertidos, com cópia');
+  assert.deepEqual([saved(dir).version, JSON.parse(readFileSync(join(dir, 'dada.v2.json'), 'utf8')).version], [5, 2], 'dados da 0.2 convertidos, com cópia');
   const total = saved(dir).study[today].sql - first;
   assert(total >= 2 && total <= 4, `fechar a janela sem foco: ${total} s`);
   ({ app, page } = await open(dir, errors));
@@ -1170,12 +1180,256 @@ async function chartSolutions() {
   assert.deepEqual(errors, []);
 }
 
+/** Treino livre de Git: teclado, botões, colega, conflito, pull request, reabertura e limite. */
+async function gitLab() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  let { app, page } = await open(dir, errors);
+  const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const enter = async () => { await nav(page, 'Treinos'); await page.locator('.git-list .list-main').click(); await exact(page, 'Treino livre').click(); await page.locator('.history li').first().waitFor(); };
+  const last = () => page.locator('.terminal li').last();
+  const git = async (line, text) => { await page.getByLabel('Comando', { exact: true }).fill(line); await page.keyboard.press('Enter'); await last().locator('.cmd').getByText(line).waitFor(); if (text) await last().getByText(text).first().waitFor(); };
+  const file = (name) => page.locator('.file-list').getByRole('button', { name: new RegExp(`^${name}`) });
+  const area = () => page.locator('.file-edit textarea');
+  const swap = async (name, from, to) => { await file(name).click(); const old = await area().inputValue(); assert(old.includes(from), `${name} sem ${from}`); await area().fill(old.replace(from, to)); };
+  const rows = () => page.locator('.history li b').allTextContents();
+  /** Nenhuma etiqueta cortada, e cada ponto na altura do seu commit. */
+  const whole = async (where) => assert.deepEqual(await page.evaluate(() => {
+    const box = (e) => e.getBoundingClientRect();
+    const items = [...document.querySelectorAll('.history li')], dots = [...document.querySelectorAll('.history circle')];
+    return items.flatMap((li, i) => [
+      ...[...li.children].filter((e) => e.scrollHeight > e.clientHeight + 1 && e.clientHeight || box(e).top < box(li).top - 1 || box(e).bottom > box(li).bottom + 1).map((e) => e.textContent),
+      ...(Math.abs(box(dots[i]).top + box(dots[i]).height / 2 - box(li).top - box(li).height / 2) > 1 ? [`ponto ${i}`] : []),
+    ]);
+  }), [], `histórico inteiro: ${where}`);
+
+  await enter();
+  await overflow(page, 'treino de Git');
+  assert.deepEqual(await rows(), ['Começa o projeto de vendas']);
+
+  // Primeiro commit só com o teclado, por comando
+  const focused = () => page.evaluate(() => { const e = document.activeElement; return e.getAttribute('aria-label') ?? e.textContent; });
+  const tabTo = async (name) => { for (let i = 0; i < 40; i++) { if (await focused() === name) return; await page.keyboard.press('Tab'); } throw new Error(`o Tab não chega em ${name}`); };
+  await exact(page, 'Treino livre').focus();
+  await tabTo('Conteúdo de README.md');
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\nFeito pela equipe de dados.');
+  await tabTo('Comando');
+  for (const line of ['git status', 'git add README.md', 'git commit -m "Assina o README"']) { await page.keyboard.type(line); await page.keyboard.press('Enter'); }
+  await last().getByText(/histórico local/).waitFor();
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+  assert.equal(await page.getByLabel('Comando', { exact: true }).inputValue(), 'git add README.md');
+  await page.keyboard.press('ArrowDown');
+  assert.match(await page.getByLabel('Comando', { exact: true }).inputValue(), /^git commit/);
+  assert.deepEqual(await rows(), ['Assina o README', 'Começa o projeto de vendas']);
+  await page.getByText('com 1 commit para enviar').waitFor();
+
+  // O mesmo por botão, com o comando à vista, também só com o teclado
+  await git('git comit', 'Você quis dizer');
+  await git('git rebase main', 'não neste treino');
+  await exact(page, 'Nova branch').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('metas');
+  await page.getByRole('dialog').getByText('git switch -c metas').waitFor();
+  await page.keyboard.press('Enter');
+  await last().getByText('git switch -c metas').waitFor();
+  await swap('metas.csv', 'junho,150', 'junho,200');
+  await exact(page, 'Preparar metas.csv').click();
+  await exact(page, 'Tirar metas.csv do preparo').click();
+  await exact(page, 'Preparar tudo').click();
+  await exact(page, 'Commit').click();
+  await page.keyboard.type('Sobe a meta "de junho"');
+  await page.keyboard.press('Enter');
+  await last().getByText(/histórico local/).waitFor();
+  assert.equal((await rows())[0], 'Sobe a meta "de junho"');
+  await exact(page, 'Enviar').click();
+  await last().getByText('git push -u origin metas').waitFor();
+
+  // Colega muda a mesma linha na main: busca não mexe nos arquivos, e o merge entra em conflito
+  await page.getByRole('button', { name: 'GitHub simulado' }).click();
+  await exact(page, 'Um colega envia uma mudança').click();
+  await page.locator('.hub-branches').getByText('Aumenta a meta de junho, por Ana').waitFor();
+  await exact(page, 'No seu computador').click();
+  assert(!(await rows()).includes('Aumenta a meta de junho'), 'o desenho só mostra o que foi buscado');
+  await git('git fetch', 'continuam iguais');
+  assert((await rows()).includes('Aumenta a meta de junho'));
+  assert.match(await area().inputValue(), /junho,200/);
+  await git('git merge origin/main', 'mudaram o mesmo trecho');
+  await file('metas.csv').getByText('em conflito').waitFor();
+  await page.locator('.dispute').getByText('Em origin/main').waitFor();
+  await page.locator('.toast').waitFor({ state: 'detached' });
+  await page.evaluate(() => document.querySelector('.content').scrollTo(0, 0));
+  await whole('conflito');
+  await shot('50-git-conflito');
+  await page.locator('.terminal').evaluate((e) => e.scrollIntoView({ block: 'end' }));
+  await shot('50-git-terminal');
+  // Marca esquecida: avisa a linha e só conclui se confirmar
+  await git('git add .');
+  await page.getByLabel('Comando', { exact: true }).fill('git commit -m "Junta"');
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog').getByText(/metas\.csv ainda tem marca de conflito na linha 7/).waitFor();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  await exact(page, 'Ficar com a primeira').click();
+  await git('git add metas.csv');
+  await exact(page, 'Concluir').click();
+  await exact(page.getByRole('dialog'), 'Executar').click();
+  await last().getByText(/dois pais/).waitFor();
+  await exact(page, 'Enviar').click();
+
+  // Pull request até a main local
+  await page.getByRole('button', { name: 'GitHub simulado' }).click();
+  await page.getByLabel('Título').fill('Sobe a meta de junho');
+  await page.getByLabel('Motivo').fill('A campanha foi confirmada.');
+  await exact(page, 'Abrir pull request').click();
+  await page.locator('.patch .add').getByText('+junho,200').waitFor();
+  await page.locator('.patch .del').getByText('-junho,165').waitFor();
+  await shot('51-git-pull-request');
+  await exact(page, 'Fazer o merge').click();
+  await page.locator('.pull').getByText('Juntado').waitFor();
+  await exact(page, 'No seu computador').click();
+  await git('git switch main', 'agora são os da');
+  await git('git push', 'commits que você ainda não tem');
+  await git('git pull', 'ponteiro apenas avançou');
+  await git('git push', 'já tem todos os commits');
+  await file('metas.csv').click();
+  assert.match(await area().inputValue(), /junho,200/);
+
+  // Apagar com desfazer, arquivo novo e nome recusado
+  await exact(page, 'Apagar metas.csv').click();
+  await file('metas.csv').getByText('apagado').waitFor();
+  await exact(page.locator('.toast'), 'Desfazer').click();
+  await exact(page, 'Novo arquivo').click();
+  await page.getByRole('dialog').getByLabel('Nome').fill('README.md');
+  await page.getByRole('dialog').getByText('Já existe').waitFor();
+  await page.getByRole('dialog').getByLabel('Nome').fill('dados/novo.csv');
+  await exact(page.getByRole('dialog'), 'Criar').click();
+  await area().fill('a,b');
+  await file('dados/novo.csv').getByText('novo', { exact: true }).waitFor();
+  await page.waitForTimeout(300);
+  await shot('52-git-livre');
+  await nav(page, 'Usar tema escuro');
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(...w.getMinimumSize()); });
+  await page.waitForTimeout(400);
+  await overflow(page, 'treino de Git na janela mínima');
+  await whole('janela mínima');
+  await shot('53-git-escuro-minima');
+  const history = page.locator('.git-side .panel').first();
+  await history.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await shot('53-git-historico-escuro');
+  await nav(page, 'Usar tema claro');
+  await page.waitForTimeout(300);
+  await history.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await shot('53-git-historico-claro');
+  await page.waitForTimeout(5200);
+  const before = await rows();
+  await page.waitForTimeout(500);
+  await app.close();
+  let data = saved(dir);
+  assert.deepEqual([data.xp, data.activity, data.streak.lastDay], [0, {}, null], 'treino livre não dá XP nem dia ativo');
+  assert(data.study[key(new Date())]['treino-git'] >= 5, 'tempo separado da trilha');
+  assert.equal(data.study[key(new Date())].github, undefined);
+
+  // Reabrir: tudo no lugar. Depois, o limite de commits, e o recomeço com confirmação
+  const fill = data.repo.commits[0];
+  while (data.repo.commits.length < 200) data.repo.commits.push({ ...fill, id: `x${data.repo.commits.length}`, parents: [] });
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(data));
+  ({ app, page } = await open(dir, errors));
+  await nav(page, 'Evolução');
+  await page.locator('.sources').getByText('Treino de Git').waitFor();
+  await enter();
+  assert.deepEqual(await rows(), before);
+  await file('dados/novo.csv').click();
+  assert.equal(await area().inputValue(), 'a,b');
+  await git('git add .');
+  await git('git commit -m "a mais"', 'limite de 200 commits');
+  assert.deepEqual(await rows(), before);
+  await exact(page, 'Recomeçar').click();
+  await exact(page.getByRole('dialog'), 'Cancelar').click();
+  assert.deepEqual(await rows(), before);
+  await exact(page, 'Recomeçar').click();
+  await exact(page.getByRole('dialog'), 'Recomeçar').click();
+  await page.waitForFunction(() => document.querySelectorAll('.history li').length === 1);
+  await app.close();
+  assert.deepEqual(errors, []);
+}
+
+/** As 12 missões pela tela, seguindo cada solução. */
+async function gitMissions() {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seed('light')));
+  const { app, page } = await open(dir, errors);
+  const list = readdirSync('src/content/missoes-git').sort().flatMap((f) => parse(readFileSync(`src/content/missoes-git/${f}`, 'utf8')));
+  const area = () => page.locator('.file-edit textarea');
+  const file = (name) => page.locator('.file-list').getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}`) });
+  const hub = async (fn) => { await page.getByRole('button', { name: 'GitHub simulado' }).click(); await fn(); await exact(page, 'No seu computador').click(); };
+  const step = async (s) => {
+    if (typeof s === 'string') { await page.getByLabel('Comando', { exact: true }).fill(s); await page.keyboard.press('Enter'); await page.locator('.terminal li').last().locator('.cmd').getByText(s).waitFor(); return; }
+    if (s.edit) { await file(s.edit).click(); await area().fill((await area().inputValue()).replace(s.find, () => s.to)); }
+    if (s.write) {
+      if (!(await file(s.write).count())) { await exact(page, 'Novo arquivo').click(); await page.getByRole('dialog').getByLabel('Nome').fill(s.write); await exact(page.getByRole('dialog'), 'Criar').click(); } else await file(s.write).click();
+      await area().fill(s.text.trimEnd());
+    }
+    if (s.delete) { await file(s.delete).click(); await exact(page, `Apagar ${s.delete}`).click(); }
+    if (s.open) await hub(async () => { await page.getByLabel('Título').fill(s.title); await page.getByLabel('Motivo').fill(s.body); await exact(page, 'Abrir pull request').click(); });
+    if (s.merge) await hub(() => exact(page, 'Fazer o merge').click());
+    if (s.answer) await page.getByText(s.answer, { exact: true }).click();
+  };
+  await nav(page, 'Treinos');
+  await page.locator('.git-list').getByText('0 de 12 missões').waitFor();
+  await page.locator('.git-list .list-main').click();
+  await page.screenshot({ path: `${SHOTS}/54-git-missoes.png` });
+  await page.locator('.list-main').first().click();
+  for (const m of list) {
+    await page.getByRole('heading', { name: m.title, exact: true }).waitFor();
+    await exact(page, 'Conferir').click();
+    await page.locator('.verdict.bad').getByText('Ainda não.').waitFor();
+    if (m.id === 'git-revisao-pede-mudanca') {
+      await page.getByRole('button', { name: 'GitHub simulado' }).click();
+      assert(await exact(page, 'Fazer o merge').isDisabled(), 'revisão pendente segura o merge');
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: `${SHOTS}/55-git-revisao.png`, fullPage: true });
+      await exact(page, 'No seu computador').click();
+    }
+    // Uma delas por outro caminho e com a solução vista antes: vale, mas sem XP.
+    const seen = m.id === 'git-envio-recusado';
+    if (seen) {
+      await exact(page, 'Ver solução').click();
+      await exact(page.getByRole('dialog'), 'Cancelar').click();
+      assert.equal(await page.locator('.solution').count(), 0);
+      await exact(page, 'Ver solução').click();
+      await exact(page.getByRole('dialog'), 'Mostrar').click();
+    }
+    for (const s of seen ? ['git fetch', 'git merge origin/main', 'git push'] : m.solution.map((x) => x.do)) await step(s);
+    await exact(page, 'Conferir').click();
+    await page.locator('.verdict.ok').getByText(seen ? /não dá XP/ : `+${[10, 15, 20][m.level - 1]} XP`).waitFor();
+    await overflow(page, m.id);
+    if (m.id === 'git-senha-enviada') { await page.waitForTimeout(200); await page.screenshot({ path: `${SHOTS}/56-git-senha.png` }); }
+    await page.locator('.verdict .btn').click();
+  }
+  // Repetir não dá XP; ver a solução depois de resolver não pergunta nada
+  await page.locator('.list-main').filter({ hasText: list[1].title }).getByText('Resolvido').waitFor();
+  await page.locator('.list-main').filter({ hasText: list[1].title }).click();
+  await exact(page, 'Conferir').click();
+  await page.getByText('Você já tinha resolvido esta missão.').waitFor();
+  await exact(page, 'Ver solução').click();
+  await page.locator('.solution pre').first().waitFor();
+  await page.waitForTimeout(500);
+  await app.close();
+  const data = saved(dir);
+  assert.equal(data.xp, 165);
+  assert.equal(data.streak.count, 1);
+  assert.equal(data.repo, null, 'missão não mexe no treino livre');
+  assert.deepEqual(errors, []);
+}
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions,
+  jornada: journey, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };

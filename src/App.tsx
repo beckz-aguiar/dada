@@ -7,6 +7,7 @@ import { DeckPage, DecksPage, StudyPage } from './features/Cards';
 import { dueKeys, HomePage } from './features/Home';
 import { EvolutionPage } from './features/Evolution';
 import { ChallengePage, ExplainPage, LessonPage } from './features/Lesson';
+import { GitMissionsPage } from './features/GitMissions';
 import { LibraryPage } from './features/Library';
 import { MapPage, MapsPage } from './features/Maps';
 import { PlacementPage } from './features/Placement';
@@ -26,11 +27,14 @@ const ChartPage = lazy(() => import('./features/Charts').then((m) => ({ default:
 const ChartChallengePage = lazy(() => import('./features/Charts').then((m) => ({ default: m.ChartChallengePage })));
 const BoardPage = lazy(() => import('./features/Charts').then((m) => ({ default: m.BoardPage })));
 
+const GitPage = lazy(() => import('./features/Git').then((m) => ({ default: m.GitPage })));
+const GitMissionPage = lazy(() => import('./features/Git').then((m) => ({ default: m.GitMissionPage })));
+
 const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -80,6 +84,9 @@ function Screen({ route }: { route: Route }) {
     case 'desafio-grafico': return <ChartChallengePage id={route.id} />;
     case 'paineis': return <BoardsPage id={route.id} />;
     case 'painel': return <BoardPage id={route.id} />;
+    case 'git': return <GitPage />;
+    case 'missoes-git': return <GitMissionsPage />;
+    case 'missao-git': return <GitMissionPage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;

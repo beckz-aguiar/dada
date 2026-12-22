@@ -42,7 +42,7 @@ Mudou de ideia? Use **Mudar ponto de partida**, na página da trilha. O que voc�
 
 ## Treinar
 
-A aba **Treinos** reúne a revisão do dia, as variações das trilhas, os ambientes de SQL e de gráficos e as bases de dados fictícias.
+A aba **Treinos** reúne a revisão do dia, as variações das trilhas, os ambientes de SQL, de gráficos e de Git e as bases de dados fictícias.
 
 ### Revisar
 
@@ -91,6 +91,25 @@ Para montar um gráfico, escolha o tipo, por qual campo **dividir**, a **medida*
 
 O filtro do painel oferece só os campos que todos os gráficos dele têm.
 
+### Praticar Git e GitHub
+
+![Treino de Git](img/git.png)
+
+Em **Praticar Git e GitHub**, você edita arquivos, grava commits, envia e resolve conflitos num projeto inventado. É uma **simulação**: não usa internet, conta nem o Git do seu computador, e nada do que você fizer sai do Dada.
+
+**Missões** são situações do trabalho, quatro por nível, como um envio recusado, um conflito ou uma senha enviada por engano. O que vale é como o projeto ficou, então qualquer sequência de comandos que chegue lá é aceita. **Conferir** diz quais objetivos faltam. Ver a solução antes de resolver tira o XP da missão. Fechar o Dada no meio de uma missão a recomeça.
+
+**Treino livre** é seu projeto para experimentar, salvo sozinho.
+
+- **Terminal**: escreva o comando e tecle Enter. As setas para cima e para baixo trazem os anteriores. A resposta vem como a do Git, em inglês, com uma explicação em português embaixo.
+- **Botões**: fazem o mesmo e mostram o comando no terminal, para você aprender qual é.
+- **Histórico**: cada ponto é um commit, do mais novo para o mais antigo, com as branches ao lado. A branch com "(você)" é a atual. As que começam com `origin/` mostram o remoto como você o viu pela última vez.
+- **GitHub simulado**: mostra o remoto, abre e junta pull requests. No treino livre, **Um colega envia uma mudança** serve para praticar o `git fetch`, o `git pull` e o envio recusado.
+- **Conflito**: o arquivo mostra as duas versões, a sua e a que está chegando. Escolha uma, mantenha as duas ou escreva a sua. Depois prepare o arquivo e conclua o commit.
+- **Recomeçar** volta ao projeto inicial, depois de confirmar.
+
+Os comandos aceitos são os do dia a dia, e `git help` mostra a lista. `rebase` e outros que reescrevem o histórico ficaram de fora. O treino livre guarda até 200 commits, 20 arquivos e 200 KB.
+
 ### Bases de treino
 
 São três conjuntos de dados inventados, iguais para todo mundo:
@@ -113,8 +132,8 @@ Em **Evolução**, escolha dia, semana ou mês e use as setas para voltar no tem
 
 | | |
 |---|---|
-| **Tempo de estudo** | Conta em lições, explicações, desafios, variações, revisões, cartões, mapas e nos ambientes de SQL e de gráficos, que aparecem como "Treino de SQL" e "Treino de gráficos". Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
-| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão, sessão de variações ou de cartões. Consulta livre e gráfico livre somam tempo, mas não tornam o dia ativo. É o mesmo critério da sequência |
+| **Tempo de estudo** | Conta em lições, explicações, desafios, variações, revisões, cartões, mapas e nos ambientes de SQL, de gráficos e de Git, que aparecem como "Treino de SQL", "Treino de gráficos" e "Treino de Git". Pausa quando você sai da janela ou fica 3 minutos sem interagir. Sair de uma lição no meio não apaga o tempo |
+| **Dia ativo** | Dia em que você terminou ao menos uma lição, desafio, revisão, sessão de variações ou de cartões. Consulta, gráfico e Git livres somam tempo, mas não tornam o dia ativo. É o mesmo critério da sequência |
 | **Conceito aprendido** | Entra no dia em que você concluiu a lição dele pela primeira vez. Refazer não conta de novo |
 | **Sem registro** | Período anterior à versão 0.2, quando o tempo ainda não era contado |
 
@@ -146,7 +165,7 @@ O botão de lua ou sol na barra superior troca o tema na hora, e o Dada lembra a
 
 | | |
 |---|---|
-| **XP** | Lição dá de 10 a 20, conforme a precisão. Desafio, de 20 a 40. Revisão, até 15. Variações, até 10 por sessão e 30 por dia. Desafio de SQL ou de gráficos, 10, 15 ou 20 conforme o nível, só na primeira vez. Cartões vencidos, até 20 |
+| **XP** | Lição dá de 10 a 20, conforme a precisão. Desafio, de 20 a 40. Revisão, até 15. Variações, até 10 por sessão e 30 por dia. Desafio de SQL ou de gráficos e missão de Git, 10, 15 ou 20 conforme o nível, só na primeira vez. Cartões vencidos, até 20 |
 | **Sequência** | Dias seguidos com alguma atividade |
 | **Protetor** | Salva a sequência se você faltar um dia. Você começa com um e ganha outro a cada 7 dias, até ter 2 |
 | **Energia** | Errar em lição nova gasta um ponto. Volta um a cada 30 minutos ou por revisão. Sem energia, você termina a lição atual e pode revisar à vontade. Dá para desligar em Perfil |
@@ -159,13 +178,13 @@ Nada sai do seu computador. Em **Perfil**:
 - **Restaurar cópia** troca o que está aberto pelo conteúdo do arquivo.
 - **Abrir pasta** mostra onde os dados ficam.
 
-**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v3.json` se você usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
+**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v4.json` se você usava a 0.4, `dada.v3.json` se usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
 
 **Quer voltar à versão anterior?** Ela não abre dados já convertidos. Antes de abri-la:
 
 1. Feche o Dada.
 2. Na pasta de dados, mova o `dada.json` para outro lugar e guarde-o.
-3. Renomeie `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
+3. Renomeie `dada.v4.json` (para a 0.4), `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
 4. Abra a versão antiga. O que você estudou depois da conversão não aparece nela.
 
 Desinstalar não apaga seus dados. Para apagar de vez, use "Começar do zero" ou remova a pasta de dados.

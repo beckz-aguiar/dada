@@ -1,0 +1,150 @@
+- id: git-branch-e-merge
+  title: Testar sem atrapalhar
+  level: 2
+  ask: |
+    Você quer incluir o ticket médio em `receita.sql`, mas a `main` alimenta o painel de hoje e não pode ficar pela metade.
+
+    Crie a branch `ticket-medio`, troque a linha `SUM(valor) AS receita` por `SUM(valor) AS receita, AVG(valor) AS ticket_medio` e faça o commit nela. Depois volte à `main` e junte o trabalho. Não apague a branch.
+  start:
+    message: Começa o projeto de vendas
+    files:
+      receita.sql: |
+        SELECT loja,
+          SUM(valor) AS receita
+        FROM pedidos
+        GROUP BY loja;
+  goals:
+    - text: A branch ticket-medio tem o seu commit
+      when: [{is: commit, at: ticket-medio, only: [receita.sql]}]
+    - text: A main recebeu o ticket médio
+      when: [{is: file, at: main, path: receita.sql, has: ['SUM(valor) AS receita', AVG(valor) AS ticket_medio]}]
+    - text: Nada ficou sem guardar
+      when: [{is: clean}]
+  hints:
+    - O `git switch -c nome` cria a branch e já entra nela.
+    - O merge traz a outra branch para a **atual**. Por isso é preciso voltar à `main` antes.
+  solution:
+    - {do: git switch -c ticket-medio, why: Cria a branch e entra nela.}
+    - {do: {edit: receita.sql, find: SUM(valor) AS receita, to: 'SUM(valor) AS receita, AVG(valor) AS ticket_medio'}, why: A edição ainda não pertence a nenhuma branch.}
+    - {do: git add receita.sql, why: Prepara a mudança.}
+    - {do: 'git commit -m "Inclui o ticket médio"', why: 'O commit entra na `ticket-medio`. A `main` continua onde estava.'}
+    - {do: git switch main, why: 'Volta à principal. Repare que o arquivo voltou à versão antiga.'}
+    - {do: git merge ticket-medio, why: 'Traz o trabalho. Como a `main` não tinha commits próprios, ela só avançou.'}
+  why: Enquanto o trabalho estava na branch, a `main` continuou inteira. Se a ideia não desse certo, bastaria deixar a branch de lado.
+- id: git-branch-da-colega
+  title: Continuar o trabalho da colega
+  level: 2
+  ask: |
+    A Ana começou o relatório mensal na branch `relatorio-mensal`, enviou e saiu de férias. Ela só existe no remoto: o seu computador ainda não a conhece.
+
+    Busque as novidades, entre na branch dela, troque `-- falta o filtro` por `WHERE status = 'concluído'` em `mensal.sql` e envie. Não junte na `main`, porque a revisão vem depois.
+  start:
+    message: Começa o projeto de vendas
+    files:
+      README.md: |
+        # Vendas
+
+        Relatórios da loja.
+    before:
+      - colleague:
+          author: Ana
+          branch: relatorio-mensal
+          message: Começa o relatório mensal
+          write:
+            mensal.sql: |
+              SELECT mes, SUM(valor) AS receita
+              FROM pedidos
+              -- falta o filtro
+              GROUP BY mes;
+  goals:
+    - text: O filtro chegou à branch da Ana no remoto
+      when: [{is: file, at: origin/relatorio-mensal, path: mensal.sql, has: ["WHERE status = 'concluído'", GROUP BY mes], lacks: [falta o filtro]}]
+    - text: A main do remoto continua sem o relatório
+      when: [{is: absent, at: origin/main, path: mensal.sql}]
+  hints:
+    - O `git fetch` traz a lista de branches novas sem mexer nos seus arquivos. Confira com `git branch -a`.
+    - Depois do fetch, `git switch relatorio-mensal` cria a sua cópia local, já ligada à do remoto.
+  solution:
+    - {do: git fetch, why: 'O seu Git fica sabendo da branch `origin/relatorio-mensal`.'}
+    - {do: git switch relatorio-mensal, why: 'Cria a branch local a partir da remota. Não é preciso o `-c`.'}
+    - {do: {edit: mensal.sql, find: '-- falta o filtro', to: "WHERE status = 'concluído'"}, why: Completa a consulta.}
+    - {do: git add mensal.sql, why: Prepara a mudança.}
+    - {do: 'git commit -m "Filtra pedidos concluídos"', why: O commit fica logo depois do commit da Ana.}
+    - {do: git push, why: 'A branch já está ligada ao remoto, então basta isso.'}
+  why: Uma branch no remoto não aparece sozinha no seu computador. O `git fetch` atualiza o que você sabe do remoto, e o `git switch` cria a cópia para trabalhar.
+- id: git-envio-recusado
+  title: Alguém enviou antes
+  level: 2
+  ask: |
+    Você corrigiu a meta de janeiro e já fez o commit. Enquanto isso, o Bruno enviou outra mudança para a mesma branch.
+
+    Tente enviar, veja o que o Git responde e faça o remoto terminar com **as duas** mudanças.
+  start:
+    message: Começa o projeto de metas
+    files:
+      metas.csv: |
+        mes,meta
+        janeiro,100
+        fevereiro,110
+        março,120
+        abril,130
+        maio,140
+        junho,150
+    before:
+      - {edit: metas.csv, find: 'janeiro,100', to: 'janeiro,95'}
+      - git add metas.csv
+      - git commit -m "Corrige a meta de janeiro"
+      - colleague: {author: Bruno, message: Aumenta a meta de junho, edit: [{file: metas.csv, find: 'junho,150', to: 'junho,165'}]}
+  goals:
+    - text: O remoto tem a sua correção de janeiro
+      when: [{is: file, at: origin/main, path: metas.csv, has: ['janeiro,95'], lacks: ['janeiro,100']}]
+    - text: O remoto continua com a mudança do Bruno em junho
+      when: [{is: file, at: origin/main, path: metas.csv, has: ['junho,165']}]
+    - text: A sua main e a do remoto estão iguais
+      when: [{is: sync, branch: main}]
+  hints:
+    - A recusa não é um defeito. O remoto tem um commit que você ainda não tem.
+    - O `git pull` traz o commit do Bruno e junta com o seu. Só então envie de novo.
+  solution:
+    - {do: git push, why: 'O envio é recusado. Aceitá-lo apagaria o commit do Bruno.'}
+    - {do: git pull, why: 'Busca e junta. As mudanças estão em linhas distantes, então não há conflito.'}
+    - {do: git push, why: 'Agora o seu histórico inclui o do Bruno, e o envio é aceito.'}
+  why: O remoto só aceita um envio que **continue** o histórico dele. Trazer antes e enviar depois mantém o trabalho dos dois.
+- id: git-pull-request
+  title: O primeiro pull request
+  level: 2
+  ask: |
+    Nesta equipe, a `main` do remoto é protegida: ninguém envia direto para ela.
+
+    Coloque a frase `Dúvidas: canal dados-vendas.` no fim do `README.md` por meio de um pull request. Use a branch `contato`, faça o merge no GitHub simulado e termine com a sua `main` local atualizada.
+  start:
+    message: Começa o projeto de vendas
+    protected: [main]
+    files:
+      README.md: |
+        # Vendas
+
+        Relatório semanal da loja.
+  goals:
+    - text: O pull request foi aberto e juntado
+      when: [{is: pull, state: merged}]
+    - text: A main do remoto tem a frase
+      when: [{is: file, at: origin/main, path: README.md, has: ['Dúvidas: canal dados-vendas.']}]
+    - text: A sua main local também
+      when:
+        - {is: file, at: main, path: README.md, has: ['Dúvidas: canal dados-vendas.']}
+        - {is: sync, branch: main}
+  hints:
+    - No primeiro envio de uma branch nova, use `git push -u origin contato`.
+    - O merge no GitHub acontece no remoto. A sua `main` só fica sabendo depois de `git switch main` e `git pull`.
+  solution:
+    - {do: git switch -c contato, why: Separa o trabalho da principal.}
+    - {do: {edit: README.md, find: Relatório semanal da loja., to: "Relatório semanal da loja.\nDúvidas: canal dados-vendas."}, why: Faz a mudança.}
+    - {do: git add README.md, why: Prepara.}
+    - {do: 'git commit -m "Informa onde tirar dúvidas"', why: Grava na branch.}
+    - {do: git push -u origin contato, why: 'Cria a branch no remoto e liga as duas.'}
+    - {do: {open: contato, title: Informa onde tirar dúvidas, body: Quem recebe o relatório não sabia a quem perguntar.}, why: 'O título diz o que muda, e o texto diz por quê.'}
+    - {do: {merge: 1}, why: 'A mudança entra na `main` do remoto.'}
+    - {do: git switch main, why: 'A sua `main` ainda está como antes.'}
+    - {do: git pull, why: Traz o resultado do merge.}
+  why: O pull request junta as branches **no remoto**. O seu computador só recebe o resultado quando você pede.
