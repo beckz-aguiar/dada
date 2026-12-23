@@ -44,12 +44,12 @@
 ## 6. Verificação integrada e entrega
 
 - [x] 6.1 Verificar em teste que três simulações seguidas não repetem pergunta aberta em nenhuma combinação
-- [ ] 6.2 Percorrer cadastro, preparo e simulação só com o teclado e verificar rótulos, foco e contraste
-- [ ] 6.3 Subir a versão e atualizar changelog, roadmap e README, conferindo os links
-- [ ] 6.4 Rodar `npm run check` e `npm run test:e2e` sem falhas
-- [ ] 6.5 Gerar os executáveis e repetir o e2e no app empacotado
-- [ ] 6.6 Abrir o portátil com dados da 0.1 à 0.5 e verificar que tudo foi preservado
-- [ ] 6.7 Instalar sobre a 0.5.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
+- [x] 6.2 Percorrer cadastro, preparo e simulação só com o teclado e verificar rótulos, foco e contraste
+- [x] 6.3 Subir a versão e atualizar changelog, roadmap e README, conferindo os links
+- [x] 6.4 Rodar `npm run check` e `npm run test:e2e` sem falhas
+- [x] 6.5 Gerar os executáveis e repetir o e2e no app empacotado
+- [x] 6.6 Abrir o portátil com dados da 0.1 à 0.5 e verificar que tudo foi preservado
+- [x] 6.7 Instalar sobre a 0.5.0, abrir pelos atalhos e desinstalar, verificando que os dados permanecem
 
 ## Workflow follow-up
 

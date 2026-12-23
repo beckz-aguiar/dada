@@ -23,6 +23,7 @@ import { StoriesPage, StoryPage } from './features/Stories';
 import { Tour } from './features/Tour';
 import { TrailPage, TrailsPage } from './features/Trails';
 import { useStore, type Route } from './store';
+import { focusTitle } from './ui/bits';
 import { Logo } from './ui/Brand';
 
 // O editor e o motor de SQL são grandes: só carregam quando alguém entra no ambiente.
@@ -120,6 +121,17 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
+let opened = false;
+/** Trocar de tela apaga o botão que estava em foco. O título novo recebe o foco, para o teclado e o leitor de tela seguirem dali. */
+function Arrival() {
+  useEffect(() => {
+    const first = !opened;
+    opened = true;
+    if (!first) focusTitle();
+  }, []);
+  return null;
+}
+
 /** Telas de foco escondem o menu. */
 const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'triagem', 'sessao-revisao', 'estudar', 'simulacao']);
 
@@ -155,7 +167,7 @@ export function App() {
           </div>
         </nav>
       )}
-      <div className="content" key={JSON.stringify(route)}><Suspense><Screen route={route} /></Suspense></div>
+      <div className="content" key={JSON.stringify(route)}><Suspense><Screen route={route} /><Arrival /></Suspense></div>
       {tour && <Tour />}
       {saveError && <div className="alert" role="alert">Não foi possível salvar. Verifique o espaço em disco e se a pasta de dados permite gravação. Seu progresso continua aberto e tentaremos de novo na próxima mudança.</div>}
       {toast && <div className="toast" role="status" key={toast.id}>{toast.text}{toast.action && <button onClick={() => { toast.action!.run(); dismiss(); }}>{toast.action.label}</button>}</div>}

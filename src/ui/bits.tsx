@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 /** Marcação mínima dos textos: **negrito**, `código`, parágrafos e listas com hífen. */
 function inline(text: string): ReactNode[] {
@@ -66,13 +66,28 @@ export function Meter({ value, max, label, color }: { value: number; max: number
   );
 }
 
+/** Leva o foco ao título da tela, se ele se perdeu, para o teclado e o leitor de tela seguirem dali. */
+export function focusTitle() {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const title = document.querySelector<HTMLElement>('.content h1');
+  if (!title) return;
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+}
+
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [opener] = useState(() => document.activeElement);
   useEffect(() => {
     const d = ref.current;
     d?.showModal();
-    return () => d?.close();
-  }, []);
+    return () => {
+      d?.close();
+      // Volta a quem abriu; se foi apagado junto, ao título da tela.
+      if (document.activeElement === document.body && opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      focusTitle();
+    };
+  }, [opener]);
   return (
     <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }}>
       <h2>{title}</h2>

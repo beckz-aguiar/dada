@@ -403,7 +403,7 @@ dialog form, .card-form > div:first-child { display: grid; gap: 14px; }
 .preview .card-face { min-height: 170px; max-height: 230px; padding: 16px; }
 label { font-weight: 600; }
 input:not([type]), input[type='search'], textarea { display: block; width: 100%; margin-top: 5px; padding: 10px 13px; border-radius: 11px; border: 2px solid var(--line); background: var(--inset); font-weight: 450; resize: vertical; }
-input:focus-visible, textarea:focus-visible { outline: 0; border-color: var(--link); }
+input:not([type='checkbox'], [type='radio'], [type='range']):focus-visible, textarea:focus-visible { outline: 0; border-color: var(--link); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .swatches, .icons { display: flex; flex-wrap: wrap; gap: 8px; }
 .swatches button { width: 32px; height: 32px; border-radius: 50%; }
@@ -662,6 +662,7 @@ select:focus-visible, input[type='date']:focus-visible { outline: 0; border-colo
 .pick:hover { background: var(--inset); }
 .pick:has(:checked) { background: var(--soft); box-shadow: 0 0 0 1.5px var(--link) inset; }
 .pick:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.pick :focus-visible { outline: 0; }
 
 /* Treino de Git */
 .git-lab { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 22px; align-items: start; }
@@ -905,6 +906,8 @@ select:focus-visible, input[type='date']:focus-visible { outline: 0; border-colo
 .sim-reread summary, .sim-context summary { cursor: pointer; font-weight: 650; padding: 2px 0; }
 .sim-reread summary .muted { font-weight: 450; margin-right: 6px; }
 .sim-one { padding: 16px 0; border-bottom: 1px solid var(--line); }
+/* O contorno do foco no resumo cabe antes da lista. */
+.sim-one summary + .sim-points { margin-top: 12px; }
 .sim-one:last-child { border: 0; padding-bottom: 0; }
 .sim-table th[scope='row'] { text-align: left; }
 @media (max-width: 1000px) { .sim-review, .sim-topics { grid-template-columns: minmax(0, 1fr); } }

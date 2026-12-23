@@ -186,6 +186,9 @@ function Ask({ item, part, prompts, guided, before, elapsed, onChange }: { item:
   const [text, setText] = useState(a.text);
   const [spoken, setSpoken] = useState(a.text ? a.spoken : before);
   const [hint, setHint] = useState(false);
+  const hintBox = useRef<HTMLDivElement>(null);
+  // O botão some ao abrir a dica: o foco passa para o texto dela.
+  useEffect(() => { if (hint) hintBox.current?.focus(); }, [hint]);
   const send = (unknown: boolean) => onChange({ text: text.trim(), spoken, unknown, answered: true, seconds: elapsed.current });
   return (
     <>
@@ -195,7 +198,7 @@ function Ask({ item, part, prompts, guided, before, elapsed, onChange }: { item:
         {spoken && <p className="notice sim-mic"><Mic size={20} aria-hidden /> <span>Responda em voz alta, como faria na entrevista. Nada é gravado: o Dada não usa o microfone.</span></p>}
         <label>{spoken ? <>Pontos que você disse <small className="muted">opcional, ajuda na hora de comparar</small></> : 'Sua resposta'}
           <textarea rows={spoken ? 3 : 8} maxLength={6000} value={text} onChange={(e) => { setText(e.target.value); onChange({ text: e.target.value, spoken }); }} /></label>
-        {guided && (hint ? <div className="notice"><RichText text={prompts[part]!.hint} /></div> : <div><button className="btn ghost small" onClick={() => setHint(true)}><Lightbulb size={17} aria-hidden /> Ver dica</button></div>)}
+        {guided && (hint ? <div ref={hintBox} tabIndex={-1} className="notice"><RichText text={prompts[part]!.hint} /></div> : <div><button className="btn ghost small" onClick={() => setHint(true)}><Lightbulb size={17} aria-hidden /> Ver dica</button></div>)}
         {guided && item.round === 'conversa' && <StoryNotes />}
         <div className="row wrap"><button className="btn" disabled={!spoken && !text.trim()} onClick={() => send(false)}>{spoken ? 'Terminei de falar' : 'Responder'}</button><button className="btn ghost" onClick={() => send(true)}>Não sei</button></div>
       </section>

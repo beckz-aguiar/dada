@@ -2138,6 +2138,13 @@ async function simulationGuided() {
   assert.equal(await page.getByText('Mercado Fictício').count(), 0, 'as perguntas não são ligadas à empresa');
   await shot('94-simulacao-inicio');
   await exact(page, 'Começar').click();
+  // As perguntas são sorteadas: descarta e recomeça até vir uma com continuação.
+  for (let n = 0; !(await sim()).items.some((i) => i.kind === 'pergunta' && i.answers.length > 1); n++) {
+    assert(n < 30, 'nenhum sorteio trouxe continuação');
+    await exact(page, 'Sair').click();
+    await exact(page, 'Descartar').click();
+    await exact(page, 'Começar').click();
+  }
   await page.locator('.sim-title').waitFor();
   assert.equal(await focused(page), 'sim-title', 'o foco vai para a pergunta');
   await page.locator('.sim-title').getByText('Conversa, pergunta 1 de 3').waitFor();
@@ -2493,12 +2500,165 @@ async function gitMissions() {
   assert.deepEqual(errors, []);
 }
 
+/** Nomes dos controles e contraste de todo texto visível, com transparências. */
+const audit = async (page, where) => {
+  // Cor de quem está aparecendo ou mudando de estado não é a cor final.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
+  assert.deepEqual(await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+    const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+    const light = (c) => { const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const behind = (e) => { const layers = []; for (let x = e; x; x = x.parentElement) { const c = rgba(getComputedStyle(x).backgroundColor); layers.push(c); if (c[3] > 0.99) break; } return layers.reverse().reduce((under, c) => over(c, under), [255, 255, 255]); };
+    const fade = (e) => { let o = 1; for (let x = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o; };
+    const seen = (e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.sr, [aria-hidden=true]');
+    const ratio = (e, color) => { const bg = behind(e); const c = rgba(color); c[3] *= fade(e); const [a, b] = [light(over(c, bg)), light(bg)].sort((p, q) => q - p); return (a + 0.05) / (b + 0.05); };
+    const bad = new Set();
+    for (const e of document.querySelectorAll('body *')) {
+      if (e.closest('script, style, svg') || !seen(e) || e.matches(':disabled') || e.closest(':disabled') || e.querySelector(':scope > :disabled') || e.closest('label')?.querySelector(':disabled')) continue;
+      const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+      const css = getComputedStyle(e);
+      const size = parseFloat(css.fontSize);
+      const need = size >= 24 || (size >= 18.66 && Number(css.fontWeight) >= 700) ? 3 : 4.5;
+      if (own && ratio(e, css.color) < need) bad.add('contraste ' + ratio(e, css.color).toFixed(2) + ': ' + e.textContent.trim().slice(0, 40));
+      if (e.placeholder && !e.value && ratio(e, getComputedStyle(e, '::placeholder').color) < 4.5) bad.add('contraste do exemplo no campo: ' + e.placeholder.slice(0, 40));
+    }
+    for (const e of document.querySelectorAll('button, a[href], input, textarea, select, summary, [role=button], [tabindex="0"], [role=meter], [role=progressbar]')) {
+      if (!e.checkVisibility()) continue;
+      const by = e.getAttribute('aria-labelledby');
+      const name = e.getAttribute('aria-label') || (by && document.getElementById(by)?.textContent) || [...(e.labels ?? [])].map((l) => l.textContent).join(' ') || (e.matches('input, textarea, select') ? '' : e.textContent) || e.title;
+      if (!name?.trim()) bad.add('sem nome: ' + e.outerHTML.slice(0, 90));
+    }
+    return [...bad];
+  }), [], where);
+};
+
+/** Cadastro, preparo, história e simulação sem usar o mouse. */
+const interviewKeyboard = (theme) => async () => {
+  const errors = [];
+  const dir = mkdtempSync(join(tmpdir(), 'dada-e2e-'));
+  writeFileSync(join(dir, 'dada.json'), JSON.stringify(seedV6(theme, [])));
+  const { app, page } = await open(dir, errors);
+  const key = (k) => page.keyboard.press(k);
+  const at = () => page.evaluate(() => {
+    const e = document.activeElement;
+    if (e === document.body) return { name: '', lost: true };
+    const css = [e, e.closest('label'), e.closest('.cm-editor')].filter(Boolean).map((x) => getComputedStyle(x));
+    // Campos de texto mostram o foco pela borda; os outros, pelo contorno.
+    const ring = css.some((c) => c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2) || e.matches('input:not([type=checkbox], [type=radio]), textarea, .cm-content');
+    const box = e.getBoundingClientRect();
+    return { name: (e.getAttribute('aria-label') || [...(e.labels ?? [])].map((l) => l.textContent).join(' ') || e.textContent || '').trim(), ring, inside: box.bottom > 0 && box.top < innerHeight, html: e.outerHTML.slice(0, 120) };
+  });
+  /** Chega ao controle só com Tab, vendo o foco em cada parada. */
+  const to = async (name, back = false) => {
+    for (let i = 0; i < 160; i++) {
+      const now = await at();
+      if (!now.lost && (name instanceof RegExp ? name.test(now.name) : now.name === name)) return;
+      await key(back ? 'Shift+Tab' : 'Tab');
+      const next = await at();
+      if (!next.lost) assert(next.ring && next.inside, 'foco invisível em ' + next.html);
+    }
+    throw new Error('o Tab não chega em ' + name);
+  };
+  const use = async (name, k = 'Enter') => { await to(name); await key(k); };
+  /** A tela nova recebe o foco no título, para o leitor de tela anunciá-la. */
+  const arrive = async (title) => {
+    await page.locator('h1').filter({ hasText: title }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.tagName === 'H1' || document.activeElement?.matches('input'), undefined, { timeout: 2000 }).catch(() => { throw new Error('o foco se perdeu ao abrir ' + title); });
+    await audit(page, String(title));
+    await overflow(page, String(title));
+  };
+
+  await use(/^Treinos/);
+  await page.getByRole('heading', { name: 'Entrevistas' }).waitFor();
+  await use(/^Minhas vagas/); await arrive('Entrevistas');
+  await use('Cadastrar vaga'); await arrive('Nova vaga');
+  await to(/^Analista de BI/); await key('ArrowDown');
+  assert(await page.getByRole('radio', { name: /Engenharia de Analytics/ }).isChecked());
+  await use('Pleno', 'Space');
+  await to(/^Empresa/); await page.keyboard.type('Mercado Fictício');
+  await use('Colar a descrição da vaga');
+  await page.keyboard.type('Experiência com dbt e Power BI.');
+  await use('Procurar assuntos');
+  await page.locator('.found').waitFor();
+  assert.equal(await focused(page), 'found', 'o resultado recebe o foco');
+  await audit(page, 'assuntos encontrados');
+  await use('Usar estes assuntos');
+  // Só SQL na prática: tira os outros ambientes
+  for (const t of ['Python', 'Visualização e painéis']) { const c = page.locator('.topics > li').filter({ has: page.getByText(t, { exact: true }) }).getByRole('checkbox'); if (await c.isChecked()) { await c.focus(); await key('Space'); } assert(!(await c.isChecked())); }
+  await audit(page, 'assuntos da vaga');
+  await use('Salvar vaga'); await arrive('Engenharia de Analytics');
+  await use(/^Pular /);
+  await page.getByText('Etapas puladas').waitFor();
+  await audit(page, 'preparo com etapa pulada');
+  await use(/^Trazer .* de volta$/);
+  await page.getByText('Etapas puladas').waitFor({ state: 'detached' });
+  await to('Entrevistas', true); await key('Enter'); await arrive('Entrevistas');
+  await use(/^Minhas histórias/); await arrive('Minhas histórias');
+  await use('Nova história'); await arrive('História sem nome');
+  await page.keyboard.type('O painel que ninguém abria');
+  await key('Tab'); await page.keyboard.type('Uma loja pedia o mesmo relatório toda semana.');
+  await use('Pronto'); await arrive('Minhas histórias');
+  // Janela de confirmação: cancelar devolve o foco a quem a abriu
+  await use('Excluir O painel que ninguém abria');
+  await page.getByRole('dialog').waitFor(); await audit(page, 'confirmação');
+  await key('Escape'); await page.getByRole('dialog').waitFor({ state: 'detached' });
+  assert.equal((await at()).name, 'Excluir O painel que ninguém abria');
+  await to('Entrevistas', true); await key('Enter'); await arrive('Entrevistas');
+  await use(/^Engenharia de Analytics, Pleno/); await arrive('Engenharia de Analytics');
+  await use(/^Simular a entrevista/); await arrive('Simular a entrevista');
+  const guided = theme === 'light';
+  if (!guided) { await to(/^Com orientação/); await key('ArrowDown'); await audit(page, 'ritmo da entrevista'); }
+  await use('Começar');
+
+  let last = '';
+  for (let n = 0; n < 80; n++) {
+    await page.waitForFunction((x) => document.querySelector('.sim-report') || (document.querySelector('.sim-title') && document.querySelector('.sim-title').textContent !== x), last);
+    if (await page.locator('.sim-report').count()) break;
+    last = await page.locator('.sim-title').textContent();
+    assert.equal(await focused(page), 'sim-title', 'o foco vai para ' + last);
+    const where = await page.locator('.sim-title > span').first().textContent();
+    if (where === 'Prática') {
+      await page.locator('.cm-content').waitFor();
+      const item = saved(dir).jobs[0].simulations[0].items.find((i) => i.round === 'pratica');
+      await audit(page, where);
+      await to(/^Consulta/i);
+      await page.keyboard.insertText(challengeById('sql', item.id).solution);
+      await key('Escape'); await use(guided ? 'Conferir' : 'Entregar');
+      if (guided) { await page.locator('.verdict.ok').waitFor(); await audit(page, 'desafio certo'); await use('Explicar a solução'); }
+    } else if (where.startsWith('Retorno')) {
+      await audit(page, where);
+      if (await page.locator('.sim-points input').count()) { await key('Tab'); while (!(await page.locator('.sim-points input').first().evaluate((e) => e === document.activeElement))) await key('Tab'); await key('Space'); assert(await page.locator('.sim-points input').first().isChecked()); }
+      await use('Continuar');
+    } else {
+      if (n === 0 && guided) {
+        await use('Ver dica');
+        assert(!(await at()).lost, 'a dica recebe o foco');
+        await to('Consultar minhas histórias', true).catch(() => to('Consultar minhas histórias')); await key('Enter');
+        await use('O painel que ninguém abria'); await page.locator('.story-notes .story-text').getByText('Uma loja pedia').waitFor();
+      }
+      if (n === 0 && !guided) { await use('Pausar tempo'); await use('Retomar tempo'); await use('Ocultar tempo'); assert(!(await at()).lost); }
+      await audit(page, where);
+      if (where.includes('Caso')) { await use('Não sei'); } else await use('Terminei de falar');
+    }
+  }
+  await page.getByText('Simulação concluída!').waitFor(); await arrive('Relatório da simulação');
+  await page.locator('.sim-reread summary').first().waitFor();
+  await to(/^Conversa /); await key('Enter');
+  await use('Roteiro e exemplo'); await audit(page, 'respostas relidas');
+  await page.screenshot({ path: SHOTS + '/106-teclado-' + theme + '.png' });
+  await page.waitForTimeout(450);
+  await app.close();
+  assert(saved(dir).jobs[0].simulations[0].endedAt);
+  assert.deepEqual(errors, []);
+};
+
 // Partes independentes, em paralelo. `npm run test:e2e -- jornada` roda só uma, para investigar.
 const parts = [[], [], []];
 const size = (list) => list.flatMap((t) => t.lessons).reduce((n, l) => n + l.exercises.length + l.steps.length, 0);
 for (const t of [...trails].sort((a, b) => size([b]) - size([a]))) parts.sort((a, b) => size(a) - size(b))[0].push(t);
 const jobs = {
-  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, histórias: stories, 'simulação com orientação': simulationGuided, 'simulação como na entrevista': simulationReal, 'simulação com python': simulationPython, 'limite de simulações': simulationLimit, isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
+  jornada: journey, 'lição de branch': branchLesson, vagas: jobForm, preparo: prep, histórias: stories, 'simulação com orientação': simulationGuided, 'simulação como na entrevista': simulationReal, 'simulação com python': simulationPython, 'limite de simulações': simulationLimit, 'entrevista pelo teclado, tema claro': interviewKeyboard('light'), 'entrevista pelo teclado, tema escuro': interviewKeyboard('dark'), isolamento: isolation, 'janela mínima': narrow, ferramentas: tools, evolução: evolution, triagem: placement, treino: practice, bases: practiceBases, sql: sqlLab, 'desafios de sql': sqlSolutions, gráficos: chartLab, 'desafios de gráficos': chartSolutions, git: gitLab, 'missões de git': gitMissions, notebook, 'notebook guardado': notebookSaved, 'desafio de python': pythonChallenge, ...Object.fromEntries(bases.map((b, i) => [`desafios de python ${i + 1}`, pythonSolutions(b)])), 'isolamento do python': pythonIsolation, 'limite do python': pythonLimit,
   ...Object.fromEntries([0, 1, 2].map((n) => [`treino das trilhas ${n + 1}`, () => finishedTrails(trails.filter((_, i) => i % 3 === n), n === 1 ? 'dark' : 'light')])),
   'varredura 1': () => sweep(parts[0], 'light'), 'varredura 2': () => sweep(parts[1], 'dark'), 'varredura 3': () => sweep(parts[2], 'light'),
 };
