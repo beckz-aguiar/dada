@@ -58,7 +58,7 @@ export function LessonPage({ id }: { id: string }) {
   const [phase, setPhase] = useState<'explain' | 'practice'>('explain');
   const [wasNew] = useState(() => !(id in useStore.getState().data.lessons));
   const keys = useMemo(() => shuffle(lesson.exercises).map((e) => exerciseKey(lesson.id, e.id)), [lesson]);
-  const exit = () => go({ page: 'trilha', id: trail.id });
+  const exit = () => { const { fromPrep } = useStore.getState(); go(fromPrep ? { page: 'preparo', id: fromPrep } : { page: 'trilha', id: trail.id }); };
   if (phase === 'explain') return <Explain trail={trail} lesson={lesson} onExit={exit} onPractice={() => setPhase('practice')} practiceLabel="Ir para os exercícios" />;
   const next = trail.lessons[index + 1];
   return (

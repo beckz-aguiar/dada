@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { boardSchema } from '../domain/chart';
 import { packedSchema } from '../domain/git/repo';
+import { jobSchema, storySchema } from '../domain/interview';
 import { notebookSchema } from '../domain/notebook';
 import { dayKey } from '../domain/gamification';
 import type { Memory } from '../domain/srs';
@@ -105,13 +106,28 @@ const v4 = {
 /** Formato da versão 0.4 do programa. */
 const v4Schema = z.object({ ...v4, version: z.literal(4) });
 
-export const dataSchema = z.object({
+const v5 = {
   ...v4,
-  version: z.literal(5),
   /** Repositório do treino livre de Git. Nulo até a primeira mudança. */
   repo: packedSchema.nullable(),
   /** Notebooks de Python: só o que a pessoa escreveu, sem resultados. */
   notebooks: z.array(notebookSchema),
+};
+
+/** Formato da versão 0.5 do programa. */
+const v5Schema = z.object({ ...v5, version: z.literal(5) });
+
+export const dataSchema = z.object({
+  ...v5,
+  version: z.literal(6),
+  /** Vagas para as quais a pessoa se prepara, da mais recente para a mais antiga. */
+  jobs: z.array(jobSchema),
+  /** Resumos de entrevista já lidos, pelo assunto. */
+  read: z.array(z.string()).default([]),
+  /** Experiências para perguntas de comportamento, da mais nova para a mais antiga. */
+  stories: z.array(storySchema).default([]),
+  /** Último dia em que uma simulação completa rendeu XP. */
+  interviewDay: z.string().default(''),
 });
 
 export type Data = z.infer<typeof dataSchema>;
@@ -121,7 +137,7 @@ export type Deck = z.infer<typeof deckSchema>;
 export function emptyData(now: Date): Data {
   return {
     app: 'dada',
-    version: 5,
+    version: 6,
     name: '',
     xp: 0,
     streak: { count: 0, best: 0, lastDay: null, freezes: 1 },
@@ -152,12 +168,17 @@ export function emptyData(now: Date): Data {
     completed: {},
     repo: null,
     notebooks: [],
+    jobs: [],
+    read: [],
+    stories: [],
+    interviewDay: '',
   };
 }
 
 type V2 = z.infer<typeof v2Schema>;
 type V3 = z.infer<typeof v3Schema>;
 type V4 = z.infer<typeof v4Schema>;
+type V5 = z.infer<typeof v5Schema>;
 
 function fromV1(old: z.infer<typeof v1Schema>, now: Date): V2 {
   const used = old.xp > 0 || [old.lessons, old.memory, old.activity, old.decks, old.cards, old.maps].some((x) => Object.keys(x).length > 0);
@@ -201,7 +222,9 @@ function fromV3(old: V3): V4 {
   return { ...old, version: 4, placements: {}, opened, completed };
 }
 
-const fromV4 = (old: V4): Data => ({ ...old, version: 5, repo: null, notebooks: [] });
+const fromV4 = (old: V4): V5 => ({ ...old, version: 5, repo: null, notebooks: [] });
+
+const fromV5 = (old: V5): Data => ({ ...old, version: 6, jobs: [], read: [], stories: [], interviewDay: '' });
 
 /** Lê e, se preciso, converte os dados; devolve null se não for um arquivo válido do Dada. */
 export function parseData(text: string, now: Date): Data | null {
@@ -211,7 +234,8 @@ export function parseData(text: string, now: Date): Data | null {
     const v2 = v2Schema.safeParse(v1.success ? fromV1(v1.data, now) : raw);
     const v3 = v3Schema.safeParse(v2.success ? fromV2(v2.data, now) : raw);
     const v4 = v4Schema.safeParse(v3.success ? fromV3(v3.data) : raw);
-    const result = dataSchema.safeParse(v4.success ? fromV4(v4.data) : raw);
+    const v5 = v5Schema.safeParse(v4.success ? fromV4(v4.data) : raw);
+    const result = dataSchema.safeParse(v5.success ? fromV5(v5.data) : raw);
     return result.success ? result.data : null;
   } catch {
     return null;

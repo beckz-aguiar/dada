@@ -1,6 +1,8 @@
 import type { Base } from '../domain/bases';
 import type { ChartChallenge } from '../domain/chart';
 import type { FreeStart, MissionFile } from '../domain/git/mission';
+import type { Role, Topic } from '../domain/interview';
+import type { Bank, Case, Prompt, PracticeKind, Question } from '../domain/simulation';
 import type { PythonChallenge } from '../domain/python-challenge';
 import type { SqlChallenge } from '../domain/sql';
 import type { Exercise, Goal, Lesson, PlacementQuestion, Step, Trail, TrailVariations, Variation } from '../domain/content';
@@ -64,6 +66,29 @@ export function findMission(id: string): { mission: MissionFile; next?: MissionF
 }
 const freeFile = import.meta.glob<FreeStart>('./git/livre.yaml', { eager: true, import: 'default' });
 export const freeStart: FreeStart = Object.values(freeFile)[0]!;
+
+const topicFile = import.meta.glob<Topic[]>('./entrevista/assuntos.yaml', { eager: true, import: 'default' });
+/** Assuntos que uma vaga pode pedir. */
+export const topics: Topic[] = Object.values(topicFile).flat();
+export const findTopic = (id: string) => topics.find((t) => t.id === id);
+const roleFile = import.meta.glob<Role[]>('./entrevista/cargos.yaml', { eager: true, import: 'default' });
+export const roles: Role[] = Object.values(roleFile).flat();
+export const findRole = (id: string) => roles.find((r) => r.id === id);
+
+const askFiles = import.meta.glob<Question[]>(['./entrevista/perguntas/*.yaml', '!./entrevista/perguntas/casos.yaml', '!./entrevista/perguntas/pratica.yaml'], { eager: true, import: 'default' });
+const caseFiles = import.meta.glob<Case[]>('./entrevista/perguntas/casos.yaml', { eager: true, import: 'default' });
+const afterFiles = import.meta.glob<Record<PracticeKind, Prompt[]>>('./entrevista/perguntas/pratica.yaml', { eager: true, import: 'default' });
+/** Tudo o que uma simulação de entrevista pode sortear. */
+export const bank: Bank = {
+  questions: Object.values(askFiles).flat(),
+  cases: Object.values(caseFiles).flat(),
+  prompts: Object.values(afterFiles)[0]!,
+  challenges: bases.flatMap((b) => [
+    ...sqlChallenges(b.id).map((c) => ({ kind: 'sql' as const, id: c.id, level: c.level })),
+    ...pythonChallenges(b.id).map((c) => ({ kind: 'python' as const, id: c.id, level: c.level })),
+    ...chartChallenges(b.id).map((c) => ({ kind: 'graficos' as const, id: c.id, level: c.level })),
+  ]),
+};
 
 export interface KeyedExercise {
   key: string;

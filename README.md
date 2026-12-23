@@ -15,12 +15,15 @@ Aplicativo para Windows que mantém seus conceitos de dados ativos. Cada lição
 - **SQL de verdade** sobre bases fictícias, com 30 desafios, e **gráficos e painéis**, com 15 desafios de análise.
 - **Python com pandas** em notebooks, sem instalar nada, com 15 desafios.
 - **Git e GitHub simulados**, com 12 missões: commits, conflitos e pull requests sem risco.
+- **Modo entrevista** para Analista de BI e Engenharia de Analytics: cadastre a vaga, siga um preparo feito para ela e treine em simulações com relatório.
 - **Evolução**: tempo de estudo, dias ativos e conceitos aprendidos por dia, semana ou mês.
 - **Trilhas organizadas** por situação, com favoritas, e um tour no primeiro uso.
 - **Cartões** com cor, símbolo e dica.
 - **Mapas mentais** em branco ou gerados de uma trilha.
 - **Tema claro ou escuro**, com troca na barra.
 - Funciona **sem internet e sem conta**. Seus dados ficam no seu computador.
+
+![Retorno de um caso na simulação de entrevista](docs/img/simulacao.png)
 
 ![Notebook de Python](docs/img/python.png)
 

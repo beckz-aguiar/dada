@@ -320,6 +320,78 @@ Dois campos são opcionais. `review` é o colega que segura o merge até as cond
 
 O teste executa toda solução, exige que ela cumpra todos os objetivos e que o começo não cumpra todos. Ele não percebe se um objetivo recusa **outro caminho certo**: confira o estado final, nunca a mensagem do commit, e resolva a missão de um segundo jeito antes de publicar.
 
+## Cargos e assuntos de entrevista
+
+Em `src/content/entrevista/`. Um cargo novo não exige mudar nenhuma tela.
+
+`assuntos.yaml` lista o que uma vaga pode pedir:
+
+```yaml
+- id: orquestracao
+  title: Orquestração
+  description: Agendar tarefas, tratar falhas e reprocessar.
+  terms: [Airflow, orquestração, Dagster]   # palavras procuradas na descrição da vaga
+  needs: [pipelines]                        # assuntos que são base deste
+  lessons: [engenharia-orquestracao]
+```
+
+- `terms` não diferencia maiúsculas nem acentos e só encontra palavras inteiras. Inclua singular, plural e o nome em inglês. O mesmo termo não pode estar em dois assuntos.
+- `practice` é opcional e liga o assunto a um treino: `sql`, `python`, `graficos` ou `git`.
+- `summary` é obrigatório quando não há lição e bem-vindo quando a lição cobre só uma parte. Diga nele que não substitui a prática.
+
+`cargos.yaml` dá o peso de cada assunto em Júnior, Pleno e Sênior: 3 é central, 2 é importante, 1 é complementar e 0 não vem marcado.
+
+```yaml
+- id: analista-bi
+  title: Analista de BI
+  description: Transforma dados em indicadores e painéis para as áreas de negócio.
+  weights:
+    sql: [3, 3, 3]
+    excel: [2, 1, 0]
+```
+
+Baseie os pesos em descrições reais de vagas e registre as fontes. Os ids de cargo e de assunto são definitivos, porque as vagas salvas apontam para eles.
+
+## Perguntas de entrevista
+
+Em `src/content/entrevista/perguntas/`. O esquema está em `src/domain/simulation.ts`.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `conversa.yaml` | perguntas sobre experiências, sem assunto |
+| `conceitos.yaml` | perguntas de um assunto, para qualquer cargo que o peça |
+| `conceitos-bi.yaml` | perguntas de conceito só para Analista de BI |
+| `conceitos-analytics.yaml` | perguntas de conceito só para Engenharia de Analytics |
+| `casos.yaml` | problemas em duas a quatro etapas |
+| `pratica.yaml` | perguntas feitas depois do desafio, ao menos três por ambiente. Acrescente sempre no fim |
+
+```yaml
+- id: sql-exemplo-de-pergunta
+  round: conceitos
+  topic: sql
+  seniorities: [pleno, senior]
+  ask: Uma pergunta como quem entrevista faria.
+  hint: Um caminho para pensar, sem a resposta.
+  minutes: 2
+  points:
+    - Disse algo que a própria pessoa consegue verificar
+    - Citou um exemplo
+    - text: Comentou o custo da escolha
+      from: senior
+  example: Uma resposta possível, falada em primeira pessoa.
+  slips:
+    - Um erro comum e por que ele atrapalha
+```
+
+- Para três simulações seguidas sem repetir, cada cargo e senioridade precisa de 9 perguntas de conversa, 12 de conceito e 3 casos. O teste verifica.
+- Sem `roles`, a pergunta serve a todos os cargos.
+- Cada ponto começa com um verbo no passado e descreve algo observável. Nada de "demonstrou domínio".
+- `from` marca o ponto esperado só a partir daquela senioridade. Para as outras, ele aparece como extra.
+- `then` é a continuação, com os mesmos campos.
+- Em caso, `info` traz um fato novo na etapa. A primeira etapa pede o que a pessoa perguntaria.
+- O exemplo usa pessoas, empresas e números fictícios. Nunca atribua a pergunta a uma empresa real.
+- Confira o que depende de uma ferramenta na documentação oficial e anote a fonte e a data no início do arquivo.
+
 ## Explicar antes de cobrar
 
 Escreva para quem está vendo o assunto pela primeira vez. Se a pergunta usa um termo, sigla ou comando, a explicação precisa ter apresentado **antes**, na mesma lição ou em uma anterior da mesma trilha. Isso vale também para as alternativas erradas, para as variações e para a triagem. Não conte com outra trilha: cada uma pode ser a primeira.

@@ -1,0 +1,307 @@
+# Perguntas de conversa, comuns a todos os cargos. Pessoas, empresas e números são fictícios.
+- id: conversa-apresentacao
+  round: conversa
+  opens: true
+  seniorities: [junior, pleno, senior]
+  ask: Fale um pouco sobre você e o que trouxe você até esta vaga.
+  hint: Pense em três partes curtas. O que você faz hoje, o que já fez que se parece com a vaga e por que ela interessa.
+  minutes: 2
+  points:
+    - Disse em uma ou duas frases o que faz ou estuda hoje
+    - Contou uma experiência ou projeto que tem relação com a vaga
+    - Explicou o que procura nesta vaga
+    - text: Mostrou um resultado que o seu trabalho trouxe para outras pessoas
+      from: pleno
+    - text: Contou uma decisão que você tomou e que mudou o rumo de um projeto ou de uma equipe
+      from: senior
+  example: |
+    Trabalho há dois anos com relatórios de vendas em uma rede de lojas. Comecei atendendo clientes e passei a cuidar das planilhas da equipe, até que montei um painel que acabou com a conferência manual de segunda-feira.
+
+    Foi aí que decidi estudar dados a sério. Procuro uma vaga em que eu continue perto do negócio, mas com bases maiores e um time com quem aprender.
+  slips:
+    - Contar a vida toda em ordem de datas, sem ligar com a vaga
+    - Repetir o currículo sem dizer o que você fez de fato
+- id: conversa-prioridades
+  round: conversa
+  seniorities: [junior, pleno, senior]
+  ask: Conte uma vez em que você teve mais pedidos do que tempo. Como decidiu o que fazer primeiro?
+  hint: Escolha uma situação só e conte o que você fez, não o que a equipe fez. Vale um exemplo de estudo ou de outro trabalho.
+  minutes: 3
+  points:
+    - Descreveu uma situação real e específica
+    - Disse qual critério usou para escolher, como prazo ou impacto
+    - Contou o que combinou com quem ia esperar
+    - Disse como terminou
+    - text: Explicou o que mudou depois para a situação não se repetir
+      from: senior
+  example: |
+    No fechamento do mês, recebi três pedidos para o mesmo dia. Perguntei a cada pessoa que decisão dependia daquele número e para quando. Um deles era para uma reunião no dia seguinte, e os outros podiam esperar dois dias.
+
+    Entreguei o primeiro e avisei as outras duas pessoas do novo prazo na hora. Nenhuma reclamou, e uma até percebeu que já tinha o dado em outro painel. Desde então, pergunto para que serve o pedido antes de aceitar um prazo.
+  slips:
+    - Dizer que fez tudo ficando até tarde, sem falar de escolha
+    - Responder no geral, como "eu sempre organizo", sem contar um caso
+  then:
+    ask: E se as duas pessoas dissessem que o pedido delas é o mais urgente?
+    hint: Pense em quem pode decidir e em qual informação ajuda essa pessoa a decidir.
+    minutes: 1.5
+    points:
+      - Buscou entender o impacto de atrasar cada um
+      - Levou a escolha a quem responde pela prioridade, com as opções e as consequências
+      - Procurou uma entrega parcial que atendesse aos dois
+    example: Eu mostraria às duas o que cabe no prazo e o que atrasa em cada opção. Se não houvesse acordo, levaria as opções a quem lidera, em vez de escolher por conta própria e avisar depois.
+    slips:
+      - Atender quem insiste mais ou quem tem o cargo mais alto, sem conversar sobre o impacto
+- id: conversa-erro-em-dado
+  round: conversa
+  seniorities: [junior, pleno, senior]
+  ask: Conte um erro que você cometeu em um trabalho com dados ou em outra tarefa importante. O que você fez quando percebeu?
+  hint: Escolha um erro de verdade, com consequência pequena ou média, e gaste mais tempo no que fez depois dele.
+  minutes: 3
+  points:
+    - Assumiu um erro seu, sem culpar outra pessoa
+    - Contou como percebeu e a quem avisou
+    - Explicou como corrigiu
+    - Disse o que passou a fazer para evitar que se repita
+    - text: Tratou da confiança de quem usou o número errado, e não só do número
+      from: pleno
+  example: |
+    Enviei um relatório com as vendas de um dia contadas duas vezes, porque rodei a carga de novo sem limpar a anterior. Percebi no dia seguinte, ao comparar com o total do caixa.
+
+    Avisei quem tinha recebido antes de corrigir, com o valor certo e o que não mudava na conclusão. Depois, incluí uma conferência do total antes do envio. Ela já pegou outro problema no mês seguinte.
+  slips:
+    - Dizer que não lembra de nenhum erro
+    - Escolher um defeito disfarçado de qualidade, como "sou perfeccionista"
+- id: conversa-aprender-ferramenta
+  round: conversa
+  seniorities: [junior, pleno]
+  ask: Conte como você aprendeu uma ferramenta ou assunto que não conhecia e precisou usar.
+  hint: Mostre o caminho. Por onde começou, o que fez quando travou e como soube que tinha aprendido.
+  minutes: 2
+  points:
+    - Disse por que precisou aprender
+    - Contou os passos, e não só o nome do curso
+    - Deu um exemplo de quando travou e como saiu
+    - Mostrou algo que fez com o que aprendeu
+  example: |
+    Precisei de SQL quando a planilha da equipe parou de abrir. Comecei refazendo em SQL uma conta que eu já sabia o resultado, porque assim percebia quando errava.
+
+    Travei nas junções: o total saía maior do que devia. Reduzi para dois clientes e fui contando as linhas até entender a repetição. Em um mês, o relatório da semana já saía de uma consulta minha.
+  slips:
+    - Listar cursos e certificados sem dizer o que consegue fazer
+    - Dizer que aprende rápido sem dar um exemplo
+- id: conversa-discordancia
+  round: conversa
+  seniorities: [pleno, senior]
+  ask: Conte uma vez em que você discordou de como uma área queria calcular ou apresentar um número. O que aconteceu?
+  hint: Mostre que entendeu o motivo da outra pessoa antes de defender o seu.
+  minutes: 3
+  points:
+    - Explicou o que a área queria e por quê
+    - Disse qual era o risco daquele cálculo ou daquela apresentação
+    - Usou um exemplo ou um dado para conversar, e não só a opinião
+    - Contou o que ficou combinado, mesmo que não tenha sido a sua ideia
+    - text: Deixou a definição registrada para outras pessoas usarem
+      from: senior
+  example: |
+    A área de vendas queria mostrar só o faturamento, que crescia. Eu via que os cancelamentos cresciam mais. Perguntei para que o painel seria usado, e era para decidir a meta do trimestre.
+
+    Levei uma página com os dois números lado a lado e um exemplo de meta que daria errado. Ficamos com o faturamento líquido em destaque e o bruto como detalhe, com a definição escrita no próprio painel.
+  slips:
+    - Contar a história como uma vitória sobre a outra pessoa
+    - Dizer que fez como pediram, sem avisar do risco
+- id: conversa-conduzir-pessoas
+  round: conversa
+  seniorities: [senior]
+  ask: Conte um projeto de dados que você conduziu com outras pessoas e que saiu do plano. Como você lidou com isso?
+  hint: Fale do que você decidiu, do que delegou e do que disse a quem esperava a entrega.
+  minutes: 3
+  points:
+    - Disse qual era o objetivo e o que saiu do plano
+    - Explicou uma decisão difícil e o que abriu mão por causa dela
+    - Contou como dividiu o trabalho e apoiou quem estava com dificuldade
+    - Mostrou como manteve informado quem esperava o resultado
+    - Disse o que faria diferente hoje
+  example: |
+    Conduzi a troca dos relatórios de estoque com três pessoas. No meio, descobrimos que uma fonte mudava de formato toda semana, e o prazo não cabia mais.
+
+    Entregamos primeiro os dois relatórios que a operação usava todo dia e deixei os outros seis para depois, combinando isso com a gerência. Passei a parte da fonte para a pessoa mais nova da equipe, trabalhando junto com ela nos primeiros dias. Hoje eu teria testado as fontes antes de prometer uma data.
+  slips:
+    - Falar só da técnica e não das pessoas
+    - Usar "nós" o tempo todo, sem dizer o que você decidiu
+- id: conversa-por-que-dados
+  round: conversa
+  seniorities: [junior, pleno]
+  ask: Por que você quer trabalhar com dados?
+  hint: Procure um momento concreto em que um dado mudou o que alguém fez.
+  minutes: 2
+  points:
+    - Contou um momento concreto que despertou o interesse
+    - Disse de que parte do trabalho gosta, e não só da área em geral
+    - Mostrou algo que já fez por causa desse interesse
+    - text: Ligou o interesse ao que quer desenvolver nos próximos anos
+      from: pleno
+  example: |
+    Eu trabalhava na recepção de uma academia e anotava por que as pessoas cancelavam. Um dia somei os motivos e vi que quase metade era o horário lotado, e não o preço. A academia abriu uma turma nova.
+
+    Gostei de ver uma pergunta virar decisão. Desde então, faço projetos pequenos com dados públicos da minha cidade para praticar.
+  slips:
+    - Dizer só que a área está em alta ou paga bem
+    - Falar que gosta de números, sem um exemplo
+- id: conversa-projeto-de-que-se-orgulha
+  round: conversa
+  seniorities: [junior, pleno, senior]
+  ask: Escolha um projeto de que você se orgulha e conte como ele foi do começo ao fim.
+  hint: Problema, o que você fez, o que mudou. Vale projeto de curso ou pessoal.
+  minutes: 3
+  points:
+    - Começou pelo problema, e não pela ferramenta
+    - Separou o que foi feito por você do que foi feito por outras pessoas
+    - Contou uma dificuldade e como a resolveu
+    - Disse o que mudou com o projeto ou quem o usou
+    - text: Explicou uma escolha que fez e a alternativa que deixou de lado
+      from: pleno
+  example: |
+    Uma biblioteca do bairro não sabia quais livros comprar. Uma amiga conseguiu a lista de empréstimos, e eu cuidei da análise e do painel.
+
+    A parte difícil foi o mesmo livro cadastrado com nomes diferentes. Resolvi agrupando pelo código do livro e revisando os casos sem código à mão. A biblioteca usou a lista dos mais esperados na compra seguinte.
+  slips:
+    - Listar as ferramentas usadas sem dizer para que serviu
+    - Escolher um projeto em que você não sabe explicar os detalhes
+- id: conversa-critica-ao-trabalho
+  round: conversa
+  seniorities: [junior, pleno, senior]
+  ask: Conte uma crítica que você recebeu sobre o seu trabalho. O que você fez com ela?
+  hint: Escolha uma crítica que fez sentido para você e que mudou algo na prática.
+  minutes: 2
+  points:
+    - Contou a crítica com clareza, sem diminuir quem a fez
+    - Disse o que entendeu dela ou o que perguntou para entender melhor
+    - Mostrou o que mudou depois
+    - text: Contou como passou a buscar esse tipo de retorno antes de terminar o trabalho
+      from: pleno
+    - text: Mostrou como ajuda outras pessoas a dar e a receber críticas
+      from: senior
+  example: |
+    Uma colega disse que meus relatórios eram corretos, mas que ela nunca sabia o que fazer depois de ler. No começo fiquei na defensiva. Depois pedi que ela mostrasse em qual parte se perdia.
+
+    Percebi que eu contava o caminho da análise, e não a conclusão. Passei a abrir com uma frase que responde à pergunta e a mostrar um rascunho antes da versão final.
+  slips:
+    - Contar uma crítica para provar que a outra pessoa estava errada
+    - Dizer que aceita bem críticas, sem dar um exemplo
+- id: conversa-pedido-incompleto
+  round: conversa
+  seniorities: [junior, pleno, senior]
+  ask: Conte uma vez em que você recebeu um pedido sem informação suficiente. O que você fez?
+  hint: O que você perguntou, o que assumiu e como avisou o que assumiu?
+  minutes: 2
+  points:
+    - Descreveu o que faltava no pedido
+    - Perguntou para que o resultado seria usado
+    - Mostrou algo cedo, como um rascunho, para confirmar o caminho
+    - text: Deixou claro o que assumiu enquanto não tinha resposta
+      from: pleno
+    - text: Mudou a forma de receber pedidos para isso acontecer menos
+      from: senior
+  example: |
+    Pediram "um relatório dos alunos". Perguntei para que servia, e era para decidir em quais turmas abrir vagas. Isso mudou tudo: o que importava era a ocupação das turmas, e não a lista de alunos.
+
+    Fiz um rascunho no mesmo dia, com duas turmas, para confirmar se era isso. Pediram só para incluir a fila de espera.
+  slips:
+    - Entregar o que imaginou e culpar o pedido depois
+    - Devolver uma lista enorme de perguntas e parar até ter todas as respostas
+- id: conversa-explicar-para-leigos
+  round: conversa
+  seniorities: [junior, pleno, senior]
+  ask: Conte uma vez em que você precisou explicar algo técnico para alguém que não era da área.
+  hint: Como você soube que a pessoa entendeu?
+  minutes: 2
+  points:
+    - Disse quem era a pessoa e do que ela precisava
+    - Mostrou como adaptou a explicação, com uma comparação ou um exemplo
+    - Contou como verificou se ela entendeu
+    - text: Contou o que ela conseguiu decidir ou fazer depois
+      from: pleno
+  example: |
+    O dono de uma padaria queria saber por que a previsão de vendas errava nos feriados. Expliquei que ela era como alguém que só conhece dias comuns e nunca viu um feriado.
+
+    Depois pedi que ele me dissesse em qual semana confiaria na previsão. Ele respondeu que não confiaria no Natal, e então eu soube que tinha entendido. Ele passou a fazer o pedido dessa semana à mão.
+  slips:
+    - Simplificar tanto que a informação fica errada
+    - Dizer que a pessoa não entendeu por não ter interesse
+- id: conversa-colega-dificil
+  round: conversa
+  seniorities: [junior]
+  ask: Conte uma vez em que o trabalho em grupo não ia bem. O que você fez?
+  hint: Fale do que estava ao seu alcance. Vale trabalho de curso.
+  minutes: 2
+  points:
+    - Descreveu o problema sem atacar ninguém
+    - Conversou com a pessoa ou com o grupo antes de reclamar com outros
+    - Disse o que combinaram
+    - Contou como terminou e o que aprendeu
+  example: |
+    Em um trabalho de curso, uma pessoa parou de entregar a parte dela. Em vez de refazer por conta própria, mandei uma mensagem perguntando se estava tudo bem. Ela não sabia usar a ferramenta e estava sem jeito de dizer.
+
+    Trocamos as partes: ela ficou com os textos e eu com os gráficos. Terminamos no prazo, e aprendi a perguntar antes de supor.
+  slips:
+    - Contar que fez tudo por conta própria e que os outros não ajudaram
+    - Dizer que nunca teve problema em grupo
+- id: conversa-prazo-que-nao-deu
+  round: conversa
+  seniorities: [pleno, senior]
+  ask: Conte uma vez em que você percebeu que não cumpriria um prazo. Como agiu?
+  hint: Quando você avisou e que opções levou?
+  minutes: 3
+  points:
+    - Disse quando percebeu e quando avisou
+    - Explicou o motivo sem procurar culpados
+    - Levou opções, como entregar uma parte antes ou mudar o escopo
+    - Contou como terminou
+    - text: Mudou a forma de estimar ou de acompanhar os prazos seguintes
+      from: senior
+  example: |
+    Faltando quatro dias, vi que uma das fontes de um painel vinha com meses faltando. Avisei no mesmo dia, em vez de esperar o prazo.
+
+    Levei duas opções: entregar na data com o ano atual completo e o histórico depois, ou adiar uma semana com tudo. Escolheram a primeira. Hoje, olho as fontes antes de aceitar uma data.
+  slips:
+    - Avisar só no dia da entrega
+    - Entregar algo incompleto sem dizer o que falta
+- id: conversa-influenciar-sem-mandar
+  round: conversa
+  seniorities: [senior]
+  ask: Conte uma mudança que você conseguiu fazer em outra área, sem ter autoridade sobre ela.
+  hint: O que a outra área ganhava com a mudança?
+  minutes: 3
+  points:
+    - Explicou o problema do ponto de vista da outra área
+    - Encontrou alguém de lá para construir a solução junto
+    - Começou com um teste pequeno e mostrou o resultado
+    - Tratou uma resistência com respeito
+    - Contou se a mudança se manteve depois
+  example: |
+    A equipe de atendimento registrava o motivo do contato em texto livre, e ninguém conseguia analisar. Pedir que mudassem não funcionou, porque para eles era mais um campo.
+
+    Sentei com duas atendentes e vimos que elas perdiam tempo com relatórios manuais. Testamos uma lista de oito motivos em um turno, e o relatório passou a sair sozinho. A equipe adotou, e um ano depois ainda usava.
+  slips:
+    - Contar que conseguiu porque a diretoria mandou
+    - Falar só do ganho para a equipe de dados
+- id: conversa-desenvolver-alguem
+  round: conversa
+  seniorities: [senior]
+  ask: Conte como você ajudou uma pessoa da equipe a evoluir.
+  hint: O que ela não conseguia fazer antes e passou a fazer depois?
+  minutes: 3
+  points:
+    - Disse qual era a dificuldade e como a percebeu
+    - Combinou com a pessoa um objetivo, em vez de decidir por ela
+    - Deu espaço para ela fazer, mesmo mais devagar
+    - Acompanhou com retornos frequentes e específicos
+    - Mostrou o que ela passou a fazer sem ajuda
+  example: |
+    Uma analista fazia ótimas consultas, mas travava ao apresentar. Perguntei se ela queria trabalhar nisso, e combinamos que ela apresentaria um painel por mês, começando pela nossa equipe.
+
+    Antes de cada uma, ensaiávamos dez minutos. Depois, eu dizia uma coisa que funcionou e uma para mudar. No quarto mês, ela apresentou à diretoria sozinha.
+  slips:
+    - Contar que resolveu o problema no lugar da pessoa
+    - Falar só de indicar cursos

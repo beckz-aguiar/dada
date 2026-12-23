@@ -8,17 +8,22 @@ import { dueKeys, HomePage } from './features/Home';
 import { EvolutionPage } from './features/Evolution';
 import { ChallengePage, ExplainPage, LessonPage } from './features/Lesson';
 import { GitMissionsPage } from './features/GitMissions';
+import { JobPage, JobsPage } from './features/Jobs';
 import { LibraryPage } from './features/Library';
 import { MapPage, MapsPage } from './features/Maps';
 import { PlacementPage } from './features/Placement';
+import { PrepPage, SummaryPage } from './features/Prep';
 import { PracticePage } from './features/Practice';
 import { ProfilePage } from './features/Profile';
 import { NotebooksPage, PythonChallengesPage } from './features/Notebooks';
 import { ReviewPage, ReviewSession } from './features/Review';
+import { ReportPage, SimulationPage, SimulationsPage } from './features/Simulation';
 import { SqlChallengesPage } from './features/SqlChallenges';
+import { StoriesPage, StoryPage } from './features/Stories';
 import { Tour } from './features/Tour';
 import { TrailPage, TrailsPage } from './features/Trails';
 import { useStore, type Route } from './store';
+import { focusTitle } from './ui/bits';
 import { Logo } from './ui/Brand';
 
 // O editor e o motor de SQL são grandes: só carregam quando alguém entra no ambiente.
@@ -37,7 +42,7 @@ const NAV = [
   { page: 'hoje', label: 'Hoje', also: [] },
   { page: 'trilhas', label: 'Minhas trilhas', also: ['trilha'] },
   { page: 'evolucao', label: 'Evolução', also: [] },
-  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook'] },
+  { page: 'revisar', label: 'Treinos', also: ['base', 'sql', 'desafios-sql', 'desafio-sql', 'graficos', 'desafios-graficos', 'desafio-grafico', 'paineis', 'painel', 'git', 'missoes-git', 'missao-git', 'python', 'desafios-python', 'desafio-python', 'notebook', 'entrevistas', 'vaga', 'preparo', 'resumo', 'historias', 'historia', 'simulacoes', 'relatorio'] },
   { page: 'cartoes', label: 'Cartões', also: ['baralho'] },
   { page: 'mapas', label: 'Mapas', also: ['mapa'] },
   { page: 'biblioteca', label: 'Biblioteca', also: [] },
@@ -94,6 +99,15 @@ function Screen({ route }: { route: Route }) {
     case 'git': return <GitPage />;
     case 'missoes-git': return <GitMissionsPage />;
     case 'missao-git': return <GitMissionPage id={route.id} />;
+    case 'entrevistas': return <JobsPage />;
+    case 'vaga': return <JobPage id={route.id} draft={route.draft} />;
+    case 'historias': return <StoriesPage />;
+    case 'historia': return <StoryPage id={route.id} />;
+    case 'simulacoes': return <SimulationsPage id={route.id} />;
+    case 'simulacao': return <SimulationPage job={route.job} id={route.id} />;
+    case 'relatorio': return <ReportPage job={route.job} id={route.id} outcome={route.outcome} />;
+    case 'preparo': return <PrepPage id={route.id} />;
+    case 'resumo': return <SummaryPage id={route.id} />;
     case 'desafio': return <ChallengePage id={route.id} />;
     case 'revisar': return <ReviewPage />;
     case 'sessao-revisao': return <ReviewSession free={route.free} />;
@@ -107,8 +121,19 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
+let opened = false;
+/** Trocar de tela apaga o botão que estava em foco. O título novo recebe o foco, para o teclado e o leitor de tela seguirem dali. */
+function Arrival() {
+  useEffect(() => {
+    const first = !opened;
+    opened = true;
+    if (!first) focusTitle();
+  }, []);
+  return null;
+}
+
 /** Telas de foco escondem o menu. */
-const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'triagem', 'sessao-revisao', 'estudar']);
+const FOCUS = new Set<Route['page']>(['licao', 'explicacao', 'desafio', 'treino', 'triagem', 'sessao-revisao', 'estudar', 'simulacao']);
 
 export function App() {
   const { ready, data, route, go, toast, dismiss, saveError, tour } = useStore();
@@ -142,7 +167,7 @@ export function App() {
           </div>
         </nav>
       )}
-      <div className="content" key={JSON.stringify(route)}><Suspense><Screen route={route} /></Suspense></div>
+      <div className="content" key={JSON.stringify(route)}><Suspense><Screen route={route} /><Arrival /></Suspense></div>
       {tour && <Tour />}
       {saveError && <div className="alert" role="alert">Não foi possível salvar. Verifique o espaço em disco e se a pasta de dados permite gravação. Seu progresso continua aberto e tentaremos de novo na próxima mudança.</div>}
       {toast && <div className="toast" role="status" key={toast.id}>{toast.text}{toast.action && <button onClick={() => { toast.action!.run(); dismiss(); }}>{toast.action.label}</button>}</div>}

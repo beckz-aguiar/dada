@@ -1,0 +1,704 @@
+# Perguntas de conceito. Exemplos com empresas e números fictícios.
+# Pontos de dbt e Power BI conferidos em 22/12/2026:
+#   https://docs.getdbt.com/docs/build/incremental-models
+#   https://docs.getdbt.com/reference/dbt-jinja-functions/ref
+#   https://learn.microsoft.com/power-bi/transform-model/desktop-calculations-options
+#   https://learn.microsoft.com/power-bi/guidance/star-schema
+#   https://learn.microsoft.com/power-bi/guidance/report-performance-troubleshoot
+- id: sql-total-apos-join
+  round: conceitos
+  topic: sql
+  seniorities: [junior, pleno, senior]
+  ask: Você juntou a tabela de pedidos com a de itens, e a soma do frete ficou maior do que antes. O que aconteceu?
+  hint: Pense em quantas linhas cada pedido passa a ter depois da junção.
+  minutes: 2
+  points:
+    - Disse que cada pedido se repete uma vez por item
+    - Concluiu que o frete, que é do pedido, foi somado várias vezes
+    - Propôs somar os itens por pedido antes de juntar, ou somar o frete sem os itens
+    - text: Contou as linhas antes e depois da junção para confirmar
+      from: pleno
+  example: |
+    O pedido tem uma linha, mas pode ter três itens. Depois da junção, ele vira três linhas, e o frete aparece nas três. A soma conta o mesmo frete três vezes.
+
+    Eu resumiria os itens para uma linha por pedido antes de juntar. Para confirmar, compararia a contagem de linhas antes e depois.
+  slips:
+    - Resolver com `DISTINCT` no valor do frete, que apaga fretes iguais de pedidos diferentes
+    - Trocar o tipo de junção sem olhar a quantidade de linhas
+  then:
+    ask: E como você evitaria que outra pessoa caísse nesse mesmo erro?
+    hint: Pense no que pode ficar pronto ou escrito para quem vier depois.
+    minutes: 1.5
+    points:
+      - Deixaria claro o que cada linha da tabela representa
+      - Ofereceria uma tabela ou consulta já resumida por pedido
+      - text: Criaria uma verificação automática que falha quando o pedido se repete
+        from: pleno
+    example: Eu deixaria pronta uma tabela com uma linha por pedido, já com o total dos itens, e escreveria isso na descrição dela. Também colocaria um teste que avisa se o número do pedido se repetir.
+    slips:
+      - Contar só com um aviso falado para a equipe
+- id: sql-where-having
+  round: conceitos
+  topic: sql
+  seniorities: [junior]
+  ask: Qual é a diferença entre `WHERE` e `HAVING`? Dê um exemplo em que você usaria os dois.
+  hint: Um filtra antes de agrupar. O outro filtra depois.
+  minutes: 2
+  points:
+    - Disse que `WHERE` filtra as linhas antes de agrupar
+    - Disse que `HAVING` filtra os grupos, depois do cálculo
+    - Deu um exemplo que usa os dois
+  example: |
+    `WHERE` escolhe as linhas que entram na conta, e `HAVING` escolhe os grupos que ficam no resultado.
+
+    Para saber quais lojas venderam mais de 10 mil em março, eu usaria `WHERE` para ficar só com março, agruparia por loja e usaria `HAVING` para manter as que somaram mais de 10 mil.
+  slips:
+    - Dizer que são iguais e que tanto faz
+    - Colocar a soma dentro do `WHERE`
+- id: sql-ultimo-pedido
+  round: conceitos
+  topic: sql
+  seniorities: [pleno, senior]
+  ask: Como você traria o último pedido de cada cliente, com todas as colunas do pedido?
+  hint: Agrupar dá a data mais recente, mas não a linha inteira. Que recurso numera linhas dentro de cada cliente?
+  minutes: 3
+  points:
+    - Propôs numerar os pedidos de cada cliente do mais novo ao mais antigo, ou outra forma que traz a linha inteira
+    - Filtrou para ficar só com o primeiro de cada cliente
+    - Tratou o empate de dois pedidos com a mesma data
+    - text: Comentou o custo em uma tabela grande, como limitar o período ou as colunas lidas
+      from: senior
+  example: |
+    Eu usaria `ROW_NUMBER()` com `PARTITION BY` cliente e `ORDER BY` data do pedido decrescente. Em uma consulta por fora, ficaria só com as linhas de número 1.
+
+    Se houver dois pedidos na mesma data, acrescento o número do pedido na ordenação, para o resultado não mudar de uma execução para outra.
+  slips:
+    - Agrupar por cliente com `MAX` da data e trazer as outras colunas sem ligação com essa data
+    - Usar `RANK` sem perceber que o empate traz mais de uma linha
+- id: modelagem-grao-da-fato
+  round: conceitos
+  topic: modelagem
+  seniorities: [junior, pleno, senior]
+  ask: O que é a granularidade de uma tabela fato, e por que ela é decidida primeiro?
+  hint: Complete a frase "cada linha desta tabela representa...".
+  minutes: 2
+  points:
+    - Explicou que é o que cada linha representa
+    - Deu um exemplo, como uma linha por item vendido
+    - Disse que ela define quais perguntas a tabela responde
+    - text: Explicou o problema de misturar granularidades na mesma tabela
+      from: pleno
+    - text: Comentou a troca entre guardar mais detalhe e o custo de guardar e consultar
+      from: senior
+  example: |
+    É o que cada linha representa. Em vendas, pode ser um pedido, um item do pedido ou o total do dia.
+
+    Decido isso primeiro porque limita o resto. Com uma linha por dia, não consigo responder qual produto vendeu mais. Com uma linha por item, consigo, e ainda posso somar por dia. Misturar as duas na mesma tabela faz a soma contar em dobro.
+  slips:
+    - Confundir com a quantidade de colunas da tabela
+    - Definir com um termo técnico sem dar exemplo
+- id: modelagem-mudanca-de-cadastro
+  round: conceitos
+  topic: modelagem
+  seniorities: [pleno, senior]
+  ask: Uma vendedora mudou da região Sul para a Norte em julho. Como o modelo deve tratar as vendas dela antes e depois disso?
+  hint: Pergunte primeiro o que a análise precisa mostrar. Depois pense em como guardar as duas situações.
+  minutes: 3
+  points:
+    - Perguntou ou disse que depende do que a análise precisa mostrar
+    - Explicou a opção de guardar uma nova linha da vendedora, com início e fim de validade
+    - Explicou a opção de sobrescrever e o que se perde com ela
+    - Ligou cada venda à versão válida na data dela
+    - text: Comentou como manteria isso ao longo do tempo e o que combinaria com a área
+      from: senior
+  example: |
+    Depende da pergunta. Se a comissão é por região na época da venda, preciso do histórico. Eu guardaria duas linhas da vendedora na dimensão, cada uma com o período em que valeu, e a venda de maio apontaria para a linha do Sul.
+
+    Se a área só quer a equipe como está hoje, sobrescrever é mais simples, mas o passado muda junto. Eu confirmaria isso antes, porque depois não dá para recuperar.
+  slips:
+    - Responder só com o nome da técnica, sem o efeito nos números
+    - Sobrescrever sem avisar que os relatórios antigos vão mudar
+- id: indicadores-media-de-taxas
+  round: conceitos
+  topic: indicadores
+  seniorities: [junior, pleno]
+  ask: Uma loja converteu 50% de 10 visitas, e outra converteu 10% de 1.000. A conversão das duas juntas é 30%? Explique.
+  hint: Volte aos números que formam cada taxa.
+  minutes: 2
+  points:
+    - Disse que não, porque as lojas têm tamanhos diferentes
+    - Somou as compras e as visitas antes de dividir
+    - Chegou a cerca de 10,4%
+    - text: Sugeriu mostrar também a quantidade de visitas, para ninguém comparar só as taxas
+      from: pleno
+  example: |
+    Não. A primeira loja teve 5 compras em 10 visitas. A segunda, 100 em 1.000. Juntas, são 105 compras em 1.010 visitas, ou cerca de 10,4%.
+
+    A média de 30% dá o mesmo peso às duas, mesmo com uma cem vezes maior. No painel, eu mostraria as visitas ao lado da taxa.
+  slips:
+    - Tirar a média das porcentagens
+    - Dizer que está errado sem mostrar a conta certa
+- id: indicadores-definicoes-diferentes
+  round: conceitos
+  topic: indicadores
+  seniorities: [pleno, senior]
+  ask: Marketing diz que há 12 mil clientes ativos. Finanças diz que há 8 mil. O que você faz?
+  hint: Os dois podem estar certos. O que pode haver de diferente entre as duas contas?
+  minutes: 3
+  points:
+    - Verificou a definição de cada área antes de procurar erro
+    - Citou diferenças possíveis, como período, fonte ou o que conta como ativo
+    - Reconciliou os números, mostrando de onde vem a diferença
+    - Propôs uma definição comum ou nomes diferentes para cada uso
+    - text: Disse quem decide a definição e como ela fica registrada e mantida
+      from: senior
+  example: |
+    Eu começaria perguntando a cada área o que é um cliente ativo. É comum marketing contar quem abriu o aplicativo em 90 dias e finanças contar quem pagou no mês.
+
+    Depois, montaria uma conta que sai dos 12 mil e chega aos 8 mil, mostrando quantos saem em cada regra. Se os dois usos fizerem sentido, proponho dois nomes, como clientes engajados e clientes pagantes, com a definição escrita ao lado.
+  slips:
+    - Escolher um dos lados antes de ver as definições
+    - Corrigir a consulta por conta própria e não avisar as áreas
+  then:
+    ask: E se as duas áreas não chegarem a um acordo?
+    hint: A decisão pode não ser sua. O que você pode deixar pronto para quem decide?
+    minutes: 1.5
+    points:
+      - Levou a decisão a quem responde pelo indicador
+      - Mostrou o efeito de cada definição em uma decisão real
+      - Manteve os dois números identificados até a decisão
+    example: Eu levaria as duas definições a quem responde pelo indicador, com um exemplo de decisão que mudaria em cada caso. Até lá, os dois números ficam no painel com nomes diferentes, para ninguém comparar um com o outro.
+    slips:
+      - Deixar os dois números com o mesmo nome
+- id: powerbi-coluna-ou-medida
+  round: conceitos
+  topic: powerbi
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  ask: No Power BI, quando você cria uma coluna calculada e quando cria uma medida?
+  hint: Pense em quando cada uma é calculada e se ela precisa mudar com o filtro que a pessoa escolhe.
+  minutes: 2
+  points:
+    - Disse que a coluna calcula um valor por linha, na atualização dos dados
+    - Disse que a medida é calculada na consulta e muda com os filtros
+    - Deu um exemplo de cada uma
+    - text: Comentou que a coluna calculada ocupa espaço no modelo
+      from: pleno
+  example: |
+    A coluna calculada tem um valor para cada linha e é preenchida quando os dados são atualizados. Uso quando preciso filtrar ou agrupar por ela, como uma faixa de idade.
+
+    A medida é calculada na hora, conforme os filtros. Uso para totais e taxas, como a margem do período escolhido. Se eu calculasse a margem por linha e somasse, o resultado estaria errado.
+  slips:
+    - Dizer que são a mesma coisa em lugares diferentes
+    - Criar uma coluna de porcentagem e depois somar ou tirar a média dela
+- id: powerbi-relatorio-lento
+  round: conceitos
+  topic: powerbi
+  roles: [analista-bi]
+  seniorities: [pleno, senior]
+  ask: Um relatório do Power BI demora 40 segundos para abrir. Como você investiga?
+  hint: Meça antes de mudar. O que pode ser lento é o visual, a medida ou o modelo.
+  minutes: 3
+  points:
+    - Mediu para achar o que é lento, por exemplo com o Performance Analyzer
+    - Separou o tempo da consulta do tempo de desenhar o visual
+    - Olhou o modelo, como tabelas largas, colunas que ninguém usa ou falta de um esquema estrela
+    - Olhou a página, como o excesso de visuais ou tabelas com muitas linhas
+    - text: Decidiu o que corrigir primeiro pelo ganho e pelo risco, e comparou antes e depois
+      from: senior
+  example: |
+    Primeiro eu mediria com o Performance Analyzer, que mostra o tempo de cada visual. Se a demora for da consulta, olho a medida e o modelo. Se for do desenho, olho a página.
+
+    As causas que eu procuraria primeiro são uma tabela única e larga no lugar de fatos e dimensões, colunas que ninguém usa e uma página com visuais demais. Mudo uma coisa por vez e meço de novo.
+  slips:
+    - Sugerir uma máquina melhor antes de medir
+    - Reescrever todas as medidas sem saber qual é a lenta
+- id: visualizacao-escolha-de-grafico
+  round: conceitos
+  topic: visualizacao
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  ask: A diretoria quer ver como as vendas de 12 filiais mudaram neste ano. Que gráfico você faria?
+  hint: O que importa mais, comparar as filiais entre si ou ver a mudança de cada uma?
+  minutes: 2
+  points:
+    - Perguntou ou disse qual decisão o gráfico precisa apoiar
+    - Escolheu uma forma que mostra mudança no tempo
+    - Tratou o excesso de linhas, como destacar poucas filiais ou usar gráficos pequenos lado a lado
+    - text: Pensou em quem lê, com título que diz a conclusão e cor que não é o único sinal
+      from: pleno
+  example: |
+    Doze linhas coloridas em um gráfico só ficam ilegíveis. Eu perguntaria se a diretoria quer achar quem caiu ou comparar tamanhos.
+
+    Para achar quem caiu, faria um gráfico pequeno de linha por filial, todos na mesma escala, ordenados pela variação. O título já diria a conclusão, como "Três filiais respondem por toda a queda do ano".
+  slips:
+    - Usar um gráfico de pizza para mostrar mudança no tempo
+    - Dar uma cor para cada filial e deixar a legenda resolver
+- id: comunicacao-explicar-queda
+  round: conceitos
+  topic: comunicacao
+  seniorities: [junior, pleno, senior]
+  ask: Você descobriu que a queda nas vendas veio de um erro no cadastro, e não do mercado. Como conta isso para uma diretora que não é da área de dados?
+  hint: Comece pela conclusão. Depois diga o que muda para ela.
+  minutes: 2
+  points:
+    - Começou pela conclusão, sem termos técnicos
+    - Disse o tamanho do problema e o que não foi afetado
+    - Contou o que está sendo feito e quando fica certo
+    - text: Disse qual decisão deve esperar e qual pode seguir
+      from: pleno
+    - text: Assumiu a comunicação com as outras áreas que usaram o número
+      from: senior
+  example: |
+    "As vendas não caíram. Cerca de 300 pedidos de março ficaram sem loja no cadastro e não entraram no painel. Os números de janeiro e fevereiro estão certos.
+
+    O painel volta ao normal amanhã de manhã. Sugiro esperar até lá para falar de corte de verba. Se quiser, mostro os números corrigidos antes da reunião."
+  slips:
+    - Explicar a tabela e a consulta antes de dizer a conclusão
+    - Dizer que "está tudo certo agora" sem informar o que estava errado
+- id: qualidade-confiar-na-tabela
+  round: conceitos
+  topic: qualidade
+  seniorities: [junior, pleno, senior]
+  ask: Como você sabe que uma tabela está confiável antes de usá-la em um relatório?
+  hint: Pense em linhas a mais, linhas a menos, valores estranhos e atraso.
+  minutes: 3
+  points:
+    - Conferiu se há repetição no que deveria ser único
+    - Procurou valores vazios ou impossíveis nas colunas importantes
+    - Comparou um total com outra fonte conhecida
+    - Verificou até quando os dados estão atualizados
+    - text: Transformou as conferências em testes automáticos, com alguém que recebe o aviso
+      from: pleno
+  example: |
+    Eu olharia quatro coisas. Se o número do pedido se repete, se há datas ou valores vazios, se o total do mês bate com o sistema de origem e qual é a data mais recente.
+
+    Se for uma tabela que uso sempre, não dá para conferir à mão. Essas verificações viram testes que rodam a cada carga e avisam a equipe antes de o relatório ser aberto.
+  slips:
+    - Confiar porque a consulta rodou sem erro
+    - Olhar só as primeiras linhas
+  then:
+    ask: Um desses testes falhou às 7h, e o relatório é usado às 9h. O que você faz?
+    hint: Pense em quem precisa saber agora e no que é pior, atrasar ou mostrar errado.
+    minutes: 2
+    points:
+      - Avaliou quais números foram afetados
+      - Avisou quem usa o relatório antes das 9h
+      - Decidiu entre manter os dados de ontem, com aviso, ou segurar a parte com defeito
+      - text: Registrou a causa e o que muda para não se repetir
+        from: senior
+    example: Eu veria primeiro o que o erro afeta. Se for uma parte, avisaria quem usa que aquela página está com os dados de ontem. Mostrar um número errado sem aviso é pior do que atrasar. Depois de resolver, anotaria a causa.
+    slips:
+      - Desligar o teste para o relatório sair
+- id: dbt-funcao-ref
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: No dbt, por que usar `ref` em vez de escrever o nome da tabela direto na consulta?
+  hint: O dbt precisa saber duas coisas. O que vem antes de quê, e em qual ambiente procurar.
+  minutes: 2
+  points:
+    - Disse que o dbt descobre a ordem de execução por meio dele
+    - Disse que o nome certo é usado em cada ambiente, como desenvolvimento e produção
+    - Citou o desenho das dependências, que ajuda a ver o que será afetado
+    - text: Explicou como isso ajuda a rodar só um modelo e o que depende dele
+      from: pleno
+  example: |
+    Com `ref`, o dbt sabe que um modelo depende do outro. Ele monta a ordem de execução e o desenho das dependências sozinho.
+
+    Também troca o destino conforme o ambiente. Quando eu testo, a consulta lê as minhas tabelas de desenvolvimento. Em produção, lê as de produção, sem mudar o código.
+  slips:
+    - Dizer que é só uma forma mais curta de escrever o nome
+    - Usar `ref` para tabelas de origem, que são declaradas como fontes e lidas com `source`
+- id: dbt-modelo-incremental
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: Quando você transformaria um modelo do dbt em incremental, e do que abriria mão?
+  hint: Compare o ganho de tempo com o cuidado extra que ele passa a exigir.
+  minutes: 3
+  points:
+    - Disse que processa só as linhas novas ou alteradas, e não a tabela toda
+    - Ligou a escolha ao tamanho da tabela ou ao tempo e ao custo da carga
+    - Citou a perda, como mais complexidade e o risco de deixar linhas para trás
+    - Explicou como evita repetição, por exemplo com uma chave única
+    - text: Disse que começaria simples e mudaria só com a medição na mão
+      from: senior
+  example: |
+    Eu mudaria quando recriar a tabela inteira ficasse lento ou caro, como em uma tabela de eventos com muitos milhões de linhas. O modelo incremental processa só o que chegou desde a última carga.
+
+    Em troca, fica mais fácil errar. Preciso de um filtro para as linhas novas e de uma chave única, para que uma linha reprocessada atualize a antiga em vez de repetir. Para tabelas pequenas, prefiro recriar tudo.
+  slips:
+    - Dizer que incremental é sempre melhor
+    - Esquecer do que acontece com linhas repetidas
+  then:
+    ask: E se um registro antigo for corrigido na origem?
+    hint: O filtro que olha só as linhas novas vai enxergar essa mudança?
+    minutes: 2
+    points:
+      - Percebeu que um filtro pela data do evento não pega a correção
+      - Propôs filtrar pela data de alteração ou reprocessar alguns dias para trás
+      - Citou recriar a tabela inteira de tempos em tempos ou quando for preciso
+    example: Se eu filtrar pela data do pedido, a correção passa despercebida. Eu usaria a data de alteração, se a origem tiver uma confiável. Se não tiver, reprocessaria os últimos dias a cada carga e recriaria a tabela inteira de vez em quando, para pegar o que chegou mais tarde.
+    slips:
+      - Dizer que a chave única resolve sozinha, mesmo quando a linha nem é lida
+- id: git-revisar-mudanca
+  round: conceitos
+  topic: git
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno, senior]
+  ask: Uma pessoa da equipe pediu que você revise uma mudança em uma tabela muito usada. O que você olha?
+  hint: Pense no código, no resultado e em quem depende da tabela.
+  minutes: 3
+  points:
+    - Entendeu o objetivo da mudança antes de ler o código
+    - Verificou se o resultado foi testado, como a contagem de linhas antes e depois
+    - Fez comentários claros e respeitosos, separando o que é necessário do que é sugestão
+    - text: Procurou quem usa a tabela e pode ser afetado
+      from: pleno
+    - text: Pensou em como desfazer a mudança e em como a equipe aprende com a revisão
+      from: senior
+  example: |
+    Começo pela descrição, para saber o que deveria mudar. Depois leio o código e procuro a evidência de que o resultado está certo, como totais antes e depois.
+
+    Como a tabela é muito usada, vejo quais relatórios dependem dela. Nos comentários, digo o que precisa mudar antes de entrar e o que é só sugestão.
+  slips:
+    - Aprovar porque a pessoa é experiente
+    - Comentar só o estilo do código e não olhar o resultado
+- id: pipelines-carga-repetida
+  round: conceitos
+  topic: pipelines
+  seniorities: [pleno, senior]
+  ask: Uma carga falhou no meio, e alguém rodou de novo. Como você garante que os dados não ficaram duplicados?
+  hint: O ideal é que rodar duas vezes dê o mesmo resultado que rodar uma.
+  minutes: 3
+  points:
+    - Explicou que a carga deve dar o mesmo resultado se for repetida
+    - Propôs apagar e gravar de novo o período, ou atualizar pela chave
+    - Falou em gravar tudo ou nada, para não deixar metade
+    - Conferiu a contagem de linhas ou a chave depois
+    - text: Comentou como reprocessaria um período antigo sem afetar quem está usando
+      from: senior
+  example: |
+    Eu faria a carga de um jeito que repetir não some nada. Por exemplo, ela apaga o dia e grava o dia inteiro de novo, em uma única transação. Se falhar no meio, nada muda.
+
+    Quando não dá para apagar, uso a chave do registro para atualizar o que existe e incluir o que falta. No fim, confiro se a chave se repete.
+  slips:
+    - Contar com que ninguém rode duas vezes
+    - Tirar as repetições só no relatório
+- id: sql-clientes-sem-pedido
+  round: conceitos
+  topic: sql
+  seniorities: [junior]
+  ask: Como você listaria todos os clientes, inclusive os que nunca compraram, com a quantidade de pedidos de cada um?
+  hint: Que junção mantém o cliente mesmo quando não há pedido? E o que contar para dar zero?
+  minutes: 2
+  points:
+    - Usou `LEFT JOIN` partindo de clientes
+    - Explicou que `INNER JOIN` deixaria de fora quem nunca comprou
+    - Contou uma coluna do pedido, e não as linhas, para dar zero a quem não comprou
+    - Agrupou por cliente
+  example: |
+    Eu parto da tabela de clientes e uso `LEFT JOIN` com pedidos, porque ele mantém o cliente mesmo sem pedido. Depois agrupo por cliente.
+
+    Na contagem, uso `COUNT` do número do pedido. Com `COUNT(*)`, quem nunca comprou apareceria com 1, porque a linha dele existe, só que sem os dados do pedido.
+  slips:
+    - Usar `COUNT(*)` e dar um pedido a quem não tem nenhum
+    - Filtrar uma coluna de pedidos no `WHERE`, o que tira de novo quem não comprou
+- id: sql-valores-vazios
+  round: conceitos
+  topic: sql
+  seniorities: [junior, pleno]
+  ask: Em uma pesquisa, 100 pessoas receberam o formulário e 40 deram uma nota. O que `AVG` da nota calcula, e isso é um problema?
+  hint: Pense no que acontece com as 60 linhas em que a nota é `NULL`.
+  minutes: 2
+  points:
+    - Disse que `AVG` ignora os valores nulos e faz a média das 40 notas
+    - Explicou que nulo não é o mesmo que zero
+    - Sugeriu mostrar quantas pessoas responderam ao lado da média
+    - text: Comentou que quem responde pode ser diferente de quem não responde
+      from: pleno
+  example: |
+    `AVG` calcula a média só das 40 notas, porque ignora os nulos. Isso está certo para a nota de quem respondeu, mas não fala pelas 100 pessoas.
+
+    Eu não trocaria o vazio por zero, porque ninguém deu nota zero. Mostraria a média com a quantidade de respostas, como "4,2, com 40 de 100 respostas".
+  slips:
+    - Trocar nulo por zero sem pensar no significado
+    - Achar que a média divide por 100
+- id: sql-comparar-com-mes-anterior
+  round: conceitos
+  topic: sql
+  seniorities: [pleno, senior]
+  ask: Como você calcularia, em SQL, a variação das vendas de cada mês em relação ao mês anterior?
+  hint: Primeiro, uma linha por mês. Depois, como uma linha enxerga a de cima?
+  minutes: 3
+  points:
+    - Resumiu as vendas para uma linha por mês
+    - Trouxe o valor do mês anterior, com `LAG` ou juntando a tabela com ela mesma
+    - Tratou o primeiro mês, que não tem anterior
+    - Percebeu que um mês sem vendas some do resultado e desloca a comparação
+    - text: Perguntou se comparar com o mesmo mês do ano anterior seria mais justo
+      from: senior
+  example: |
+    Primeiro somo as vendas por mês. Por cima desse resultado, uso `LAG` na ordem dos meses para trazer o valor anterior e calculo a diferença dividida por ele. No primeiro mês, a variação fica vazia.
+
+    Se um mês não teve vendas, ele não aparece, e o `LAG` pega o de dois meses antes. Para evitar isso, parto de um calendário com todos os meses.
+  slips:
+    - Usar `LAG` direto nos pedidos, sem resumir por mês antes
+    - Não perceber a divisão por zero ou por vazio
+- id: sql-consulta-demorada
+  round: conceitos
+  topic: sql
+  seniorities: [pleno, senior]
+  ask: Uma consulta que levava 10 segundos passou a levar 5 minutos. Como você investiga?
+  hint: O que mudou, a consulta, os dados ou o banco?
+  minutes: 3
+  points:
+    - Perguntou o que mudou, na consulta, nos dados ou no uso do banco
+    - Olhou o plano de execução para achar a etapa mais pesada
+    - Verificou se uma junção passou a multiplicar linhas
+    - Propôs ler menos, com filtros mais cedo e só as colunas necessárias
+    - text: Decidiu se vale otimizar a consulta ou deixar o resultado pronto em uma tabela
+      from: senior
+  example: |
+    Se a consulta não mudou, eu olharia os dados. A tabela pode ter crescido muito, ou uma chave que era única passou a se repetir, e a junção multiplicou as linhas.
+
+    O plano de execução mostra em que etapa o tempo é gasto. Dali decido: filtrar antes de juntar, tirar colunas que não uso ou pedir um índice. Depois comparo o tempo e confiro se o resultado continua igual.
+  slips:
+    - Criar um índice sem saber qual etapa é lenta
+    - Mudar várias coisas de uma vez e não saber o que resolveu
+- id: indicadores-escolher-para-entregas
+  round: conceitos
+  topic: indicadores
+  seniorities: [junior, pleno]
+  ask: Uma empresa quer saber se as entregas estão boas. Que indicador você sugeriria, e como o calcularia?
+  hint: O que é uma entrega boa para quem recebe? Defina o que entra na conta e o que fica de fora.
+  minutes: 3
+  points:
+    - Perguntou ou definiu o que é uma entrega boa
+    - Propôs um indicador com a conta clara, dizendo o que divide pelo quê
+    - Disse o que fica de fora, como pedidos cancelados
+    - text: Acrescentou um segundo indicador que equilibra o primeiro
+      from: pleno
+    - text: Disse que decisão muda quando o número piora
+      from: pleno
+  example: |
+    Eu sugeriria a porcentagem de entregas feitas até a data prometida. Conto os pedidos entregues no prazo e divido por todos os que deveriam ter chegado no período, inclusive os que ainda não chegaram. Cancelados ficam de fora.
+
+    Junto, acompanharia as entregas com reclamação, porque dá para chegar no prazo com o produto quebrado.
+  slips:
+    - Dividir só pelos pedidos já entregues, o que esconde os atrasados
+    - Sugerir uma lista de dez indicadores
+- id: indicadores-meta-que-atrapalha
+  round: conceitos
+  topic: indicadores
+  seniorities: [pleno, senior]
+  ask: O atendimento ganhou a meta de reduzir o tempo de cada chamado. O tempo caiu 40%, mas os clientes reclamam mais. O que pode ter acontecido?
+  hint: O que uma pessoa faria para bater essa meta com pouco esforço?
+  minutes: 3
+  points:
+    - Levantou que chamados podem estar sendo fechados sem resolver
+    - Disse como verificar, por exemplo com chamados reabertos ou clientes que voltam
+    - Explicou que a meta mudou o comportamento, e não só mediu
+    - Propôs acompanhar também a solução, e não apenas a rapidez
+    - text: Tratou de como conversar com a área sem acusar as pessoas
+      from: senior
+  example: |
+    Pode ser que os chamados sejam encerrados antes de resolver o problema. O tempo de cada um cai, e o cliente abre outro.
+
+    Eu verificaria quantos clientes voltam em sete dias pelo mesmo motivo. Se subiu, a meta está premiando fechar, e não resolver. Sugeriria medir o tempo até a solução de verdade, junto com a taxa de retorno. As pessoas fizeram o que a meta pediu, então o que precisa mudar é a meta.
+  slips:
+    - Concluir que a equipe está trapaceando
+    - Comemorar a queda do tempo sem olhar mais nada
+- id: modelagem-tabela-unica-ou-estrela
+  round: conceitos
+  topic: modelagem
+  seniorities: [junior, pleno]
+  ask: Alguém propõe colocar tudo em uma tabela única para o painel. Que diferença faz separar em fatos e dimensões?
+  hint: Fatos registram o que aconteceu. Dimensões descrevem quem, o quê, onde e quando.
+  minutes: 3
+  points:
+    - Explicou o que é uma tabela fato e o que é uma dimensão, com exemplos
+    - Citou a repetição de textos na tabela única, como o nome da loja em cada venda
+    - Disse que a mesma dimensão serve para mais de uma fato
+    - text: Reconheceu quando a tabela única basta, como em uma análise pequena
+      from: pleno
+  example: |
+    Na estrela, a tabela de vendas guarda o que aconteceu: data, loja, produto e valor. As dimensões descrevem a loja e o produto. Se a loja muda de nome, corrijo em um lugar só.
+
+    Outra vantagem é usar a mesma dimensão de lojas para vendas e para metas e comparar as duas. Para uma análise pequena e única, uma tabela só pode bastar.
+  slips:
+    - Dizer que é uma regra, sem explicar o ganho
+    - Trocar os dois, chamando a lista de produtos de fato
+- id: comunicacao-tudo-em-uma-tela
+  round: conceitos
+  topic: comunicacao
+  seniorities: [junior, pleno, senior]
+  ask: Uma gerente pede 25 números em uma única tela, porque "tudo é importante". O que você faz?
+  hint: Pergunte pelo uso. Qual ela olha primeiro e o que faz quando ele muda?
+  minutes: 2
+  points:
+    - Perguntou que decisões a tela precisa apoiar
+    - Ajudou a escolher poucos números principais, sem descartar o pedido
+    - Deu um lugar para o resto, como uma página de detalhe
+    - text: Levou um rascunho para comparar, em vez de discutir no abstrato
+      from: pleno
+    - text: Combinou rever o uso depois de um tempo e tirar o que ninguém olha
+      from: senior
+  example: |
+    Eu perguntaria o que ela olha primeiro na segunda-feira e o que faz quando aquilo está ruim. Em geral, saem dali quatro ou cinco números que pedem ação.
+
+    Faria um rascunho com esses em destaque e os outros em uma página de detalhe, e mostraria ao lado da versão com 25. Assim ela decide vendo, e nada do que pediu se perde.
+  slips:
+    - Fazer os 25 sem perguntar nada
+    - Recusar citando regras de design
+- id: comunicacao-numero-incerto
+  round: conceitos
+  topic: comunicacao
+  seniorities: [senior]
+  ask: A diretoria quer uma resposta hoje, mas os dados só permitem uma estimativa grosseira. O que você diz?
+  hint: Uma faixa com o motivo pode ajudar mais do que um número exato ou do que nada.
+  minutes: 3
+  points:
+    - Perguntou que decisão será tomada e quanto ela tolera de erro
+    - Deu uma faixa, e não um número com precisão falsa
+    - Disse o que a estimativa assume e o que a faria mudar
+    - Ofereceu um caminho para melhorar a resposta, com prazo
+    - Avisou se a decisão é difícil de desfazer e merece esperar
+  example: |
+    "Com o que temos hoje, a perda fica entre 80 e 140 mil por mês. A faixa é larga porque duas lojas ainda não enviaram os dados.
+
+    Se a decisão é começar a investigar, ela já basta, porque mesmo o valor menor justifica. Se é fechar as lojas, eu esperaria até quinta, quando consigo uma faixa bem mais estreita."
+  slips:
+    - Dar um número único para parecer seguro
+    - Dizer que não dá para responder e parar aí
+- id: qualidade-origem-mudou
+  round: conceitos
+  topic: qualidade
+  seniorities: [pleno, senior]
+  ask: O sistema de vendas mudou o nome de um campo sem avisar, e três painéis ficaram em branco. Além de corrigir, o que você propõe?
+  hint: Como vocês saberiam antes dos usuários? E como a outra equipe saberia de vocês?
+  minutes: 3
+  points:
+    - Avisou quem usa os painéis sobre o que aconteceu e até quando
+    - Propôs uma verificação que avisa quando um campo some ou chega vazio
+    - Propôs um acordo com a equipe do sistema para avisar mudanças
+    - text: Mostrou à outra equipe o que depende dos campos dela
+      from: senior
+    - text: Priorizou por impacto, em vez de vigiar tudo do mesmo jeito
+      from: senior
+  example: |
+    Primeiro aviso quem usa os painéis e digo quando voltam. Depois da correção, coloco uma verificação logo na chegada dos dados, que falha se um campo esperado não vier. Assim sabemos antes de abrir o painel.
+
+    Também converso com a equipe do sistema. Muitas vezes ela nem sabe que alguém usa aquele campo. Uma lista curta dos campos que sustentam painéis e um aviso antes de mudar já resolvem boa parte.
+  slips:
+    - Culpar a outra equipe e só corrigir o nome
+    - Propor um processo pesado para qualquer mudança
+- id: excel-planilha-que-virou-sistema
+  round: conceitos
+  topic: excel
+  seniorities: [junior, pleno]
+  ask: Uma área controla tudo em uma planilha com células mescladas, cores e totais no meio dos dados. Como você a prepararia para análise?
+  hint: Como ficaria uma tabela em que cada linha é um registro e cada coluna é uma informação?
+  minutes: 3
+  points:
+    - Propôs uma linha por registro e uma coluna por informação
+    - Tirou os totais do meio e desfez as células mescladas
+    - Transformou em coluna o que estava só na cor
+    - Manteve o original guardado e conferiu os totais no fim
+    - text: Automatizou os passos ou combinou um formato de entrada com a área
+      from: pleno
+  example: |
+    Eu trabalharia em uma cópia. Cada linha viraria um registro, sem totais no meio, e o que estava em célula mesclada seria repetido em cada linha. Se vermelho significa atrasado, crio uma coluna "situação", porque nenhuma fórmula lê a cor com facilidade.
+
+    No fim, comparo a soma com o total da planilha original. Se isso se repete todo mês, guardo os passos no Power Query.
+  slips:
+    - Arrumar direto no arquivo da área
+    - Ignorar o significado das cores
+- id: estatistica-media-ou-mediana
+  round: conceitos
+  topic: estatistica
+  seniorities: [junior, pleno, senior]
+  ask: O tempo médio de entrega é de 6 dias, mas a maioria dos clientes recebe em 3. Como isso é possível, e que número você mostraria?
+  hint: O que alguns poucos atrasos muito longos fazem com a média?
+  minutes: 2
+  points:
+    - Explicou que poucos valores muito altos puxam a média para cima
+    - Sugeriu a mediana para mostrar o caso típico
+    - Disse que os atrasos longos também precisam aparecer
+    - text: Propôs um número para o pior lado, como o prazo em que 90% das entregas chegam
+      from: pleno
+    - text: Escolheu o número pela decisão, e não por uma regra fixa
+      from: senior
+  example: |
+    Algumas entregas que levam 30 ou 40 dias puxam a média, mesmo sendo poucas. A mediana, que é o valor do meio, fica perto de 3 e descreve melhor o cliente típico.
+
+    Só que esconder os atrasos seria ruim, porque eles geram as reclamações. Eu mostraria a mediana e, ao lado, em quantos dias chegam 90% das entregas.
+  slips:
+    - Apagar as entregas demoradas porque atrapalham a média
+    - Dizer que a média está errada
+- id: estatistica-promocao-e-vendas
+  round: conceitos
+  topic: estatistica
+  seniorities: [junior, pleno, senior]
+  ask: As vendas subiram 20% na semana da promoção. Dá para dizer que a promoção causou o aumento?
+  hint: O que mais pode ter mudado naquela semana? Com o que você compararia?
+  minutes: 3
+  points:
+    - Disse que as duas coisas juntas não provam a causa
+    - Citou outras explicações, como feriado, pagamento ou campanha de outra área
+    - Propôs uma comparação, como lojas sem promoção ou a mesma semana do ano anterior
+    - text: Verificou se as vendas caíram depois, porque as pessoas podem ter adiantado a compra
+      from: pleno
+    - text: Propôs como planejar a próxima promoção para poder medir o efeito
+      from: senior
+  example: |
+    Ainda não. Pode ter sido o começo do mês, quando muita gente recebe, ou um feriado. Eu compararia com lojas parecidas que não tiveram a promoção. Se elas subiram 15%, a promoção explica só uma parte.
+
+    Também olharia as semanas seguintes. Se caíram, os clientes talvez só tenham comprado antes.
+  slips:
+    - Responder que sim porque uma coisa veio depois da outra
+    - Responder que é impossível saber e não propor nada
+- id: nuvem-conta-alta
+  round: conceitos
+  topic: nuvem
+  seniorities: [pleno, senior]
+  ask: A conta do data warehouse na nuvem dobrou em um mês. Por onde você começa?
+  hint: Descubra primeiro o que é cobrado. Depois, quem ou o que mais gastou.
+  minutes: 3
+  points:
+    - Verificou como a cobrança funciona, por dados lidos, por tempo de uso ou por armazenamento
+    - Procurou as consultas ou os painéis que mais gastam
+    - Propôs ler menos dados, com só as colunas e o período necessários
+    - Conferiu se painéis atualizam com mais frequência do que alguém precisa
+    - text: Sugeriu limites e avisos de gasto, e alguém responsável por acompanhar
+      from: senior
+  example: |
+    Eu veria primeiro o que a conta cobra. Em um serviço que cobra por dados lidos, uma consulta que lê a tabela inteira a cada hora pesa muito.
+
+    Depois listaria as consultas que mais gastaram no mês. É comum poucas responderem pela maior parte. Nelas, trocaria "todas as colunas" pelas necessárias, filtraria o período em uma tabela dividida por data e reduziria a atualização de hora em hora para uma vez ao dia, se ninguém precisar de mais.
+  slips:
+    - Cortar o acesso das pessoas antes de saber a causa
+    - Supor que mostrar menos linhas no resultado sempre reduz os dados lidos
+- id: python-quando-sair-do-sql
+  round: conceitos
+  topic: python
+  seniorities: [pleno, senior]
+  ask: Quando você usaria Python em vez de SQL ou da própria ferramenta de BI?
+  hint: Pense em tarefas que as outras duas fazem mal ou não fazem.
+  minutes: 2
+  points:
+    - Disse que filtrar, juntar e somar dados do banco costuma ficar melhor em SQL
+    - Citou um bom uso de Python, como ler arquivos bagunçados, chamar um serviço ou fazer um teste estatístico
+    - Falou de quem vai manter o código depois
+    - text: Comentou onde o código roda, quem é avisado se falhar e como é versionado
+      from: senior
+  example: |
+    Se os dados estão no banco e a tarefa é filtrar, juntar e somar, prefiro SQL, que roda perto dos dados. Uso Python para o que ele não faz bem: juntar 50 planilhas com nomes diferentes, buscar dados em um serviço da internet ou automatizar um relatório.
+
+    Também penso em quem fica com aquilo. Se só eu sei Python na equipe, uma solução mais simples pode ser melhor.
+  slips:
+    - Escolher pela preferência pessoal
+    - Trazer a tabela inteira para o computador só para somar uma coluna

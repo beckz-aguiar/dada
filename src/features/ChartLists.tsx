@@ -1,9 +1,9 @@
-import { ArrowLeft, ChartColumn, Plus } from 'lucide-react';
+import { ChartColumn, Plus } from 'lucide-react';
 import { bases, chartChallenges, findBase } from '../content';
 import type { Base } from '../domain/bases';
 import { uid, useStore } from '../store';
 import { PageHead, Segmented } from '../ui/bits';
-import { ChallengeLevels, LabList } from './SqlChallenges';
+import { BackToPractice, ChallengeLevels, LabList } from './SqlChallenges';
 
 type Page = 'desafios-graficos' | 'graficos' | 'paineis';
 
@@ -17,7 +17,7 @@ export function ChartHead({ base, page }: { base: Base; page: Page }) {
   const go = useStore((s) => s.go);
   return (
     <>
-      <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
+      <BackToPractice />
       <PageHead title={`Gráficos: ${base.title}`} sub={base.summary}>
         <Segmented label="Base" value={base.id} options={bases.map((b) => ({ value: b.id, label: b.title }))} onChange={(id) => go({ page, id })} />
         <Segmented label="Modo" value={page} options={[{ value: 'desafios-graficos', label: 'Desafios' }, { value: 'graficos', label: 'Explorar' }, { value: 'paineis', label: 'Painéis' }]} onChange={(p) => go({ page: p, id: base.id })} />

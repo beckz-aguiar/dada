@@ -1,0 +1,167 @@
+# Perguntas feitas depois do desafio prático, por ambiente. A cada simulação, vem a próxima da lista.
+# Acrescente no fim: as simulações guardadas apontam para a posição.
+sql:
+  - ask: Explique a sua consulta como se estivesse mostrando a tela para quem entrevista. Por que você resolveu assim?
+    hint: Siga a ordem em que o banco lê, e não a ordem em que você escreveu.
+    minutes: 2
+    points:
+      - Explicou de onde vêm os dados e o que cada junção ou filtro faz
+      - Disse o que cada linha do resultado representa
+      - Contou como conferiu ou conferiria o resultado
+      - text: Comentou outra forma de resolver e por que não a escolheu
+        from: pleno
+      - text: Falou do que mudaria com uma tabela muito maior
+        from: senior
+    example: |
+      "Parto dos pedidos, porque a pergunta é sobre eles. Junto os clientes só para trazer o nome e filtro o período antes de agrupar. O resultado tem uma linha por cliente.
+
+      Para conferir, somei o total de um cliente à mão. Também daria para usar uma subconsulta, mas a junção ficou mais fácil de ler."
+    slips:
+      - Ler o código em voz alta, palavra por palavra
+      - Ficar em silêncio enquanto resolve, sem dizer o que está pensando
+  - ask: Antes de enviar esse resultado a alguém, como você confirmaria que ele está certo?
+    hint: Pense em um caso que dê para conferir à mão e em um total que você já conhece.
+    minutes: 2
+    points:
+      - Conferiu um caso pequeno à mão
+      - Comparou um total com outra fonte ou com uma consulta mais simples
+      - Verificou repetição de linhas ou valores vazios
+      - text: Disse qual parte da consulta tem mais chance de erro e por quê
+        from: pleno
+      - text: Falou em deixar a conferência pronta para as próximas vezes
+        from: senior
+    example: |
+      "Eu escolheria um cliente e somaria os pedidos dele à mão, para comparar com a linha do resultado. Depois, somaria a coluna toda e compararia com o total da tabela de pedidos, sem junção.
+
+      A parte que mais me preocupa é a junção, porque ela pode repetir linhas sem dar erro."
+    slips:
+      - Confiar porque a consulta rodou sem erro
+      - Conferir só se o resultado parece razoável
+  - ask: Imagine que quem pediu mudou de ideia e agora quer o mesmo resultado separado por mês. O que mudaria na sua consulta?
+    hint: O que cada linha do resultado passaria a representar?
+    minutes: 2
+    points:
+      - Disse o que cada linha passaria a representar
+      - Apontou as partes que mudam, como o agrupamento e as colunas
+      - Citou um cuidado, como meses sem nenhum registro
+      - text: Perguntou qual data usar, quando há mais de uma
+        from: pleno
+      - text: Avaliou se vale deixar uma tabela pronta para pedidos assim
+        from: senior
+    example: |
+      "Hoje cada linha é um cliente. Passaria a ser um cliente em um mês. Eu tiraria o mês da data do pedido e o incluiria no agrupamento.
+
+      O cuidado é com quem não comprou em algum mês, porque essa linha não aparece. Eu perguntaria se precisam ver o zero."
+    slips:
+      - Dizer que é só acrescentar uma coluna, sem pensar no agrupamento
+      - Refazer tudo do começo sem aproveitar o que já existe
+python:
+  - ask: Explique o seu código como se estivesse mostrando a tela para quem entrevista. Por que você resolveu assim?
+    hint: Conte o que entra, o que muda em cada passo e o que sai.
+    minutes: 2
+    points:
+      - Explicou os passos na ordem, do arquivo à resposta
+      - Disse como tratou ou trataria valores vazios ou repetidos
+      - Contou como conferiu ou conferiria o resultado
+      - text: Comentou outra forma de resolver e por que não a escolheu
+        from: pleno
+      - text: Falou do que mudaria se os dados não coubessem na memória
+        from: senior
+    example: |
+      "Leio o arquivo, tiro as linhas sem valor e agrupo por categoria. No fim, ordeno e fico com as cinco maiores.
+
+      Conferi a contagem antes e depois de tirar os vazios, para saber quantas linhas perdi. Eu poderia usar um laço, mas o agrupamento é mais curto e mais rápido."
+    slips:
+      - Ler o código em voz alta, linha por linha
+      - Não dizer nada sobre os dados que ficaram de fora
+  - ask: Antes de entregar esse resultado, como você confirmaria que ele está certo?
+    hint: Pense em um caso pequeno, na quantidade de linhas e nos tipos das colunas.
+    minutes: 2
+    points:
+      - Testou com poucas linhas, em que dá para saber a resposta
+      - Comparou a quantidade de linhas antes e depois dos passos
+      - Verificou os tipos das colunas ou os valores vazios
+      - text: Disse qual passo tem mais chance de erro e por quê
+        from: pleno
+      - text: Falou em transformar a conferência em um teste automático
+        from: senior
+    example: |
+      "Eu pegaria cinco linhas e faria a conta à mão. Depois olharia quantas linhas havia antes e depois de cada passo, porque um filtro ou uma junção podem tirar mais do que deviam.
+
+      Também veria se os números foram lidos como números. Uma vírgula no lugar do ponto transforma a coluna em texto."
+    slips:
+      - Confiar porque o código rodou até o fim
+      - Olhar só as primeiras linhas do resultado
+  - ask: Imagine que esse código vai rodar toda segunda-feira, com um arquivo novo. O que você mudaria nele?
+    hint: O que pode vir diferente no arquivo? Quem saberia se algo falhasse?
+    minutes: 2
+    points:
+      - Trocou nomes e datas fixos por algo que muda a cada semana
+      - Verificou se as colunas esperadas vieram no arquivo
+      - Disse o que acontece se o arquivo não chegar ou vier vazio
+      - text: Garantiu que rodar duas vezes não duplica o resultado
+        from: pleno
+      - text: Definiu quem é avisado e onde fica o histórico das execuções
+        from: senior
+    example: |
+      "Eu tiraria o nome do arquivo de dentro do código e o passaria como parâmetro. No começo, verificaria se as colunas estão lá e pararia com uma mensagem clara se faltasse alguma.
+
+      Também gravaria o resultado com a data no nome, para uma segunda execução substituir a do mesmo dia, em vez de somar."
+    slips:
+      - Contar com que o arquivo venha sempre igual
+      - Esconder os erros para o código não parar
+graficos:
+  - ask: Explique como você chegou a essa conclusão e o que diria a quem vai decidir com base nela.
+    hint: Diga o que o gráfico mostra, o que ele não mostra e o que você sugere.
+    minutes: 2
+    points:
+      - Disse qual comparação no gráfico sustenta a conclusão
+      - Citou um limite, como um período curto ou um grupo pequeno
+      - Sugeriu um próximo passo ou uma decisão
+      - text: Explicou por que a leitura mais apressada estaria errada
+        from: pleno
+      - text: Disse que outra informação mudaria a recomendação
+        from: senior
+    example: |
+      "O total da filial cresceu, mas o gráfico por pedido mostra que o valor médio caiu. Ou seja, vendemos mais vezes e por menos.
+
+      São só três meses, então eu não mudaria o preço ainda. Sugiro olhar se a queda vem de uma promoção antes de decidir."
+    slips:
+      - Descrever o gráfico inteiro sem dizer a conclusão
+      - Tratar duas coisas que mudaram juntas como causa e efeito
+  - ask: Se alguém discordasse da sua conclusão, o que você mostraria?
+    hint: Qual comparação é a mais difícil de contestar? E em que ponto a pessoa pode ter razão?
+    minutes: 2
+    points:
+      - Escolheu a comparação que melhor sustenta a conclusão
+      - Explicou como os números foram calculados
+      - Reconheceu em que ponto a pessoa poderia ter razão
+      - text: Propôs outro recorte dos dados que poderia derrubar a conclusão
+        from: pleno
+      - text: Separou a discordância sobre o dado da discordância sobre a decisão
+        from: senior
+    example: |
+      "Eu mostraria o mesmo indicador por mês, para provar que a diferença não vem de um mês só. Também diria como a taxa foi calculada.
+
+      A pessoa pode ter razão se achar que o grupo é pequeno. Nesse caso, olharíamos juntos um período maior antes de decidir."
+    slips:
+      - Repetir a conclusão com mais ênfase
+      - Mudar de opinião sem olhar os dados de novo
+  - ask: Você só tem uma frase e um gráfico para contar isso à diretoria. Quais seriam?
+    hint: A frase é a conclusão, e o gráfico é a prova dela.
+    minutes: 2
+    points:
+      - Resumiu a conclusão em uma frase, com um número
+      - Escolheu um tipo de gráfico que mostra essa comparação
+      - Tirou o que não ajuda a ver a conclusão
+      - text: Disse por que a diretoria deveria se importar
+        from: pleno
+      - text: Incluiu a decisão que recomenda
+        from: senior
+    example: |
+      "A frase seria: o canal que mais vende é o que menos converte. O gráfico seria de barras com a conversão de cada canal, em ordem, e o maior deles em destaque.
+
+      Eu tiraria as cores dos outros e deixaria a quantidade de visitas ao lado do nome."
+    slips:
+      - Colocar dois ou três gráficos em um
+      - Escrever um título que só repete o nome do indicador

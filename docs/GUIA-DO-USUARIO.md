@@ -2,9 +2,9 @@
 
 ## Abrir o Dada
 
-**Instalador.** Execute `Dada-Instalador-0.5.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
+**Instalador.** Execute `Dada-Instalador-0.6.0.exe`, escolha a pasta e pronto. Não precisa de administrador.
 
-**Portátil.** Copie `Dada-Portatil-0.5.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
+**Portátil.** Copie `Dada-Portatil-0.6.0.exe` para uma pasta sua ou um pen drive e abra. Ele cria `DadaDados` ao lado. Para mudar de computador, leve os dois juntos. A abertura demora um pouco mais, porque o programa se descompacta a cada vez.
 
 **Aviso azul do Windows.** O programa ainda não tem assinatura digital, então o SmartScreen pode dizer que protegeu o computador. Se você recebeu o arquivo de quem confia, clique em "Mais informações" e em "Executar assim mesmo".
 
@@ -42,7 +42,7 @@ Mudou de ideia? Use **Mudar ponto de partida**, na página da trilha. O que voc�
 
 ## Treinar
 
-A aba **Treinos** reúne a revisão do dia, as variações das trilhas, os ambientes de SQL, de gráficos, de Python e de Git e as bases de dados fictícias.
+A aba **Treinos** reúne a revisão do dia, as variações das trilhas, as vagas para as quais você se prepara, os ambientes de SQL, de gráficos, de Python e de Git e as bases de dados fictícias.
 
 ### Revisar
 
@@ -53,6 +53,62 @@ O que você praticou volta perto da hora em que seria esquecido. Errou, volta lo
 Concluiu ao menos uma lição? Use **Continuar treinando**, na trilha ou na aba Treinos. São 10 exercícios por sessão, com números ou situações que mudam, só das lições que você já terminou. Os assuntos em que você mais erra aparecem mais.
 
 Pode repetir quantas vezes quiser: não gasta energia, e errar aqui não muda a agenda de revisão.
+
+### Entrevistas
+
+Vai fazer uma entrevista? Em **Minhas vagas**, cadastre a vaga:
+
+1. Escolha o **cargo** e a **senioridade**. Os assuntos comuns já aparecem marcados. Se o seu cargo não estiver na lista, parta do mais parecido.
+2. Ajuste os **assuntos**. Para ir mais rápido, use **Colar a descrição da vaga**: o Dada mostra o que reconheceu e o trecho de cada um, e você confirma. O texto colado não é guardado.
+3. Diga **quanto já sabe** de cada assunto. Toque de novo na opção para voltar a deixar em branco.
+4. Nome, empresa e dia da entrevista são opcionais.
+
+Você pode ter várias vagas. Para mudar uma delas, abra-a e use **Editar vaga**. Se sair sem salvar, o aviso no rodapé traz o formulário de volta por alguns segundos.
+
+Ao salvar, você recebe a **trilha de preparo**:
+
+- O que mais pesa na vaga e você menos conhece vem primeiro, com a base sempre antes do que depende dela. Cada etapa diz o motivo.
+- As atividades são lições, treinos e resumos. A lição abre mesmo que ainda esteja fechada na trilha, e o que você já concluiu ou dispensou conta como feito. Um treino fica pronto com três desafios resolvidos.
+- O que você já usa com segurança aparece no fim, como revisão curta.
+- **Pular** tira uma etapa da lista. Ela fica no fim da página, caso queira trazê-la de volta.
+- Com o dia da entrevista perto, a lista se divide em **O essencial** e **Se der tempo**, contando cerca de uma hora por dia. Os tempos são estimativas.
+- Depois da data, você pode anotar como foi, mudar a data ou arquivar a vaga.
+
+dbt e Excel ainda não têm lição no Dada. Para eles há um resumo, que não substitui a prática com a ferramenta.
+
+O preparo da vaga mais recente também aparece em **Hoje**.
+
+**Minhas histórias** guarda experiências suas para perguntas como "conte uma vez em que...". Cada uma tem situação, tarefa, ação e resultado, e o texto é salvo sozinho. Se você está começando na área, valem estudos, projetos pessoais e outros empregos. A página traz um exemplo.
+
+#### Simular a entrevista
+
+No preparo da vaga, abra **Simular a entrevista**. A simulação completa tem quatro rodadas e leva cerca de 45 minutos. Também dá para treinar uma rodada só.
+
+| Rodada | O que acontece |
+|---|---|
+| Conversa | perguntas sobre você e situações que viveu |
+| Conceitos | perguntas sobre os assuntos da vaga, algumas com continuação |
+| Prática | um desafio de SQL, Python ou gráficos, e depois você explica a sua escolha |
+| Caso | um problema de negócio em etapas, em que perguntar bem também conta |
+
+Escolha o ritmo:
+
+- **Com orientação**: tem dicas, e você compara cada resposta com o roteiro antes de seguir.
+- **Como na entrevista**: uma pergunta depois da outra, sem dicas, e os retornos no final. O tempo é só uma referência. Você pode pausar, ocultar ou desligar.
+
+Responda **em voz alta** ou **por escrito**. O Dada não usa o microfone, e nada é gravado. Se não souber, use **Não sei**: o retorno explica e mostra um jeito honesto de dizer isso.
+
+![Retorno de uma etapa do caso](img/simulacao.png)
+
+Nas perguntas abertas, quem avalia é você, marcando o que a sua resposta teve. O Dada corrige apenas os desafios práticos. O relatório separa as duas coisas, mostra o que está firme e o que reforçar e indica o próximo passo. Ele não é uma nota nem diz a chance de você passar.
+
+- Pode sair e continuar depois, ou encerrar com o que já respondeu.
+- A primeira simulação completa do dia vale 30 XP, qualquer que seja o resultado. Nenhuma simulação gasta energia.
+- Os desafios usados aqui continuam como estavam em Treinos.
+- Com duas ou mais simulações, você vê a evolução por assunto.
+- As perguntas foram escritas para treino e não vêm de nenhuma empresa.
+
+Ao salvar uma cópia dos seus dados, o Dada pergunta se vagas, respostas e histórias devem ir junto. Deixe-as de fora se for enviar a cópia a alguém.
 
 ### Praticar SQL
 
@@ -213,13 +269,13 @@ Nada sai do seu computador. Em **Perfil**:
 - **Restaurar cópia** troca o que está aberto pelo conteúdo do arquivo.
 - **Abrir pasta** mostra onde os dados ficam.
 
-**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v4.json` se você usava a 0.4, `dada.v3.json` se usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
+**Veio de uma versão anterior?** Seus dados são convertidos na primeira abertura, e o arquivo original fica na pasta de dados: `dada.v5.json` se você usava a 0.5, `dada.v4.json` se usava a 0.4, `dada.v3.json` se usava a 0.3, `dada.v2.json` se usava a 0.2, `dada.v1.json` se usava a 0.1. Cópias salvas nessas versões também podem ser restauradas.
 
 **Quer voltar à versão anterior?** Ela não abre dados já convertidos. Antes de abri-la:
 
 1. Feche o Dada.
 2. Na pasta de dados, mova o `dada.json` para outro lugar e guarde-o.
-3. Renomeie `dada.v4.json` (para a 0.4), `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
+3. Renomeie `dada.v5.json` (para a 0.5), `dada.v4.json` (para a 0.4), `dada.v3.json` (para a 0.3), `dada.v2.json` (para a 0.2) ou `dada.v1.json` (para a 0.1) para `dada.json`.
 4. Abra a versão antiga. O que você estudou depois da conversão não aparece nela.
 
 Desinstalar não apaga seus dados. Para apagar de vez, use "Começar do zero" ou remova a pasta de dados.

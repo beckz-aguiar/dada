@@ -93,7 +93,7 @@ describe('lições acrescentadas a uma trilha já publicada', () => {
   };
   it('trilha não iniciada começa pela primeira lição nova', () => {
     const d = v3(0);
-    expect(d).toMatchObject({ version: 5, opened: [], completed: {}, placements: {} });
+    expect(d).toMatchObject({ version: 6, opened: [], completed: {}, placements: {} });
     expect(open(d)).toEqual([ids[0]]);
   });
   it.each([1, 2])('com %i de três, nada se fecha e a sugestão segue adiante', (n) => {

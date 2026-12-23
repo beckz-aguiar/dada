@@ -1,0 +1,798 @@
+# Casos de negócio em etapas. Empresas e números são fictícios.
+- id: caso-vendas-cairam
+  title: As vendas caíram
+  topics: [indicadores]
+  roles: [analista-bi]
+  seniorities: [junior, pleno, senior]
+  context: Você trabalha em uma loja virtual de artigos esportivos. Na segunda-feira, a gerente comercial escreve apenas "as vendas caíram, preciso entender o motivo".
+  steps:
+    - ask: O que você perguntaria antes de abrir os dados?
+      hint: Caíram quanto, em relação a quê, e para decidir o quê?
+      minutes: 3
+      points:
+        - Perguntou que número ela olhou, como valor, pedidos ou unidades
+        - Perguntou o período e com o que ela está comparando
+        - Perguntou que decisão depende da resposta e para quando
+        - text: Levantou o que pode ter mudado, como campanha, preço ou cadastro
+          from: pleno
+      example: |
+        Eu perguntaria qual número ela viu e em que relatório, porque valor e quantidade podem contar histórias diferentes. Também com qual período ela comparou e se é uma decisão para hoje ou para o mês.
+
+        Por fim, perguntaria se algo mudou, como o fim de uma promoção ou a retirada de um produto.
+      slips:
+        - Sair consultando os dados sem saber qual número caiu
+        - Já responder com uma causa provável
+    - info: |
+        Ela olhou o faturamento de novembro, que ficou 15% abaixo do de outubro. A reunião é amanhã. Você tem as tabelas de pedidos, itens, produtos e visitas ao site.
+      ask: Como você investigaria? Diga a ordem em que olharia os dados e por quê.
+      hint: Faturamento é visitas vezes conversão vezes valor médio do pedido. Qual das partes mudou?
+      minutes: 4
+      points:
+        - Confirmou se os dados de novembro estão completos
+        - Comparou também com novembro do ano anterior, por causa da época do ano
+        - Separou o faturamento em partes, como visitas, conversão e valor médio
+        - Dividiu por produto, canal ou região até achar onde a queda se concentra
+        - text: Parou quando a resposta já bastava para a decisão da reunião
+          from: senior
+      example: |
+        Primeiro eu veria se novembro está completo, porque uma carga que falhou parece uma queda. Depois compararia com novembro do ano passado, para saber se é normal da época.
+
+        Se a queda for real, separo em visitas, conversão e valor médio. Achada a parte que mudou, divido por canal e por produto até ver onde ela se concentra.
+      slips:
+        - Procurar em todas as divisões possíveis, sem uma ordem
+        - Não desconfiar do próprio dado
+    - info: |
+        As visitas e o valor médio ficaram iguais. A conversão caiu só no celular, a partir do dia 12. No dia 11, a página de pagamento do site mudou.
+      ask: O que você diria na reunião de amanhã?
+      hint: Conclusão, evidência, o que ainda não se sabe e o próximo passo.
+      minutes: 3
+      points:
+        - Começou pela conclusão, em uma frase
+        - Mostrou a evidência, com a data e o celular
+        - Disse que a mudança na página é a causa provável, e não uma certeza
+        - Propôs um próximo passo com responsável
+        - text: Estimou quanto se perde por dia, para dar a dimensão da urgência
+          from: pleno
+      example: |
+        "A queda vem do celular. Desde o dia 12, menos pessoas terminam a compra nele, enquanto no computador nada mudou. No dia 11, a página de pagamento foi alterada, e essa é a causa mais provável.
+
+        Ainda não testamos. Sugiro que a equipe do site refaça uma compra pelo celular hoje e, se confirmar o problema, volte à página anterior. Acompanho a conversão todos os dias até ela se recuperar."
+      slips:
+        - Afirmar a causa como certa porque as datas são próximas
+        - Mostrar todos os gráficos da investigação antes da conclusão
+- id: caso-painel-abandonado
+  title: O painel que ninguém abre
+  topics: [comunicacao, visualizacao]
+  roles: [analista-bi]
+  seniorities: [pleno, senior]
+  context: Uma rede de clínicas tem um painel com 14 páginas, feito há um ano. A diretora de operações pede que você "melhore o painel, porque ninguém usa".
+  steps:
+    - ask: Como você descobriria o que fazer? Com quem falaria e o que perguntaria?
+      hint: Quem não usa o painel resolve o problema de outro jeito. Qual?
+      minutes: 3
+      points:
+        - Falou com quem deveria usar, e não só com quem pediu
+        - Perguntou que decisões a pessoa toma e como faz hoje
+        - Verificou o uso real, se houver registro de acesso
+        - Considerou que o problema pode ser confiança, acesso ou demora, e não o visual
+      example: |
+        Eu conversaria com duas ou três pessoas que coordenam clínicas e pediria que mostrassem a última decisão que tomaram com números e de onde eles vieram. Também olharia quais páginas são abertas.
+
+        Pode ser que o painel esteja bonito, mas atrase, ou que alguém tenha achado um erro e parado de confiar.
+      slips:
+        - Trocar cores e gráficos sem falar com ninguém
+        - Perguntar apenas "o que você quer ver no painel?"
+    - info: |
+        As coordenadoras usam uma planilha própria, porque precisam saber, toda manhã, quais horários ficaram vagos hoje. O painel mostra só o mês passado. As outras páginas são usadas uma vez por mês, na reunião da diretoria.
+      ask: O que você proporia?
+      hint: Dois públicos, dois ritmos. O que cabe em uma primeira entrega pequena?
+      minutes: 4
+      points:
+        - Separou a necessidade diária da mensal
+        - Propôs uma primeira entrega pequena, com os horários vagos de hoje
+        - Verificou se os dados podem ser atualizados todo dia
+        - Disse o que faria com as páginas sem uso
+        - text: Combinou como saber se deu certo, por exemplo se a planilha deixou de ser usada
+          from: senior
+      example: |
+        São dois públicos. Para as coordenadoras, eu faria uma página só, com os horários vagos de hoje por clínica, atualizada antes das 7h. Antes de prometer, confirmaria se o sistema de agenda permite isso.
+
+        Para a diretoria, manteria poucas páginas mensais e arquivaria o resto, avisando antes. Em um mês, voltaria para ver se a planilha foi deixada de lado.
+      slips:
+        - Refazer as 14 páginas de uma vez
+        - Prometer atualização diária sem conferir a origem
+    - ask: A diretora diz que não quer perder nenhuma das 14 páginas. O que você responde?
+      hint: O que ela teme perder? Existe uma forma de testar sem apagar?
+      minutes: 2
+      points:
+        - Buscou entender o que ela teme perder
+        - Mostrou o custo de manter o que ninguém usa
+        - Ofereceu uma saída que dá para desfazer, como arquivar por um tempo
+        - text: Respeitou que a decisão final é dela e deixou o combinado registrado
+          from: senior
+      example: Eu perguntaria de quais ela sente falta em uma reunião. Mostraria que, no último trimestre, dez não foram abertas, e que cada uma precisa ser conferida a cada mudança. Proporia arquivar essas dez por 60 dias. Se alguém pedir, volta no mesmo dia.
+      slips:
+        - Ceder na hora, sem mostrar o custo
+        - Retirar as páginas sem avisar
+- id: caso-primeiro-painel
+  title: O primeiro painel da escola
+  topics: [visualizacao]
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  context: Uma escola de idiomas com quatro unidades nunca teve um painel. A coordenadora pede "um painel com os dados dos alunos" e diz que você tem liberdade para decidir o que colocar.
+  steps:
+    - ask: O que você perguntaria à coordenadora antes de começar?
+      hint: Liberdade para decidir não quer dizer que ela não tenha uma necessidade.
+      minutes: 3
+      points:
+        - Perguntou que decisões ela toma hoje e com que frequência
+        - Perguntou quem mais vai usar o painel
+        - Perguntou onde os dados estão e quem os preenche
+        - text: Perguntou como ela saberá que o painel deu certo
+          from: pleno
+      example: |
+        Eu pediria que ela contasse a última decisão difícil que tomou e que informação faltou. Também perguntaria se o painel é só dela ou das quatro unidades.
+
+        Por fim, perguntaria onde estão os dados e quem os atualiza, porque isso limita o que dá para prometer.
+      slips:
+        - Começar pelo visual porque ela deu liberdade
+        - Perguntar quais gráficos ela quer
+    - info: |
+        A maior preocupação dela é a desistência. Todo mês, alguns alunos param de ir, e a escola só percebe quando deixam de pagar. Há uma planilha de matrículas e um sistema com as presenças de cada aula.
+      ask: O que você colocaria no painel e o que deixaria de fora na primeira versão?
+      hint: O que a escola precisa enxergar antes de o aluno parar de pagar?
+      minutes: 4
+      points:
+        - Colocou a desistência no centro, com uma definição clara dela
+        - Usou as faltas como um aviso antecipado
+        - Permitiu chegar à lista de alunos que precisam de contato
+        - Deixou algo de fora e explicou por quê
+        - text: Lembrou que são dados pessoais e que nem todos devem ver a lista
+          from: pleno
+      example: |
+        No topo, quantos alunos desistiram no mês em cada unidade, contando como desistência quem ficou 30 dias sem aula e sem aviso. Abaixo, a lista de quem faltou às três últimas aulas, para a escola ligar antes de perder o aluno.
+
+        Notas e idade dos alunos ficam para depois, porque não mudam o que ela faz hoje.
+      slips:
+        - Mostrar tudo o que existe nas duas fontes
+        - Mostrar só o total de desistências, que chega tarde demais
+    - ask: Duas semanas depois, a coordenadora diz que não abriu o painel nenhuma vez. O que você faz?
+      hint: Curiosidade antes de solução. O que atrapalhou?
+      minutes: 2
+      points:
+        - Perguntou o que aconteceu, sem se defender
+        - Observou como ela trabalha na hora em que o painel seria útil
+        - Propôs um ajuste pequeno, como enviar a lista por e-mail toda segunda-feira
+        - text: Combinou uma nova data para verificar se passou a ser usado
+          from: pleno
+      example: Eu pediria para acompanhar uma segunda-feira dela. Talvez ela passe a manhã longe do computador, e a lista chegando por e-mail ou impressa resolva mais do que o painel. Ajusto isso e volto em duas semanas para ver se os contatos começaram a acontecer.
+      slips:
+        - Marcar um treinamento sem saber o motivo
+        - Concluir que ela não gosta de dados
+- id: caso-numero-errado-na-reuniao
+  title: O número errado, minutos antes da reunião
+  topics: [qualidade]
+  roles: [analista-bi]
+  seniorities: [junior, pleno]
+  context: Você cuida do painel de uma rede de farmácias. Às 8h40, percebe que o total de ontem está em zero para três das vinte lojas. A reunião em que o painel é usado começa às 9h.
+  steps:
+    - ask: O que você faz nesses vinte minutos?
+      hint: O que dá para verificar rápido, e quem precisa saber mesmo sem a resposta completa?
+      minutes: 3
+      points:
+        - Verificou se é um problema dos dados ou se as lojas não abriram
+        - Conferiu se as outras lojas e os outros dias estão certos
+        - Avisou quem conduz a reunião antes das 9h, mesmo sem saber a causa
+        - Não tentou uma correção apressada sem conferir
+      example: |
+        Primeiro vejo se há algo parecido nas outras lojas e se o dia anterior está certo. Se só essas três estão zeradas, provavelmente os dados delas não chegaram.
+
+        Às 8h50 aviso quem conduz a reunião: "O total de ontem está sem três lojas, que listo aqui. O restante está certo. Usem os dados até anteontem para comparar." Depois sigo investigando.
+      slips:
+        - Passar os vinte minutos procurando a causa e não avisar ninguém
+        - Tirar as três lojas do painel para não chamar atenção
+    - info: |
+        As três lojas trocaram o sistema de caixa na noite anterior. O arquivo delas chegou com a data no formato mês, dia e ano, e a carga descartou as linhas por não reconhecer a data.
+      ask: Como você corrige e confere que ficou certo?
+      hint: Uma data como 03/04 pode ser lida dos dois jeitos. Como ter certeza?
+      minutes: 4
+      points:
+        - Ajustou a leitura da data só para as lojas que mudaram
+        - Percebeu que datas como 03/04 podem ser lidas errado sem dar falha
+        - Carregou de novo o dia sem duplicar o que já existia
+        - Comparou o total com o do caixa das três lojas
+        - text: Perguntou se outros campos mudaram no sistema novo
+          from: pleno
+      example: |
+        Eu trataria o formato novo só para essas três lojas. O perigo é uma data como 03/04, que é válida nos dois formatos e entraria no mês errado sem nenhum aviso.
+
+        Carrego o dia de novo, trocando o que havia, e comparo o total com o fechamento do caixa de cada loja. Também peço um exemplo do arquivo novo inteiro, para ver se algo mais mudou.
+      slips:
+        - Mudar o formato para todas as lojas
+        - Digitar os três valores à mão e seguir em frente
+    - ask: O que você faria para a equipe descobrir isso antes de quem usa o painel?
+      hint: Que verificação simples teria apontado o problema às 6h?
+      minutes: 3
+      points:
+        - Propôs uma verificação que avisa quando uma loja fica sem vendas
+        - Propôs avisar quando linhas são descartadas na carga
+        - Combinou com as lojas ou com a equipe do sistema um aviso antes de mudanças
+        - text: Pensou em como evitar alarmes falsos, como lojas fechadas no feriado
+          from: pleno
+      example: Uma verificação depois da carga poderia comparar as lojas de ontem com as da semana anterior e avisar se alguma sumiu. Outra avisaria quando linhas são descartadas, porque descartar em silêncio foi o que escondeu o problema. Para não tocar à toa, eu informaria os dias em que cada loja fecha.
+      slips:
+        - Prometer conferir à mão todos os dias
+        - Criar tantos avisos que ninguém os leia
+- id: caso-campanha-funcionou
+  title: A campanha funcionou?
+  topics: [indicadores, estatistica]
+  roles: [analista-bi]
+  seniorities: [junior, pleno, senior]
+  context: Um aplicativo de receitas enviou um cupom a uma parte dos assinantes para que renovassem o plano. A equipe de marketing comemora, porque 60% de quem usou o cupom renovou, e a média do aplicativo é 45%.
+  steps:
+    - ask: Você concorda que a campanha funcionou? O que perguntaria?
+      hint: Quem usa um cupom de renovação já estava pensando em quê?
+      minutes: 3
+      points:
+        - Percebeu que quem usou o cupom já tinha mais chance de renovar
+        - Perguntou como foi escolhido quem recebeu
+        - Perguntou quantas pessoas receberam, e não só quantas usaram
+        - text: Perguntou quanto custou o desconto
+          from: pleno
+      example: |
+        Ainda não dá para dizer. Quem usou um cupom de renovação provavelmente já queria renovar. O certo é comparar todos os que receberam com pessoas parecidas que não receberam.
+
+        Eu perguntaria como a lista foi montada. Se escolheram os assinantes mais ativos, eles já renovariam mais mesmo sem cupom.
+      slips:
+        - Aceitar porque 60 é maior que 45
+        - Dizer que a campanha falhou sem ter a comparação
+    - info: |
+        O cupom foi enviado por sorteio a 10 mil dos 50 mil assinantes que venciam no mês. Entre os que receberam, 48% renovaram. Entre os 40 mil que não receberam, 45% renovaram. O plano custa 20 reais, e o cupom dá 5 reais de desconto.
+      ask: O que esses números dizem? Faça a conta em voz alta ou por escrito.
+      hint: Compare quantas renovações a mais houve com o desconto dado a todos os que renovaram.
+      minutes: 5
+      points:
+        - Comparou 48% com 45%, e não com os 60%
+        - Chegou a cerca de 300 renovações a mais entre os 10 mil
+        - Percebeu que o desconto também foi para quem renovaria sem ele
+        - text: Comparou o ganho com o custo e viu que, no primeiro mês, a campanha perde dinheiro
+          from: pleno
+        - text: Disse que o resultado depende de quanto tempo esses clientes ficam
+          from: senior
+      example: |
+        Como houve sorteio, posso comparar os dois grupos. São 3 pontos a mais, ou cerca de 300 renovações em 10 mil pessoas.
+
+        Se todos os 4.800 que renovaram usaram o cupom, a empresa recebeu 15 reais de cada um, ou 72 mil. Sem a campanha, seriam 4.500 a 20 reais, ou 90 mil. No primeiro mês, ela perde 18 mil. Só compensa se essas 300 pessoas ficarem por bastante tempo ou se o desconto for para menos gente.
+      slips:
+        - Continuar usando os 60% depois de saber do sorteio
+        - Olhar só o aumento e esquecer o custo do desconto
+    - ask: A equipe de marketing já anunciou o sucesso. Como você apresenta a sua conclusão?
+      hint: O cupom teve efeito. Comece pelo que é verdade para os dois lados.
+      minutes: 3
+      points:
+        - Reconheceu o que funcionou, que foi o aumento de 3 pontos
+        - Mostrou o custo de um jeito simples
+        - Conversou com a equipe antes de levar a outras pessoas
+        - Propôs um próximo teste, como um desconto menor ou só para quem tem pouco uso
+        - text: Sugeriu combinar antes da próxima campanha como o resultado será medido
+          from: senior
+      example: |
+        Eu procuraria a equipe antes de qualquer reunião. Diria que o cupom fez mais gente renovar, e que o sorteio foi uma ótima decisão, porque permite ter certeza disso.
+
+        Depois mostraria que quase todo o desconto foi para quem renovaria de qualquer jeito. Proporia testar o cupom só com quem usou pouco o aplicativo no último mês, medindo do mesmo jeito.
+      slips:
+        - Corrigir a equipe na frente da diretoria
+        - Suavizar tanto que a perda não fica clara
+- id: caso-planilhas-para-o-power-bi
+  title: Sessenta planilhas para substituir
+  topics: [powerbi, comunicacao]
+  roles: [analista-bi]
+  seniorities: [pleno, senior]
+  context: Uma distribuidora de alimentos controla tudo em 60 planilhas, enviadas por e-mail. A nova diretora quer "tudo no Power BI em seis meses". Você e mais uma pessoa vão cuidar disso.
+  steps:
+    - ask: Como você decidiria por onde começar?
+      hint: Nem toda planilha merece virar painel. Quais param a empresa se falharem?
+      minutes: 3
+      points:
+        - Levantou quem usa cada planilha e para quê
+        - Agrupou as que respondem à mesma pergunta
+        - Priorizou por impacto e por facilidade
+        - Considerou que algumas podem simplesmente acabar
+        - text: Confirmou com a diretora o que ela espera ver mudar, além das ferramentas
+          from: senior
+      example: |
+        Eu faria uma lista com dono, uso e frequência de cada uma. Aposto que várias são versões da mesma coisa. Das 60, talvez saiam 12 assuntos.
+
+        Começaria por um que muita gente usa e cujos dados são fáceis de obter. Um resultado rápido e visível ajuda a ganhar confiança para os mais difíceis.
+      slips:
+        - Converter as 60, uma por uma, na ordem da lista
+        - Começar pela mais difícil para "tirar da frente"
+    - info: |
+        Três planilhas tratam de estoque, e cada uma tem um total diferente. A pessoa que cuida da mais usada fez as fórmulas ao longo de oito anos e está desconfiada da mudança.
+      ask: Como você trataria o estoque e essa pessoa?
+      hint: Oito anos de fórmulas guardam regras que não estão escritas em nenhum outro lugar.
+      minutes: 4
+      points:
+        - Tratou a pessoa como quem conhece as regras, e não como obstáculo
+        - Escreveu com ela as regras que estão nas fórmulas
+        - Comparou os três totais e explicou cada diferença
+        - Manteve a planilha e o painel juntos por um tempo, até os números baterem
+        - text: Deu a ela um papel depois da mudança, como responsável pela definição
+          from: senior
+      example: |
+        Eu passaria uma tarde com ela para entender cada fórmula. Ali devem estar regras como "produto vencido não conta", que ninguém mais lembra. Escreveria tudo e pediria que ela conferisse.
+
+        Durante um mês, os dois ficariam no ar, e cada diferença seria explicada. No fim, ela seria a responsável pela definição de estoque, porque é quem mais sabe disso.
+      slips:
+        - Refazer do zero sem consultar a pessoa
+        - Escolher um dos três totais sem explicar os outros
+    - ask: No quarto mês, só 5 dos 12 assuntos estão prontos. O que você diz à diretora?
+      hint: Fato, consequência, opções e a sua recomendação.
+      minutes: 3
+      points:
+        - Disse a situação com clareza e sem demora
+        - Mostrou o que já mudou para quem usa
+        - Levou opções, com o que se ganha e o que se perde em cada uma
+        - Recomendou uma delas
+        - text: Reviu a estimativa com base no ritmo real, e não na esperança de acelerar
+          from: senior
+      example: |
+        "Temos 5 dos 12 assuntos no ar, e eles cobrem 70% das consultas do dia a dia. Nesse ritmo, chegamos a 7 ou 8 em seis meses, e não a 12.
+
+        Vejo três saídas: aceitar mais três meses, trazer mais uma pessoa ou deixar de fora os quatro assuntos menos usados. Recomendo a última, porque eles quase não são abertos. Posso mostrar quais são."
+      slips:
+        - Prometer recuperar o atraso sem mudar nada
+        - Esperar o sexto mês para contar
+- id: caso-receita-diverge
+  title: Duas receitas para o mesmo mês
+  topics: [qualidade]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  context: Você cuida das tabelas de um serviço de assinaturas. O painel mostra uma receita de 410 mil em outubro. O sistema financeiro mostra 392 mil. A equipe de finanças abre um chamado que diz apenas "o painel está errado".
+  steps:
+    - ask: O que você perguntaria ou verificaria primeiro?
+      hint: Os dois números medem a mesma coisa?
+      minutes: 3
+      points:
+        - Verificou se os dois usam a mesma definição de receita
+        - Verificou o período e o fuso usados em cada um
+        - Perguntou se a diferença é nova ou sempre existiu
+        - text: Perguntou o que depende desse número agora, para saber a urgência
+          from: pleno
+      example: |
+        Eu perguntaria o que o financeiro conta como receita e em que data, porque a data da compra e a do pagamento podem cair em meses diferentes. Também perguntaria se setembro batia.
+
+        Se batia, algo mudou em outubro. Se nunca bateu, é provável que seja a definição.
+      slips:
+        - Aceitar de saída que o painel está errado
+        - Defender o painel antes de verificar
+    - info: |
+        Os dois usam a data do pagamento, e setembro batia. Em outubro, a empresa começou a permitir que uma assinatura fosse paga com dois cartões. A sua tabela junta assinaturas com pagamentos e soma o valor da assinatura.
+      ask: Qual é a sua hipótese e como você a testaria?
+      hint: Quantas linhas uma assinatura passa a ter quando há dois pagamentos?
+      minutes: 4
+      points:
+        - Disse que a assinatura com dois pagamentos aparece em duas linhas
+        - Concluiu que o valor da assinatura foi somado duas vezes
+        - Testou com a contagem de linhas por assinatura ou com um caso só
+        - Verificou se isso explica os 18 mil de diferença por inteiro
+      example: |
+        A hipótese é que cada assinatura paga com dois cartões virou duas linhas depois da junção, e o valor cheio foi somado duas vezes.
+
+        Eu contaria as linhas por assinatura em outubro e listaria as que têm mais de uma. Depois somaria só o excesso. Se der 18 mil, está explicado. Se der menos, ainda há outra causa.
+      slips:
+        - Parar na primeira explicação sem conferir se ela cobre toda a diferença
+        - Subtrair os 18 mil direto no painel
+    - ask: Confirmado. Como você corrige e evita que aconteça de novo?
+      hint: Pense no cálculo, em um teste e em quem já usou o número.
+      minutes: 3
+      points:
+        - Corrigiu na tabela, somando os pagamentos ou resumindo antes de juntar
+        - Criou um teste de unicidade por assinatura e mês, ou uma comparação com o financeiro
+        - Avisou quem usou o número de outubro
+        - text: Combinou como saber de mudanças no sistema antes que cheguem aos dados
+          from: pleno
+      example: Eu passaria a somar o valor dos pagamentos, que é o que de fato entrou. Colocaria um teste que falha quando a assinatura se repete no mês e outro que compara o total com o financeiro. E avisaria quem recebeu o número de outubro, com o valor certo.
+      slips:
+        - Corrigir só o painel e deixar a tabela errada para os outros usos
+        - Usar `DISTINCT` no fim da consulta para esconder a repetição
+- id: caso-cada-area-uma-tabela
+  title: Cada área com a sua tabela
+  topics: [modelagem, comunicacao]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Uma empresa de entregas tem mais de 200 tabelas para análise. Cada área criou as suas, e há cinco tabelas de clientes. A liderança pede que você "arrume a casa".
+  steps:
+    - ask: O que você precisa saber antes de propor um plano?
+      hint: O que dói mais hoje, em quem, e o que é realmente usado?
+      minutes: 3
+      points:
+        - Perguntou que problema a desorganização causa hoje e a quem
+        - Levantou quais tabelas são usadas e por quem
+        - Perguntou o que não pode parar durante a mudança
+        - Procurou as diferenças entre as cinco tabelas de clientes e os motivos delas
+        - text: Verificou quem pode decidir uma definição comum e que apoio terá
+          from: senior
+      example: |
+        Eu perguntaria o que motivou o pedido. Números que não batem pedem um começo diferente de custo alto. Depois levantaria o que é consultado de verdade, porque é comum boa parte não ser usada.
+
+        Também falaria com quem criou as tabelas de clientes. Cada diferença costuma ter um motivo, e é melhor conhecê-lo antes de juntar.
+      slips:
+        - Propor ferramentas novas antes de entender o problema
+        - Supor que as tabelas repetidas são só descuido
+    - info: |
+        Das 200 tabelas, 40 são usadas todo mês. O maior problema é que o número de clientes difere entre as reuniões de vendas e de operações. Você tem três meses e mais uma pessoa na equipe.
+      ask: Qual é o seu plano para os três meses?
+      hint: Escolha por onde começar, o que fica de fora e como as pessoas passam do antigo para o novo.
+      minutes: 4
+      points:
+        - Começou por clientes, que é a maior dor
+        - Definiu com as áreas o que é um cliente e o que cada linha representa
+        - Manteve as tabelas antigas por um tempo, com data para sair
+        - Disse o que não será feito nesses três meses
+        - text: Dividiu o trabalho com a outra pessoa e previu como a organização se mantém depois
+          from: senior
+      example: |
+        No primeiro mês, eu fecharia com vendas e operações a definição de cliente e montaria uma única tabela, com testes e descrição. No segundo, passaria para ela os relatórios das duas reuniões, comparando os números antes e depois.
+
+        No terceiro, avisaria a data de saída das cinco antigas e arquivaria as que ninguém usa. O restante das 40 fica para depois, e eu diria isso logo no início.
+      slips:
+        - Prometer refazer as 200 tabelas
+        - Desligar as antigas no mesmo dia em que a nova entra
+    - ask: Uma área se recusa a trocar a tabela dela pela nova. Como você lida com isso?
+      hint: O que ela perde com a mudança? O que faria a troca valer a pena?
+      minutes: 3
+      points:
+        - Ouviu o motivo antes de insistir
+        - Verificou se falta algo na tabela nova
+        - Mostrou o ganho com um exemplo daquela área
+        - Combinou um prazo ou levou a decisão a quem responde por ela
+        - text: Pensou no efeito dessa escolha para as outras áreas
+          from: senior
+      example: Eu pediria que mostrassem um uso que a tabela nova não atende. Muitas vezes falta uma coluna, e isso se resolve. Se for costume, compararia os dois resultados junto com a área. Sem acordo, levaria à liderança o custo de manter as duas, com uma data sugerida.
+      slips:
+        - Impor a mudança sem ouvir
+        - Aceitar a exceção para sempre, sem registrar
+- id: caso-consulta-de-400-linhas
+  title: A consulta de 400 linhas
+  topics: [dbt, modelagem]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  context: Uma rede de academias calcula a frequência dos alunos com uma única consulta de 400 linhas, colada em um painel. Quem escreveu saiu da empresa. Pedem que você passe essa consulta para o dbt.
+  steps:
+    - ask: O que você faria antes de mexer na consulta?
+      hint: Quem usa o resultado, o que ele deveria mostrar e como saber depois que nada mudou?
+      minutes: 3
+      points:
+        - Perguntou quem usa o painel e que decisão ele apoia
+        - Guardou o resultado atual para comparar depois
+        - Leu a consulta em partes e anotou o que cada uma faz
+        - text: Procurou regras escondidas, como filtros sem explicação
+          from: pleno
+      example: |
+        Eu falaria com quem usa o painel, para saber o que o número deveria dizer. Guardaria o resultado de um mês fechado, que será a minha referência.
+
+        Depois leria a consulta em blocos, anotando o que cada um faz e o que não entendi. Um filtro solto, como `unidade <> 7`, vira uma pergunta.
+      slips:
+        - Reescrever tudo antes de entender
+        - Apagar um filtro porque ele parece estranho
+    - info: |
+        A consulta limpa três tabelas de origem (alunos, matrículas e entradas na catraca), junta tudo e calcula as visitas por aluno em cada mês. A limpeza da tabela de alunos aparece repetida em outras duas consultas da empresa.
+      ask: Como você dividiria isso em modelos?
+      hint: Separe limpar, combinar e entregar. O que cada linha do modelo final representa?
+      minutes: 4
+      points:
+        - Criou um modelo de limpeza para cada uma das três tabelas de origem
+        - Separou o cálculo das visitas da junção com alunos e matrículas
+        - Disse que o modelo final tem uma linha por aluno e mês
+        - Aproveitou a limpeza de alunos nas outras duas consultas
+        - text: Escolheu testes para o modelo final, como aluno e mês sem repetição
+          from: pleno
+      example: |
+        Faria três modelos de limpeza, um para cada origem. Um modelo do meio contaria as visitas por aluno e mês. O final juntaria essa contagem com alunos e matrículas, com uma linha por aluno e mês.
+
+        A limpeza de alunos passa a existir uma vez só, e as outras duas consultas podem ler dela. No modelo final, testo se o par aluno e mês não se repete.
+      slips:
+        - Colar as 400 linhas em um único modelo e parar aí
+        - Criar tantos modelos pequenos que fica difícil seguir o caminho
+    - info: |
+        Você comparou os resultados de setembro. O novo tem 2% menos visitas. A diferença vem de alunos com duas matrículas ativas, que eram contados duas vezes na consulta antiga.
+      ask: O número novo parece mais correto. O que você faz?
+      hint: Quem usa o painel já conhece o número antigo.
+      minutes: 3
+      points:
+        - Mostrou a diferença e a causa a quem usa o painel, com um exemplo
+        - Não trocou o número sem avisar
+        - Combinou com a área qual é a contagem certa
+        - text: Registrou a decisão e a data em que o número mudou
+          from: pleno
+      example: Eu levaria um caso concreto, como uma aluna com duas matrículas que foi 10 vezes à academia e aparecia com 20. Perguntaria se a contagem certa é por pessoa. Com o acordo, troco o número, aviso a data e deixo a explicação na descrição do modelo.
+      slips:
+        - Copiar o erro antigo só para os números baterem, sem contar a ninguém
+        - Publicar o número novo e esperar que alguém pergunte
+- id: caso-pedidos-que-sumiram
+  title: Os pedidos que sumiram
+  topics: [sql, qualidade]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  context: Você cuida das tabelas de uma livraria virtual. Quem atende os clientes avisa que alguns pedidos de ontem existem no sistema, mas não aparecem na tabela de análise.
+  steps:
+    - ask: Como você começaria a procurar esses pedidos?
+      hint: Pegue um pedido só e siga o caminho dele, etapa por etapa.
+      minutes: 3
+      points:
+        - Pediu exemplos com o número do pedido
+        - Verificou se o pedido chegou à tabela bruta
+        - Seguiu o pedido por cada etapa até achar onde ele some
+        - text: Comparou a quantidade de pedidos em cada etapa, para saber o tamanho do problema
+          from: pleno
+      example: |
+        Eu pediria dois ou três números de pedido. Procuro o primeiro na tabela bruta. Se não está lá, o problema é na carga. Se está, sigo para a etapa seguinte até ele sumir.
+
+        Depois conto os pedidos de ontem em cada etapa. Assim sei se faltam 3 ou 300.
+      slips:
+        - Rodar a carga de novo sem saber o que aconteceu
+        - Olhar só o total e concluir que está tudo bem
+    - info: |
+        Os pedidos estão na tabela bruta. Eles somem na etapa que usa `INNER JOIN` com a tabela de clientes. Dos 1.200 pedidos de ontem, 85 foram feitos como visitante, uma opção que a loja lançou nesta semana. Neles, o código do cliente é nulo.
+      ask: Por que eles somem e como você corrige a consulta?
+      hint: O que o `INNER JOIN` faz com uma linha que não encontra par?
+      minutes: 4
+      points:
+        - Explicou que o `INNER JOIN` descarta o pedido sem cliente correspondente
+        - Trocou por `LEFT JOIN`, partindo dos pedidos
+        - Mostrou esses pedidos com um nome claro, como "visitante", em vez de vazio
+        - Conferiu que voltaram os 1.200, sem repetir nenhum
+        - text: Verificou se outras tabelas têm a mesma junção
+          from: pleno
+      example: |
+        O código nulo não combina com nenhum cliente, e o `INNER JOIN` só mantém quem tem par. Por isso os 85 ficam de fora.
+
+        Eu partiria dos pedidos com `LEFT JOIN` em clientes e escreveria "visitante" quando não houver cliente. Depois confiro se são 1.200 linhas e se nenhum número de pedido se repete.
+      slips:
+        - Trocar a junção e não contar as linhas depois
+        - Filtrar uma coluna de clientes no `WHERE`, o que tira os visitantes de novo
+    - ask: Que verificação teria avisado você antes de quem atende os clientes?
+      hint: O que deveria ser igual na entrada e na saída dessa etapa?
+      minutes: 3
+      points:
+        - Propôs comparar a quantidade de pedidos antes e depois da junção
+        - Disse o que acontece quando a diferença aparece, como parar ou avisar
+        - Avisou quem usou os números da semana
+        - text: Combinou com a equipe da loja saber dos lançamentos que mudam os dados
+          from: pleno
+      example: Um teste que compara o número de pedidos na tabela bruta e na final. Se faltar algum, a carga avisa. Também contaria a quem usa a tabela que as vendas desta semana estavam menores do que o real e pediria à equipe da loja um aviso antes de novidades como essa.
+      slips:
+        - Responder só que vai prestar mais atenção
+        - Testar se o código do cliente nunca é nulo, quando agora ele pode ser
+- id: caso-dados-pessoais-na-tabela
+  title: Telefone e documento para todo mundo
+  topics: [qualidade]
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno, senior]
+  context: Uma clínica tem uma tabela larga de atendimentos, usada por 60 pessoas. Você percebe que ela traz nome, documento, telefone e o motivo da consulta de cada paciente.
+  steps:
+    - ask: O que você precisa descobrir e com quem falaria primeiro?
+      hint: Quem tem acesso, quem precisa mesmo desses campos e quem responde por isso na empresa?
+      minutes: 3
+      points:
+        - Verificou quem tem acesso à tabela
+        - Perguntou quais usos precisam mesmo identificar a pessoa
+        - Avisou logo quem cuida de privacidade ou segurança, sem espalhar os dados
+        - text: Procurou cópias, como planilhas exportadas e outras tabelas
+          from: pleno
+        - text: Tratou o caso como urgente e definiu quem decide os próximos passos
+          from: senior
+      example: |
+        Eu avisaria no mesmo dia quem responde por privacidade na clínica, descrevendo o problema sem anexar exemplos reais. São dados de saúde, e isso pede mais cuidado.
+
+        Também levantaria quem tem acesso e quem abriu a tabela. E perguntaria às áreas o que fazem com ela, porque muita gente deve precisar só das contagens.
+      slips:
+        - Mandar uma captura de tela com dados de pacientes para mostrar o problema
+        - Resolver em silêncio, sem avisar quem responde por privacidade
+    - info: |
+        Das 60 pessoas, 52 só usam totais por especialidade e por mês. Outras 8, do agendamento, precisam do nome e do telefone para confirmar consultas. Ninguém precisa do documento na tabela.
+      ask: Como você reorganizaria a tabela e os acessos?
+      hint: Cada grupo recebe só o que o trabalho dele pede.
+      minutes: 4
+      points:
+        - Separou uma versão sem dados que identificam a pessoa para as 52
+        - Deixou nome e telefone em uma tabela à parte, só para o agendamento
+        - Tirou o documento, já que ninguém precisa dele
+        - text: Lembrou que grupos muito pequenos ainda podem revelar quem é a pessoa
+          from: pleno
+        - text: Planejou a troca para o agendamento não parar
+          from: senior
+      example: |
+        Para as 52, faria uma tabela com totais por especialidade e mês, sem nome, telefone nem documento. Para as 8 do agendamento, outra com nome, telefone e horário, sem o motivo da consulta. O documento sai das duas.
+
+        Também olharia os totais pequenos. Se uma especialidade teve um só atendimento no mês, pode ser fácil descobrir de quem é.
+      slips:
+        - Esconder as colunas só no painel e deixar a tabela aberta
+        - Trocar o nome por um código e considerar que ninguém mais pode ser identificado
+    - ask: Como você evita que isso aconteça em uma tabela nova?
+      hint: Em que momento alguém deveria fazer a pergunta "isto é dado pessoal"?
+      minutes: 3
+      points:
+        - Marcou quais colunas têm dados pessoais já na chegada
+        - Incluiu a pergunta sobre dados pessoais na revisão de cada mudança
+        - Deixou o acesso fechado por padrão, liberado conforme a necessidade
+        - text: Criou uma verificação automática, como procurar colunas marcadas em tabelas abertas
+          from: pleno
+        - text: Definiu quem aprova exceções e de quanto em quanto tempo os acessos são revistos
+          from: senior
+      example: Eu marcaria as colunas com dados pessoais logo na primeira camada. Uma verificação impediria que uma coluna marcada chegasse a uma tabela aberta sem aprovação. Na revisão de cada mudança, haveria a pergunta "quem precisa deste campo?". E, a cada seis meses, a lista de acessos seria revista.
+      slips:
+        - Confiar só em um comunicado pedindo cuidado
+        - Bloquear tudo sem um caminho para quem precisa
+- id: caso-relatorio-da-manha
+  title: O relatório que atrasa
+  topics: [pipelines, orquestracao]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Uma distribuidora de alimentos decide as rotas do dia às 7h, com base em um relatório. Nas últimas semanas, ele ficou pronto depois das 8h em vários dias. A gerente de operações pede que isso "se resolva de vez".
+  steps:
+    - ask: O que você perguntaria e olharia primeiro?
+      hint: Que parte do relatório é usada às 7h? E o que mudou desde que ele chegava na hora?
+      minutes: 3
+      points:
+        - Perguntou que informação é indispensável às 7h
+        - Perguntou o que a operação faz nos dias de atraso
+        - Olhou o tempo de cada etapa e quando ele começou a crescer
+        - text: Combinou um horário e uma tolerância, em vez de prometer que nunca atrasa
+          from: senior
+      example: |
+        Eu perguntaria quais números definem as rotas, porque talvez seja só uma parte do relatório. E como decidem quando ele atrasa, para saber o tamanho do prejuízo.
+
+        Depois olharia a duração de cada etapa nas últimas semanas. Um crescimento lento sugere volume. Um salto em um dia certo sugere uma mudança.
+      slips:
+        - Pedir uma máquina maior antes de saber onde o tempo é gasto
+        - Prometer uma data sem conhecer a causa
+    - info: |
+        A carga começa às 4h e roda 30 etapas, uma depois da outra. As rotas dependem de 6 delas. Uma etapa de histórico de preços, que não entra nas rotas, passou de 20 para 95 minutos desde o mês passado e roda no começo.
+      ask: O que você muda primeiro e o que deixa para depois?
+      hint: Dá para entregar as rotas na hora antes mesmo de consertar a etapa lenta?
+      minutes: 4
+      points:
+        - Colocou as 6 etapas das rotas na frente das outras
+        - Tirou a dependência entre as rotas e o histórico de preços
+        - Rodou em paralelo as etapas que não dependem umas das outras, com limite
+        - Investigou por que a etapa de preços cresceu
+        - text: Começou pela mudança mais simples de desfazer e mediu o efeito
+          from: senior
+      example: |
+        Primeiro, mudaria a ordem. As 6 etapas das rotas rodam antes, sem esperar o histórico de preços. Isso já deve devolver o horário das 7h.
+
+        Depois olharia a etapa de preços. Se ela recria anos de histórico a cada noite, talvez possa processar só os dias novos. Rodar tudo ao mesmo tempo não é a minha primeira opção, porque as etapas disputariam o mesmo banco.
+      slips:
+        - Só adiantar o início da carga para as 2h
+        - Otimizar a etapa lenta e deixar as rotas dependendo dela
+    - ask: Em algum dia a carga ainda vai falhar. Como a operação trabalha às 7h?
+      hint: O que mostrar quando os dados de hoje não chegaram, e quem avisa?
+      minutes: 3
+      points:
+        - Avisou a operação antes das 7h, sem esperar que ela descobrisse
+        - Mostrou no relatório a data e a hora dos dados
+        - Combinou um plano para esses dias, como usar os dados da véspera
+        - text: Definiu quem recebe o alerta de madrugada e se o caso justifica acordar alguém
+          from: senior
+      example: Às 6h, uma verificação olha se os dados das rotas estão prontos. Se não estiverem, a operação recebe uma mensagem com a previsão, e o relatório mostra os dados de ontem com um aviso bem visível. A própria gerente ajuda a decidir em que casos os dados da véspera servem.
+      slips:
+        - Mostrar os dados de ontem sem dizer que são de ontem
+        - Garantir que não vai mais falhar
+- id: caso-cliente-ativo-mudou
+  title: A definição que mudou no meio do ano
+  topics: [indicadores]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Um aplicativo de receitas sempre contou como ativo quem abria o aplicativo no mês. A diretoria decidiu que, a partir de julho, ativo é quem salva ou prepara ao menos uma receita. Pedem que você "atualize o indicador".
+  steps:
+    - ask: O que você precisa esclarecer antes de mudar a conta?
+      hint: Pense no passado, nas metas e em quem mais usa esse número.
+      minutes: 3
+      points:
+        - Perguntou se os meses anteriores também mudam
+        - Verificou desde quando existem dados para a regra nova
+        - Levantou onde o número antigo é usado, como metas e relatórios já enviados
+        - Pediu uma definição exata, com o que conta como preparar uma receita
+        - text: Perguntou que problema a definição nova quer resolver
+          from: senior
+      example: |
+        Eu perguntaria se querem ver o ano todo na regra nova ou só de julho em diante. Isso depende dos dados: o aplicativo registra receitas salvas desde quando?
+
+        Também veria quem usa o número. Se há uma meta anual na regra antiga, ela deixa de fazer sentido no meio do caminho.
+      slips:
+        - Trocar a fórmula no mesmo dia
+        - Supor que o histórico pode ser recalculado sem olhar os dados
+    - info: |
+        O registro de receitas salvas existe desde janeiro deste ano. Na regra antiga, junho teve 90 mil ativos. Na nova, teria 54 mil. A meta do ano, de 100 mil, foi definida na regra antiga e vale para o bônus de uma equipe.
+      ask: Como você faria a mudança e como mostraria o histórico?
+      hint: Um gráfico que cai de 90 para 54 mil de um mês para o outro conta que história?
+      minutes: 4
+      points:
+        - Recalculou de janeiro em diante e deixou claro que antes não há dados
+        - Manteve as duas versões por um tempo, com nomes diferentes
+        - Evitou uma única linha que mistura as duas regras
+        - Levou a questão da meta a quem decide, em vez de ajustá-la por conta própria
+        - text: Marcou a data de encerrar a versão antiga
+          from: senior
+      example: |
+        Eu criaria um indicador novo, com outro nome, calculado desde janeiro. O antigo continua até o fim do ano, porque a meta e o bônus dependem dele. No gráfico, são duas linhas, cada uma com a sua regra.
+
+        A meta não é decisão minha. Eu mostraria à diretoria que 100 mil na regra antiga não equivale a 100 mil na nova e pediria uma definição.
+      slips:
+        - Emendar as duas regras na mesma linha e parecer que o uso despencou
+        - Converter a meta com uma regra de três e publicar
+    - ask: Em uma reunião, alguém diz que o aplicativo "perdeu 36 mil pessoas". O que você responde?
+      hint: As pessoas saíram ou a pergunta mudou?
+      minutes: 2
+      points:
+        - Explicou que mudou a forma de contar, e não o número de pessoas
+        - Usou a comparação de junho nas duas regras
+        - Disse o que a diferença ensina, como quem abre e não usa receitas
+        - text: Corrigiu sem constranger a pessoa e deixou a explicação junto do gráfico
+          from: senior
+      example: '"Ninguém saiu. Em junho, 90 mil pessoas abriram o aplicativo, e 54 mil delas salvaram ou prepararam uma receita. As outras 36 mil abriram e não chegaram a isso. É esse grupo que a regra nova nos ajuda a enxergar."'
+      slips:
+        - Responder com a explicação técnica da consulta
+        - Dizer que o número antigo estava errado
+- id: caso-conta-do-projeto
+  title: A conta da nuvem pela metade
+  topics: [nuvem, dbt]
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  context: Uma empresa de cursos gasta 30 mil por mês com o data warehouse na nuvem, quase tudo com o projeto de dbt. A diretoria pede que o gasto caia pela metade em três meses, sem prejudicar as áreas.
+  steps:
+    - ask: Que informações você reuniria antes de cortar qualquer coisa?
+      hint: Quanto custa cada modelo, quem usa e de quanto em quanto tempo ele roda?
+      minutes: 3
+      points:
+        - Levantou o custo por modelo ou por consulta
+        - Verificou de quanto em quanto tempo cada modelo roda e quem usa o resultado
+        - Separou o custo das cargas do custo das consultas feitas pelas pessoas
+        - text: Perguntou o que motivou a meta e o que não pode ser afetado
+          from: senior
+      example: |
+        Eu montaria uma lista com o custo de cada modelo no mês, quantas vezes ele rodou e quando foi consultado pela última vez. Também separaria a carga das consultas dos painéis, porque a solução é diferente.
+
+        Com isso, consigo dizer se a metade é possível e o que ela exigiria.
+      slips:
+        - Cortar os modelos maiores sem saber quem usa
+        - Aceitar a meta sem saber se ela é possível
+    - info: |
+        A carga roda a cada hora, dia e noite. Um modelo de eventos das aulas é recriado inteiro a cada vez e responde por 14 mil. Outros 80 modelos, que somam 5 mil, não são consultados há seis meses. Só um painel, o de suporte, é aberto várias vezes ao dia. Os outros são vistos de manhã.
+      ask: O que você faz e em que ordem?
+      hint: Compare o quanto cada mudança economiza, o trabalho que dá e o risco.
+      minutes: 4
+      points:
+        - Reduziu a frequência do que só é visto de manhã
+        - Manteve a carga frequente para o que alimenta o painel de suporte
+        - Propôs processar só os eventos novos no modelo mais caro
+        - Desligou os 80 modelos com aviso e com um jeito de voltar
+        - text: Estimou a economia de cada passo e comparou com a meta de 15 mil
+          from: senior
+      example: |
+        Começo pela frequência, que é simples de mudar e de desfazer. O que é visto só de manhã roda uma vez por dia. O caminho do painel de suporte continua de hora em hora.
+
+        Depois desligo os 80 modelos sem uso, com aviso, o que vale até 5 mil. Por último, passo o modelo de eventos para incremental. É a mudança mais delicada, então comparo os resultados por alguns dias antes de trocar.
+      slips:
+        - Começar pela mudança mais difícil quando há outra simples
+        - Somar as economias duas vezes, quando uma mudança já reduz o efeito da outra
+    - ask: Você chegou a 16 mil por mês, e a meta era 15. Como apresenta isso e o que faz para o gasto não voltar?
+      hint: Quanto custaria, em trabalho ou em perda para as áreas, o último mil?
+      minutes: 3
+      points:
+        - Mostrou o antes e o depois, com o que mudou para cada área
+        - Disse com clareza que faltou mil e o que seria preciso para chegar lá
+        - Propôs acompanhar o gasto, com um aviso quando ele passa de um limite
+        - text: Recomendou um caminho, em vez de só entregar as opções
+          from: senior
+        - text: Definiu quem responde pelo gasto daqui para a frente
+          from: senior
+      example: |
+        "Saímos de 30 para 16 mil, e nenhuma área perdeu um painel que usava. Para tirar o último mil, o suporte passaria a ver dados de três em três horas. Eu não recomendo, porque atrasaria o atendimento.
+
+        Agora há um aviso quando o gasto do dia passa do esperado, e cada modelo novo mostra o custo estimado na revisão."
+      slips:
+        - Esconder que a meta não foi atingida por inteiro
+        - Encerrar o trabalho sem ninguém acompanhando o gasto

@@ -13,6 +13,7 @@ import { uid, useStore } from '../store';
 import type { Outcome } from '../store/progress';
 import { Confirm, Dialog, PageHead, RichText, Segmented } from '../ui/bits';
 import { play } from '../ui/sound';
+import { Hints, TaskActions, TaskVerdict, type TaskProps } from './ChallengeParts';
 import { ChartHead } from './ChartLists';
 import { ChartView } from './ChartView';
 import { useStudyTime } from './useStudyTime';
@@ -20,9 +21,9 @@ import { useStudyTime } from './useStudyTime';
 /** Último gráfico de cada exploração, enquanto o programa estiver aberto. */
 const drafts = new Map<string, Chart>();
 
-function useChartLab(base: Base) {
+function useChartLab(base: Base, study = 'treino-graficos') {
   const [lab, setLab] = useState<SqlLab | null>(null);
-  useStudyTime('treino-graficos');
+  useStudyTime(study);
   useEffect(() => {
     const l = new SqlLab(base);
     setLab(l);
@@ -351,5 +352,35 @@ export function ChartChallengePage({ id }: { id: string }) {
         </div>
       </div>
     </main>
+  );
+}
+
+/** Desafio dentro de uma simulação: não mexe nos treinos. */
+export function ChartTask({ id, guided, work, onWork, onDone }: TaskProps) {
+  const { base, challenge: c } = findChartChallenge(id)!;
+  const lab = useChartLab(base, 'entrevistas');
+  const [chart, setChart] = useState(() => startChart(base.subjects.find((s) => s.id === c.subject)!));
+  const options = useMemo(() => shuffle(c.options), [c]);
+  const picked = options.find((o) => o.text === work[0]?.text);
+  const [checked, setChecked] = useState<string | null>(null);
+  const answer = options.find((o) => o.text === checked);
+  const s = base.subjects.find((x) => x.id === chart.subject)!;
+  return (
+    <>
+      <section className="panel ask"><RichText text={c.ask} /><p className="muted">Explore com o gráfico abaixo e depois escolha a conclusão.</p>{guided && <Hints hints={[c.hint]} />}</section>
+      <div className="lab build">
+        <Builder lab={lab} base={base} chart={chart} onChange={setChart} />
+        <div className="lab-main">
+          <section className="panel chart-card" aria-label="Gráfico"><h2>{problem(s, chart) ? 'Seu gráfico' : chartTitle(s, chart)}</h2><ChartPanel lab={lab} base={base} chart={chart} notes /></section>
+          <section className="panel conclusion"><h2>Sua conclusão</h2>
+            <div className="options" role="radiogroup" aria-label="Sua conclusão">{options.map((o) => (
+              <label key={o.text} className="pick"><input type="radio" name="conclusao" checked={picked === o} disabled={answer?.correct === true} onChange={() => { onWork([{ kind: 'text', text: o.text }]); setChecked(null); }} />{o.text}</label>
+            ))}</div>
+            <div className="row wrap"><TaskActions guided={guided} busy={false} solved={answer?.correct === true} onCheck={picked && picked !== answer ? () => { if (guided) setChecked(picked.text); else onDone(picked.correct === true); } : undefined} onSkip={() => onDone(false)} /></div>
+          </section>
+          {answer && <TaskVerdict key={answer.text} ok={answer.correct === true} text={answer.why} onNext={() => onDone(true)} />}
+        </div>
+      </div>
+    </>
   );
 }

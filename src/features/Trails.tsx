@@ -95,8 +95,18 @@ function StartPanel({ trail, fresh, onClose }: { trail: Trail; fresh: boolean; o
   );
 }
 
+/** Abre a lição, ou explica por que uma nova precisa esperar. */
+export function openLesson(id: string) {
+  const { data, go, notify } = useStore.getState();
+  if (!(id in data.lessons) && data.settings.energy && currentEnergy(data.energy, new Date()).value === 0) {
+    notify('Você está sem energia para uma lição nova. Uma revisão recupera um ponto.', { label: 'Revisar', run: () => go({ page: 'revisar' }) });
+    return;
+  }
+  go({ page: 'licao', id });
+}
+
 export function TrailPage({ id, start }: { id: string; start?: boolean }) {
-  const { data, go, saveMap, notify } = useStore();
+  const { data, go, saveMap } = useStore();
   const trail = findTrail(id)!;
   const levels = levelsOf(trail);
   const placeable = levels.length > 1 && placementOf(id).length > 0;
@@ -107,14 +117,6 @@ export function TrailPage({ id, start }: { id: string; start?: boolean }) {
   const startNode = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (start) startNode.current?.focus(); }, [start, placement?.at]);
   const complete = trailDone(data, trail);
-  const energy = data.settings.energy ? currentEnergy(data.energy, new Date()).value : 1;
-  const open = (lessonId: string) => {
-    if (!(lessonId in data.lessons) && energy === 0) {
-      notify('Você está sem energia para uma lição nova. Uma revisão recupera um ponto.', { label: 'Revisar', run: () => go({ page: 'revisar' }) });
-      return;
-    }
-    go({ page: 'licao', id: lessonId });
-  };
   const makeMap = (level?: Level) => {
     const map = mapFromTrail(trail, uid(), new Date(), level);
     saveMap(map);
@@ -127,7 +129,7 @@ export function TrailPage({ id, start }: { id: string; start?: boolean }) {
     const here = placement?.lesson === l.id;
     return (
       <li key={l.id} className={done ? 'done' : skip ? 'free skip' : free ? 'free' : 'locked'}>
-        <button ref={here ? startNode : undefined} className="node" disabled={!free} aria-label={`${l.title}${done ? ', concluída' : skip ? ', dispensada' : free ? '' : ', bloqueada'}`} onClick={() => open(l.id)}>{done ? <Check size={30} /> : skip ? <ChevronsRight size={28} /> : free ? <Play size={28} /> : <Lock size={24} />}</button>
+        <button ref={here ? startNode : undefined} className="node" disabled={!free} aria-label={`${l.title}${done ? ', concluída' : skip ? ', dispensada' : free ? '' : ', bloqueada'}`} onClick={() => openLesson(l.id)}>{done ? <Check size={30} /> : skip ? <ChevronsRight size={28} /> : free ? <Play size={28} /> : <Lock size={24} />}</button>
         <div className="node-text">
           <b>{l.title}</b><p>{l.summary}</p>
           {here && !done && <small className="here"><Flag size={14} aria-hidden /> Seu ponto de partida</small>}

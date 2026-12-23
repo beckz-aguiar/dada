@@ -2,7 +2,7 @@
 
 Ordem sugerida. Cada item vira uma proposta do OpenSpec quando for começar.
 
-## 0.6: plano da semana
+## 0.7: plano da semana
 
 Um calendário de estudo que a pessoa monta com as trilhas que quer fazer. A Evolução mostra o que passou; o plano mostra o que vem.
 
@@ -16,18 +16,19 @@ Um calendário de estudo que a pessoa monta com as trilhas que quer fazer. A Evo
 - Proposta em `openspec/changes/plano-da-semana/`, a revisar antes de começar.
 - Pré-requisito: escrever no conteúdo as relações entre trilhas (o que é base de quê, o que combina com quê).
 
-## 0.7: novas trilhas
+## 0.8: novas trilhas
 
 - Primeiro **dbt**, **Airflow** e **Excel para dados**. Depois Spark, nuvem e Docker, governança e LGPD, séries temporais, MLOps, IA generativa e RAG.
 - Níveis e triagem nas trilhas que ainda não têm, junto com as lições que faltam.
 - Ligações entre conceitos de trilhas diferentes, que hoje não existem.
 
-## 0.8: mapa do conhecimento
+## 0.9: mapa do conhecimento
 
 - Visual interativo das conexões entre trilhas, com foco em conceitos, ferramentas ou cargos. Em 2D por padrão; 3D como modo de exploração, se fizer sentido.
 
 ## Também no dia a dia
 
+- **Mais cargos** no modo entrevista, com perguntas próprias. Hoje são Analista de BI e Engenharia de Analytics.
 - **Importar cartões** de CSV e do Anki.
 - **Exportar mapa** como imagem.
 

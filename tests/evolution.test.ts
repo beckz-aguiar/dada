@@ -32,7 +32,7 @@ describe('conversão dos dados da 0.1', () => {
     const d = parseData(JSON.stringify(old), now)!;
     const { version: _v, lessons, ...rest } = old;
     expect(d).toMatchObject(rest);
-    expect(d).toMatchObject({ version: 5, repo: null, notebooks: [], practice: {}, study: {}, studySince: '2026-12-22', favorites: [], goal: null, tourDone: true });
+    expect(d).toMatchObject({ version: 6, jobs: [], read: [], stories: [], interviewDay: '', repo: null, notebooks: [], practice: {}, study: {}, studySince: '2026-12-22', favorites: [], goal: null, tourDone: true });
     for (const [id, l] of Object.entries(lessons)) expect(d.lessons[id]).toEqual({ ...l, firstAt: l.at });
     expect(parseData(JSON.stringify(d), new Date(2027, 0, 1))).toEqual(d);
   });
@@ -40,16 +40,16 @@ describe('conversão dos dados da 0.1', () => {
     const { study: _s, studySince: _d, favorites: _f, goal: _g, tourDone: _t, practice: _p, practiceXp: _x, solved: _s2, queries: _q, boards: _b, placements: _l, opened: _o, completed: _c, repo: _r, notebooks: _n, ...blank } = emptyData(now);
     expect(parseData(JSON.stringify({ ...blank, version: 1 }), now)!.tourDone).toBe(false);
     expect(parseData(JSON.stringify({ ...v1(), cards: 'x' }), now)).toBeNull();
-    expect(parseData(JSON.stringify({ ...emptyData(now), version: 6 }), now)).toBeNull();
+    expect(parseData(JSON.stringify({ ...emptyData(now), version: 7 }), now)).toBeNull();
   });
   it('converte a 0.2 sem perder o que ela trouxe', () => {
     const { practice: _p, practiceXp: _x, solved: _s, queries: _q, boards: _b, placements: _l, opened: _o, completed: _c, repo: _r, notebooks: _n, ...v2 } = { ...finishLesson(emptyData(now), 'sql-select', now), study: { '2026-12-22': { sql: 60 } }, favorites: ['bi'], goal: 'analise', tourDone: true };
     const d = parseData(JSON.stringify({ ...v2, version: 2 }), now)!;
-    expect(d).toEqual({ ...v2, version: 5, practice: {}, practiceXp: { day: '2026-12-22', xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: ['sql-select', 'sql-joins'], completed: {}, repo: null, notebooks: [] });
+    expect(d).toEqual({ ...v2, version: 6, jobs: [], read: [], stories: [], interviewDay: '', practice: {}, practiceXp: { day: '2026-12-22', xp: 0 }, solved: {}, queries: {}, boards: [], placements: {}, opened: ['sql-select', 'sql-joins'], completed: {}, repo: null, notebooks: [] });
   });
   it('converte a 0.4 sem mexer em pontos de partida e lições abertas', () => {
     const { repo: _r, notebooks: _n, ...v4 } = { ...finishLesson(emptyData(now), 'sql-select', now), placements: { sql: { lesson: 'sql-joins', at: now.toISOString(), from: 'triagem' as const } }, completed: { bi: now.toISOString() }, tourDone: true };
-    expect(parseData(JSON.stringify({ ...v4, version: 4 }), now)).toEqual({ ...v4, version: 5, repo: null, notebooks: [] });
+    expect(parseData(JSON.stringify({ ...v4, version: 4 }), now)).toEqual({ ...v4, version: 6, jobs: [], read: [], stories: [], interviewDay: '', repo: null, notebooks: [] });
   });
   it('guarda e relê um notebook e recusa célula de tipo desconhecido', () => {
     const cell = (kind: string) => ({ ...emptyData(now), notebooks: [{ id: 'n', name: 'Meu', base: 'loja', updatedAt: now.toISOString(), cells: [{ id: 'c', kind, text: '1 + 1' }] }] });

@@ -77,6 +77,9 @@ export function xpFor(kind: Activity, accuracy: number, items: number): number {
   }
 }
 
+/** Pela primeira simulação completa do dia, qualquer que seja o resultado. */
+export const INTERVIEW_XP = 30;
+
 export const PRACTICE_XP = 10;
 export const PRACTICE_XP_DAY = 30;
 /** Um XP por exercício de variação, com teto por sessão e por dia. */

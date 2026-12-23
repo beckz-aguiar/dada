@@ -153,15 +153,16 @@ interface Removed { cell: NotebookCell; at: number }
 type Change = (fn: (cells: NotebookCell[]) => NotebookCell[]) => void;
 interface Checking {
   challenge: PythonChallenge;
+  label?: string;
   /** Chamado ao executar ou conferir: o resultado anterior deixou de valer. */
   onStart: () => void;
   onDone: (r: Report | StopReason) => void;
 }
 
 /** Células, barra de execução e apoio ao lado. Serve ao notebook e aos desafios. `read` devolve as células neste instante. */
-export function Bench({ base, cells, read: current, write: change, intro, verdict, side, check }: { base: Base; cells: NotebookCell[]; read: () => NotebookCell[]; write: Change; intro?: ReactNode; verdict?: ReactNode; side: ReactNode; check?: Checking }) {
+export function Bench({ base, cells, read: current, write: change, intro, verdict, side, check, study = 'treino-python', actions }: { base: Base; cells: NotebookCell[]; read: () => NotebookCell[]; write: Change; intro?: ReactNode; verdict?: ReactNode; side: ReactNode; check?: Checking; /** Origem do tempo de estudo. */ study?: string; actions?: ReactNode }) {
   const { notify } = useStore.getState();
-  useStudyTime('treino-python');
+  useStudyTime(study);
   const runner = useRunner(base, (cell) => current().find((c) => c.id === cell)?.text);
   const [removed, setRemoved] = useState<Removed[]>([]);
   const [files] = useState(() => base.tables.map((t) => `${t.name}.csv`));
@@ -241,7 +242,8 @@ export function Bench({ base, cells, read: current, write: change, intro, verdic
         <div className="nb-bar">
           {busy ? <button className="btn danger" onClick={runner.stop}><Square size={16} aria-hidden /> Parar</button>
             : <button className={check ? 'btn ghost' : 'btn'} disabled={code(cells).length === 0} onClick={() => { check?.onStart(); runner.runAll(code(cells)); }}><ListRestart size={18} aria-hidden /> Executar tudo</button>}
-          {check && !busy && <button className="btn" onClick={grade}><Check size={18} aria-hidden /> Conferir</button>}
+          {check && !busy && <button className="btn" onClick={grade}><Check size={18} aria-hidden /> {check.label ?? 'Conferir'}</button>}
+          {!busy && actions}
           <button className="btn ghost" onClick={runner.restart} disabled={status === 'preparing'}><RotateCcw size={17} aria-hidden /> Reiniciar</button>
           {latestRemoved && <button ref={undo} className="btn ghost" onClick={() => restore(latestRemoved)}><Undo2 size={17} aria-hidden /> Desfazer remoção</button>}
           <span className="muted" role="status">{status === 'preparing' ? (runner.checking ? 'A correção começa assim que o Python estiver pronto.' : 'Preparando o Python. Você já pode escrever.') : status === 'failed' ? 'O Python não abriu. Use Reiniciar para tentar de novo.' : runner.checking ? 'Conferindo…' : busy ? 'Executando…' : 'Python pronto'}</span>

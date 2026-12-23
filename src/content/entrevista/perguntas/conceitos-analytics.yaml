@@ -1,0 +1,450 @@
+# Perguntas de conceito só para Engenharia de Analytics. Exemplos com empresas e números fictícios.
+# Fontes conferidas em 22/12/2026:
+#   https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview
+#   https://docs.getdbt.com/best-practices/materializations/5-best-practices
+#   https://docs.getdbt.com/docs/build/snapshots
+#   https://docs.getdbt.com/reference/resource-configs/severity
+#   https://docs.getdbt.com/best-practices/best-practice-workflows
+#   https://docs.getdbt.com/terms/surrogate-key
+#   https://docs.getdbt.com/docs/build/metrics-overview
+#   https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
+#   https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
+#   https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables
+#   https://git-scm.com/docs/git-revert
+- id: dbt-testes-de-uma-tabela
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: Você criou no dbt uma tabela com uma linha por pedido. Que testes colocaria nela?
+  hint: O que precisa ser sempre verdade em cada linha e na ligação com as outras tabelas?
+  minutes: 3
+  points:
+    - Testou se o número do pedido é único e nunca vazio, com `unique` e `not_null`
+    - Testou se o cliente do pedido existe na tabela de clientes, com `relationships`
+    - Limitou o status aos valores conhecidos, com `accepted_values`
+    - text: Acrescentou uma regra do negócio, como valor nunca negativo
+      from: pleno
+    - text: Disse o que acontece com a carga quando um teste falha
+      from: pleno
+  example: |
+    Começo pela promessa da tabela, que é uma linha por pedido. O número do pedido recebe `unique` e `not_null`. O cliente recebe `relationships`, para nenhum pedido apontar para alguém que não existe. O status recebe `accepted_values`.
+
+    Depois penso no negócio. Um pedido com valor negativo não faz sentido aqui, então escrevo uma consulta que devolve esses casos. Se ela não devolver nada, o teste passou.
+  slips:
+    - Colocar todos os testes em todas as colunas, sem dizer o que cada um protege
+    - Achar que os testes corrigem os dados
+- id: dbt-camadas-do-projeto
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno, senior]
+  ask: Por que muitos projetos de dbt separam os modelos em staging, intermediate e marts?
+  hint: Pense no trabalho de cada camada e em onde você mexeria se um campo da origem mudasse de nome.
+  minutes: 3
+  points:
+    - Disse que staging limpa e renomeia, em geral com um modelo por tabela de origem
+    - Disse que intermediate guarda as combinações e os cálculos do meio do caminho
+    - Disse que marts são as tabelas prontas para o negócio, como pedidos e clientes
+    - text: Mostrou o ganho, como corrigir uma mudança da origem em um lugar só
+      from: pleno
+    - text: Tratou a separação como um acordo da equipe, que pode ser mais simples em projetos pequenos
+      from: senior
+  example: |
+    Cada camada tem um trabalho. Em staging, há um modelo para cada tabela de origem, só com limpeza: nomes, tipos, formatos. Em intermediate ficam as combinações mais complicadas. Em marts ficam as tabelas que as áreas usam.
+
+    O ganho aparece quando a origem muda. Se o campo `vl_ped` virar `valor`, corrijo o modelo de staging, e os outros nem percebem. Em um projeto pequeno, dá para começar só com staging e marts.
+  slips:
+    - Recitar os nomes das camadas sem dizer para que servem
+    - Fazer junções e regras do negócio já na camada de limpeza
+- id: dbt-view-ou-tabela
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: No dbt, quando você deixaria um modelo como view e quando o transformaria em tabela?
+  hint: Em qual das duas o cálculo é refeito a cada consulta?
+  minutes: 2
+  points:
+    - Disse que a view guarda só a consulta e calcula de novo a cada uso
+    - Disse que a tabela guarda o resultado e só muda na próxima execução
+    - Escolheu conforme o peso do cálculo e a quantidade de consultas
+    - text: Começou pela view e mudou quando a lentidão apareceu
+      from: pleno
+  example: |
+    A view não guarda dados. Ela é uma boa escolha para uma limpeza leve, e está sempre em dia com a tabela de onde lê. A tabela guarda o resultado pronto.
+
+    Eu começaria com view, que já é o padrão do dbt. Se um painel consulta o modelo o dia todo e a conta é pesada, transformo em tabela. Ela responde mais rápido, mas mostra os dados da última execução.
+  slips:
+    - Dizer que tabela é sempre melhor porque é mais rápida
+    - Esquecer que a tabela fica parada entre uma execução e outra
+- id: dbt-guardar-historico
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: O sistema de vendas guarda só o status atual do pedido e apaga o anterior. Como você passaria a ter o histórico?
+  hint: O dbt tem um recurso que fotografa a tabela de tempos em tempos. O que ele deixa de ver?
+  minutes: 3
+  points:
+    - Propôs guardar versões da linha, por exemplo com um snapshot do dbt
+    - Explicou que cada versão ganha uma data de início e uma de fim
+    - Avisou que só se vê o que mudou entre uma execução e outra
+    - Disse que o passado, antes da primeira execução, não volta
+    - text: Procurou a origem quando toda mudança importa, como um registro de eventos do sistema
+      from: senior
+  example: |
+    Eu usaria um snapshot. A cada execução, ele compara a linha com a última versão. Se mudou, fecha a antiga com uma data de fim e abre uma nova. Se houver uma data de alteração confiável, uso ela para perceber a mudança.
+
+    Há um limite: se o pedido passar por dois status entre duas execuções, só vejo o último. E o histórico começa hoje. Se a empresa precisa de cada passo, peço que o sistema registre os eventos.
+  slips:
+    - Prometer recuperar o histórico que já foi apagado
+    - Rodar uma vez por semana e apresentar como histórico completo
+- id: dbt-projeto-que-cresceu
+  round: conceitos
+  topic: dbt
+  roles: [engenharia-analytics]
+  seniorities: [senior]
+  ask: Um projeto de dbt chegou a 600 modelos, demora três horas para rodar e ninguém sabe o que pode apagar. Por onde você começa?
+  hint: Descubra o que é usado e onde o tempo é gasto antes de refazer qualquer coisa.
+  minutes: 4
+  points:
+    - Levantou quais modelos são consultados e quais ninguém usa
+    - Mediu quais modelos gastam mais tempo, em vez de tratar todos igual
+    - Definiu quem responde por cada parte do projeto
+    - Retirou modelos aos poucos, com aviso e um jeito de voltar atrás
+    - Combinou regras para o projeto não voltar ao mesmo ponto
+  example: |
+    Primeiro, eu cruzaria a lista de modelos com o registro de consultas do banco. Assim separo o que é usado do que só roda. Também olharia o tempo de cada modelo, porque costuma haver poucos que respondem por boa parte das três horas.
+
+    Com isso, ataco os mais lentos e aviso a data de saída dos que ninguém consulta. Cada parte passa a ter uma equipe responsável. Para modelos novos, a revisão pergunta se já existe algo parecido.
+  slips:
+    - Propor reescrever o projeto do zero
+    - Apagar modelos olhando só o código, sem ver quem consulta as tabelas
+- id: git-conflito
+  round: conceitos
+  topic: git
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: Você tenta juntar a sua branch com a principal, e o Git avisa que há um conflito. O que isso significa e o que você faz?
+  hint: Duas pessoas mexeram no mesmo trecho. Quem decide qual versão fica?
+  minutes: 2
+  points:
+    - Explicou que o mesmo trecho mudou dos dois lados e o Git não sabe qual manter
+    - Leu as duas versões e entendeu o objetivo de cada uma antes de escolher
+    - Tirou as marcas do conflito, salvou e registrou o resultado
+    - Rodou os testes de novo depois de resolver
+    - text: Procurou quem fez a outra mudança quando a intenção não estava clara
+      from: pleno
+  example: |
+    O conflito aparece quando a mesma parte do arquivo mudou nas duas branches. O Git marca o trecho com as duas versões e espera que alguém decida.
+
+    Eu leio as duas e vejo o que cada uma queria. Às vezes fica uma, às vezes é preciso combinar as duas. Na dúvida, converso com quem fez a outra mudança. Depois tiro as marcas, rodo o modelo e os testes e só então faço o commit.
+  slips:
+    - Ficar sempre com a própria versão para acabar logo
+    - Tratar o conflito como um erro grave ou culpa de alguém
+- id: git-por-que-pull-request
+  round: conceitos
+  topic: git
+  roles: [engenharia-analytics]
+  seniorities: [junior]
+  ask: Por que não alterar direto a branch principal, mesmo em uma mudança pequena?
+  hint: O que costuma rodar a partir da branch principal? E quem vê a mudança antes?
+  minutes: 2
+  points:
+    - Disse que a branch principal costuma ser a que está em uso
+    - Explicou que a branch separada permite testar sem afetar as outras pessoas
+    - Disse que o pull request permite que alguém revise antes
+    - Citou o registro do que mudou e por quê
+  example: |
+    A branch principal costuma alimentar a produção. Se eu errar ali, o erro chega aos relatórios na próxima carga.
+
+    Em uma branch separada, testo à vontade. No pull request, explico o que mudei, os testes rodam e outra pessoa olha. Mesmo uma mudança de uma linha pode trocar o resultado de uma tabela, e meses depois ainda dá para saber o motivo dela.
+  slips:
+    - Responder só que é a regra da empresa
+    - Dizer que mudança pequena não precisa de revisão
+- id: git-verificacoes-antes-de-entrar
+  round: conceitos
+  topic: git
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: O que deveria rodar sozinho quando alguém abre um pull request em um projeto de dbt?
+  hint: O que você gostaria de descobrir antes da produção, sem esperar horas por isso?
+  minutes: 3
+  points:
+    - Propôs construir e testar os modelos alterados a cada pull request
+    - Incluiu os modelos que dependem dos alterados
+    - Usou um lugar separado da produção para construir
+    - Impediu a entrada da mudança quando a verificação falha
+    - text: Equilibrou o tempo de espera, o custo e a segurança da verificação
+      from: senior
+  example: |
+    Eu rodaria os modelos que mudaram, os que dependem deles e os testes de todos. O dbt consegue comparar com a versão de produção e escolher só esses. O que não mudou é lido da produção, sem construir de novo.
+
+    Tudo é criado em um espaço separado, para não tocar no que está em uso. Se algo falhar, a mudança não entra. Se a verificação levar uma hora, as pessoas vão querer desviar dela, então o tempo também importa.
+  slips:
+    - Construir o projeto inteiro a cada mudança, sem pensar no tempo nem no custo
+    - Deixar a verificação só como aviso, que ninguém lê
+- id: git-desfazer-em-producao
+  round: conceitos
+  topic: git
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: Uma mudança já aprovada entrou ontem, e hoje os números de receita saíram errados. Como você desfaz?
+  hint: Voltar o código corrige os dados que já foram gravados?
+  minutes: 3
+  points:
+    - Confirmou que a mudança é mesmo a causa, ou desfez logo se o impacto era grande
+    - Criou um commit que desfaz a mudança, com `git revert`, sem apagar o histórico
+    - Rodou de novo os modelos afetados, porque voltar o código não corrige os dados
+    - Avisou quem usou os números errados
+    - text: Procurou o que deixou o erro passar e criou uma verificação para ele
+      from: senior
+  example: |
+    Eu olharia rápido se o erro começou com essa mudança. Se sim, uso `git revert`, que cria um commit novo com o contrário do anterior. Como a branch é de todos, não reescrevo o histórico dela.
+
+    Isso só volta o código. A tabela continua errada até rodar de novo, então reprocesso os modelos afetados e confiro o total. Aviso quem viu o número e só depois preparo a correção, com calma e com um teste.
+  slips:
+    - Achar que voltar o código já corrige as tabelas
+    - Apagar o commit da branch principal e reescrever o histórico de todos
+- id: pipelines-etl-e-elt
+  round: conceitos
+  topic: pipelines
+  roles: [engenharia-analytics]
+  seniorities: [junior]
+  ask: Qual é a diferença entre ETL e ELT? Em qual deles o dbt entra?
+  hint: As letras são extrair, transformar e carregar. O que muda é a ordem.
+  minutes: 2
+  points:
+    - Explicou que no ETL os dados são transformados antes de chegar ao data warehouse
+    - Explicou que no ELT eles chegam brutos e são transformados lá dentro
+    - Disse que o dbt cuida da transformação, o T do ELT
+    - Citou uma vantagem de guardar o dado bruto, como poder refazer a conta
+  example: |
+    No ETL, eu extraio, transformo no caminho e gravo já pronto. No ELT, gravo os dados como vieram e transformo depois, com a força do próprio data warehouse.
+
+    O dbt entra no ELT, na parte da transformação. Ele não busca os dados na origem, então outra ferramenta faz a carga. Como o dado bruto fica guardado, se uma regra mudar, eu refaço a tabela sem pedir tudo de novo ao sistema.
+  slips:
+    - Dizer que o dbt extrai os dados dos sistemas
+    - Dizer que um dos dois está errado ou ultrapassado
+- id: pipelines-carga-completa-ou-parcial
+  round: conceitos
+  topic: pipelines
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: Toda noite, uma carga copia pedidos do sistema para o data warehouse. Quando copiar tudo e quando copiar só o que mudou?
+  hint: Pense no tamanho da tabela e em como saber o que mudou.
+  minutes: 3
+  points:
+    - Disse que copiar tudo é mais simples e corrige diferenças sozinho
+    - Disse que copiar só o que mudou é mais rápido em tabelas grandes
+    - Explicou que a carga parcial precisa de um campo confiável, como a data de alteração
+    - text: Lembrou que linhas apagadas na origem não aparecem na carga parcial
+      from: pleno
+    - text: Combinou os dois, com uma carga completa de vez em quando para conferir
+      from: pleno
+  example: |
+    Se a tabela é pequena, copio tudo. É simples, e qualquer diferença some na noite seguinte. Se são milhões de pedidos, isso fica lento e pesa no sistema de vendas, então copio só os que mudaram desde a última carga.
+
+    Para isso, preciso de uma data de alteração em que eu possa confiar. E um pedido apagado na origem não vem na carga parcial, porque não há linha para copiar. Por isso eu faria uma comparação completa de tempos em tempos.
+  slips:
+    - Filtrar pela data do pedido e perder os antigos que foram alterados
+    - Escolher a carga parcial para uma tabela de mil linhas
+- id: orquestracao-esperar-a-anterior
+  round: conceitos
+  topic: orquestracao
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: A carga dos pedidos roda às 2h, e o dbt roda às 3h. Um dia, a carga demorou até as 3h30. O que acontece, e como você evitaria isso?
+  hint: O dbt sabe que a carga ainda não terminou?
+  minutes: 3
+  points:
+    - Percebeu que o dbt rodou com dados incompletos ou do dia anterior
+    - Notou que nada falhou, então ninguém foi avisado
+    - Propôs que uma etapa comece quando a anterior terminar bem, e não por horário
+    - Citou uma ferramenta de orquestração ou um desenho das etapas em ordem
+    - text: Acrescentou uma verificação de quão recentes são os dados
+      from: pleno
+  example: |
+    O dbt roda às 3h com os pedidos pela metade. O pior é que ele termina sem erro, e o relatório da manhã mostra um número menor sem nenhum aviso.
+
+    Eu ligaria as duas etapas em uma ferramenta de orquestração, como o Airflow. O dbt só começa quando a carga termina bem. Se ela falhar, ele nem roda, e a equipe recebe um aviso. Também verificaria a data do pedido mais recente antes de seguir.
+  slips:
+    - Mudar o dbt para as 4h e considerar resolvido
+    - Dizer que o dbt vai falhar sozinho por falta de dados
+- id: orquestracao-falha-de-madrugada
+  round: conceitos
+  topic: orquestracao
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: Uma etapa da carga falha duas ou três madrugadas por mês e funciona quando alguém roda de novo. Como você trata isso?
+  hint: Tentar de novo resolve qual tipo de falha? E o que precisa ser verdade para repetir sem estrago?
+  minutes: 3
+  points:
+    - Configurou novas tentativas automáticas, com um limite e um intervalo entre elas
+    - Garantiu que repetir a etapa não duplica dados
+    - Separou a falha passageira, como a rede, do erro que vai se repetir sempre
+    - Avisou alguém só quando as tentativas acabam, com informação para agir
+    - text: Acompanhou a frequência e investigou a causa, em vez de conviver com ela
+      from: senior
+  example: |
+    Parece uma falha passageira, como um sistema que não respondeu. Eu colocaria três tentativas, com alguns minutos entre elas. Antes, confiro que a etapa pode repetir sem duplicar nada.
+
+    Se as três falharem, a pessoa de plantão recebe um aviso com a etapa e o erro. Um erro de permissão ou de código não melhora com nova tentativa, então esse deve avisar logo. E eu registraria cada repetição, porque três por mês podem virar dez.
+  slips:
+    - Aumentar as tentativas até a falha sumir de vista
+    - Acordar alguém a cada falha que se resolve sozinha
+- id: orquestracao-reprocessar-meses
+  round: conceitos
+  topic: orquestracao
+  roles: [engenharia-analytics]
+  seniorities: [senior]
+  ask: Uma regra de cálculo estava errada, e você precisa reprocessar seis meses de dados que estão em uso todos os dias. Como planeja isso?
+  hint: Pense na ordem, no peso sobre a carga normal e no que as pessoas veem enquanto acontece.
+  minutes: 4
+  points:
+    - Testou em um período curto e comparou com o resultado atual
+    - Dividiu o trabalho em partes, como um mês ou um dia por vez, que podem ser repetidas
+    - Protegeu a carga diária, com horário ou limite para o reprocessamento
+    - Evitou que as pessoas vissem metade dos meses com a regra nova e metade com a antiga
+    - Avisou antes o que vai mudar nos números e guardou a versão anterior
+  example: |
+    Eu começaria por um mês, em uma tabela à parte, e mostraria a diferença a quem responde pelo número. Com o acordo, reprocesso os outros, um mês por vez. Se um falhar, repito só ele.
+
+    Tudo vai para a tabela à parte, fora do horário da carga diária. Quando os seis meses estiverem prontos e conferidos, troco de uma vez, para ninguém ver um gráfico com duas regras. A versão antiga fica guardada por algumas semanas.
+  slips:
+    - Rodar os seis meses de uma vez, direto na tabela em uso
+    - Mudar números já apresentados sem avisar ninguém
+- id: nuvem-tabela-por-data
+  round: conceitos
+  topic: nuvem
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: Uma tabela na nuvem tem cinco anos de vendas, mas quase todas as consultas olham só a última semana. Como você evitaria ler tudo a cada consulta?
+  hint: E se a tabela fosse dividida em pedaços, um para cada dia?
+  minutes: 3
+  points:
+    - Propôs dividir a tabela por data, o que se chama particionar
+    - Explicou que a consulta com filtro na data lê só os pedaços necessários
+    - Ligou a leitura menor a rapidez e, em muitos serviços, a custo menor
+    - Pediu só as colunas necessárias, em vez de `SELECT *`
+    - text: Avisou que, sem o filtro na coluna da divisão, a consulta lê tudo de novo
+      from: pleno
+  example: |
+    Eu particionaria a tabela pela data da venda. Fica como um arquivo com uma gaveta por dia: quem pede a última semana abre sete gavetas, e não cinco anos delas.
+
+    Isso só funciona quando a consulta filtra por essa data. Em serviços que cobram pela quantidade lida, a conta também diminui. E eu escolheria as colunas, porque esses bancos guardam cada uma separada e só leem as que peço.
+  slips:
+    - Usar `LIMIT` achando que ele sempre reduz o que é lido
+    - Apagar os anos antigos sem perguntar quem usa
+- id: python-funcao-de-limpeza
+  round: conceitos
+  topic: python
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: Você escreveu uma função em Python que padroniza telefones. Como confere que ela funciona antes de usá-la em 2 milhões de linhas?
+  hint: Que telefones estranhos podem aparecer? E o que a função deveria devolver em cada caso?
+  minutes: 3
+  points:
+    - Testou com poucos exemplos dos quais já sabe a resposta certa
+    - Incluiu casos difíceis, como vazio, com letras e com dígitos a menos
+    - Decidiu o que fazer com o que não dá para corrigir, sem apagar em silêncio
+    - text: Deixou os exemplos como testes automáticos, que rodam a cada mudança
+      from: pleno
+    - text: Rodou em uma amostra real e contou quantos não foram reconhecidos
+      from: pleno
+  example: |
+    Eu faria uma lista curta com a entrada e o resultado esperado: um telefone com parênteses, um só com números, um vazio, um com dígitos a menos. Rodo a função e comparo.
+
+    O telefone que não dá para corrigir volta vazio, e eu guardo o original ao lado. Transformo essa lista em testes automáticos. Depois rodo em mil linhas reais e conto quantos ficaram vazios, porque sempre aparece um formato que não imaginei.
+  slips:
+    - Testar só com um telefone que já está no formato certo
+    - Rodar em tudo e olhar apenas as primeiras linhas
+- id: qualidade-alertas-demais
+  round: conceitos
+  topic: qualidade
+  roles: [engenharia-analytics]
+  seniorities: [senior]
+  ask: Os testes de dados geram 40 alertas por dia, e a equipe parou de olhar. O que você faz?
+  hint: Quais deles pedem uma ação hoje? E o que acontece com os outros?
+  minutes: 3
+  points:
+    - Reconheceu que alerta ignorado protege tão pouco quanto não ter teste
+    - Separou o que deve parar a carga do que é só aviso
+    - Apagou ou ajustou testes que nunca levaram a uma ação
+    - Deu a cada alerta uma pessoa ou equipe responsável
+    - Acompanhou quantos alertas viram ação, para não voltar ao mesmo ponto
+  example: |
+    Eu listaria os alertas de um mês e perguntaria, para cada um, o que alguém fez. Os que nunca geraram ação saem ou mudam de limite. Um teste que falha todo dia por três linhas sem importância pode aceitar até dez.
+
+    Os que sobram dividem-se em dois grupos. Chave repetida na tabela de receita para a carga e avisa na hora. Descrição vazia vira um resumo semanal. Cada um tem uma equipe responsável.
+  slips:
+    - Pedir mais atenção à equipe sem mudar os alertas
+    - Desligar todos e recomeçar depois
+- id: modelagem-chave-propria
+  round: conceitos
+  topic: modelagem
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: Duas lojas virtuais usam sistemas diferentes, e as duas têm um cliente de número 1001. Como você identifica cada cliente na tabela que junta as duas?
+  hint: O número sozinho já não basta. O que mais entra na identificação?
+  minutes: 3
+  points:
+    - Percebeu que o número se repete entre os sistemas e não serve de chave
+    - Combinou o sistema de origem com o número para formar a chave
+    - Citou uma chave criada pelo data warehouse e guardou o número original ao lado
+    - Lembrou que a mesma pessoa pode existir nos dois sistemas, o que é outro problema
+    - text: Pediu uma regra ao negócio para dizer quando dois cadastros são a mesma pessoa
+      from: senior
+  example: |
+    O 1001 de uma loja não é o 1001 da outra. Eu uso a origem junto com o número e gero uma chave a partir dos dois. O mesmo par sempre gera a mesma chave, e posso refazer a tabela sem trocar as ligações. O número original fica ao lado, para consulta.
+
+    Outra questão é uma pessoa com cadastro nas duas lojas. A chave não resolve isso. É preciso uma regra, como o mesmo documento, e uma decisão do negócio sobre o que contar como um cliente.
+  slips:
+    - Somar um valor fixo aos números de uma das lojas
+    - Juntar cadastros pelo nome da pessoa
+- id: sql-consulta-em-etapas
+  round: conceitos
+  topic: sql
+  roles: [engenharia-analytics]
+  seniorities: [junior, pleno]
+  ask: Você recebe uma consulta com quatro subconsultas, uma dentro da outra. Como a deixaria mais fácil de entender sem mudar o resultado?
+  hint: E se cada passo tivesse um nome e viesse na ordem em que acontece?
+  minutes: 3
+  points:
+    - Separou os passos com `WITH`, que cria as chamadas CTEs
+    - Deu a cada passo um nome que diz o que ele contém
+    - Comparou o resultado antes e depois, com contagem de linhas e totais
+    - text: Fez uma mudança por vez, para achar logo o que alterou o resultado
+      from: pleno
+    - text: Transformou em um modelo à parte o passo que outras consultas também usam
+      from: pleno
+  example: |
+    Eu começaria pela subconsulta mais de dentro e a colocaria em um `WITH`, com um nome como `pedidos_pagos`. Depois a seguinte, como `total_por_cliente`. No fim, a consulta se lê de cima para baixo.
+
+    Guardo o resultado original e comparo a cada passo: a quantidade de linhas e a soma dos valores precisam ser iguais. Se `pedidos_pagos` for útil em outros lugares, vira um modelo próprio.
+  slips:
+    - Aproveitar para corrigir regras no meio, sem avisar
+    - Usar nomes como `t1` e `t2`
+- id: indicadores-uma-definicao-so
+  round: conceitos
+  topic: indicadores
+  roles: [engenharia-analytics]
+  seniorities: [pleno, senior]
+  ask: A receita líquida é calculada em seis painéis, cada um com a sua fórmula. Como você faria para existir uma definição só?
+  hint: Primeiro o acordo, depois o lugar onde a conta mora.
+  minutes: 3
+  points:
+    - Comparou as seis fórmulas e listou as diferenças
+    - Chegou a uma definição com quem responde pelo número
+    - Colocou o cálculo em um lugar central, antes dos painéis
+    - Escreveu a definição onde as pessoas a encontram
+    - text: Planejou a troca nos seis painéis e a explicação das diferenças
+      from: senior
+  example: |
+    Eu colocaria as seis fórmulas lado a lado. Costumam diferir em poucos pontos, como descontar ou não o frete e as devoluções. Levo essas diferenças a finanças, que decide.
+
+    Depois calculo a receita líquida uma vez, em um modelo do dbt ou em uma camada de métricas, e os painéis passam a ler dali. Troco um painel por vez e mostro quanto o número mudou e por quê.
+  slips:
+    - Escolher uma das fórmulas por conta própria
+    - Só documentar a definição e deixar as seis contas onde estão

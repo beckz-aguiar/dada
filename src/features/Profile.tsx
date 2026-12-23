@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { platform } from '../store/platform';
 import { facts } from '../store/progress';
 import { emptyData, parseData, type Data } from '../store/schema';
-import { Confirm, Meter, PageHead, Segmented } from '../ui/bits';
+import { Confirm, Dialog, Meter, PageHead, Segmented } from '../ui/bits';
 import { Icon } from '../ui/Icon';
 import { GoalPicker } from './Tour';
 
@@ -17,15 +17,19 @@ export function ProfilePage() {
   const { data, update, replaceAll, notify, go, openTour } = useStore();
   const [info, setInfo] = useState<Awaited<ReturnType<typeof platform.info>> | null>(null);
   const [incoming, setIncoming] = useState<{ data: Data; kind: 'import' | 'reset' } | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [included, setIncluded] = useState(true);
   useEffect(() => { void platform.info().then(setInfo); }, []);
   const now = new Date();
   const f = facts(data, trails, now);
   const level = levelOf(data.xp);
   const set = (patch: Partial<Data['settings']>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
 
-  const exportAll = async () => {
+  const personal = (d: Data) => d.jobs.length > 0 || d.stories.length > 0;
+  const exportAll = async (all: boolean) => {
+    setExporting(false);
     try {
-      if (await platform.exportFile(JSON.stringify(data, null, 2))) notify('Cópia salva.');
+      if (await platform.exportFile(JSON.stringify(all ? data : { ...data, jobs: [], stories: [] }, null, 2))) notify('Cópia salva.');
     } catch { notify('Não foi possível salvar a cópia nesse local. Escolha outra pasta.'); }
   };
   const importAll = async () => {
@@ -58,11 +62,18 @@ export function ProfilePage() {
       </section>
       <section className="panel settings"><h2>Seus dados</h2>
         <p>Tudo fica neste computador{info?.portable ? ', ao lado do programa portátil' : ''}. {info && <code className="path">{info.dataDir}</code>}</p>
-        <div className="row wrap"><button className="btn ghost" onClick={exportAll}>Salvar cópia</button><button className="btn ghost" onClick={importAll}>Restaurar cópia</button><button className="btn ghost" onClick={() => void platform.openDataDir()}>Abrir pasta</button><button className="btn ghost" onClick={() => setIncoming({ data: emptyData(new Date()), kind: 'reset' })}>Começar do zero</button></div>
+        <div className="row wrap"><button className="btn ghost" onClick={() => { if (personal(data)) { setIncluded(true); setExporting(true); } else void exportAll(true); }}>Salvar cópia</button><button className="btn ghost" onClick={importAll}>Restaurar cópia</button><button className="btn ghost" onClick={() => void platform.openDataDir()}>Abrir pasta</button><button className="btn ghost" onClick={() => setIncoming({ data: emptyData(new Date()), kind: 'reset' })}>Começar do zero</button></div>
         {info && <p className="muted small">Dada {info.version}{info.portable && ', versão portátil'}</p>}
       </section>
+      {exporting && (
+        <Dialog title="Salvar cópia" onClose={() => setExporting(false)}>
+          <p>Você tem textos pessoais no Dada: vagas, respostas das simulações, anotações e histórias. Se for enviar esta cópia a alguém, deixe-os de fora.</p>
+          <label className="toggle"><span><b>Incluir vagas, respostas e histórias</b><small>Sem isso, restaurar esta cópia apaga as que estiverem no programa.</small></span><input type="checkbox" role="switch" checked={included} onChange={(e) => setIncluded(e.target.checked)} /></label>
+          <div className="row end"><button className="btn ghost" onClick={() => setExporting(false)}>Cancelar</button><button className="btn" onClick={() => void exportAll(included)}>Salvar</button></div>
+        </Dialog>
+      )}
       {incoming && <Confirm title={incoming.kind === 'import' ? 'Restaurar esta cópia?' : 'Apagar todo o progresso?'} action={incoming.kind === 'import' ? 'Restaurar' : 'Apagar tudo'}
-        text={incoming.kind === 'import' ? `A cópia tem ${incoming.data.xp} XP, ${incoming.data.cards.length} cartões e ${incoming.data.maps.length} mapas. Ela substitui o que está aberto agora.` : 'Progresso, cartões e mapas serão apagados. Salve uma cópia antes se quiser guardar algo.'}
+        text={incoming.kind === 'import' ? `A cópia tem ${incoming.data.xp} XP, ${incoming.data.cards.length} cartões e ${incoming.data.maps.length} mapas. Ela substitui o que está aberto agora.${personal(data) && !personal(incoming.data) ? ' Esta cópia não tem vagas nem histórias: as suas serão apagadas.' : personal(data) ? ' Suas vagas e histórias atuais também serão substituídas.' : ''}` : 'Progresso, cartões, mapas, vagas e histórias serão apagados. Salve uma cópia antes se quiser guardar algo.'}
         onNo={() => setIncoming(null)} onYes={() => { replaceAll(incoming.data); setIncoming(null); notify(incoming.kind === 'import' ? 'Cópia restaurada.' : 'Tudo pronto para recomeçar.'); }} />}
     </main>
   );

@@ -1,18 +1,18 @@
-import { ArrowLeft, NotebookText, Plus, Trash2 } from 'lucide-react';
+import { NotebookText, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { bases, findBase, pythonChallenges } from '../content';
 import type { Base } from '../domain/bases';
 import { firstCode, freeName, type Notebook } from '../domain/notebook';
 import { uid, useStore } from '../store';
 import { Confirm, PageHead, Segmented } from '../ui/bits';
-import { ChallengeLevels, LabList } from './SqlChallenges';
+import { BackToPractice, ChallengeLevels, LabList } from './SqlChallenges';
 
 /** Topo comum dos notebooks e da lista de desafios. */
 export function PythonHead({ base, page }: { base: Base; page: 'python' | 'desafios-python' }) {
   const go = useStore((s) => s.go);
   return (
     <>
-      <button className="back" onClick={() => go({ page: 'revisar' })}><ArrowLeft size={18} aria-hidden /> Treinos</button>
+      <BackToPractice />
       <PageHead title={`Python: ${base.title}`} sub={base.summary}>
         <Segmented label="Base" value={base.id} options={bases.map((b) => ({ value: b.id, label: b.title }))} onChange={(id) => go({ page, id })} />
         <Segmented label="Modo" value={page} options={[{ value: 'desafios-python', label: 'Desafios' }, { value: 'python', label: 'Notebooks' }]} onChange={(p) => go({ page: p, id: base.id })} />

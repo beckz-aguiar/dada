@@ -7,6 +7,7 @@ import { nextLesson, nextTrail } from '../store/progress';
 import type { Data } from '../store/schema';
 import { Icon } from '../ui/Icon';
 import { Mark } from '../ui/Brand';
+import { PrepShortcut } from './Prep';
 import { TrailCard } from './Trails';
 
 export const dueKeys = (d: Data, now: Date) =>
@@ -45,6 +46,8 @@ export function HomePage() {
           <span><b>{today}</b><small>de {goal} XP</small></span>
         </div>
       </section>
+
+      <PrepShortcut />
 
       <div className="split">
         <section className="panel">
